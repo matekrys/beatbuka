@@ -86,7 +86,7 @@ Wcześniej odpadła też Supabase do kont użytkowników. Autor nie chce kont, a
  │ GitHub Actions · Python                                      │
  │ pobiera dane, liczy pewność i value, zapisuje kupony apki,   │
  │ rozlicza zakończone mecze                                    │
- │ przyciskiem przez bramkę + raz dziennie o 10:00 (rozliczenia)│
+ │ przyciskiem przez bramkę + raz dziennie o 5:00 (rozliczenia) │
  └──────────────────────────────────────────────────────────────┘
         │ publikuje                     │ rozliczenia     ▲ uruchamia
         ▼                               ▼                 │
@@ -154,9 +154,17 @@ Apka składa kupon o najwyższej łącznej szansie trafienia, którego kurs mie�
 | Odświeżenie danych z przycisku | 3 dziennie na kod | jeśli ktoś odświeżył w ostatnich 30 min, wszyscy dostają świeże dane bez zużycia limitu |
 | Zapis kuponu | 30 dziennie na kod | chroni bazę przed zaśmieceniem |
 | Składanie kuponów | bez limitu | liczy przeglądarka |
-| Odświeżanie automatyczne | brak; jeden przebieg dziennie o 10:00 tylko do rozliczeń i kuponów apki | korzysta tylko ze źródeł bez limitu (Superbet, SofaScore), nie zużywa OddsPapi ani API-Football |
+| Odświeżanie automatyczne | brak; jeden przebieg dziennie o 5:00 tylko do rozliczeń i kuponów apki | korzysta tylko ze źródeł bez limitu (Superbet, SofaScore), nie zużywa OddsPapi ani API-Football |
 
-**Odświeżanie tylko pod przyciskiem (decyzja autora).** Nie ma odpytywania co godzinę, bo zjadłoby darmowe limity. OddsPapi odpytujemy najwyżej raz dziennie, przy pierwszym odświeżeniu po 9:00. Kolejne naciśnięcia przycisku tego dnia odświeżają ofertę i statystyki, a kontrolę rynkiem biorą z porannej migawki.
+**Odświeżanie tylko pod przyciskiem (decyzja autora).** Nie ma odpytywania co godzinę, bo zjadłoby darmowe limity. OddsPapi odpytujemy najwyżej raz dziennie, przy pierwszym odświeżeniu po 5:00. Kolejne naciśnięcia przycisku tego dnia odświeżają ofertę i statystyki, a kontrolę rynkiem biorą z porannej migawki.
+
+**Czy warto odświeżyć.** Przy przycisku zawsze widać, kiedy było ostatnie odświeżenie (godzina, ile minut temu, który kod), a kliknięcie otwiera okno z podpowiedzią, zanim zużyje limit. Podpowiedź liczy apka z tego, co już ma:
+
+- **warto**, gdy od ostatniego odświeżenia minęło ponad 3 h; gdy w ciągu 90 min startuje mecz z listy typów, a jego składy (publikowane ok. 60 min przed meczem) nie były jeszcze pobrane; gdy po północy dane są z poprzedniego dnia; albo gdy dzisiejsza poranna migawka OddsPapi jeszcze nie powstała,
+- **nie warto**, gdy dane mają mniej niż 30 min. Wtedy przycisk i tak wczytuje najnowsze dane, bez zużycia limitu,
+- w pozostałych przypadkach **można**, z podaniem najbliższego dobrego momentu, np. „warto po 19:30 (składy na Lech–Legia)”.
+
+Progi 3 h, 90 min i 30 min to moje wyjściowe wartości, do zmiany w panelu admina.
 
 **Zapis kuponu.** Przycisk „Zagraj / zapisz” otwiera okno z kursem łącznym do poprawienia, jeśli Superbet pokazał inny, oraz ze stawką w jednostkach (domyślnie 1j). Zapisujemy kurs z chwili zapisu, a nie późniejszy.
 
@@ -170,7 +178,7 @@ Apka składa kupon o najwyższej łącznej szansie trafienia, którego kurs mie�
 - wykres kalibracji: deklarowana pewność kontra faktyczna skuteczność,
 - najdłuższa seria wygranych i przegranych.
 
-**Kupony apki (moja propozycja).** Raz dziennie, w przebiegu o 10:00, apka sama zapisuje swój najlepszy kupon w każdym przedziale na mecze danego dnia, pod kontem „Apka”. Pomija betbuildery z kursem orientacyjnym, żeby bilans nie stał na zgadywanych kursach. Admin może dodać własne zlecenia kuponów apki: przedział kursu, okno meczów (np. weekend od piątku 18:00 do niedzieli 23:59), ligi, rynki oraz dzień i godzinę utworzenia, np. „co piątek o 12:00 kupon 5–10 na weekend”. Każde zlecenie ma osobne statystyki. Dzięki temu skuteczność modelu jest mierzona codziennie, nawet gdy nikt nie gra, i po miesiącu wiadomo, które przedziały mają sens.
+**Kupony apki (moja propozycja).** Raz dziennie, w przebiegu o 5:00, apka sama zapisuje swój najlepszy kupon w każdym przedziale na mecze danego dnia, pod kontem „Apka”. Pomija betbuildery z kursem orientacyjnym, żeby bilans nie stał na zgadywanych kursach. Admin może dodać własne zlecenia kuponów apki: przedział kursu, okno meczów (np. weekend od piątku 18:00 do niedzieli 23:59), ligi, rynki oraz dzień i godzinę utworzenia, np. „co piątek o 12:00 kupon 5–10 na weekend”. Każde zlecenie ma osobne statystyki. Dzięki temu skuteczność modelu jest mierzona codziennie, nawet gdy nikt nie gra, i po miesiącu wiadomo, które przedziały mają sens.
 
 **Ustalenia z przeglądu (moje decyzje):**
 
