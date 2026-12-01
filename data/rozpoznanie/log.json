@@ -1,0 +1,11 @@
+[
+ "superbet /struct: 200 ",
+ "superbet by-date 12-01..12-03: 200  2076 zdarzeń",
+ "superbet by-date 12-03..12-05: 200  517 zdarzeń",
+ "superbet by-date 12-05..12-07: 200  354 zdarzeń",
+ "superbet by-date 12-07..12-09: 200  39 zdarzeń",
+ "superbet: piłka 914 meczów, 175 turniejów, rynków w katalogu 390",
+ "football-data: główne pliki OK 66/66, nowe OK 16/16",
+ "api-football: 4 zapytań, limit {'current': 6, 'limit_day': 100}",
+ "oddspapi: 4 zapytań, betradar wspólne {'superbet': 914, 'oddspapi': 462, 'wspolne': 312}"
+]

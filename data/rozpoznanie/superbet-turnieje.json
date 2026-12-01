@@ -1,0 +1,2443 @@
+[
+ {
+  "tournamentId": 45,
+  "categoryId": 43,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 3,
+  "max_rynkow": 369,
+  "z_betradar": 3,
+  "przyklady": [
+   "Inter Mediolan·Genoa 2026-12-01T20:00:00Z",
+   "Como·Cremonese 2026-12-02T20:00:00Z",
+   "Juventus·Sassuolo 2026-12-03T20:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 106,
+  "categoryId": 45,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 20,
+  "max_rynkow": 367,
+  "z_betradar": 20,
+  "przyklady": [
+   "Coventry City·Ipswich 2026-12-01T20:00:00Z",
+   "Chelsea·Crystal Palace 2026-12-02T19:30:00Z",
+   "Hull City·Nottingham Forest 2026-12-02T19:30:00Z",
+   "Liverpool·Sunderland 2026-12-02T19:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 98,
+  "categoryId": 48,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 12,
+  "max_rynkow": 367,
+  "z_betradar": 12,
+  "przyklady": [
+   "Real Sociedad·Real Madryt 2026-12-02T18:00:00Z",
+   "Barcelona·Atletico Madryt 2026-12-02T20:30:00Z",
+   "Alaves·Espanyol 2026-12-04T20:00:00Z",
+   "Racing Santander·Deportivo de A Coruna 2026-12-05T13:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 681,
+  "categoryId": 21,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 6,
+  "max_rynkow": 304,
+  "z_betradar": 6,
+  "przyklady": [
+   "Borussia Monchengladbach·Darmstadt 2026-12-01T19:45:00Z",
+   "Bayern Monachium·Hertha Berlin 2026-12-01T19:45:00Z",
+   "Kaiserslautern·Freiburg 2026-12-02T17:00:00Z",
+   "Bayer Leverkusen·RB Lipsk 2026-12-02T17:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1698,
+  "categoryId": 74,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 10,
+  "max_rynkow": 286,
+  "z_betradar": 10,
+  "przyklady": [
+   "Flamengo·Chapecoense 2026-12-03T00:30:00Z",
+   "Vasco da Gama·Vitoria BA 2026-12-03T00:30:00Z",
+   "Santos·Botafogo RJ 2026-12-03T00:30:00Z",
+   "Palmeiras·Coritiba 2026-12-03T00:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 896,
+  "categoryId": 241,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 4,
+  "max_rynkow": 235,
+  "z_betradar": 4,
+  "przyklady": [
+   "New England Revolution·Philadelphia Union 2026-12-03T00:00:00Z",
+   "Saint Louis City·Los Angeles FC 2026-12-03T01:30:00Z",
+   "San Jose Earthquakes·Houston Dynamo 2026-12-03T03:00:00Z",
+   "Charlotte·Cincinnati 2026-12-06T17:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 95189,
+  "categoryId": 20,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 8,
+  "max_rynkow": 229,
+  "z_betradar": 8,
+  "przyklady": [
+   "Kalamata·PAOK Saloniki 2026-12-02T17:00:00Z",
+   "OFI Crete·Volos 2026-12-02T17:00:00Z",
+   "Aris Saloniki·Panserraikos 2026-12-02T17:00:00Z",
+   "Atromitos·Nestos Chrisoupolis 2026-12-02T17:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 4,
+  "categoryId": 44,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 12,
+  "max_rynkow": 224,
+  "z_betradar": 12,
+  "przyklady": [
+   "Dundee FC·Celtic 2026-12-02T19:45:00Z",
+   "Falkirk·Motherwell 2026-12-02T19:45:00Z",
+   "Hearts·Aberdeen 2026-12-02T19:45:00Z",
+   "Kilmarnock·Hibernian 2026-12-02T19:45:00Z"
+  ]
+ },
+ {
+  "tournamentId": 33,
+  "categoryId": 47,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 9,
+  "max_rynkow": 202,
+  "z_betradar": 9,
+  "przyklady": [
+   "Al Shabab·Al Ettifaq 2026-12-03T14:40:00Z",
+   "Al Taawoun·Abha 2026-12-03T14:45:00Z",
+   "Al Hilal·Al Draih 2026-12-03T17:30:00Z",
+   "Neom SC·Al Kholood 2026-12-04T12:40:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1096,
+  "categoryId": 79,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 202,
+  "z_betradar": 2,
+  "przyklady": [
+   "Deportivo Toluca·Cruz Azul 2026-12-03T02:00:00Z",
+   "Monterrey·Guadalajara 2026-12-04T03:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 4885,
+  "categoryId": 183,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 193,
+  "z_betradar": 1,
+  "przyklady": [
+   "CA Boca Juniors·CA Platense 2026-12-02T23:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 26,
+  "categoryId": 48,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 28,
+  "max_rynkow": 183,
+  "z_betradar": 28,
+  "przyklady": [
+   "Antequera·Levante 2026-12-01T18:00:00Z",
+   "Reus FCR·Racing Santander 2026-12-01T18:00:00Z",
+   "Huesca·Girona 2026-12-01T18:30:00Z",
+   "Ponferradina·Andorra 2026-12-01T19:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 326,
+  "categoryId": 127,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 9,
+  "max_rynkow": 182,
+  "z_betradar": 9,
+  "przyklady": [
+   "Waalwijk·Cambuur 2026-12-01T17:45:00Z",
+   "Amsterdamsche FC·Purmersteijn 2026-12-01T19:00:00Z",
+   "Almere City·VVSB 2026-12-01T19:00:00Z",
+   "NAC Breda·Genemuiden 2026-12-01T19:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 27,
+  "categoryId": 45,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 12,
+  "max_rynkow": 176,
+  "z_betradar": 12,
+  "przyklady": [
+   "Sheffield United·West Ham 2026-12-04T20:00:00Z",
+   "Bolton Wanderers·Blackburn Rovers 2026-12-05T12:30:00Z",
+   "Bristol City·Swansea City 2026-12-05T12:30:00Z",
+   "Middlesbrough·Derby County 2026-12-05T12:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 215,
+  "categoryId": 45,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 13,
+  "max_rynkow": 175,
+  "z_betradar": 13,
+  "przyklady": [
+   "Leyton Orient·Peterborough United 2026-12-01T19:00:00Z",
+   "Barnsley·Wycombe Wanderers 2026-12-01T19:45:00Z",
+   "Blackpool·Luton Town 2026-12-01T19:45:00Z",
+   "Bradford City·Milton Keynes Dons 2026-12-01T19:45:00Z"
+  ]
+ },
+ {
+  "tournamentId": 146,
+  "categoryId": 45,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 13,
+  "max_rynkow": 175,
+  "z_betradar": 13,
+  "przyklady": [
+   "Accrington Stanley·Crewe Alexandra 2026-12-01T19:45:00Z",
+   "Barnet·Rotherham United 2026-12-01T19:45:00Z",
+   "Cheltenham Town·Rochdale 2026-12-01T19:45:00Z",
+   "Chesterfield·Exeter City 2026-12-01T19:45:00Z"
+  ]
+ },
+ {
+  "tournamentId": 104855,
+  "categoryId": 166,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 175,
+  "z_betradar": 2,
+  "przyklady": [
+   "Atletico Bucaramanga·Deportivo Cali 2026-12-01T23:20:00Z",
+   "America de Cali·Millonarios 2026-12-02T01:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 104854,
+  "categoryId": 166,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 175,
+  "z_betradar": 2,
+  "przyklady": [
+   "Once Caldas·Independiente Medellin 2026-12-02T23:20:00Z",
+   "Atletico Nacional·Independiente Santa Fe 2026-12-03T01:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1631,
+  "categoryId": 143,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 9,
+  "max_rynkow": 167,
+  "z_betradar": 9,
+  "przyklady": [
+   "Slovan Liberec·Banik Ostrava 2026-12-02T17:00:00Z",
+   "Pardubice·Slavia Praga 2026-12-04T16:00:00Z",
+   "Sigma Olomouc·SK Artis Brno 2026-12-05T14:00:00Z",
+   "Slovan Liberec·Zbrojovka Brno 2026-12-05T14:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 323,
+  "categoryId": 111,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 9,
+  "max_rynkow": 166,
+  "z_betradar": 9,
+  "przyklady": [
+   "Galatasaray·Rizespor 2026-12-04T17:00:00Z",
+   "Konyaspor·Gaziantep 2026-12-05T10:30:00Z",
+   "Amedspor·Alanyaspor 2026-12-05T13:00:00Z",
+   "Basaksehir·Fenerbahce 2026-12-05T16:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 104,
+  "categoryId": 43,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 10,
+  "max_rynkow": 164,
+  "z_betradar": 10,
+  "przyklady": [
+   "Bologna·AS Roma 2026-12-04T19:45:00Z",
+   "Monza·Como 2026-12-05T14:00:00Z",
+   "Frosinone·Inter Mediolan 2026-12-05T17:00:00Z",
+   "Napoli·Lecce 2026-12-05T19:45:00Z"
+  ]
+ },
+ {
+  "tournamentId": 245,
+  "categoryId": 21,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 9,
+  "max_rynkow": 164,
+  "z_betradar": 9,
+  "przyklady": [
+   "Bayern Monachium·Paderborn 2026-12-04T19:30:00Z",
+   "RB Lipsk·Mainz 2026-12-05T14:30:00Z",
+   "Bayer Leverkusen·Borussia Monchengladbach 2026-12-05T14:30:00Z",
+   "Freiburg·Hoffenheim 2026-12-05T14:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 100,
+  "categoryId": 60,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 9,
+  "max_rynkow": 164,
+  "z_betradar": 9,
+  "przyklady": [
+   "Toulouse·PSG 2026-12-04T19:45:00Z",
+   "Lille·Auxerre 2026-12-05T16:15:00Z",
+   "Lens·Le Havre 2026-12-05T19:45:00Z",
+   "Monaco·Angers 2026-12-05T19:45:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1617,
+  "categoryId": 204,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 4,
+  "max_rynkow": 163,
+  "z_betradar": 4,
+  "przyklady": [
+   "Nykobing·Brondby 2026-12-01T19:00:00Z",
+   "Brabrand IF·AGF Aarhus 2026-12-02T12:30:00Z",
+   "FC Kopenhaga·Midtjylland 2026-12-02T18:30:00Z",
+   "Lyngby·Nordsjalland 2026-12-03T19:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 244,
+  "categoryId": 43,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 14,
+  "max_rynkow": 162,
+  "z_betradar": 14,
+  "przyklady": [
+   "Pisa·Sampdoria 2026-12-04T19:30:00Z",
+   "Cesena·Carrarese 2026-12-05T14:00:00Z",
+   "Mantova·Ascoli Calcio 2026-12-05T14:00:00Z",
+   "Modena·Arezzo 2026-12-05T14:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 191,
+  "categoryId": 48,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 11,
+  "max_rynkow": 162,
+  "z_betradar": 11,
+  "przyklady": [
+   "Real Sociedad B·Leganes 2026-12-05T13:00:00Z",
+   "Sabadell·Eibar 2026-12-05T15:15:00Z",
+   "Andorra·Real Oviedo 2026-12-05T17:30:00Z",
+   "Tenerife·Eldense 2026-12-05T20:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 256,
+  "categoryId": 127,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 9,
+  "max_rynkow": 162,
+  "z_betradar": 9,
+  "przyklady": [
+   "Telstar·Groningen 2026-12-04T19:00:00Z",
+   "Willem II Tilburg·Feyenoord Rotterdam 2026-12-05T15:30:00Z",
+   "Sparta Rotterdam·NEC Nijmegen 2026-12-05T17:45:00Z",
+   "AZ Alkmaar·PSV Eindhoven 2026-12-05T19:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 59,
+  "categoryId": 69,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 3,
+  "max_rynkow": 162,
+  "z_betradar": 3,
+  "przyklady": [
+   "Western Sydney Wanderers·Perth Glory 2026-12-05T08:40:00Z",
+   "Wellington Phoenix·Adelaide United 2026-12-06T02:00:00Z",
+   "Sydney FC·Melbourne Victory 2026-12-06T06:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1147,
+  "categoryId": 255,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 10,
+  "max_rynkow": 161,
+  "z_betradar": 10,
+  "przyklady": [
+   "FC Tokyo·Kawasaki Frontale 2026-12-04T09:30:00Z",
+   "JEF United Chiba·Kashima Antlers 2026-12-05T04:00:00Z",
+   "Urawa Red Diamonds·Nagoya Grampus 2026-12-05T05:00:00Z",
+   "Tokyo Verdy·Kyoto Sanga 2026-12-05T05:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 116,
+  "categoryId": 19,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 7,
+  "max_rynkow": 159,
+  "z_betradar": 7,
+  "przyklady": [
+   "Karmiotissa·APOEL Nikozja 2026-12-02T16:00:00Z",
+   "Olympiakos Nikozja·Anorthosis Famagusta 2026-12-02T17:00:00Z",
+   "Apollon Limassol·Omonia Aradippou 2026-12-02T17:00:00Z",
+   "Aris Limassol·PAC Omonia 29M 2026-12-03T16:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 142,
+  "categoryId": 7,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 9,
+  "max_rynkow": 150,
+  "z_betradar": 9,
+  "przyklady": [
+   "Sporting Lizbona·Maritimo 2026-12-04T20:15:00Z",
+   "CD Nacional·Benfica 2026-12-05T15:30:00Z",
+   "Santa Clara·Porto 2026-12-05T18:00:00Z",
+   "Braga·Arouca 2026-12-05T20:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 80537,
+  "categoryId": 31,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 150,
+  "z_betradar": 2,
+  "przyklady": [
+   "Jeonbuk·Gamba Osaka 2026-12-02T10:00:00Z",
+   "Port FC·Kashima Antlers 2026-12-02T12:15:00Z"
+  ]
+ },
+ {
+  "tournamentId": 88550,
+  "categoryId": 76,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 148,
+  "z_betradar": 2,
+  "przyklady": [
+   "O'Higgins·Colo Colo 2026-12-02T22:00:00Z",
+   "Coquimbo Unido·Universidad de Chile 2026-12-03T21:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 989,
+  "categoryId": 245,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 147,
+  "z_betradar": 2,
+  "przyklady": [
+   "Daegu·Hwaseong 2026-12-02T10:00:00Z",
+   "Seoul E-Land·Busan IPark 2026-12-02T10:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1690,
+  "categoryId": 74,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 145,
+  "z_betradar": 1,
+  "przyklady": [
+   "Gremio RS·Palmeiras 2026-12-06T19:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 35,
+  "categoryId": 7,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 7,
+  "max_rynkow": 143,
+  "z_betradar": 7,
+  "przyklady": [
+   "Benfica B·AVS 2026-12-02T18:00:00Z",
+   "Uniao de Leiria·Sporting Lizbona B 2026-12-02T20:15:00Z",
+   "Leixoes·Feirense 2026-12-04T18:00:00Z",
+   "Tondela·Penafiel 2026-12-05T11:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1014,
+  "categoryId": 203,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 7,
+  "max_rynkow": 142,
+  "z_betradar": 7,
+  "przyklady": [
+   "Crvena Zvezda·Zeleznicar Pancevo 2026-12-05T15:00:00Z",
+   "Radnicki 1923·Partizan 2026-12-06T12:00:00Z",
+   "Macva Sabac·Radnik Surdulica 2026-12-06T14:00:00Z",
+   "Mladost Lucani·Zemun 2026-12-06T14:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 631,
+  "categoryId": 153,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 8,
+  "max_rynkow": 135,
+  "z_betradar": 8,
+  "przyklady": [
+   "Farul Constanta·FCSB 2026-12-04T18:00:00Z",
+   "Csikszereda Miercurea Ciuc·FC Arges 2026-12-05T15:00:00Z",
+   "CFR Cluj·Rapid Bukareszt 2026-12-05T18:00:00Z",
+   "UTA Arad·Voluntari 2026-12-06T12:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 644,
+  "categoryId": 187,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 9,
+  "max_rynkow": 134,
+  "z_betradar": 9,
+  "przyklady": [
+   "Wieczysta Kraków·Korona Kielce 2026-12-04T17:00:00Z",
+   "Zagłębie Lubin·Wisła Kraków 2026-12-04T19:30:00Z",
+   "Cracovia·Widzew Łódź 2026-12-05T13:45:00Z",
+   "Motor Lublin·Lech Poznań 2026-12-05T16:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 81422,
+  "categoryId": 31,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 134,
+  "z_betradar": 1,
+  "przyklady": [
+   "Palmeiras·Deportivo Toluca 2026-12-09T17:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 5001,
+  "categoryId": 187,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 10,
+  "max_rynkow": 133,
+  "z_betradar": 10,
+  "przyklady": [
+   "Legia Warszawa II·Sandecja Nowy Sącz 2026-12-02T11:00:00Z",
+   "Legia Warszawa II·Znicz Pruszków 2026-12-05T11:00:00Z",
+   "Podhale Nowy Targ·Sokół Kleczew 2026-12-05T11:00:00Z",
+   "Śląsk Wrocław II·Resovia Rzeszów 2026-12-05T11:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 107,
+  "categoryId": 45,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 20,
+  "max_rynkow": 132,
+  "z_betradar": 20,
+  "przyklady": [
+   "Wimborne Town·Bradford City 2026-12-04T19:30:00Z",
+   "Wycombe Wanderers·Milton Keynes Dons 2026-12-04T19:45:00Z",
+   "Reading·Stockport County 2026-12-05T15:00:00Z",
+   "Wigan Athletic·Barnsley 2026-12-05T15:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1057,
+  "categoryId": 187,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 9,
+  "max_rynkow": 132,
+  "z_betradar": 9,
+  "przyklady": [
+   "Pogoń Siedlce·Miedź Legnica 2026-12-04T17:00:00Z",
+   "Stal Mielec·Arka Gdynia 2026-12-04T19:30:00Z",
+   "Unia Skierniewice·ŁKS Łódź 2026-12-05T14:30:00Z",
+   "Lechia Gdańsk·Chrobry Głogów 2026-12-05T14:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 80794,
+  "categoryId": 31,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 9,
+  "max_rynkow": 131,
+  "z_betradar": 9,
+  "przyklady": [
+   "Villarreal·Sabah Baku 2026-12-08T17:45:00Z",
+   "Viking·Feyenoord Rotterdam 2026-12-08T17:45:00Z",
+   "AS Roma·Sporting Lizbona 2026-12-08T20:00:00Z",
+   "Aston Villa·PSG 2026-12-08T20:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1518,
+  "categoryId": 196,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 7,
+  "max_rynkow": 131,
+  "z_betradar": 7,
+  "przyklady": [
+   "Ferencvaros·Budapest Honved 2026-12-03T16:45:00Z",
+   "Debreczyn VSC·Kisvarda 2026-12-05T13:30:00Z",
+   "Ujpest·Paksi 2026-12-05T16:00:00Z",
+   "Nyiregyhaza Spartacus·MTK Budapeszt 2026-12-05T18:15:00Z"
+  ]
+ },
+ {
+  "tournamentId": 362,
+  "categoryId": 159,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 6,
+  "max_rynkow": 131,
+  "z_betradar": 6,
+  "przyklady": [
+   "Rijeka·Dinamo Zagreb 2026-12-03T17:00:00Z",
+   "Rudes·Istra 1961 2026-12-05T14:00:00Z",
+   "Slaven Belupo·Hajduk Split 2026-12-05T17:00:00Z",
+   "Varazdin·Gorica 2026-12-06T14:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 168,
+  "categoryId": 20,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 6,
+  "max_rynkow": 131,
+  "z_betradar": 6,
+  "przyklady": [
+   "Kalamata·Levadiakos 2026-12-06T13:00:00Z",
+   "Asteras Tripolis·Kifisia 2026-12-06T14:00:00Z",
+   "Panathinaikos·Aris Saloniki 2026-12-06T15:30:00Z",
+   "OFI Crete·Iraklis 2026-12-06T16:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 982,
+  "categoryId": 193,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 131,
+  "z_betradar": 1,
+  "przyklady": [
+   "Varberg BoIS·Orgryte 2026-12-03T18:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 255,
+  "categoryId": 127,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 13,
+  "max_rynkow": 129,
+  "z_betradar": 13,
+  "przyklady": [
+   "Helmond·Jong Utrecht 2026-12-04T19:00:00Z",
+   "Maastricht·Dordrecht 2026-12-04T19:00:00Z",
+   "Waalwijk·Jong AZ Alkmaar 2026-12-04T19:00:00Z",
+   "TOP Oss·Almere City 2026-12-04T19:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 50,
+  "categoryId": 21,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 9,
+  "max_rynkow": 129,
+  "z_betradar": 9,
+  "przyklady": [
+   "Arminia Bielefeld·Dynamo Dresden 2026-12-04T17:30:00Z",
+   "Energie Cottbus·Osnabruck 2026-12-04T17:30:00Z",
+   "Kaiserslautern·Greuther Furth 2026-12-05T12:00:00Z",
+   "Nurnberg·Bochum 2026-12-05T12:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 143,
+  "categoryId": 60,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 9,
+  "max_rynkow": 129,
+  "z_betradar": 9,
+  "przyklady": [
+   "Annecy·Laval 2026-12-04T19:00:00Z",
+   "Boulogne·Pau 2026-12-04T19:00:00Z",
+   "Clermont·Metz 2026-12-04T19:00:00Z",
+   "Dijon·Sochaux 2026-12-04T19:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1077,
+  "categoryId": 194,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 8,
+  "max_rynkow": 129,
+  "z_betradar": 8,
+  "przyklady": [
+   "Molde·Viking 2026-12-04T18:00:00Z",
+   "Aalesund·Bodo/Glimt 2026-12-05T15:00:00Z",
+   "Valerenga·Rosenborg 2026-12-05T17:00:00Z",
+   "Sarpsborg 08·Brann 2026-12-06T13:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 61,
+  "categoryId": 45,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 8,
+  "max_rynkow": 129,
+  "z_betradar": 8,
+  "przyklady": [
+   "Wealdstone·Woking 2026-12-04T19:45:00Z",
+   "Gateshead·Hornchurch 2026-12-05T12:30:00Z",
+   "Aldershot Town·Forest Green Rovers 2026-12-05T15:00:00Z",
+   "Solihull Moors·Eastleigh 2026-12-05T15:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 12977,
+  "categoryId": 20,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 7,
+  "max_rynkow": 129,
+  "z_betradar": 7,
+  "przyklady": [
+   "Hellas Syrou·Asteras Tripolis B 2026-12-05T11:00:00Z",
+   "Panthrakikos·Anagennisi Karditsas 2026-12-05T13:00:00Z",
+   "Niki Volou·GS Marko 2026-12-06T10:30:00Z",
+   "Panserraikos·PAOK Saloniki B 2026-12-06T13:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 27748,
+  "categoryId": 76,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 7,
+  "max_rynkow": 129,
+  "z_betradar": 7,
+  "przyklady": [
+   "Deportes La Serena·Audax Italiano 2026-12-05T21:00:00Z",
+   "Deportes Limache·Deportes Concepcion 2026-12-05T23:30:00Z",
+   "Palestino·Everton de Vina del Mar 2026-12-05T23:30:00Z",
+   "Huachipato·Nublense 2026-12-05T23:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1621,
+  "categoryId": 204,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 6,
+  "max_rynkow": 129,
+  "z_betradar": 6,
+  "przyklady": [
+   "Kolding IF·Esbjerg fB 2026-12-04T18:00:00Z",
+   "Aarhus Fremad·AB Gladsaxe 2026-12-04T18:00:00Z",
+   "Hillerod·HB Koge 2026-12-05T12:00:00Z",
+   "Vendsyssel·Aalborg BK 2026-12-05T12:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 413,
+  "categoryId": 168,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 6,
+  "max_rynkow": 129,
+  "z_betradar": 6,
+  "przyklady": [
+   "SCR Altach·RB Salzburg 2026-12-04T18:30:00Z",
+   "TSV Hartberg·Grazer AK 2026-12-05T16:00:00Z",
+   "Rapid Wiedeń·LASK Linz 2026-12-05T18:30:00Z",
+   "SV Ried·WSG Tirol 2026-12-06T13:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 714,
+  "categoryId": 204,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 6,
+  "max_rynkow": 129,
+  "z_betradar": 6,
+  "przyklady": [
+   "AGF Aarhus·Randers FC 2026-12-05T16:00:00Z",
+   "Nordsjalland·Lyngby 2026-12-06T13:00:00Z",
+   "Midtjylland·Silkeborg 2026-12-06T13:00:00Z",
+   "Brondby·Odense BK 2026-12-06T15:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 492,
+  "categoryId": 184,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 6,
+  "max_rynkow": 129,
+  "z_betradar": 6,
+  "przyklady": [
+   "Vaduz·Young Boys 2026-12-05T17:00:00Z",
+   "Thun·Luzern 2026-12-05T17:00:00Z",
+   "Zurich·Lugano 2026-12-05T19:30:00Z",
+   "Basel·Servette 2026-12-06T13:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 7263,
+  "categoryId": 245,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 3,
+  "max_rynkow": 129,
+  "z_betradar": 3,
+  "przyklady": [
+   "Daejeon Citizen·Ulsan HD 2026-12-06T05:00:00Z",
+   "Jeonbuk·Incheon United 2026-12-06T05:00:00Z",
+   "Gangwon·FC Seoul 2026-12-06T05:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1740,
+  "categoryId": 183,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 129,
+  "z_betradar": 2,
+  "przyklady": [
+   "CA River Plate·CA Independiente 2026-12-06T22:00:00Z",
+   "Rosario Central·CA Boca Juniors 2026-12-07T01:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1056,
+  "categoryId": 187,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 5,
+  "max_rynkow": 103,
+  "z_betradar": 5,
+  "przyklady": [
+   "GKS Tychy·Chrobry Głogów 2026-12-02T14:00:00Z",
+   "Odra Opole·Ruch Chorzów 2026-12-02T17:00:00Z",
+   "Polonia Warszawa·Raków Częstochowa 2026-12-02T20:00:00Z",
+   "Górnik Łęczna·Wisła Płock 2026-12-03T11:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1626,
+  "categoryId": 143,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 93,
+  "z_betradar": 1,
+  "przyklady": [
+   "Zlin·Viktoria Plzen 2026-12-02T16:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 348,
+  "categoryId": 44,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 6,
+  "max_rynkow": 88,
+  "z_betradar": 6,
+  "przyklady": [
+   "Dunfermline Athletic·Arbroath 2026-12-01T19:45:00Z",
+   "Livingston·Raith Rovers 2026-12-04T19:30:00Z",
+   "Greenock Morton·Inverness 2026-12-05T15:00:00Z",
+   "Partick Thistle·Dunfermline Athletic 2026-12-05T15:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 936,
+  "categoryId": 184,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 7,
+  "max_rynkow": 86,
+  "z_betradar": 7,
+  "przyklady": [
+   "SC Bruhl·Aarau 2026-12-01T18:00:00Z",
+   "Lausanne Sport·Grasshopper 2026-12-01T19:30:00Z",
+   "Lausanne Ouchy·Sion 2026-12-02T18:00:00Z",
+   "Yverdon·Thun 2026-12-02T18:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 102,
+  "categoryId": 29,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 7,
+  "max_rynkow": 84,
+  "z_betradar": 7,
+  "przyklady": [
+   "Ironi Tiberias·Hapoel Ramat Gan 2026-12-01T17:30:00Z",
+   "Maccabi Petah Tikva·Hapoel Petah Tikva 2026-12-01T17:45:00Z",
+   "Hapoel Jerusalem·Hapoel Haifa 2026-12-01T17:45:00Z",
+   "Hapoel Ironi Kiryat Shmona·Maccabi Tel Aviv 2026-12-01T18:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 355,
+  "categoryId": 147,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 7,
+  "max_rynkow": 84,
+  "z_betradar": 7,
+  "przyklady": [
+   "Ballymena United·Larne 2026-12-01T19:45:00Z",
+   "Limavady United·Coleraine 2026-12-04T19:45:00Z",
+   "Carrick Rangers·Ballymena United 2026-12-05T15:00:00Z",
+   "Cliftonville·Bangor FC 2026-12-05T15:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 910,
+  "categoryId": 201,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 9,
+  "max_rynkow": 82,
+  "z_betradar": 9,
+  "przyklady": [
+   "Dynamo Kijów·Levy Bereg Kiev 2026-12-02T11:00:00Z",
+   "Szachtar Donieck·Kryvbas Kryvyi Rih 2026-12-04T16:00:00Z",
+   "LNZ Cherkasy·Kolos Kovalivka 2026-12-05T11:00:00Z",
+   "Polissya Zhytomyr·Epitsentr Kamianets Podilskyi 2026-12-05T11:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 18232,
+  "categoryId": 153,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 11,
+  "max_rynkow": 76,
+  "z_betradar": 11,
+  "przyklady": [
+   "Popesti Leordeni·Concordia Chiajna 2026-12-04T15:00:00Z",
+   "CS Stefanesti·ASA Targu Mures 2026-12-05T09:00:00Z",
+   "Cetate Suceava·CS Afumati 2026-12-05T09:00:00Z",
+   "CSM Resita·CS Dinamo Bukareszt 2026-12-05T09:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 490,
+  "categoryId": 21,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 10,
+  "max_rynkow": 76,
+  "z_betradar": 10,
+  "przyklady": [
+   "MSV Duisburg·Waldhof Mannheim 2026-12-04T18:00:00Z",
+   "Stuttgart II·Grossaspach 2026-12-05T13:00:00Z",
+   "Verl·Ingolstadt 2026-12-05T13:00:00Z",
+   "Fortuna Koln·Hansa Rostock 2026-12-05T13:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1146,
+  "categoryId": 255,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 10,
+  "max_rynkow": 76,
+  "z_betradar": 10,
+  "przyklady": [
+   "Hokkaido Consadole Sapporo·Albirex Niigata 2026-12-05T05:00:00Z",
+   "Fujieda MYFC·Blaublitz Akita 2026-12-05T05:00:00Z",
+   "Tokushima Vortis·Jubilo Iwata 2026-12-05T05:00:00Z",
+   "Tochigi City·Tegevajaro Miyazaki 2026-12-05T05:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 193,
+  "categoryId": 111,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 10,
+  "max_rynkow": 76,
+  "z_betradar": 10,
+  "przyklady": [
+   "Manisa·Bandirmaspor 2026-12-05T13:00:00Z",
+   "Istanbulspor·Umraniyespor 2026-12-05T16:00:00Z",
+   "Kayserispor·Bodrumspor 2026-12-06T10:30:00Z",
+   "Batman Petrolspor·Ankara Keciorengucu 2026-12-06T10:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1507,
+  "categoryId": 212,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 9,
+  "max_rynkow": 76,
+  "z_betradar": 9,
+  "przyklady": [
+   "Persik Kediri·Isen Mulang FC 2026-12-04T08:30:00Z",
+   "Bali United·PSM Makassar 2026-12-04T08:30:00Z",
+   "Dewa United·Madura United 2026-12-04T12:00:00Z",
+   "Bhayangkara FC·Persija Jakarta 2026-12-04T12:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 677,
+  "categoryId": 195,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 8,
+  "max_rynkow": 76,
+  "z_betradar": 8,
+  "przyklady": [
+   "Levski Sofia·Ludogorets Razgrad 2026-12-03T16:30:00Z",
+   "Slavia Sofia·Botev Vratsa 2026-12-04T16:00:00Z",
+   "CSKA 1948 Sofia·Lokomotiv Sofia 2026-12-05T13:00:00Z",
+   "CSKA Sofia FC·Septemvri Sofia 2026-12-05T15:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1732,
+  "categoryId": 168,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 8,
+  "max_rynkow": 76,
+  "z_betradar": 8,
+  "przyklady": [
+   "Liefering·Amstetten 2026-12-04T17:30:00Z",
+   "St. Polten·Sturm Graz II 2026-12-04T17:30:00Z",
+   "Kapfenberger·First Vienna 2026-12-04T19:30:00Z",
+   "Austria Salzburg·Rapid Wiedeń II 2026-12-05T14:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 311,
+  "categoryId": 140,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 8,
+  "max_rynkow": 76,
+  "z_betradar": 8,
+  "przyklady": [
+   "Connah's Quay Nomads·Holywell Town 2026-12-04T19:45:00Z",
+   "Trefelin BGC·Cardiff Metropolitan 2026-12-04T19:45:00Z",
+   "Llandudno·Cambrian United 2026-12-05T12:30:00Z",
+   "Airbus UK Broughton·Briton Ferry Llansawel 2026-12-05T17:15:00Z"
+  ]
+ },
+ {
+  "tournamentId": 13,
+  "categoryId": 28,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 7,
+  "max_rynkow": 76,
+  "z_betradar": 7,
+  "przyklady": [
+   "Al Wahda·Al Wasl 2026-12-03T12:45:00Z",
+   "Al Jazira·Al Ain 2026-12-03T15:25:00Z",
+   "Ajman·Dubai United FC 2026-12-04T12:45:00Z",
+   "Al Nasr Dubai·Shabab Al Ahli 2026-12-04T15:25:00Z"
+  ]
+ },
+ {
+  "tournamentId": 365,
+  "categoryId": 149,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 6,
+  "max_rynkow": 76,
+  "z_betradar": 6,
+  "przyklady": [
+   "Gent B·Royal Excelsior Virton 2026-12-04T19:00:00Z",
+   "RFC Liege·Lokeren Temse 2026-12-04T19:00:00Z",
+   "K. Lierse S.K.·Sporting Hasselt 2026-12-05T15:00:00Z",
+   "Genk U23·Francs Borains 2026-12-05T15:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1004,
+  "categoryId": 200,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 6,
+  "max_rynkow": 76,
+  "z_betradar": 6,
+  "przyklady": [
+   "Zemplin Michalovce·Slovan Bratysława 2026-12-05T14:30:00Z",
+   "Komarno·Dukla Banska Bystrica 2026-12-05T14:30:00Z",
+   "Ruzomberok·Trencin 2026-12-05T14:30:00Z",
+   "Zilina·Spartak Trnava 2026-12-05T17:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 491,
+  "categoryId": 184,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 5,
+  "max_rynkow": 76,
+  "z_betradar": 5,
+  "przyklady": [
+   "Nyonnais·Kriens 2026-12-04T19:15:00Z",
+   "Aarau·Yverdon 2026-12-05T17:00:00Z",
+   "Lausanne Ouchy·Winterthur 2026-12-05T17:00:00Z",
+   "Wil·Etoile Carouge 2026-12-06T13:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 4526,
+  "categoryId": 183,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 4,
+  "max_rynkow": 76,
+  "z_betradar": 4,
+  "przyklady": [
+   "Deportivo Madryn·CA Atlanta 2026-12-02T23:00:00Z",
+   "Colon de Santa Fe·Tristan Suarez 2026-12-02T23:00:00Z",
+   "CA Atlanta·Deportivo Madryn 2026-12-06T23:00:00Z",
+   "Tristan Suarez·Colon de Santa Fe 2026-12-06T23:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 37,
+  "categoryId": 62,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 4,
+  "max_rynkow": 76,
+  "z_betradar": 4,
+  "przyklady": [
+   "Al Shamal·Al Arabi Doha 2026-12-03T13:00:00Z",
+   "Al Ahli Doha·Al Sadd Doha 2026-12-03T15:30:00Z",
+   "Qatar SC·Al Wakrah 2026-12-05T13:00:00Z",
+   "Lusail SC·Al Rayyan 2026-12-05T15:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 7262,
+  "categoryId": 245,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 3,
+  "max_rynkow": 76,
+  "z_betradar": 3,
+  "przyklady": [
+   "Gimcheon Sangmu·Pohang Steelers 2026-12-05T05:00:00Z",
+   "Anyang·Gwangju 2026-12-05T05:00:00Z",
+   "Jeju SK·Bucheon 2026-12-05T05:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 898,
+  "categoryId": 242,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 76,
+  "z_betradar": 1,
+  "przyklady": [
+   "Liverpool Montevideo·CA Penarol 2026-12-03T23:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1065,
+  "categoryId": 246,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 76,
+  "z_betradar": 1,
+  "przyklady": [
+   "Universitario de Deportes·Huancayo 2026-12-05T01:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 6397,
+  "categoryId": 211,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 5,
+  "max_rynkow": 75,
+  "z_betradar": 5,
+  "przyklady": [
+   "East Bengal·Punjab 2026-12-04T14:00:00Z",
+   "FC Goa·Mumbai City 2026-12-05T11:30:00Z",
+   "Inter Kashi·Mohun Bagan 2026-12-05T14:00:00Z",
+   "Kerala Blasters·Churchill Brothers 2026-12-06T11:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 94340,
+  "categoryId": 69,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 75,
+  "z_betradar": 2,
+  "przyklady": [
+   "Preston Lions·Sydney United 58 2026-12-04T08:30:00Z",
+   "Broadmeadow Magic·South Melbourne 2026-12-05T04:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1742,
+  "categoryId": 183,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 75,
+  "z_betradar": 2,
+  "przyklady": [
+   "Talleres Remedios Escalada·Camioneros 2026-12-05T20:00:00Z",
+   "Arsenal de Sarandi·Deportivo Armenio 2026-12-05T20:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 62992,
+  "categoryId": 153,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 3,
+  "max_rynkow": 70,
+  "z_betradar": 3,
+  "przyklady": [
+   "Bihor Oradea·FC Arges 2026-12-01T18:00:00Z",
+   "FCSB·Csikszereda Miercurea Ciuc 2026-12-01T18:00:00Z",
+   "Corona Brasov·Gloria Bistrita 2026-12-01T18:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 62990,
+  "categoryId": 153,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 3,
+  "max_rynkow": 61,
+  "z_betradar": 3,
+  "przyklady": [
+   "Rapid Bukareszt·UTA Arad 2026-12-02T17:30:00Z",
+   "Poli Timisoara·Corvinul Hunedoara 2026-12-02T17:30:00Z",
+   "Minerul Lupeni·Botosani 2026-12-02T17:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1417,
+  "categoryId": 31,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 57,
+  "z_betradar": 2,
+  "przyklady": [
+   "FC Seoul·Melbourne Victory 2026-12-02T10:00:00Z",
+   "Viettel·Persib Bandung 2026-12-02T10:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 18362,
+  "categoryId": 114,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 7,
+  "max_rynkow": 56,
+  "z_betradar": 7,
+  "przyklady": [
+   "CDT Real Oruro·ABB 2026-12-01T19:00:00Z",
+   "Real Tomayapo·Guabira 2026-12-01T21:15:00Z",
+   "Real Potosi·Universitario de Vinto 2026-12-01T23:30:00Z",
+   "Always Ready·Blooming Santa Cruz 2026-12-02T19:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 57,
+  "categoryId": 6,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 56,
+  "z_betradar": 2,
+  "przyklady": [
+   "Harborough Town·Radcliffe 2026-12-01T19:45:00Z",
+   "Marine·Bedford Town 2026-12-01T19:45:00Z"
+  ]
+ },
+ {
+  "tournamentId": 927,
+  "categoryId": 111,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 11,
+  "max_rynkow": 54,
+  "z_betradar": 11,
+  "przyklady": [
+   "Karabuk Idmanyurdu Spor·Konyaspor 2026-12-01T17:30:00Z",
+   "Kahramanmaras Istiklalspor·Erzurumspor 2026-12-02T10:00:00Z",
+   "Ankara Keciorengucu·Mardin 1969 Spor 2026-12-02T10:30:00Z",
+   "1461 Trabzon FK·Sariyer 2026-12-02T10:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 428,
+  "categoryId": 159,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 53,
+  "z_betradar": 1,
+  "przyklady": [
+   "Slavonija·Hajduk Split 2026-12-02T12:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1068,
+  "categoryId": 220,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 6,
+  "max_rynkow": 52,
+  "z_betradar": 6,
+  "przyklady": [
+   "Deportivo Recoleta·Sportivo Luqueno 2026-12-02T22:00:00Z",
+   "Rubio Nu·Cerro Porteno 2026-12-03T22:00:00Z",
+   "Olimpia Asuncion·Sportivo San Lorenzo 2026-12-04T20:30:00Z",
+   "Club Guarani·Sportivo Trinidense 2026-12-04T23:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 6680,
+  "categoryId": 102,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 3,
+  "max_rynkow": 52,
+  "z_betradar": 3,
+  "przyklady": [
+   "Szwajcaria (K)·Austria (K) 2026-12-01T18:00:00Z",
+   "Walia (K)·Norwegia (K) 2026-12-01T19:15:00Z",
+   "Szkocja (K)·Szwecja (K) 2026-12-01T19:25:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1478,
+  "categoryId": 102,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 3,
+  "max_rynkow": 52,
+  "z_betradar": 3,
+  "przyklady": [
+   "Maroko (K)·Wenezuela (K) 2026-12-01T18:30:00Z",
+   "Australia (K)·Kolumbia (K) 2026-12-02T08:35:00Z",
+   "Czarnogóra (K)·Mołdawia (K) 2026-12-02T12:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 72045,
+  "categoryId": 31,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 52,
+  "z_betradar": 2,
+  "przyklady": [
+   "Club Sando·Violette AC 2026-12-01T22:00:00Z",
+   "Portmore United·Mount Pleasant 2026-12-02T00:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1671,
+  "categoryId": 76,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 52,
+  "z_betradar": 2,
+  "przyklady": [
+   "Deportes Recoleta·San Luis Quillota 2026-12-02T22:00:00Z",
+   "San Marcos Arica·Deportes Antofagasta 2026-12-03T00:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 3475,
+  "categoryId": 31,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 52,
+  "z_betradar": 1,
+  "przyklady": [
+   "CR Belouizdad·AS Douanes 2026-12-01T19:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 40487,
+  "categoryId": 6,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 52,
+  "z_betradar": 1,
+  "przyklady": [
+   "Alvechurch·Hitchin Town 2026-12-01T19:45:00Z"
+  ]
+ },
+ {
+  "tournamentId": 40488,
+  "categoryId": 6,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 52,
+  "z_betradar": 1,
+  "przyklady": [
+   "Berkhamsted·Basingstoke Town 2026-12-01T19:45:00Z"
+  ]
+ },
+ {
+  "tournamentId": 25341,
+  "categoryId": 78,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 52,
+  "z_betradar": 1,
+  "przyklady": [
+   "Deportivo Tachira·Academia Anzoategui 2026-12-01T23:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 669,
+  "categoryId": 222,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 51,
+  "z_betradar": 1,
+  "przyklady": [
+   "Doqarah FC·Al Baqaa 2026-12-02T15:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 54028,
+  "categoryId": 48,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 10,
+  "max_rynkow": 50,
+  "z_betradar": 10,
+  "przyklady": [
+   "Villarreal B·Alcorcon 2026-12-04T20:00:00Z",
+   "CD Teruel·Juventud Torremolinos 2026-12-05T15:30:00Z",
+   "Sant Andreu·Algeciras 2026-12-05T17:45:00Z",
+   "Cartagena·Hercules de Alicante 2026-12-05T20:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 52,
+  "categoryId": 60,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 9,
+  "max_rynkow": 50,
+  "z_betradar": 9,
+  "przyklady": [
+   "Caen·Cannes 2026-12-03T19:45:00Z",
+   "Valenciennes·Villefranche 2026-12-05T13:45:00Z",
+   "Thionville Lusitanos·Quevilly Rouen 2026-12-05T13:45:00Z",
+   "Aubagne·Orleans 2026-12-05T13:45:00Z"
+  ]
+ },
+ {
+  "tournamentId": 54218,
+  "categoryId": 48,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 9,
+  "max_rynkow": 50,
+  "z_betradar": 9,
+  "przyklady": [
+   "Salamanca UDS·Numancia 2026-12-05T18:00:00Z",
+   "Getafe B·Real Madryt C 2026-12-06T10:30:00Z",
+   "Albacete Balompie B·RSD Alcala 2026-12-06T11:00:00Z",
+   "Atletico Madryt C·Real Valladolid Promesas 2026-12-06T11:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 54237,
+  "categoryId": 48,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 8,
+  "max_rynkow": 50,
+  "z_betradar": 8,
+  "przyklady": [
+   "CD Ebro·Barcelona B 2026-12-05T15:00:00Z",
+   "Girona B·Pena Sport 2026-12-05T15:00:00Z",
+   "Utebo·CE Manresa 2026-12-05T16:00:00Z",
+   "Espanyol B·Tudelano 2026-12-05T17:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1001,
+  "categoryId": 197,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 6,
+  "max_rynkow": 50,
+  "z_betradar": 6,
+  "przyklady": [
+   "Celje·Radomlje 2026-12-03T16:30:00Z",
+   "Aluminij·Mura 2026-12-04T14:00:00Z",
+   "Olimpija Lublana·Koper 2026-12-05T14:00:00Z",
+   "Nafta·Brinje Grosuplje 2026-12-05T16:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 484,
+  "categoryId": 16,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 5,
+  "max_rynkow": 50,
+  "z_betradar": 5,
+  "przyklady": [
+   "Laci·Dinamo City Tirana 2026-12-02T12:30:00Z",
+   "Skenderbeu Korce·Vora 2026-12-02T15:00:00Z",
+   "Teuta Durres·Vllaznia 2026-12-02T17:30:00Z",
+   "AF Elbasani·KF Tirana 2026-12-03T17:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 612,
+  "categoryId": 210,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 5,
+  "max_rynkow": 50,
+  "z_betradar": 5,
+  "przyklady": [
+   "Al Ittifaq Maqaba·Sitra 2026-12-03T16:00:00Z",
+   "Al Riffa·Al Hidd 2026-12-04T15:00:00Z",
+   "Al Khalidiyah·Malkiya Club 2026-12-04T15:00:00Z",
+   "Manama Club·East Riffa 2026-12-05T15:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 145,
+  "categoryId": 44,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 5,
+  "max_rynkow": 50,
+  "z_betradar": 5,
+  "przyklady": [
+   "Dumbarton·Stranraer 2026-12-04T19:45:00Z",
+   "Elgin City·Annan Athletic 2026-12-05T15:00:00Z",
+   "Forfar Athletic·Clyde 2026-12-05T15:00:00Z",
+   "Kelty Hearts·The Spartans 2026-12-05T15:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 307,
+  "categoryId": 44,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 5,
+  "max_rynkow": 50,
+  "z_betradar": 5,
+  "przyklady": [
+   "Airdrieonians·Peterhead 2026-12-05T15:00:00Z",
+   "Alloa Athletic·Cove Rangers 2026-12-05T15:00:00Z",
+   "Hamilton Academical·East Kilbride 2026-12-05T15:00:00Z",
+   "Queen of the South·Montrose 2026-12-05T15:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 40667,
+  "categoryId": 140,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 4,
+  "max_rynkow": 50,
+  "z_betradar": 4,
+  "przyklady": [
+   "CPD Bangor City 1876·Ruthin Town 2026-12-01T19:30:00Z",
+   "Gresford Athletic·Bala Town 2026-12-05T14:00:00Z",
+   "Guilsfield·Rhyl 2026-12-05T14:00:00Z",
+   "Mold Alexandra·Ruthin Town 2026-12-05T14:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 62993,
+  "categoryId": 153,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 3,
+  "max_rynkow": 50,
+  "z_betradar": 3,
+  "przyklady": [
+   "Universitatea Craiova·Dinamo Bukareszt 2026-12-03T18:00:00Z",
+   "FC Bacau·Voluntari 2026-12-03T18:00:00Z",
+   "Sporting Liesti·Chindia Targoviste 2026-12-03T18:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 70288,
+  "categoryId": 26,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 50,
+  "z_betradar": 2,
+  "przyklady": [
+   "Manchester City U21·Dinamo Zagreb U21 2026-12-01T19:00:00Z",
+   "Tottenham U21·Borussia Monchengladbach U21 2026-12-02T19:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 38,
+  "categoryId": 63,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 50,
+  "z_betradar": 2,
+  "przyklady": [
+   "Foolad Khuzestan·Tractor Sazi Tabriz 2026-12-02T13:00:00Z",
+   "Nassaji Mazandaran·Chador Malu Yazd 2026-12-04T12:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 54236,
+  "categoryId": 48,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 50,
+  "z_betradar": 2,
+  "przyklady": [
+   "Llanera·Atletico Astorga 2026-12-05T14:45:00Z",
+   "Real Oviedo Vetusta·CD Basconia 2026-12-05T15:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 891,
+  "categoryId": 240,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 50,
+  "z_betradar": 1,
+  "przyklady": [
+   "Mash Al Mubarek·Neftchi Fargona 2026-12-02T11:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 14442,
+  "categoryId": 166,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 50,
+  "z_betradar": 1,
+  "przyklady": [
+   "Envigado·Real Cartagena 2026-12-04T23:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1076,
+  "categoryId": 194,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 50,
+  "z_betradar": 1,
+  "przyklady": [
+   "Kongsvinger·Stabaek 2026-12-06T16:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 5863,
+  "categoryId": 43,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 10,
+  "max_rynkow": 49,
+  "z_betradar": 10,
+  "przyklady": [
+   "Pro Vercelli·Lumezzane 2026-12-04T19:30:00Z",
+   "Desenzano Calvina·Carpi 2026-12-05T13:30:00Z",
+   "Dolomiti Bellunesi·Cittadella 2026-12-05T13:30:00Z",
+   "Treviso FBC·Arzignano Valchiampo 2026-12-06T11:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 5862,
+  "categoryId": 43,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 10,
+  "max_rynkow": 49,
+  "z_betradar": 10,
+  "przyklady": [
+   "Livorno·Vis Pesaro 2026-12-04T19:30:00Z",
+   "Sambenedettese·Ravenna 2026-12-05T13:30:00Z",
+   "Campobasso·Pescara 2026-12-05T13:30:00Z",
+   "Torres 1903·Gubbio 2026-12-05T13:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 5861,
+  "categoryId": 43,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 9,
+  "max_rynkow": 49,
+  "z_betradar": 9,
+  "przyklady": [
+   "Audace Cerignola·Sorrento 2026-12-04T19:30:00Z",
+   "Inter Mediolan U23·Bari 2026-12-05T13:30:00Z",
+   "Team Altamura·Crotone 2026-12-05T16:30:00Z",
+   "Casertana·Potenza 2026-12-05T16:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 40665,
+  "categoryId": 140,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 8,
+  "max_rynkow": 49,
+  "z_betradar": 8,
+  "przyklady": [
+   "Newport City FC·Cardiff Draconians 2026-12-04T19:30:00Z",
+   "Pontypridd Town·Baglan Dragons 2026-12-04T19:30:00Z",
+   "Caerau Ely·Carmarthen Town 2026-12-04T19:45:00Z",
+   "Caerphilly Athletic·Swansea University 2026-12-04T19:45:00Z"
+  ]
+ },
+ {
+  "tournamentId": 935,
+  "categoryId": 243,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 5,
+  "max_rynkow": 49,
+  "z_betradar": 5,
+  "przyklady": [
+   "Rayong·Sukhothai 2026-12-04T12:00:00Z",
+   "Chonburi FC·Rasisalai United 2026-12-05T11:00:00Z",
+   "Sisaket United·Lamphun Warrior 2026-12-05T11:30:00Z",
+   "Bangkok United·Pattani FC 2026-12-05T12:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 43486,
+  "categoryId": 70,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 3,
+  "max_rynkow": 49,
+  "z_betradar": 3,
+  "przyklady": [
+   "LDU Quito·Independiente del Valle 2026-12-05T21:30:00Z",
+   "Aucas·Universidad Catolica (ECU) 2026-12-05T21:30:00Z",
+   "Barcelona SC·CSD Macara 2026-12-06T21:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 80416,
+  "categoryId": 26,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 49,
+  "z_betradar": 2,
+  "przyklady": [
+   "Sunderland U21·Anderlecht U21 2026-12-02T19:00:00Z",
+   "Brighton U21·PSV Eindhoven U21 2026-12-02T19:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 6400,
+  "categoryId": 50,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 49,
+  "z_betradar": 2,
+  "przyklady": [
+   "National Bank Egypt·El Gouna 2026-12-08T15:00:00Z",
+   "Talaea El Gaish·Wadi Degla 2026-12-08T15:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 10524,
+  "categoryId": 242,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 49,
+  "z_betradar": 1,
+  "przyklady": [
+   "Atenas San Carlos·Colon FC 2026-12-05T19:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 92724,
+  "categoryId": 70,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 48,
+  "z_betradar": 2,
+  "przyklady": [
+   "Tecnico Universitario·Orense 2026-12-06T19:00:00Z",
+   "Deportivo Cuenca·Delfin 2026-12-06T19:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 70293,
+  "categoryId": 26,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 48,
+  "z_betradar": 1,
+  "przyklady": [
+   "Manchester United U21·Juventus U23 2026-12-02T19:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 7137,
+  "categoryId": 102,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 18,
+  "z_betradar": 2,
+  "przyklady": [
+   "Kanada (K)·Meksyk (K) 2026-12-01T22:00:00Z",
+   "USA (K)·Jamajka (K) 2026-12-02T01:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 449,
+  "categoryId": 175,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 8,
+  "max_rynkow": 16,
+  "z_betradar": 8,
+  "przyklady": [
+   "SC Faetano·Folgore Falciano 2026-12-01T20:15:00Z",
+   "SS Murata·FC Fiorentino 2026-12-01T20:15:00Z",
+   "AS San Giovanni·Juvenes Dogana 2026-12-01T20:15:00Z",
+   "Domagnano·San Marino Academy 2026-12-02T20:15:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1703,
+  "categoryId": 264,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 4,
+  "max_rynkow": 16,
+  "z_betradar": 4,
+  "przyklady": [
+   "Zeljeznicar·Sloga Doboj 2026-12-01T19:30:00Z",
+   "BSK Banja Luka·Siroki Brijeg 2026-12-02T12:00:00Z",
+   "FK Sarajevo·Velez Mostar 2026-12-02T17:00:00Z",
+   "Zrinjski Mostar·Borac Banja Luka 2026-12-02T19:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1726,
+  "categoryId": 84,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 4,
+  "max_rynkow": 16,
+  "z_betradar": 4,
+  "przyklady": [
+   "Neftchi Baku·Shafa Baku 2026-12-02T12:00:00Z",
+   "Gabala·Shahdag Qusar 2026-12-02T12:00:00Z",
+   "Ganjabasar FK·Shamakhi 2026-12-02T15:00:00Z",
+   "Sumgayit·Qarabag 2026-12-02T15:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 102999,
+  "categoryId": 364,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 16,
+  "z_betradar": 2,
+  "przyklady": [
+   "Zanaco·Nchanga Rangers 2026-12-02T13:00:00Z",
+   "Konkola Blades·Muza 2026-12-02T13:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 55321,
+  "categoryId": 26,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 16,
+  "z_betradar": 1,
+  "przyklady": [
+   "Niemcy U19 (K)·Norwegia U19 (K) 2026-12-01T18:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 94529,
+  "categoryId": 50,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 16,
+  "z_betradar": 1,
+  "przyklady": [
+   "Pyramids FC·Modern Sport FC 2026-12-01T18:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 104710,
+  "categoryId": 102,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 16,
+  "z_betradar": 1,
+  "przyklady": [
+   "RPA (K)·Ekwador (K) 2026-12-01T19:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 40674,
+  "categoryId": 6,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 16,
+  "z_betradar": 1,
+  "przyklady": [
+   "Warrington Town·Bury FC 2026-12-01T19:45:00Z"
+  ]
+ },
+ {
+  "tournamentId": 90716,
+  "categoryId": 159,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 16,
+  "z_betradar": 1,
+  "przyklady": [
+   "Mladost Zdralovi U19·Slaven Belupo U19 2026-12-02T11:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 55335,
+  "categoryId": 26,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 15,
+  "z_betradar": 2,
+  "przyklady": [
+   "Szwecja U19 (K)·Finlandia U19 (K) 2026-12-02T11:00:00Z",
+   "Portugalia U19 (K)·Turcja U19 (K) 2026-12-02T16:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 33094,
+  "categoryId": 7,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 15,
+  "z_betradar": 2,
+  "przyklady": [
+   "UD Leiria U23·FC Felgueiras 1932 U23 2026-12-02T14:00:00Z",
+   "Estrela Amadora U23·Rio Ave U23 2026-12-02T15:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 698,
+  "categoryId": 16,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 4,
+  "max_rynkow": 14,
+  "z_betradar": 4,
+  "przyklady": [
+   "Kukesi·Iliria Fushe Kruje 2026-12-02T12:30:00Z",
+   "Burreli·Flamurtari Vlore 2026-12-02T12:30:00Z",
+   "Besa Kavaje·Sopoti Librazhd 2026-12-02T12:30:00Z",
+   "Bylis Ballsh·KF Oriku 2026-12-02T12:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 97560,
+  "categoryId": 168,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 3,
+  "max_rynkow": 14,
+  "z_betradar": 3,
+  "przyklady": [
+   "SV Schwechat·FV Austria XIII 2026-12-01T18:30:00Z",
+   "Simmeringer SC·LAC IC 2026-12-02T17:00:00Z",
+   "Vienna Amateure·TWL Elektra 2026-12-02T17:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 40489,
+  "categoryId": 6,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 3,
+  "max_rynkow": 14,
+  "z_betradar": 3,
+  "przyklady": [
+   "Chatham Town·St Albans City 2026-12-01T19:45:00Z",
+   "Cheshunt·Dartford 2026-12-01T19:45:00Z",
+   "Leatherhead·Eastbourne Borough 2026-12-01T19:45:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1115,
+  "categoryId": 186,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 3,
+  "max_rynkow": 14,
+  "z_betradar": 3,
+  "przyklady": [
+   "KF Shkendija·Arsimi Cegran 2026-12-02T11:00:00Z",
+   "Struga Trim-Lum·Tikvesh Kavadarci 2026-12-02T11:00:00Z",
+   "Vardar Skopje·Bashkimi Kumanovo 2026-12-02T12:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 2954,
+  "categoryId": 297,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 14,
+  "z_betradar": 2,
+  "przyklady": [
+   "Manila Digger FC·Mendiola 2026-12-02T08:00:00Z",
+   "Davao Aguilas·Kaya FC 2026-12-02T11:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 2833,
+  "categoryId": 295,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 14,
+  "z_betradar": 2,
+  "przyklady": [
+   "Migori Youth FC·3K FC 2026-12-02T11:00:00Z",
+   "Nairobi United·Tusker FC 2026-12-02T13:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 25348,
+  "categoryId": 490,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 14,
+  "z_betradar": 2,
+  "przyklady": [
+   "Kataka·Mbarara City 2026-12-02T13:00:00Z",
+   "Ntungasaze FC·SC Villa 2026-12-02T13:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 25890,
+  "categoryId": 497,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 14,
+  "z_betradar": 2,
+  "przyklady": [
+   "Gicumbi·Al Merrikh 2026-12-02T13:00:00Z",
+   "Rayon Sports·Mukura Victory 2026-12-02T16:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 34302,
+  "categoryId": 62,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 14,
+  "z_betradar": 2,
+  "przyklady": [
+   "Katar U23·Al Kharaitiyat 2026-12-02T14:15:00Z",
+   "Al Markhiya·Al Mesaimeer 2026-12-02T16:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 94530,
+  "categoryId": 50,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 14,
+  "z_betradar": 2,
+  "przyklady": [
+   "El Gouna·Enppi SC 2026-12-02T15:00:00Z",
+   "Asyut Petroleum·Al Mokawloon 2026-12-03T15:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 101860,
+  "categoryId": 6,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 14,
+  "z_betradar": 1,
+  "przyklady": [
+   "Wycombe Wanderers U21·Derby County U21 2026-12-01T19:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1046,
+  "categoryId": 7,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 14,
+  "z_betradar": 1,
+  "przyklady": [
+   "Sporting Lizbona U19·Uniao de Leiria U19 2026-12-02T11:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 55319,
+  "categoryId": 26,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 14,
+  "z_betradar": 1,
+  "przyklady": [
+   "Macedonia Północna U19 (K)·Serbia U19 (K) 2026-12-02T12:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 28632,
+  "categoryId": 43,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 14,
+  "z_betradar": 1,
+  "przyklady": [
+   "Latte Dolce·Real Agro Aversa 2026-12-02T13:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 103000,
+  "categoryId": 364,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 14,
+  "z_betradar": 1,
+  "przyklady": [
+   "Chirundu United·Green Buffaloes 2026-12-02T13:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1640,
+  "categoryId": 159,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 5,
+  "max_rynkow": 13,
+  "z_betradar": 5,
+  "przyklady": [
+   "Hrvace·Cibalia Vinkovci 2026-12-04T12:00:00Z",
+   "Kustosija·Sesvete 2026-12-04T12:30:00Z",
+   "NK Dubrava·Dinamo Zagreb II 2026-12-05T12:00:00Z",
+   "Orijent 1919·Mladost Zdralovi 2026-12-05T12:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 93830,
+  "categoryId": 183,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 13,
+  "z_betradar": 1,
+  "przyklady": [
+   "Talleres Cordoba (R)·CA River Plate (R) 2026-12-04T00:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1119,
+  "categoryId": 251,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 7,
+  "max_rynkow": 3,
+  "z_betradar": 7,
+  "przyklady": [
+   "Jeunesse Esch·Residence Walferdange 2026-12-06T15:00:00Z",
+   "F91 Dudelange·Progres Niederkorn 2026-12-06T15:00:00Z",
+   "Victoria Rosport·Atert Bissen 2026-12-06T15:00:00Z",
+   "Differdange 03·UNA Strassen 2026-12-06T15:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1015,
+  "categoryId": 203,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 5,
+  "max_rynkow": 3,
+  "z_betradar": 5,
+  "przyklady": [
+   "Zemun·Radnicki Nis 2026-12-02T12:00:00Z",
+   "Macva Sabac·Novi Pazar 2026-12-02T14:30:00Z",
+   "Radnik Surdulica·Graficar Belgrad 2026-12-02T14:30:00Z",
+   "Cukaricki·Javor 2026-12-02T14:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 608,
+  "categoryId": 43,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 4,
+  "max_rynkow": 3,
+  "z_betradar": 4,
+  "przyklady": [
+   "US Albinoleffe U20·Pro Vercelli U19 2026-12-02T13:30:00Z",
+   "AC Milan U20·Como U20 2026-12-02T13:30:00Z",
+   "Sampdoria U19·AC Renate U19 2026-12-02T13:30:00Z",
+   "Napoli U20·Bari U20 2026-12-02T14:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1737,
+  "categoryId": 267,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 4,
+  "max_rynkow": 3,
+  "z_betradar": 4,
+  "przyklady": [
+   "Syunik·Sardarapat 2026-12-04T10:30:00Z",
+   "Alashkert·Urartu 2026-12-05T10:30:00Z",
+   "Ararat Armenia·Pyunik Yerevan 2026-12-05T16:00:00Z",
+   "Shirak Gyumri·FC Van 2026-12-06T14:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1675,
+  "categoryId": 263,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 2,
+  "max_rynkow": 3,
+  "z_betradar": 2,
+  "przyklady": [
+   "Canon Yaounde·Aigle Royal du Moungo 2026-12-03T14:30:00Z",
+   "Dynamo de Douala·US d'Abong-Mbang 2026-12-03T14:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 104162,
+  "categoryId": 212,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 3,
+  "z_betradar": 1,
+  "przyklady": [
+   "PSIM Yogyakarta·Persikad Depok 2026-12-02T08:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1715,
+  "categoryId": 265,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 3,
+  "z_betradar": 1,
+  "przyklady": [
+   "Arsenal Dzerzhinsk·Slutsk 2026-12-02T14:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1530,
+  "categoryId": 86,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 3,
+  "z_betradar": 1,
+  "przyklady": [
+   "Lobos UPNFM·Motagua 2026-12-03T01:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 29404,
+  "categoryId": 222,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 3,
+  "z_betradar": 1,
+  "przyklady": [
+   "Jerash·Amman FC 2026-12-03T12:30:00Z"
+  ]
+ },
+ {
+  "tournamentId": 912,
+  "categoryId": 201,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 3,
+  "z_betradar": 1,
+  "przyklady": [
+   "Metalist Charków·FC Kulykiv 2026-12-04T10:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 97,
+  "categoryId": 84,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 3,
+  "z_betradar": 1,
+  "przyklady": [
+   "Zira·Sabah Baku 2026-12-04T15:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1721,
+  "categoryId": 265,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 3,
+  "z_betradar": 1,
+  "przyklady": [
+   "Dinamo Minsk·ML Vitebsk 2026-12-04T15:00:00Z"
+  ]
+ },
+ {
+  "tournamentId": 1087,
+  "categoryId": 249,
+  "nazwa": null,
+  "kraj": null,
+  "mecze": 1,
+  "max_rynkow": 2,
+  "z_betradar": 1,
+  "przyklady": [
+   "Jedinstvo Bijelo Polje·Berane 2026-12-02T12:00:00Z"
+  ]
+ }
+]

@@ -1,0 +1,586 @@
+{
+ "zapytania": [
+  {
+   "url": "https://api.oddspapi.io/v4/markets?sportId=10&apiKey=***",
+   "status": 200,
+   "blad": "",
+   "naglowki_limitu": {},
+   "tresc_bledu": null
+  },
+  {
+   "url": "https://api.oddspapi.io/v4/tournaments?sportId=10&apiKey=***",
+   "status": 200,
+   "blad": "",
+   "naglowki_limitu": {},
+   "tresc_bledu": null
+  },
+  {
+   "url": "https://api.oddspapi.io/v4/fixtures?sportId=10&from=2026-12-01&to=2026-12-04&hasOdds=true&apiKey=***",
+   "status": 200,
+   "blad": "",
+   "naglowki_limitu": {},
+   "tresc_bledu": null
+  },
+  {
+   "url": "https://api.oddspapi.io/v4/odds-by-tournaments?bookmaker=pinnacle&tournamentIds=17%2C202&apiKey=***",
+   "status": 200,
+   "blad": "",
+   "naglowki_limitu": {},
+   "tresc_bledu": null
+  }
+ ],
+ "betradar": {
+  "superbet": 914,
+  "oddspapi": 462,
+  "wspolne": 312
+ },
+ "turnieje_wspolne": [
+  [
+   "329|Spain|Copa del Rey",
+   28
+  ],
+  [
+   "24|England|League One",
+   12
+  ],
+  [
+   "25|England|League Two",
+   11
+  ],
+  [
+   "96|Turkiye|Turkiye Kupasi",
+   11
+  ],
+  [
+   "17|England|Premier League",
+   10
+  ],
+  [
+   "325|Brazil|Brasileiro Serie A",
+   10
+  ],
+  [
+   "355|Romania|Romania Cup",
+   9
+  ],
+  [
+   "330|Netherlands|KNVB beker",
+   9
+  ],
+  [
+   "738|San Marino|Campionato Sammarinese",
+   8
+  ],
+  [
+   "375|Greece|Greece Cup",
+   8
+  ],
+  [
+   "33980|Bolivia|Division Profesional",
+   7
+  ],
+  [
+   "399|Switzerland|Schweizer Cup",
+   7
+  ],
+  [
+   "266|Israel|Premier League",
+   7
+  ],
+  [
+   "36|Scotland|Premiership",
+   6
+  ],
+  [
+   "217|Germany|DFB Pokal",
+   6
+  ],
+  [
+   "171|Cyprus|1st Division",
+   6
+  ],
+  [
+   "720|Albania|Kategoria Superiore",
+   5
+  ],
+  [
+   "39285|International Youth|U21 Premier League International Cup",
+   5
+  ],
+  [
+   "281|Poland|Puchar Polski",
+   5
+  ],
+  [
+   "314|Serbia|Serbian Cup",
+   5
+  ],
+  [
+   "27070|Colombia|Liga DIMAYOR",
+   4
+  ],
+  [
+   "76|Denmark|DBU Pokalen",
+   4
+  ],
+  [
+   "222|Bosnia & Herzegovina|Premijer Liga",
+   4
+  ],
+  [
+   "722|Albania|Kategoria e Pare",
+   4
+  ],
+  [
+   "1554|Italy|Coppa Italia Primavera",
+   4
+  ],
+  [
+   "740|Azerbaijan|Azerbaijan Cup",
+   4
+  ],
+  [
+   "746|International Youth|U19 European Championship, Women, Qualification",
+   4
+  ],
+  [
+   "955|Saudi Arabia|Saudi Pro League",
+   3
+  ],
+  [
+   "36193|Egypt|League Cup",
+   3
+  ],
+  [
+   "43831|Austria Amateur|Wiener Stadtliga",
+   3
+  ],
+  [
+   "1131|England Amateur|Isthmian League, Pr. Div",
+   3
+  ],
+  [
+   "328|Italy|Coppa Italia",
+   3
+  ],
+  [
+   "852|International|Int. Friendly Games W",
+   3
+  ],
+  [
+   "780|International|FIFA World Cup, Women, Qualification, UEFA",
+   3
+  ],
+  [
+   "2142|Zambia|Super League",
+   3
+  ],
+  [
+   "199|North Macedonia|1. MFL",
+   3
+  ],
+  [
+   "242|USA|MLS",
+   3
+  ],
+  [
+   "1654|Philippines|Philippines Footb. League",
+   2
+  ],
+  [
+   "668|International Clubs|AFC Champions League Two",
+   2
+  ],
+  [
+   "239|Portugal|Liga Portugal 2",
+   2
+  ],
+  [
+   "1644|Kenya|Premier League",
+   2
+  ],
+  [
+   "1221|Chile|Copa Chile",
+   2
+  ],
+  [
+   "1954|International|CONCACAF Championship, Women",
+   2
+  ],
+  [
+   "410|Republic of Korea|K-League 1",
+   2
+  ],
+  [
+   "971|United Arab Emirates|Arabian Gulf League",
+   2
+  ],
+  [
+   "20162|Rwanda|Premier League",
+   2
+  ],
+  [
+   "14864|Uganda|Premier League",
+   2
+  ],
+  [
+   "463|International Clubs|AFC Champions League Elite",
+   2
+  ],
+  [
+   "176|England Amateur|National League North",
+   2
+  ],
+  [
+   "8|Spain|LaLiga",
+   2
+  ],
+  [
+   "703|Argentina|Primera Nacional",
+   2
+  ],
+  [
+   "19228|Qatar|2. Division",
+   2
+  ],
+  [
+   "27098|Paraguay|Division de Honor",
+   2
+  ],
+  [
+   "40251|International Clubs|CONCACAF Caribbean Cup",
+   2
+  ],
+  [
+   "1240|Chile|Primera B",
+   2
+  ],
+  [
+   "1006|Cameroon|Elite One",
+   2
+  ],
+  [
+   "26080|Portugal|U23 Liga Next Gen",
+   2
+  ],
+  [
+   "825|Qatar|Stars League",
+   2
+  ],
+  [
+   "29244|Wales|Cymru Championship, North",
+   1
+  ],
+  [
+   "26056|England Amateur|Southern League Premier Central",
+   1
+  ],
+  [
+   "846|Bahrain|Premier League",
+   1
+  ],
+  [
+   "915|Iran|Pro League",
+   1
+  ],
+  [
+   "27414|Honduras|Liga Nacional",
+   1
+  ],
+  [
+   "1111|England Amateur|Northern Premier League Premier",
+   1
+  ],
+  [
+   "247|Bulgaria|Parva Liga",
+   1
+  ],
+  [
+   "183|France|Ligue 3",
+   1
+  ],
+  [
+   "212|Slovenia|PrvaLiga",
+   1
+  ],
+  [
+   "515|Poland|II Liga",
+   1
+  ],
+  [
+   "39221|Italy|Coppa Italia Serie D",
+   1
+  ],
+  [
+   "27362|International|World Cup Qualification, Women, Inter-Confederation Playoffs",
+   1
+  ],
+  [
+   "206|Scotland|Championship",
+   1
+  ],
+  [
+   "1592|England Amateur|Premier League Cup",
+   1
+  ],
+  [
+   "218|Ukraine|Premier League",
+   1
+  ],
+  [
+   "929|Jordan|Jordan League",
+   1
+  ],
+  [
+   "200|Northern Ireland|Premiership",
+   1
+  ],
+  [
+   "169|Belarus|Vysshaya Liga",
+   1
+  ],
+  [
+   "278|Uruguay|Primera Division",
+   1
+  ],
+  [
+   "40|Sweden|Allsvenskan",
+   1
+  ],
+  [
+   "36945|Argentina|Primera LPF, Reserves",
+   1
+  ],
+  [
+   "1115|International Clubs|CAF Confederations Cup",
+   1
+  ]
+ ],
+ "odds_by_tournaments": [
+  {
+   "fixtureId": "str",
+   "participant1Id": "int",
+   "participant2Id": "int",
+   "sportId": "int",
+   "tournamentId": "int",
+   "seasonId": "int",
+   "statusId": "int",
+   "hasOdds": "bool",
+   "startTime": "str",
+   "trueStartTime": "NoneType",
+   "trueEndTime": "NoneType",
+   "updatedAt": "str",
+   "bookmakerOdds": {
+    "pinnacle": {
+     "bookmakerIsActive": "bool",
+     "bookmakerFixtureId": "str",
+     "fixturePath": "str",
+     "suspended": "bool",
+     "markets": {
+      "102220": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "1068": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "101905": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "102146": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "10168": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "10228": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "1072": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "1076": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "101936": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "10799": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "10290": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "101613": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "102462": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "10336": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "102053": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "101911": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "10869": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "10224": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "10256": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "1070": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "1064": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "10996": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "101066": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "101070": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "102131": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "10805": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "108168": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "10496": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "1074": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "10801": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "101484": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "10240": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "10316": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "1012": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "10176": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "10877": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "10911": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "10875": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "10922": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      },
+      "102095": {
+       "bookmakerMarketId": "str",
+       "marketActive": "bool",
+       "outcomes": "dict"
+      }
+     }
+    }
+   }
+  },
+  "... 29 el."
+ ]
+}

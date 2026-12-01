@@ -1,0 +1,60 @@
+{
+ "error": "bool",
+ "dataIn": {
+  "lang": "str"
+ },
+ "data": {
+  "sports": [
+   {
+    "id": "str",
+    "localNames": {
+     "pl-PL": "str"
+    },
+    "order": "int"
+   },
+   "... 51 el."
+  ],
+  "categories": [
+   {
+    "id": "str",
+    "localNames": {
+     "pl-PL": "str"
+    },
+    "order": "int"
+   },
+   "... 611 el."
+  ],
+  "tournaments": [
+   {
+    "id": "str",
+    "localNames": {
+     "pl-PL": "str"
+    },
+    "order": "int",
+    "orderPromoted": "int",
+    "footer": "str"
+   },
+   "... 3035 el."
+  ],
+  "outcomes": [
+   {
+    "id": "int",
+    "columnName": "str"
+   },
+   "... 29914 el."
+  ],
+  "marketTree": [
+   {
+    "sportId": "int",
+    "markets": [
+     {
+      "marketId": "str",
+      "outcomes": "list"
+     },
+     "... 240 el."
+    ]
+   },
+   "... 45 el."
+  ]
+ }
+}
