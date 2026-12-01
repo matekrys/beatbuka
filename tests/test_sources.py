@@ -1,3 +1,5 @@
+import json
+
 import httpx
 import pytest
 
@@ -198,7 +200,7 @@ def test_apifootball_status_personal_data_removed():
     sample = results[0].sample
     for leaked in ("Jan", "Kowalski", "jan.k@example.com", "example.com"):
         assert leaked not in sample
-    assert '"account":"***"' in sample
+    assert json.loads(sample) == {"requests": {"current": 3, "limit_day": 100}}
 
 
 def test_sofascore_second_host_after_block():
