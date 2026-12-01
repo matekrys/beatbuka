@@ -674,6 +674,7 @@
    "liga": "polska-1",
    "start": "2024-07-21T12:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -714,6 +715,7 @@
    "liga": "polska-1",
    "start": "2024-07-19T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -774,6 +776,7 @@
    "liga": "polska-1",
    "start": "2024-07-21T18:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -814,6 +817,7 @@
    "liga": "polska-1",
    "start": "2024-07-22T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -934,6 +938,7 @@
    "liga": "polska-1",
    "start": "2024-07-26T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -974,6 +979,7 @@
    "liga": "polska-1",
    "start": "2024-07-29T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -994,6 +1000,7 @@
    "liga": "polska-1",
    "start": "2024-07-27T12:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -1034,6 +1041,7 @@
    "liga": "polska-1",
    "start": "2024-08-05T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -1054,6 +1062,7 @@
    "liga": "polska-1",
    "start": "2024-08-03T12:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -1094,6 +1103,7 @@
    "liga": "polska-1",
    "start": "2024-08-03T15:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -1114,6 +1124,7 @@
    "liga": "polska-1",
    "start": "2024-08-02T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -1214,6 +1225,7 @@
    "liga": "polska-1",
    "start": "2024-08-10T15:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -1294,6 +1306,7 @@
    "liga": "polska-1",
    "start": "2024-08-10T18:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -1314,6 +1327,7 @@
    "liga": "polska-1",
    "start": "2024-08-11T15:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -1354,6 +1368,7 @@
    "liga": "polska-1",
    "start": "2024-08-09T18:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -1414,6 +1429,7 @@
    "liga": "polska-1",
    "start": "2024-08-18T18:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -1434,6 +1450,7 @@
    "liga": "polska-1",
    "start": "2024-08-17T12:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -1514,6 +1531,7 @@
    "liga": "polska-1",
    "start": "2024-08-16T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -1534,6 +1552,7 @@
    "liga": "polska-1",
    "start": "2024-08-19T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -1574,6 +1593,7 @@
    "liga": "polska-1",
    "start": "2024-08-24T15:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -1614,6 +1634,7 @@
    "liga": "polska-1",
    "start": "2024-08-26T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -1654,6 +1675,7 @@
    "liga": "polska-1",
    "start": "2024-08-23T18:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -1674,6 +1696,7 @@
    "liga": "polska-1",
    "start": "2024-08-24T12:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -1854,6 +1877,7 @@
    "liga": "polska-1",
    "start": "2024-08-31T12:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -1874,6 +1898,7 @@
    "liga": "polska-1",
    "start": "2024-08-31T18:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -1894,6 +1919,7 @@
    "liga": "polska-1",
    "start": "2024-08-30T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -1914,6 +1940,7 @@
    "liga": "polska-1",
    "start": "2024-08-30T18:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -1934,6 +1961,7 @@
    "liga": "polska-1",
    "start": "2024-09-14T15:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -2034,6 +2062,7 @@
    "liga": "polska-1",
    "start": "2024-09-15T15:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -2074,6 +2103,7 @@
    "liga": "polska-1",
    "start": "2024-09-15T10:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -2094,6 +2124,7 @@
    "liga": "polska-1",
    "start": "2024-10-23T16:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -2194,6 +2225,7 @@
    "liga": "polska-1",
    "start": "2024-09-21T10:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -2234,6 +2266,7 @@
    "liga": "polska-1",
    "start": "2024-09-22T12:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -2254,6 +2287,7 @@
    "liga": "polska-1",
    "start": "2024-09-22T10:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -2294,6 +2328,7 @@
    "liga": "polska-1",
    "start": "2024-09-30T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -2454,6 +2489,7 @@
    "liga": "polska-1",
    "start": "2024-09-28T12:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -2554,6 +2590,7 @@
    "liga": "polska-1",
    "start": "2024-10-04T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -2574,6 +2611,7 @@
    "liga": "polska-1",
    "start": "2024-10-05T12:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -2594,6 +2632,7 @@
    "liga": "polska-1",
    "start": "2024-10-05T10:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -2634,6 +2673,7 @@
    "liga": "polska-1",
    "start": "2024-10-06T12:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -2654,6 +2694,7 @@
    "liga": "polska-1",
    "start": "2024-10-19T18:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -2694,6 +2735,7 @@
    "liga": "polska-1",
    "start": "2024-10-20T12:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -2794,6 +2836,7 @@
    "liga": "polska-1",
    "start": "2024-10-21T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -2814,6 +2857,7 @@
    "liga": "polska-1",
    "start": "2024-10-20T15:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -2834,6 +2878,7 @@
    "liga": "polska-1",
    "start": "2024-10-26T12:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -2934,6 +2979,7 @@
    "liga": "polska-1",
    "start": "2024-10-25T18:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -2954,6 +3000,7 @@
    "liga": "polska-1",
    "start": "2024-10-27T11:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -2994,6 +3041,7 @@
    "liga": "polska-1",
    "start": "2024-10-26T15:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -3074,6 +3122,7 @@
    "liga": "polska-1",
    "start": "2024-11-03T16:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -3134,6 +3183,7 @@
    "liga": "polska-1",
    "start": "2024-11-02T19:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -3174,6 +3224,7 @@
    "liga": "polska-1",
    "start": "2024-11-02T13:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -3194,6 +3245,7 @@
    "liga": "polska-1",
    "start": "2024-11-09T13:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -3214,6 +3266,7 @@
    "liga": "polska-1",
    "start": "2024-11-10T13:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -3314,6 +3367,7 @@
    "liga": "polska-1",
    "start": "2024-11-10T11:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -3474,6 +3528,7 @@
    "liga": "polska-1",
    "start": "2024-11-23T19:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -3494,6 +3549,7 @@
    "liga": "polska-1",
    "start": "2024-11-25T18:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -3514,6 +3570,7 @@
    "liga": "polska-1",
    "start": "2024-11-24T11:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -3534,6 +3591,7 @@
    "liga": "polska-1",
    "start": "2024-11-24T13:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -3554,6 +3612,7 @@
    "liga": "polska-1",
    "start": "2024-11-29T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -3674,6 +3733,7 @@
    "liga": "polska-1",
    "start": "2024-12-01T16:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -3694,6 +3754,7 @@
    "liga": "polska-1",
    "start": "2024-11-30T19:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -3714,6 +3775,7 @@
    "liga": "polska-1",
    "start": "2024-11-30T13:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -3814,6 +3876,7 @@
    "liga": "polska-1",
    "start": "2024-12-08T11:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -3834,6 +3897,7 @@
    "liga": "polska-1",
    "start": "2024-12-08T13:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -3874,6 +3938,7 @@
    "liga": "polska-1",
    "start": "2024-12-07T19:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -3894,6 +3959,7 @@
    "liga": "polska-1",
    "start": "2024-12-07T16:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -3914,6 +3980,7 @@
    "liga": "polska-1",
    "start": "2025-02-01T16:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -3934,6 +4001,7 @@
    "liga": "polska-1",
    "start": "2025-01-31T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -3954,6 +4022,7 @@
    "liga": "polska-1",
    "start": "2025-02-02T11:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -4174,6 +4243,7 @@
    "liga": "polska-1",
    "start": "2025-02-10T18:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -4214,6 +4284,7 @@
    "liga": "polska-1",
    "start": "2025-02-08T16:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -4234,6 +4305,7 @@
    "liga": "polska-1",
    "start": "2025-02-07T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -4254,6 +4326,7 @@
    "liga": "polska-1",
    "start": "2025-02-09T13:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -4274,6 +4347,7 @@
    "liga": "polska-1",
    "start": "2025-02-14T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -4374,6 +4448,7 @@
    "liga": "polska-1",
    "start": "2025-02-14T19:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -4394,6 +4469,7 @@
    "liga": "polska-1",
    "start": "2025-02-15T19:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -4414,6 +4490,7 @@
    "liga": "polska-1",
    "start": "2025-02-16T11:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -4454,6 +4531,7 @@
    "liga": "polska-1",
    "start": "2025-02-23T13:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -4514,6 +4592,7 @@
    "liga": "polska-1",
    "start": "2025-02-23T11:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -4554,6 +4633,7 @@
    "liga": "polska-1",
    "start": "2025-02-21T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -4594,6 +4674,7 @@
    "liga": "polska-1",
    "start": "2025-02-21T19:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -4634,6 +4715,7 @@
    "liga": "polska-1",
    "start": "2025-02-28T19:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -4734,6 +4816,7 @@
    "liga": "polska-1",
    "start": "2025-03-02T11:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -4774,6 +4857,7 @@
    "liga": "polska-1",
    "start": "2025-03-03T18:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -4794,6 +4878,7 @@
    "liga": "polska-1",
    "start": "2025-03-01T13:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -4814,6 +4899,7 @@
    "liga": "polska-1",
    "start": "2025-03-08T13:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -4854,6 +4940,7 @@
    "liga": "polska-1",
    "start": "2025-03-07T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -4874,6 +4961,7 @@
    "liga": "polska-1",
    "start": "2025-03-08T19:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -4934,6 +5022,7 @@
    "liga": "polska-1",
    "start": "2025-03-08T16:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -5054,6 +5143,7 @@
    "liga": "polska-1",
    "start": "2025-03-14T19:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -5074,6 +5164,7 @@
    "liga": "polska-1",
    "start": "2025-03-16T11:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -5114,6 +5205,7 @@
    "liga": "polska-1",
    "start": "2025-03-16T16:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -5134,6 +5226,7 @@
    "liga": "polska-1",
    "start": "2025-03-15T13:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -5174,6 +5267,7 @@
    "liga": "polska-1",
    "start": "2025-03-29T13:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -5214,6 +5308,7 @@
    "liga": "polska-1",
    "start": "2025-03-31T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -5294,6 +5389,7 @@
    "liga": "polska-1",
    "start": "2025-03-30T12:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -5434,6 +5530,7 @@
    "liga": "polska-1",
    "start": "2025-04-07T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -5474,6 +5571,7 @@
    "liga": "polska-1",
    "start": "2025-04-04T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -5534,6 +5632,7 @@
    "liga": "polska-1",
    "start": "2025-04-12T15:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -5554,6 +5653,7 @@
    "liga": "polska-1",
    "start": "2025-04-12T12:45:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -5614,6 +5714,7 @@
    "liga": "polska-1",
    "start": "2025-04-14T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -5694,6 +5795,7 @@
    "liga": "polska-1",
    "start": "2025-04-12T18:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -5734,6 +5836,7 @@
    "liga": "polska-1",
    "start": "2025-04-21T18:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -5794,6 +5897,7 @@
    "liga": "polska-1",
    "start": "2025-04-19T18:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -5814,6 +5918,7 @@
    "liga": "polska-1",
    "start": "2025-04-21T10:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -5834,6 +5939,7 @@
    "liga": "polska-1",
    "start": "2025-04-22T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -5877,906 +5983,6 @@
    "w_magazynie_v": "FT|None",
    "wstecz": true
   },
-  "1203211": {
-   "a": "Legia Warszawa",
-   "aid": 339,
-   "data": "2025-04-26",
-   "g": "GKS Katowice",
-   "gid": 3484,
-   "gole": [
-    1,
-    3
-   ],
-   "gole_1p": [
-    0,
-    2
-   ],
-   "liga": "polska-1",
-   "start": "2025-04-26T18:15:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203212": {
-   "a": "Widzew Łódź",
-   "aid": 6962,
-   "data": "2025-04-27",
-   "g": "Gornik Zabrze",
-   "gid": 340,
-   "gole": [
-    0,
-    0
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-04-27T12:45:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203213": {
-   "a": "Stal Mielec",
-   "aid": 3493,
-   "data": "2025-04-28",
-   "g": "Zaglebie Lubin",
-   "gid": 345,
-   "gole": [
-    2,
-    2
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-04-28T17:00:00+00:00",
-   "status": "FT",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203214": {
-   "a": "Jagiellonia",
-   "aid": 336,
-   "data": "2025-04-27",
-   "g": "Korona Kielce",
-   "gid": 346,
-   "gole": [
-    3,
-    1
-   ],
-   "gole_1p": [
-    1,
-    1
-   ],
-   "liga": "polska-1",
-   "start": "2025-04-27T10:15:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203215": {
-   "a": "Piast Gliwice",
-   "aid": 349,
-   "data": "2025-04-26",
-   "g": "Lechia Gdansk",
-   "gid": 343,
-   "gole": [
-    3,
-    1
-   ],
-   "gole_1p": [
-    2,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-04-26T12:45:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203216": {
-   "a": "Cracovia Krakow",
-   "aid": 350,
-   "data": "2025-04-26",
-   "g": "Motor Lublin",
-   "gid": 14562,
-   "gole": [
-    0,
-    1
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-04-26T15:30:00+00:00",
-   "status": "FT",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203217": {
-   "a": "Pogon Szczecin",
-   "aid": 348,
-   "data": "2025-04-25",
-   "g": "Puszcza Niepołomice",
-   "gid": 3490,
-   "gole": [
-    4,
-    5
-   ],
-   "gole_1p": [
-    1,
-    2
-   ],
-   "liga": "polska-1",
-   "start": "2025-04-25T16:00:00+00:00",
-   "status": "FT",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203218": {
-   "a": "Lech Poznan",
-   "aid": 347,
-   "data": "2025-04-27",
-   "g": "Radomiak Radom",
-   "gid": 4248,
-   "gole": [
-    2,
-    2
-   ],
-   "gole_1p": [
-    0,
-    2
-   ],
-   "liga": "polska-1",
-   "start": "2025-04-27T15:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203219": {
-   "a": "Slask Wroclaw",
-   "aid": 337,
-   "data": "2025-04-25",
-   "g": "Raków Częstochowa",
-   "gid": 3491,
-   "gole": [
-    3,
-    0
-   ],
-   "gole_1p": [
-    2,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-04-25T18:30:00+00:00",
-   "status": "FT",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203220": {
-   "a": "Lechia Gdansk",
-   "aid": 343,
-   "data": "2025-05-04",
-   "g": "Cracovia Krakow",
-   "gid": 350,
-   "gole": [
-    0,
-    2
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-04T12:45:00+00:00",
-   "status": "FT",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203221": {
-   "a": "Gornik Zabrze",
-   "aid": 340,
-   "data": "2025-05-04",
-   "g": "Jagiellonia",
-   "gid": 336,
-   "gole": [
-    1,
-    1
-   ],
-   "gole_1p": [
-    1,
-    1
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-04T15:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203222": {
-   "a": "GKS Katowice",
-   "aid": 3484,
-   "data": "2025-05-05",
-   "g": "Korona Kielce",
-   "gid": 346,
-   "gole": [
-    2,
-    1
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-05T17:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203223": {
-   "a": "Puszcza Niepołomice",
-   "aid": 3490,
-   "data": "2025-05-03",
-   "g": "Lech Poznan",
-   "gid": 347,
-   "gole": [
-    8,
-    1
-   ],
-   "gole_1p": [
-    5,
-    1
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-03T18:15:00+00:00",
-   "status": "FT",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203224": {
-   "a": "Radomiak Radom",
-   "aid": 4248,
-   "data": "2025-05-04",
-   "g": "Piast Gliwice",
-   "gid": 349,
-   "gole": [
-    0,
-    0
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-04T10:15:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203225": {
-   "a": "Motor Lublin",
-   "aid": 14562,
-   "data": "2025-05-14",
-   "g": "Pogon Szczecin",
-   "gid": 348,
-   "gole": [
-    3,
-    0
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-14T18:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203226": {
-   "a": "Raków Częstochowa",
-   "aid": 3491,
-   "data": "2025-05-03",
-   "g": "Stal Mielec",
-   "gid": 3493,
-   "gole": [
-    0,
-    2
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-03T12:45:00+00:00",
-   "status": "FT",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203227": {
-   "a": "Legia Warszawa",
-   "aid": 339,
-   "data": "2025-05-15",
-   "g": "Widzew Łódź",
-   "gid": 6962,
-   "gole": [
-    0,
-    2
-   ],
-   "gole_1p": [
-    0,
-    2
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-15T18:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203228": {
-   "a": "Zaglebie Lubin",
-   "aid": 345,
-   "data": "2025-05-03",
-   "g": "Slask Wroclaw",
-   "gid": 337,
-   "gole": [
-    3,
-    1
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-03T15:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203229": {
-   "a": "Cracovia Krakow",
-   "aid": 350,
-   "data": "2025-05-11",
-   "g": "GKS Katowice",
-   "gid": 3484,
-   "gole": [
-    2,
-    1
-   ],
-   "gole_1p": [
-    1,
-    1
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-11T12:45:00+00:00",
-   "status": "FT",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203230": {
-   "a": "Slask Wroclaw",
-   "aid": 337,
-   "data": "2025-05-09",
-   "g": "Gornik Zabrze",
-   "gid": 340,
-   "gole": [
-    2,
-    0
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-09T18:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203231": {
-   "a": "Widzew Łódź",
-   "aid": 6962,
-   "data": "2025-05-10",
-   "g": "Zaglebie Lubin",
-   "gid": 345,
-   "gole": [
-    2,
-    1
-   ],
-   "gole_1p": [
-    2,
-    1
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-10T15:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203232": {
-   "a": "Korona Kielce",
-   "aid": 346,
-   "data": "2025-05-11",
-   "g": "Lechia Gdansk",
-   "gid": 343,
-   "gole": [
-    3,
-    2
-   ],
-   "gole_1p": [
-    2,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-11T10:15:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203233": {
-   "a": "Lech Poznan",
-   "aid": 347,
-   "data": "2025-05-11",
-   "g": "Legia Warszawa",
-   "gid": 339,
-   "gole": [
-    0,
-    1
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-11T15:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203234": {
-   "a": "Piast Gliwice",
-   "aid": 349,
-   "data": "2025-05-09",
-   "g": "Motor Lublin",
-   "gid": 14562,
-   "gole": [
-    1,
-    4
-   ],
-   "gole_1p": [
-    1,
-    2
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-09T16:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203235": {
-   "a": "Stal Mielec",
-   "aid": 3493,
-   "data": "2025-05-12",
-   "g": "Puszcza Niepołomice",
-   "gid": 3490,
-   "gole": [
-    2,
-    3
-   ],
-   "gole_1p": [
-    0,
-    3
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-12T17:00:00+00:00",
-   "status": "FT",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203236": {
-   "a": "Pogon Szczecin",
-   "aid": 348,
-   "data": "2025-05-10",
-   "g": "Radomiak Radom",
-   "gid": 4248,
-   "gole": [
-    2,
-    0
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-10T12:45:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203237": {
-   "a": "Jagiellonia",
-   "aid": 336,
-   "data": "2025-05-10",
-   "g": "Raków Częstochowa",
-   "gid": 3491,
-   "gole": [
-    1,
-    2
-   ],
-   "gole_1p": [
-    1,
-    1
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-10T18:15:00+00:00",
-   "status": "FT",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203238": {
-   "a": "Legia Warszawa",
-   "aid": 339,
-   "data": "2025-05-18",
-   "g": "Cracovia Krakow",
-   "gid": 350,
-   "gole": [
-    3,
-    1
-   ],
-   "gole_1p": [
-    1,
-    1
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-18T12:45:00+00:00",
-   "status": "FT",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203239": {
-   "a": "Lech Poznan",
-   "aid": 347,
-   "data": "2025-05-18",
-   "g": "GKS Katowice",
-   "gid": 3484,
-   "gole": [
-    2,
-    2
-   ],
-   "gole_1p": [
-    1,
-    1
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-18T15:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203240": {
-   "a": "Raków Częstochowa",
-   "aid": 3491,
-   "data": "2025-05-17",
-   "g": "Korona Kielce",
-   "gid": 346,
-   "gole": [
-    1,
-    1
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-17T18:15:00+00:00",
-   "status": "FT",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203241": {
-   "a": "Zaglebie Lubin",
-   "aid": 345,
-   "data": "2025-05-18",
-   "g": "Motor Lublin",
-   "gid": 14562,
-   "gole": [
-    1,
-    0
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-18T10:15:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203242": {
-   "a": "Gornik Zabrze",
-   "aid": 340,
-   "data": "2025-05-17",
-   "g": "Piast Gliwice",
-   "gid": 349,
-   "gole": [
-    2,
-    0
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-17T15:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203243": {
-   "a": "Lechia Gdansk",
-   "aid": 343,
-   "data": "2025-05-17",
-   "g": "Pogon Szczecin",
-   "gid": 348,
-   "gole": [
-    3,
-    3
-   ],
-   "gole_1p": [
-    2,
-    2
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-17T12:45:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203244": {
-   "a": "Radomiak Radom",
-   "aid": 4248,
-   "data": "2025-05-16",
-   "g": "Stal Mielec",
-   "gid": 3493,
-   "gole": [
-    2,
-    2
-   ],
-   "gole_1p": [
-    1,
-    1
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-16T16:00:00+00:00",
-   "status": "FT",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203245": {
-   "a": "Puszcza Niepołomice",
-   "aid": 3490,
-   "data": "2025-05-19",
-   "g": "Widzew Łódź",
-   "gid": 6962,
-   "gole": [
-    2,
-    0
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-19T17:00:00+00:00",
-   "status": "FT",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203246": {
-   "a": "Jagiellonia",
-   "aid": 336,
-   "data": "2025-05-16",
-   "g": "Slask Wroclaw",
-   "gid": 337,
-   "gole": [
-    1,
-    1
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-16T18:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203247": {
-   "a": "Korona Kielce",
-   "aid": 346,
-   "data": "2025-05-24",
-   "g": "Gornik Zabrze",
-   "gid": 340,
-   "gole": [
-    1,
-    1
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-24T15:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203248": {
-   "a": "Pogon Szczecin",
-   "aid": 348,
-   "data": "2025-05-24",
-   "g": "Jagiellonia",
-   "gid": 336,
-   "gole": [
-    1,
-    1
-   ],
-   "gole_1p": [
-    0,
-    1
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-24T15:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203249": {
-   "a": "Cracovia Krakow",
-   "aid": 350,
-   "data": "2025-05-24",
-   "g": "Zaglebie Lubin",
-   "gid": 345,
-   "gole": [
-    1,
-    2
-   ],
-   "gole_1p": [
-    0,
-    2
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-24T15:30:00+00:00",
-   "status": "FT",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203250": {
-   "a": "Piast Gliwice",
-   "aid": 349,
-   "data": "2025-05-24",
-   "g": "Lech Poznan",
-   "gid": 347,
-   "gole": [
-    1,
-    0
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-24T15:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203251": {
-   "a": "GKS Katowice",
-   "aid": 3484,
-   "data": "2025-05-24",
-   "g": "Lechia Gdansk",
-   "gid": 343,
-   "gole": [
-    2,
-    3
-   ],
-   "gole_1p": [
-    1,
-    1
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-24T15:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203252": {
-   "a": "Stal Mielec",
-   "aid": 3493,
-   "data": "2025-05-24",
-   "g": "Legia Warszawa",
-   "gid": 339,
-   "gole": [
-    2,
-    2
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-24T15:30:00+00:00",
-   "status": "FT",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203253": {
-   "a": "Slask Wroclaw",
-   "aid": 337,
-   "data": "2025-05-24",
-   "g": "Puszcza Niepołomice",
-   "gid": 3490,
-   "gole": [
-    1,
-    1
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-24T15:30:00+00:00",
-   "status": "FT",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203254": {
-   "a": "Motor Lublin",
-   "aid": 14562,
-   "data": "2025-05-24",
-   "g": "Radomiak Radom",
-   "gid": 4248,
-   "gole": [
-    2,
-    3
-   ],
-   "gole_1p": [
-    0,
-    1
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-24T15:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203255": {
-   "a": "Widzew Łódź",
-   "aid": 6962,
-   "data": "2025-05-24",
-   "g": "Raków Częstochowa",
-   "gid": 3491,
-   "gole": [
-    2,
-    1
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-05-24T15:30:00+00:00",
-   "status": "FT",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
   "1205424": {
    "a": "FC Midtjylland",
    "aid": 397,
@@ -6814,6 +6020,7 @@
    "liga": "dania-1",
    "start": "2024-07-19T18:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -6974,6 +6181,7 @@
    "liga": "dania-1",
    "start": "2024-07-28T14:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -7034,6 +6242,7 @@
    "liga": "dania-1",
    "start": "2024-08-03T14:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -7254,6 +6463,7 @@
    "liga": "dania-1",
    "start": "2024-08-12T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -7354,6 +6564,7 @@
    "liga": "dania-1",
    "start": "2024-08-18T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -7414,6 +6625,7 @@
    "liga": "dania-1",
    "start": "2024-08-23T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -7614,6 +6826,7 @@
    "liga": "dania-1",
    "start": "2024-09-01T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -7714,6 +6927,7 @@
    "liga": "dania-1",
    "start": "2024-09-13T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -7854,6 +7068,7 @@
    "liga": "dania-1",
    "start": "2024-09-23T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -7934,6 +7149,7 @@
    "liga": "dania-1",
    "start": "2024-09-29T12:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -8094,6 +7310,7 @@
    "liga": "dania-1",
    "start": "2024-10-04T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -8194,6 +7411,7 @@
    "liga": "dania-1",
    "start": "2024-10-20T12:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -8334,6 +7552,7 @@
    "liga": "dania-1",
    "start": "2024-10-25T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -8414,6 +7633,7 @@
    "liga": "dania-1",
    "start": "2024-11-03T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -8574,6 +7794,7 @@
    "liga": "dania-1",
    "start": "2024-11-10T13:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -8654,6 +7875,7 @@
    "liga": "dania-1",
    "start": "2024-11-24T13:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -8814,6 +8036,7 @@
    "liga": "dania-1",
    "start": "2024-11-29T18:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -8874,6 +8097,7 @@
    "liga": "dania-1",
    "start": "2025-02-26T13:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -9054,6 +8278,7 @@
    "liga": "dania-1",
    "start": "2025-02-23T13:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -9114,6 +8339,7 @@
    "liga": "dania-1",
    "start": "2025-03-02T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -9254,6 +8480,7 @@
    "liga": "dania-1",
    "start": "2025-03-09T13:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -9414,6 +8641,7 @@
    "liga": "dania-1",
    "start": "2025-03-16T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -16854,6 +16082,7 @@
    "liga": "szwajcaria-1",
    "start": "2024-07-20T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -17014,6 +16243,7 @@
    "liga": "szwajcaria-1",
    "start": "2024-07-28T12:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -17154,6 +16384,7 @@
    "liga": "szwajcaria-1",
    "start": "2024-08-04T14:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -17234,6 +16465,7 @@
    "liga": "szwajcaria-1",
    "start": "2024-08-10T18:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -17394,6 +16626,7 @@
    "liga": "szwajcaria-1",
    "start": "2024-08-25T14:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -17454,6 +16687,7 @@
    "liga": "szwajcaria-1",
    "start": "2024-08-31T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -17614,6 +16848,7 @@
    "liga": "szwajcaria-1",
    "start": "2024-09-22T12:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -17674,6 +16909,7 @@
    "liga": "szwajcaria-1",
    "start": "2024-09-28T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -17814,6 +17050,7 @@
    "liga": "szwajcaria-1",
    "start": "2024-10-05T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -18014,6 +17251,7 @@
    "liga": "szwajcaria-1",
    "start": "2024-10-20T14:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -18074,6 +17312,7 @@
    "liga": "szwajcaria-1",
    "start": "2024-10-26T18:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -18174,6 +17413,7 @@
    "liga": "austria-1",
    "start": "2024-08-03T15:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -18214,6 +17454,7 @@
    "liga": "austria-1",
    "start": "2024-08-03T17:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -18294,6 +17535,7 @@
    "liga": "austria-1",
    "start": "2024-08-10T15:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -18374,6 +17616,7 @@
    "liga": "austria-1",
    "start": "2024-08-11T15:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -18414,6 +17657,7 @@
    "liga": "austria-1",
    "start": "2024-08-17T15:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -18454,6 +17698,7 @@
    "liga": "austria-1",
    "start": "2024-08-18T15:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -18534,6 +17779,7 @@
    "liga": "austria-1",
    "start": "2024-08-24T15:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -18634,6 +17880,7 @@
    "liga": "austria-1",
    "start": "2024-08-31T15:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -18674,6 +17921,7 @@
    "liga": "austria-1",
    "start": "2024-08-31T17:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -18754,6 +18002,7 @@
    "liga": "austria-1",
    "start": "2024-12-14T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -18854,6 +18103,7 @@
    "liga": "austria-1",
    "start": "2024-09-26T16:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -18914,6 +18164,7 @@
    "liga": "austria-1",
    "start": "2024-09-21T15:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -18974,6 +18225,7 @@
    "liga": "austria-1",
    "start": "2024-09-22T12:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -19014,6 +18266,7 @@
    "liga": "austria-1",
    "start": "2024-09-29T12:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -19074,6 +18327,7 @@
    "liga": "austria-1",
    "start": "2024-09-29T15:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -19114,6 +18368,7 @@
    "liga": "austria-1",
    "start": "2024-10-06T12:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -19214,6 +18469,7 @@
    "liga": "austria-1",
    "start": "2024-10-05T15:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -19274,6 +18530,7 @@
    "liga": "austria-1",
    "start": "2024-10-20T12:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -19334,6 +18591,7 @@
    "liga": "austria-1",
    "start": "2024-10-20T12:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -19394,6 +18652,7 @@
    "liga": "austria-1",
    "start": "2024-10-26T15:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -19414,6 +18673,7 @@
    "liga": "austria-1",
    "start": "2024-10-26T15:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -19554,6 +18814,7 @@
    "liga": "austria-1",
    "start": "2024-11-03T13:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -19574,6 +18835,7 @@
    "liga": "austria-1",
    "start": "2024-11-03T13:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -19614,6 +18876,7 @@
    "liga": "austria-1",
    "start": "2024-11-10T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -19674,6 +18937,7 @@
    "liga": "austria-1",
    "start": "2024-11-09T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -19774,6 +19038,7 @@
    "liga": "austria-1",
    "start": "2024-11-23T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -19814,6 +19079,7 @@
    "liga": "austria-1",
    "start": "2024-11-23T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -19854,6 +19120,7 @@
    "liga": "austria-1",
    "start": "2024-12-01T13:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -20014,6 +19281,7 @@
    "liga": "austria-1",
    "start": "2024-12-08T13:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -20054,6 +19322,7 @@
    "liga": "austria-1",
    "start": "2024-12-07T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -20114,6 +19383,7 @@
    "liga": "austria-1",
    "start": "2025-02-09T13:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -20174,6 +19444,7 @@
    "liga": "austria-1",
    "start": "2025-02-09T13:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -20194,6 +19465,7 @@
    "liga": "austria-1",
    "start": "2025-02-15T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -20294,6 +19566,7 @@
    "liga": "austria-1",
    "start": "2025-02-16T13:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -20374,6 +19647,7 @@
    "liga": "austria-1",
    "start": "2025-02-22T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -20414,6 +19688,7 @@
    "liga": "austria-1",
    "start": "2025-02-22T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -20454,6 +19729,7 @@
    "liga": "austria-1",
    "start": "2025-03-02T13:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -20494,6 +19770,7 @@
    "liga": "austria-1",
    "start": "2025-03-02T13:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -20554,6 +19831,7 @@
    "liga": "austria-1",
    "start": "2025-03-09T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -20594,6 +19872,7 @@
    "liga": "austria-1",
    "start": "2025-03-09T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -20714,6 +19993,7 @@
    "liga": "austria-1",
    "start": "2025-03-16T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -20774,6 +20054,7 @@
    "liga": "austria-1",
    "start": "2025-03-16T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -20894,6 +20175,7 @@
    "liga": "szwajcaria-1",
    "start": "2024-10-29T19:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -20954,6 +20236,7 @@
    "liga": "szwajcaria-1",
    "start": "2024-11-03T15:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -21134,6 +20417,7 @@
    "liga": "szwajcaria-1",
    "start": "2024-11-09T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -21254,6 +20538,7 @@
    "liga": "szwajcaria-1",
    "start": "2024-11-24T15:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -21374,6 +20659,7 @@
    "liga": "szwajcaria-1",
    "start": "2024-11-30T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -21394,6 +20680,7 @@
    "liga": "szwajcaria-1",
    "start": "2024-12-07T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -21614,6 +20901,7 @@
    "liga": "szwajcaria-1",
    "start": "2024-12-14T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -21734,6 +21022,7 @@
    "liga": "szwajcaria-1",
    "start": "2025-01-19T13:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -21854,6 +21143,7 @@
    "liga": "szwajcaria-1",
    "start": "2025-01-25T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -21974,6 +21264,7 @@
    "liga": "szwajcaria-1",
    "start": "2025-02-02T15:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -22094,6 +21385,7 @@
    "liga": "szwajcaria-1",
    "start": "2025-02-05T19:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -56653,6 +55945,7 @@
    "liga": "szwajcaria-1",
    "start": "2025-02-08T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -56833,6 +56126,7 @@
    "liga": "szwajcaria-1",
    "start": "2025-02-16T13:15:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -56913,6 +56207,7 @@
    "liga": "szwajcaria-1",
    "start": "2025-02-22T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -57113,6 +56408,7 @@
    "liga": "szwajcaria-1",
    "start": "2025-03-02T15:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -57153,6 +56449,7 @@
    "liga": "szwajcaria-1",
    "start": "2025-03-08T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -57253,6 +56550,7 @@
    "liga": "szwajcaria-1",
    "start": "2025-03-15T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -57373,6 +56671,7 @@
    "liga": "szwajcaria-1",
    "start": "2025-03-29T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -57513,6 +56812,7 @@
    "liga": "szwajcaria-1",
    "start": "2025-04-01T18:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -57653,6 +56953,7 @@
    "liga": "szwajcaria-1",
    "start": "2025-04-05T18:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -57753,6 +57054,7 @@
    "liga": "szwajcaria-1",
    "start": "2025-04-12T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -57853,6 +57155,7 @@
    "liga": "szwajcaria-1",
    "start": "2025-04-21T14:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -61673,6 +60976,7 @@
    "liga": "austria-1",
    "start": "2025-03-29T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -61693,6 +60997,7 @@
    "liga": "austria-1",
    "start": "2025-03-29T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -61733,6 +61038,7 @@
    "liga": "austria-1",
    "start": "2025-04-05T15:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -61753,6 +61059,7 @@
    "liga": "austria-1",
    "start": "2025-04-05T15:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -61813,6 +61120,7 @@
    "liga": "austria-1",
    "start": "2025-04-12T15:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -61833,6 +61141,7 @@
    "liga": "austria-1",
    "start": "2025-04-18T17:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -61873,6 +61182,7 @@
    "liga": "austria-1",
    "start": "2025-04-19T15:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -61893,6 +61203,7 @@
    "liga": "austria-1",
    "start": "2025-04-22T16:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -61933,6 +61244,7 @@
    "liga": "austria-1",
    "start": "2025-04-22T18:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -61973,6 +61285,7 @@
    "liga": "austria-1",
    "start": "2025-04-26T15:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -61993,6 +61306,7 @@
    "liga": "austria-1",
    "start": "2025-04-26T15:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -62013,6 +61327,7 @@
    "liga": "austria-1",
    "start": "2025-05-02T17:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -62053,6 +61368,7 @@
    "liga": "austria-1",
    "start": "2025-05-03T15:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -62113,6 +61429,7 @@
    "liga": "austria-1",
    "start": "2025-05-10T15:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -62133,6 +61450,7 @@
    "liga": "austria-1",
    "start": "2025-05-17T15:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -62173,6 +61491,7 @@
    "liga": "austria-1",
    "start": "2025-05-17T15:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -62213,6 +61532,7 @@
    "liga": "austria-1",
    "start": "2025-05-23T17:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -62233,6 +61553,7 @@
    "liga": "austria-1",
    "start": "2025-05-23T17:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -62853,6 +62174,7 @@
    "liga": "dania-1",
    "start": "2025-03-28T18:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -62953,6 +62275,7 @@
    "liga": "dania-1",
    "start": "2025-04-06T14:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -62973,6 +62296,7 @@
    "liga": "dania-1",
    "start": "2025-04-11T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -63033,6 +62357,7 @@
    "liga": "dania-1",
    "start": "2025-04-16T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -63093,6 +62418,7 @@
    "liga": "dania-1",
    "start": "2025-04-20T15:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -63193,6 +62519,7 @@
    "liga": "dania-1",
    "start": "2025-04-28T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -63253,6 +62580,7 @@
    "liga": "dania-1",
    "start": "2025-05-05T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -63293,6 +62621,7 @@
    "liga": "dania-1",
    "start": "2025-05-11T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -63333,6 +62662,7 @@
    "liga": "dania-1",
    "start": "2025-05-18T12:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -63413,6 +62743,7 @@
    "liga": "dania-1",
    "start": "2025-05-24T13:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -63512,166 +62843,6 @@
    ],
    "liga": "puchar-niemcy",
    "start": "2025-05-24T18:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1371730": {
-   "a": "Paris Saint Germain",
-   "aid": 85,
-   "data": "2025-04-29",
-   "g": "Arsenal",
-   "gid": 42,
-   "gole": [
-    0,
-    1
-   ],
-   "gole_1p": [
-    0,
-    1
-   ],
-   "liga": "uefa-lm",
-   "start": "2025-04-29T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1371731": {
-   "a": "Arsenal",
-   "aid": 42,
-   "data": "2025-05-07",
-   "g": "Paris Saint Germain",
-   "gid": 85,
-   "gole": [
-    2,
-    1
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "uefa-lm",
-   "start": "2025-05-07T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1371732": {
-   "a": "Inter",
-   "aid": 505,
-   "data": "2025-04-30",
-   "g": "Barcelona",
-   "gid": 529,
-   "gole": [
-    3,
-    3
-   ],
-   "gole_1p": [
-    2,
-    2
-   ],
-   "liga": "uefa-lm",
-   "start": "2025-04-30T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1371733": {
-   "a": "Barcelona",
-   "aid": 529,
-   "data": "2025-05-06",
-   "g": "Inter",
-   "gid": 505,
-   "gole": [
-    3,
-    3
-   ],
-   "gole_1p": [
-    2,
-    0
-   ],
-   "liga": "uefa-lm",
-   "start": "2025-05-06T19:00:00+00:00",
-   "status": "AET",
-   "w_magazynie_v": "AET|None",
-   "wstecz": true
-  },
-  "1371990": {
-   "a": "Bodo/Glimt",
-   "aid": 327,
-   "data": "2025-05-01",
-   "g": "Tottenham",
-   "gid": 47,
-   "gole": [
-    3,
-    1
-   ],
-   "gole_1p": [
-    2,
-    0
-   ],
-   "liga": "uefa-le",
-   "start": "2025-05-01T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1371991": {
-   "a": "Tottenham",
-   "aid": 47,
-   "data": "2025-05-08",
-   "g": "Bodo/Glimt",
-   "gid": 327,
-   "gole": [
-    0,
-    2
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "uefa-le",
-   "start": "2025-05-08T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1371992": {
-   "a": "Manchester United",
-   "aid": 33,
-   "data": "2025-05-01",
-   "g": "Athletic Club",
-   "gid": 531,
-   "gole": [
-    0,
-    3
-   ],
-   "gole_1p": [
-    0,
-    3
-   ],
-   "liga": "uefa-le",
-   "start": "2025-05-01T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1371993": {
-   "a": "Athletic Club",
-   "aid": 531,
-   "data": "2025-05-08",
-   "g": "Manchester United",
-   "gid": 33,
-   "gole": [
-    4,
-    1
-   ],
-   "gole_1p": [
-    0,
-    1
-   ],
-   "liga": "uefa-le",
-   "start": "2025-05-08T19:00:00+00:00",
    "status": "FT",
    "w_magazynie_v": "FT|None",
    "wstecz": true
@@ -64793,6 +63964,7 @@
    "liga": "szwajcaria-1",
    "start": "2025-05-06T17:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -64833,6 +64005,7 @@
    "liga": "szwajcaria-1",
    "start": "2025-05-10T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -64913,6 +64086,7 @@
    "liga": "szwajcaria-1",
    "start": "2025-05-14T18:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -64953,6 +64127,7 @@
    "liga": "szwajcaria-1",
    "start": "2025-05-17T16:00:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -65033,6 +64208,7 @@
    "liga": "szwajcaria-1",
    "start": "2025-05-22T18:30:00+00:00",
    "status": "FT",
+   "w_magazynie_v": "FT|None",
    "wstecz": true,
    "zalogowano_nazwy": true
   },
@@ -65072,46 +64248,6 @@
    ],
    "liga": "puchar-anglia",
    "start": "2025-05-17T15:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1374812": {
-   "a": "Inter",
-   "aid": 505,
-   "data": "2025-05-31",
-   "g": "Paris Saint Germain",
-   "gid": 85,
-   "gole": [
-    5,
-    0
-   ],
-   "gole_1p": [
-    2,
-    0
-   ],
-   "liga": "uefa-lm",
-   "start": "2025-05-31T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1374897": {
-   "a": "Manchester United",
-   "aid": 33,
-   "data": "2025-05-21",
-   "g": "Tottenham",
-   "gid": 47,
-   "gole": [
-    1,
-    0
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "uefa-le",
-   "start": "2025-05-21T19:00:00+00:00",
    "status": "FT",
    "w_magazynie_v": "FT|None",
    "wstecz": true
@@ -65528,6 +64664,7 @@
     "zolte_g": 1,
     "zolte_g_1p": 0
    },
+   "w_magazynie_v": "FT|ok",
    "zalogowano_nazwy": true
   },
   "1556718": {
@@ -66891,6 +66028,7 @@
  },
  "nazwy": {
   "austria-1": {
+   "Austria Klagenfurt": "A. Klagenfurt",
    "Austria Vienna": "Austria Vienna",
    "FC BW Linz": "BW Linz",
    "Grazer AK": "Grazer AK",
@@ -66900,9 +66038,11 @@
    "SCR Altach": "Altach",
    "Sturm Graz": "Sturm Graz",
    "TSV Hartberg": "Hartberg",
+   "WSG Wattens": "Tirol",
    "Wolfsberger AC": "Wolfsberger AC"
   },
   "dania-1": {
+   "Aalborg": "Aalborg",
    "Aarhus": "Aarhus",
    "Brondby": "Brondby",
    "FC Copenhagen": "FC Copenhagen",
@@ -66924,6 +66064,7 @@
    "Oviedo": "Oviedo"
   },
   "polska-1": {
+   "Cracovia Krakow": "Cracovia",
    "GKS Katowice": "GKS Katowice",
    "Gornik Zabrze": "Gornik Zabrze",
    "Jagiellonia": "Jagiellonia",
@@ -66934,8 +66075,11 @@
    "Motor Lublin": "Motor Lublin",
    "Piast Gliwice": "Piast Gliwice",
    "Pogon Szczecin": "Pogon Szczecin",
+   "Puszcza Niepołomice": "Puszcza",
    "Radomiak Radom": "Radomiak Radom",
+   "Raków Częstochowa": "Rakow",
    "Slask Wroclaw": "Slask Wroclaw",
+   "Stal Mielec": "Stal Mielec",
    "Widzew Łódź": "Widzew Lodz",
    "Zaglebie Lubin": "Zaglebie"
   },
@@ -66956,7 +66100,8 @@
    "FC Zurich": "Zurich",
    "Grasshoppers": "Grasshoppers",
    "Lausanne": "Lausanne",
-   "Servette FC": "Servette"
+   "Servette FC": "Servette",
+   "Yverdon Sport": "Yverdon"
   },
   "turcja-1": {
    "Beşiktaş": "Besiktas",
