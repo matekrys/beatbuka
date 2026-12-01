@@ -141,3 +141,43 @@ def fetch(
 
 def _ms(started: float) -> int:
     return max(0, int((time.perf_counter() - started) * 1000))
+
+
+def now_warsaw():
+    """Czas w Polsce. Na Windowsie bez pakietu tzdata zostaje czas lokalny komputera (też polski)."""
+    from datetime import datetime
+
+    try:
+        from zoneinfo import ZoneInfo
+
+        return datetime.now(ZoneInfo("Europe/Warsaw"))
+    except Exception:
+        return datetime.now().astimezone()
+
+
+NO_MATCH = "POMINIĘTE (brak meczu do sprawdzenia)"
+
+
+def skip_rest(source: str, names: Sequence[str], why: str) -> list[CheckResult]:
+    return [skipped(source, n, why) for n in names]
+
+
+def chain_broken_note(res: CheckResult) -> str:
+    return f"poprzedni krok ({res.name}) dał {res.verdict}"
+
+
+CORNER_WORDS = ("corner", "rożn", "rozn", "rzut", "rzuty")
+CARD_WORDS = ("card", "kartk", "booking")
+
+
+def has_any(text: str, words: Sequence[str]) -> bool:
+    low = text.lower()
+    return any(w in low for w in words)
+
+
+def yes_no(flag: bool) -> str:
+    return "tak" if flag else "NIE"
+
+
+def add_note(res: CheckResult, extra: str) -> None:
+    res.note = f"{res.note}; {extra}" if res.note else extra
