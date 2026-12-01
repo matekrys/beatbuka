@@ -1,0 +1,125 @@
+name: Bramka — testy i wdrożenie
+
+# Wdraża bramkę (Cloudflare Worker + D1) po każdej zmianie w gateway/ na main.
+# Sekrety repo: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (wdrożenie)
+# oraz BRAMKA_KOD_ADMINA, BRAMKA_GH_TOKEN, BRAMKA_SEKRET_ACTIONS (przenoszone do sekretów Workera; puste są pomijane).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "gateway/**"
+      - ".github/workflows/gateway-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gateway-deploy
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: gateway
+
+jobs:
+  testy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: gateway/package-lock.json
+      - run: npm ci
+      - name: Typy
+        run: npx tsc --noEmit
+      - name: Testy
+        run: npx vitest run
+
+  wdrozenie:
+    needs: testy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: gateway/package-lock.json
+      - run: npm ci
+
+      - name: Baza D1 (znajdź albo utwórz)
+        run: |
+          set -euo pipefail
+          znajdz() { npx wrangler d1 list --json | jq -r '.[] | select(.name == "beatbuka") | .uuid' | head -n 1; }
+          id="$(znajdz)"
+          if [ -z "$id" ]; then
+            echo "Tworzę bazę D1 beatbuka."
+            npx wrangler d1 create beatbuka --location weur > /dev/null
+            id="$(znajdz)"
+          fi
+          test -n "$id"
+          sed -i "s/00000000-0000-0000-0000-000000000000/$id/" wrangler.toml
+          echo "Baza D1 gotowa."
+
+      - name: Migracje D1
+        run: npx wrangler d1 migrations apply beatbuka --remote
+
+      - name: Wdrożenie Workera
+        id: deploy
+        run: |
+          set -euo pipefail
+          npx wrangler deploy 2>&1 | tee deploy.log
+          url="$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -n 1 || true)"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Sekrety Workera
+        env:
+          ADMIN_KOD: ${{ secrets.BRAMKA_KOD_ADMINA }}
+          GH_TOKEN_BRAMKI: ${{ secrets.BRAMKA_GH_TOKEN }}
+          ACTIONS_SEKRET: ${{ secrets.BRAMKA_SEKRET_ACTIONS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          diag="$(openssl rand -hex 24)"
+          echo "::add-mask::$diag"
+          echo "$diag" > "$RUNNER_TEMP/diag"
+          jq -n --arg a "$ADMIN_KOD" --arg g "$GH_TOKEN_BRAMKI" --arg s "$ACTIONS_SEKRET" --arg d "$diag" \
+            '{ADMIN_KOD: $a, GH_TOKEN: $g, ACTIONS_SEKRET: $s, DIAG_TOKEN: $d} | with_entries(select(.value != ""))' > "$RUNNER_TEMP/sekrety.json"
+          npx wrangler secret bulk "$RUNNER_TEMP/sekrety.json" > /dev/null
+          rm -f "$RUNNER_TEMP/sekrety.json"
+          {
+            echo "### Sekrety Workera"
+            echo "| Sekret GitHuba | Ustawiony |"
+            echo "| --- | --- |"
+            echo "| BRAMKA_KOD_ADMINA | $([ -n "$ADMIN_KOD" ] && echo tak || echo '**nie** (panel admina wyłączony)') |"
+            echo "| BRAMKA_GH_TOKEN | $([ -n "$GH_TOKEN_BRAMKI" ] && echo tak || echo '**nie** (przycisk odświeżania nie zadziała)') |"
+            echo "| BRAMKA_SEKRET_ACTIONS | $([ -n "$ACTIONS_SEKRET" ] && echo tak || echo '**nie** (rozliczanie z Actions wyłączone)') |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Sprawdzenie po wdrożeniu (zdrowie i SofaScore z Cloudflare)
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          set -euo pipefail
+          if [ -z "$URL" ]; then echo "::warning::Nie znalazłem adresu workers.dev w wyniku wdrożenia."; exit 0; fi
+          sleep 10
+          zdrowie="$(curl -fsS --retry 5 --retry-delay 5 "$URL/zdrowie")"
+          sofa="$(curl -sS --retry 3 --retry-delay 5 -H "X-Diag-Token: $(cat "$RUNNER_TEMP/diag")" "$URL/admin/test/sofascore")"
+          {
+            echo "### Bramka"
+            echo "Adres: $URL"
+            echo
+            echo "Zdrowie: \`$zdrowie\`"
+            echo
+            echo "SofaScore z Cloudflare: \`$sofa\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Zdrowie: $zdrowie"
+          echo "SofaScore: $sofa"
