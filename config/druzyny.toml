@@ -1,0 +1,7 @@
+# Ręczne powiązania nazw drużyn między źródłami.
+# Dopisz grupę, gdy raport przebiegu pokaże „brak pewnej pary”. Pola: superbet, football_data,
+# api_football, oddspapi (każde opcjonalne) i uwagi. Wpis ma pierwszeństwo przed podobieństwem nazw.
+#
+# [[druzyna]]
+# superbet = "Wolverhampton"
+# football_data = "Wolves"
