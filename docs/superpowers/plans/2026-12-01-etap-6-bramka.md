@@ -106,16 +106,16 @@ Kod w nagłówku `Authorization: Bearer <kod>`. Sekret Actions w `X-Actions-Sekr
 
 ## Zmiana w trakcie: konta Google (dokument projektu, rev. 33–41)
 
-The author changed their decision while the stage was in progress. Implemented in the same session (migration `0002_konta.sql`, version 1.1.0):
+Autor zmienił decyzję w trakcie etapu. Wdrożone w tej samej sesji (migracja `0002_konta.sql`, wersja 1.1.0):
 
-- **Osoby zamiast kodów.** The `osoby` table: nickname, e-mail (Google login) and/or code (fallback), role `gracz`/`admin`, own limits, block, last activity. Codes, Apka and the admin secret stay as before. Paths match the Stage 4 plan: `POST /auth/google`, `/admin/osoby`, `/admin/prosby`, `/admin/dziennik`, plus `GET /auth/ja` and `POST /auth/wyloguj`.
-- **Google ID token checked in the Worker** (Google's RS256 keys with a cache, `aud` = `GOOGLE_CLIENT_ID`, `iss`, `exp`/`iat`/`nbf` ±120 s, `email_verified`). A known address gets a 30-day session (`bb_s_…`, only its SHA-256 is stored in the database). An unknown address is queued as a request ("prosi o dostęp", capped at 200); a rejected request returns its own message, and the admin can delete it.
-- **GOOGLE_CLIENT_ID** is a repo variable (not a secret, since it is public on the page), shared with the page; deployment passes it via `--var`.
-- **The admin links their Gmail** to the admin account (`PUT /admin/osoby/:id`), so no extra secret is needed.
-- **Activity log**: logins, logouts, refreshes, coupon saves and edits, requests, admin actions; kept for 180 days, cleaned by the hourly cron along with expired sessions.
-- **Rule "warto"** (new wording): a match from the tips list starts within 90 min and the data is older than 60 min (no free source provides lineups). The "warto po HH:MM" suggestion is max(start − 90 min, freshness + 60 min). Settings `prog_mecz_min` and `prog_dane_przed_meczem_min`.
-- **Message wording** follows the "Język interfejsu" requirement: official, impersonal, no emoji. GitHub errors (e.g. an expired token) go only to the admin panel, not to players.
-- **Data sources**: `DANE_URL` lists Pages (Stage 4) and the `dane` branch; the freshest `swiezosc.json` wins.
+- **Osoby zamiast kodów.** Tabela `osoby`: ksywka, e-mail (logowanie Google) i/lub kod (zapas), rola `gracz`/`admin`, własne limity, blokada, ostatnia aktywność. Kody, Apka i kod admina z sekretu działają jak wcześniej. Ścieżki zgodne z planem Etapu 4: `POST /auth/google`, `/admin/osoby`, `/admin/prosby`, `/admin/dziennik`, do tego `GET /auth/ja` i `POST /auth/wyloguj`.
+- **Token ID Google sprawdzany w Workerze** (klucze RS256 Google z pamięcią, `aud` = `GOOGLE_CLIENT_ID`, `iss`, `exp`/`iat`/`nbf` ±120 s, `email_verified`). Znany adres dostaje sesję na 30 dni (`bb_s_…`, w bazie tylko SHA-256). Nieznany trafia do kolejki próśb (najwyżej 200); odrzucona prośba ma własny komunikat, admin może ją usunąć.
+- **GOOGLE_CLIENT_ID** to zmienna repo (nie sekret, bo jest jawna na stronie), wspólna ze stroną; wdrożenie podaje ją przez `--var`.
+- **Admin podpina swój Gmail** do konta admina (`PUT /admin/osoby/:id`), więc nie trzeba dodatkowego sekretu.
+- **Dziennik aktywności**: logowania, wylogowania, odświeżenia, zapisy i poprawki kuponów, prośby, działania admina; 180 dni, sprzątany cronem co godzinę razem z wygasłymi sesjami.
+- **Reguła „warto”** (nowe brzmienie): mecz z listy typów startuje w ciągu 90 min, a dane są starsze niż 60 min (żadne darmowe źródło nie daje składów). Podpowiedź „warto po HH:MM” = max(start − 90 min, świeżość + 60 min). Ustawienia `prog_mecz_min` i `prog_dane_przed_meczem_min`.
+- **Język komunikatów** według wymagania „Język interfejsu”: oficjalnie, bezosobowo, bez emoji. Szczegóły błędów GitHuba (np. wygasły token) trafiają tylko do panelu admina, nie do graczy.
+- **Źródła danych**: `DANE_URL` wskazuje Pages (Etap 4) i gałąź `dane`; wygrywa najświeższy `swiezosc.json`.
 
 ## Samoprzegląd
 
