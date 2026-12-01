@@ -36,6 +36,13 @@ def _as_list(data) -> list:
     return []
 
 
+def _named(raw: str) -> str:
+    corners, cards = has_any(raw, ("corner",)), has_any(raw, ("card", "booking"))
+    if corners or cards:
+        return f"rożne {yes_no(corners)}, kartki {yes_no(cards)} (po nazwie)"
+    return "nieustalone: rynki mają tylko numeryczne id, nazwy daje /v4/markets (Etap 2)"
+
+
 def run(client: httpx.Client, env: Mapping[str, str]) -> list[CheckResult]:
     key = env.get(ENV_KEY, "").strip()
     if not key:
@@ -66,7 +73,10 @@ def run(client: httpx.Client, env: Mapping[str, str]) -> list[CheckResult]:
     add_note(fix_res, f"mecze piłkarskie dziś–pojutrze: {len(flist)}, z kursami: {len(with_odds)}")
     if not with_odds:
         return results + skip_rest(NAME, STEPS[2:], NO_MATCH)
-    fixture = with_odds[0]
+    # Mecz, który Pinnacle też wycenia (externalProviders.pinnacleId), bo to wzorzec uczciwej ceny.
+    with_pinnacle = [f for f in with_odds if (f.get("externalProviders") or {}).get("pinnacleId")]
+    add_note(fix_res, f"z id Pinnacle: {len(with_pinnacle)}")
+    fixture = (with_pinnacle or with_odds)[0]
 
     odds_res, odds = get(STEPS[2], "/odds", {"fixtureId": str(fixture["fixtureId"])})
     results.append(odds_res)
@@ -80,6 +90,5 @@ def run(client: httpx.Client, env: Mapping[str, str]) -> list[CheckResult]:
         add_note(odds_res, f"mecz {names}: bukmacherzy z kursami: {len(by_book)}, rynki łącznie: {len(all_markets)}; "
                  f"Pinnacle: {yes_no(bool(by_book.get('pinnacle')))} ({len(pin_markets)} rynków); "
                  f"Superbet: {yes_no(any('superbet' in s for s in by_book))}; "
-                 f"rożne po nazwie: {yes_no(has_any(raw, ('corner',)))}, kartki po nazwie: "
-                 f"{yes_no(has_any(raw, ('card', 'booking')))} (rynki mają numeryczne id, nazwy w /v4/markets)")
+                 f"rożne/kartki: {_named(raw)}")
     return results

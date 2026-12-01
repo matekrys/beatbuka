@@ -26,6 +26,7 @@ URL_EVENT = f"{BASE}/events/{{event_id}}"
 FOOTBALL_SPORT_ID = 5  # piłka nożna w ofercie Superbetu (niezweryfikowane; brak pola = bierzemy wszystko)
 HEADERS = {"Origin": "https://superbet.pl", "Referer": "https://superbet.pl/"}
 STEPS = ["oferta-dzis", "rynki-meczu", "betbuilder"]
+BUILDER_WORDS = ("builder", "bet_builder", "superbets", "bb_")
 
 
 def _events(data) -> list[dict]:
@@ -50,7 +51,10 @@ def run(client: httpx.Client, env: Mapping[str, str]) -> list[CheckResult]:
     events = _events(data)
     football = [e for e in events if e.get("sportId", FOOTBALL_SPORT_ID) == FOOTBALL_SPORT_ID]
     add_note(first, f"mecze dziś+jutro: {len(events)}, piłka: {len(football)}")
-    match = next((e for e in football if e.get("eventId") is not None), None)
+    # Mecz z największą liczbą rynków: niszowe ligi (np. U21) nie mają rożnych ani kartek,
+    # a nas interesuje pełna oferta, jaką Superbet daje na mocne ligi.
+    candidates = [e for e in football if e.get("eventId") is not None]
+    match = max(candidates, key=lambda e: e.get("marketCount") or 0, default=None)
     if match is None:
         return results + skip_rest(NAME, STEPS[1:], NO_MATCH)
 
@@ -62,11 +66,14 @@ def run(client: httpx.Client, env: Mapping[str, str]) -> list[CheckResult]:
         odds = [o for ev in evs for o in (ev.get("odds") or []) if isinstance(o, dict)]
         markets = {o.get("marketId") or o.get("marketName") for o in odds}
         names = " ".join(str(o.get("marketName", "")) for o in odds)
-        raw = second.sample + str(detail)[:200_000]
-        builder_hint = yes_no(has_any(raw, ("betbuilder", "bet_builder", "bet-builder", "superbets")))
+        tags = {t.strip() for o in odds for t in str(o.get("tags", "")).split(",") if t.strip()}
+        builder_tags = sorted(t for t in tags if has_any(t, BUILDER_WORDS))
+        combinable = sum(1 for o in odds if "combinable" in str(o.get("tags", "")).lower())
+        builder_hint = (f"tagi {', '.join(builder_tags)}" if builder_tags else "brak tagu") + \
+            f", kursy z tagiem Combinable: {combinable}/{len(odds)}"
         add_note(
             second,
-            f"mecz: {match.get('matchName', match['eventId'])}; kursy: {len(odds)}, rynki: {len(markets)}; "
+            f"mecz: {match.get('matchName', match['eventId'])} (id {match['eventId']}); kursy: {len(odds)}, rynki: {len(markets)}; "
             f"rożne: {yes_no(has_any(names, CORNER_WORDS))}, kartki: {yes_no(has_any(names, CARD_WORDS))}; "
             f"ślad betbuildera w JSON meczu: {builder_hint}",
         )

@@ -15,27 +15,34 @@ from probe.core import (
 )
 
 NAME = "sofascore"
-BASE = "https://api.sofascore.com/api/v1"
-URL_SCHEDULE = f"{BASE}/sport/football/scheduled-events/{{date}}"
-URL_TEAM_LAST = f"{BASE}/team/{{team_id}}/events/last/0"
-URL_STATS = f"{BASE}/event/{{event_id}}/statistics"
+# Ten sam interfejs jest dostępny na dwóch hostach; strona sofascore.com woła www.sofascore.com/api/v1.
+# Gdy pierwszy odrzuca (403), próbujemy drugiego, żeby odróżnić blokadę hosta od blokady IP.
+BASES = ["https://api.sofascore.com/api/v1", "https://www.sofascore.com/api/v1"]
+PATH_SCHEDULE = "/sport/football/scheduled-events/{date}"
+PATH_TEAM_LAST = "/team/{team_id}/events/last/0"
+PATH_STATS = "/event/{event_id}/statistics"
 HEADERS = {"Origin": "https://www.sofascore.com", "Referer": "https://www.sofascore.com/"}
 STEPS = ["terminarz", "ostatnie-mecze-druzyny", "statystyki-meczu"]
 
 
 def run(client: httpx.Client, env: Mapping[str, str]) -> list[CheckResult]:
     date = now_warsaw().strftime("%Y-%m-%d")
-    first, data = fetch(client, NAME, STEPS[0], URL_SCHEDULE.format(date=date), headers=HEADERS)
-    results = [first]
+    results: list[CheckResult] = []
+    for i, base in enumerate(BASES):
+        name = STEPS[0] if i == 0 else f"{STEPS[0]} ({base.split('/')[2]})"
+        first, data = fetch(client, NAME, name, base + PATH_SCHEDULE.format(date=date), headers=HEADERS)
+        results.append(first)
+        if first.verdict == OK:
+            break
     if first.verdict != OK:
         return results + skip_rest(NAME, STEPS[1:], chain_broken_note(first))
     events = (data or {}).get("events") or []
-    add_note(first, f"mecze {date}: {len(events)}")
+    add_note(first, f"mecze {date}: {len(events)}; host: {base.split('/')[2]}")
     team_id = next((e.get("homeTeam", {}).get("id") for e in events if e.get("homeTeam", {}).get("id")), None)
     if team_id is None:
         return results + skip_rest(NAME, STEPS[1:], NO_MATCH)
 
-    second, last = fetch(client, NAME, STEPS[1], URL_TEAM_LAST.format(team_id=team_id), headers=HEADERS)
+    second, last = fetch(client, NAME, STEPS[1], base + PATH_TEAM_LAST.format(team_id=team_id), headers=HEADERS)
     results.append(second)
     if second.verdict != OK:
         return results + skip_rest(NAME, STEPS[2:], chain_broken_note(second))
@@ -46,7 +53,7 @@ def run(client: httpx.Client, env: Mapping[str, str]) -> list[CheckResult]:
         return results + skip_rest(NAME, STEPS[2:], NO_MATCH)
 
     event_id = finished[-1]["id"]  # lista jest od najstarszego, ostatni = najświeższy
-    third, stats = fetch(client, NAME, STEPS[2], URL_STATS.format(event_id=event_id), headers=HEADERS)
+    third, stats = fetch(client, NAME, STEPS[2], base + PATH_STATS.format(event_id=event_id), headers=HEADERS)
     results.append(third)
     if third.verdict == OK:
         keys = [

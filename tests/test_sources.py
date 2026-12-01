@@ -17,7 +17,7 @@ class Router:
     def __call__(self, request):
         self.requests.append(request)
         for fragment, reply in self.routes:
-            if fragment in request.url.path:
+            if fragment in str(request.url):
                 if isinstance(reply, httpx.Response):
                     return reply
                 return httpx.Response(200, json=reply)
@@ -199,3 +199,42 @@ def test_apifootball_status_personal_data_removed():
     for leaked in ("Jan", "Kowalski", "jan.k@example.com", "example.com"):
         assert leaked not in sample
     assert '"account":"***"' in sample
+
+
+def test_sofascore_second_host_after_block():
+    routes = [("api.sofascore.com", httpx.Response(403, json={"error": {"code": 403}}))] + SOFA_OK
+    r = Router(routes)
+    results = sofascore.run(r.client(), ENV)
+    assert [x.verdict for x in results] == ["ZABLOKOWANE", "OK", "OK", "OK"]
+    assert "www.sofascore.com" in results[1].name
+    assert all(q.url.host == "www.sofascore.com" for q in r.requests[1:])
+    assert len(r.requests) <= 6
+
+
+def test_sofascore_both_hosts_blocked():
+    r = Router([("sofascore.com", httpx.Response(403, json={}))])
+    results = sofascore.run(r.client(), ENV)
+    assert [x.verdict for x in results] == ["ZABLOKOWANE", "ZABLOKOWANE", "POMINIĘTE", "POMINIĘTE"]
+    assert len(r.requests) == 2
+
+
+def test_superbet_picks_richest_match():
+    routes = [("/events/by-date", {"data": [
+        {"eventId": 1, "sportId": 5, "marketCount": 14},
+        {"eventId": 2, "sportId": 5, "marketCount": 240},
+    ]}), ("/events/2", {"data": [{"odds": [{"marketId": 1, "marketName": "Mecz", "tags": "Combinable,BetBuilder"}]}]})]
+    r = Router(routes)
+    results = superbet.run(r.client(), ENV)
+    assert r.requests[1].url.path.endswith("/events/2")
+    assert "BetBuilder" in results[1].note and "Combinable: 1/1" in results[1].note
+
+
+def test_oddspapi_prefers_pinnacle_fixture():
+    routes = [OP_OK[0], ("/v4/fixtures", [
+        {"fixtureId": "bez", "hasOdds": True, "externalProviders": {"pinnacleId": None}},
+        {"fixtureId": "zpin", "hasOdds": True, "externalProviders": {"pinnacleId": 123}},
+    ]), OP_OK[2]]
+    r = Router(routes)
+    results = oddspapi.run(r.client(), ENV)
+    assert r.requests[2].url.params["fixtureId"] == "zpin"
+    assert "nieustalone" in results[2].note
