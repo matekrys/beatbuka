@@ -1,0 +1,46 @@
+/* A · Złota Noc — tokeny CSS. Wklej do globalnego CSS aplikacji. */
+:root {
+  --color-bg: #0A0A0B;
+  --color-surface: #141416;
+  --color-surface2: #1E1E22;
+  --color-line: #2A2A30;
+  --color-ink: #F5F5F6;
+  --color-mute: #9B9BA5;
+  --color-accent: #FFD60A;
+  --color-accent-ink: #111111;
+  --color-selected: #FFFFFF;
+  --color-selected-ink: #0A0A0B;
+  --color-win: #2FD67B;
+  --color-loss: #FF4D5E;
+  --color-live: #FF4D5E;
+  --color-draw: #8A8A94;
+  --font-display: 'Inter Tight', sans-serif;
+  --font-body: Inter, sans-serif;
+  --font-numeric: 'Inter Tight', sans-serif;
+  --font-display-weight: 800;
+  --font-display-tracking: -0.03em;
+  --font-display-case: none;
+  --radius-card: 12px;
+  --radius-button: 10px;
+  --radius-control: 8px;
+  --radius-pill: 999px;
+  --effects-card-shadow: none;
+  --effects-glow: radial-gradient(60% 50% at 95% 0%, rgba(255,214,10,.10), transparent 70%);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --font-size-xs: 13px;
+  --font-size-sm: 14px;
+  --font-size-base: 16px;
+  --font-size-lg: 20px;
+  --font-size-xl: 28px;
+  --font-size-2xl: 36px;
+  --font-size-3xl: 52px;
+  --touch-target: 44px;
+}

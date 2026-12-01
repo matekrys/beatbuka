@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 64" role="img" aria-label="BeatBuka">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0A0A0B" stroke="#FFD60A" stroke-width="3"/>
+  <path d="M12 38 L21 38 L26 29 L32 44 L50 26" fill="none" stroke="#FFD60A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M41 26 L50 26 L50 35" fill="none" stroke="#FFD60A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="76" y="44" font-family="'Inter Tight', Inter, Arial, sans-serif" font-weight="800" font-size="34" letter-spacing="-1"><tspan fill="#F5F5F6">Beat</tspan><tspan fill="#FFD60A">Buka</tspan></text>
+</svg>
