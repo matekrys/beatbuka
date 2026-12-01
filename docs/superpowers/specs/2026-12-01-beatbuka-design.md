@@ -62,11 +62,11 @@ Jeśli limity okażą się za ciasne, w zapasie są inne darmowe API kursów, np
 
 ## Podejścia
 
-Wybrane: **A**, czyli GitHub Actions do liczenia, GitHub Pages na stronę i Cloudflare Worker z bazą D1 jako bramka. Autor zatwierdził je z własnymi poprawkami: kody zamiast kont, harmonogram plus przycisk odświeżania.
+Wybrane: **A**, czyli GitHub Actions do liczenia, GitHub Pages na stronę i Cloudflare Worker z bazą D1 jako bramka. Autor zatwierdził je z własnymi poprawkami: kody zamiast kont, odświeżanie tylko przyciskiem, żeby nie przepalić darmowych limitów.
 
 | | Podejście | Plusy | Minusy | Decyzja |
 | --- | --- | --- | --- | --- |
-| A | GitHub Actions + GitHub Pages + Cloudflare Worker/D1 | darmowe, bez serwera do utrzymania, kod i dane w GitHubie | dane odświeżane co 30–60 min lub z przycisku, nie na żywo; ryzyko blokady adresów IP GitHuba | **wybrane** |
+| A | GitHub Actions + GitHub Pages + Cloudflare Worker/D1 | darmowe, bez serwera do utrzymania, kod i dane w GitHubie | dane odświeżane z przycisku, nie na żywo; ryzyko blokady adresów IP GitHuba | **wybrane** |
 | B | darmowa maszyna wirtualna Oracle Cloud (Frankfurt) | pełna kontrola, odświeżanie co kilka minut | serwer do administrowania, Oracle wyłącza nieużywane darmowe maszyny, ryzyko blokad podobne | odrzucone: za dużo utrzymania na start; plan awaryjny |
 | C | Cloudflare Workers + D1 do wszystkiego | szybkie, darmowe | darmowy plan daje za mało czasu procesora na przeliczenie setek rynków; SofaScore odrzuca zapytania z Cloudflare | odrzucone |
 
@@ -86,7 +86,7 @@ Wcześniej odpadła też Supabase do kont użytkowników. Autor nie chce kont, a
  │ GitHub Actions · Python                                      │
  │ pobiera dane, liczy pewność i value, zapisuje kupony apki,   │
  │ rozlicza zakończone mecze                                    │
- │ co 60 min (8:00–23:00) albo przyciskiem przez bramkę         │
+ │ przyciskiem przez bramkę + raz dziennie o 10:00 (rozliczenia)│
  └──────────────────────────────────────────────────────────────┘
         │ publikuje                     │ rozliczenia     ▲ uruchamia
         ▼                               ▼                 │
@@ -154,7 +154,9 @@ Apka składa kupon o najwyższej łącznej szansie trafienia, którego kurs mie�
 | Odświeżenie danych z przycisku | 3 dziennie na kod | jeśli ktoś odświeżył w ostatnich 30 min, wszyscy dostają świeże dane bez zużycia limitu |
 | Zapis kuponu | 30 dziennie na kod | chroni bazę przed zaśmieceniem |
 | Składanie kuponów | bez limitu | liczy przeglądarka |
-| Odświeżanie automatyczne | co 60 min, 8:00–23:00 czasu polskiego | z harmonogramu, nie zużywa limitów kodów |
+| Odświeżanie automatyczne | brak; jeden przebieg dziennie o 10:00 tylko do rozliczeń i kuponów apki | korzysta tylko ze źródeł bez limitu (Superbet, SofaScore), nie zużywa OddsPapi ani API-Football |
+
+**Odświeżanie tylko pod przyciskiem (decyzja autora).** Nie ma odpytywania co godzinę, bo zjadłoby darmowe limity. OddsPapi odpytujemy najwyżej raz dziennie, przy pierwszym odświeżeniu po 9:00. Kolejne naciśnięcia przycisku tego dnia odświeżają ofertę i statystyki, a kontrolę rynkiem biorą z porannej migawki.
 
 **Zapis kuponu.** Przycisk „Zagraj / zapisz” otwiera okno z kursem łącznym do poprawienia, jeśli Superbet pokazał inny, oraz ze stawką w jednostkach (domyślnie 1j). Zapisujemy kurs z chwili zapisu, a nie późniejszy.
 
