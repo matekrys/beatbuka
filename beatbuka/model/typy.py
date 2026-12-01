@@ -247,7 +247,10 @@ def policz(root: Path, oferta: dict, migawka: dict | None, h: Historia, teraz: d
             if p_przed is None:
                 flagi.append("brak_statystyk")
             else:
-                pew = korekta.zastosuj(p_przed, kal.grupa(z.statystyka, z.typ))
+                # zdarzenia z kontrolą rynkiem mają własną grupę kalibracji (z rozliczonych migawek produkcji);
+                # korekta z backtestu dotyczy samego modelu
+                grp_kal = kal.grupa(z.statystyka, z.typ) + ("+rynek" if z.statystyka in roz_rynek else "")
+                pew = korekta.zastosuj(p_przed, grp_kal)
                 if z.statystyka not in roz_rynek:
                     flagi.append("brak_rynku")
                 if z.statystyka in rozbiezne:
@@ -267,7 +270,8 @@ def policz(root: Path, oferta: dict, migawka: dict | None, h: Historia, teraz: d
             raport["z_pewnoscia"] += pew is not None
             raport["z_rynkiem"] += p_ryn is not None
             do_migawki.append([int(rid), z.statystyka, z.zakres, z.podmiot, z.typ, wybor, linia, kurs, _r(pew),
-                               _r(p_model), _r(p_ryn), _r(p_przed)])
+                               _r(p_model), _r(p_ryn), _r(p_przed),
+                               kal.grupa(z.statystyka, z.typ) + ("+rynek" if z.statystyka in roz_rynek else "")])
         if "gole" in roz_final and "rozne" in roz_final:
             poziom = "pelne"
         elif "gole" in roz_final and (dg is not None or da is not None):

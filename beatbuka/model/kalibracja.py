@@ -30,6 +30,7 @@ KOSZE = 50
 WAGA_PRODUKCJI = 3.0
 MIN_TYPOW_GRUPY = 300
 GRUPY = ("wynik", "gole", "rozne", "kartki", "strzaly", "celne", "faule", "spalone", "obrony")
+# Grupa z dopiskiem „+rynek” = zdarzenia z kontrolą rynkiem; korektę dla nich liczymy tylko z produkcji.
 TYPY_WYNIKU = {"1x2", "podwojna", "dnb", "handicap_azj", "handicap_eur", "dokladny", "polowa_mecz", "ktora_polowa"}
 MAX_KURS_MIGAWKI = 20.0
 DNI_BEZ_WYNIKU = 10
@@ -180,7 +181,7 @@ def zapisz_migawke(folder: Path, mecz: dict, historia_ids: dict, zdarzenia: list
     d = {"id": mecz["id"], "liga": mecz["liga"], "start_utc": mecz["start_utc"], "gospodarz": mecz["gospodarz"],
          "gosc": mecz["gosc"], "historia": historia_ids, "zapisano": teraz.isoformat(timespec="seconds"),
          "kolumny": ["rynek", "stat", "zakres", "podmiot", "typ", "wybor", "linia", "kurs", "pewnosc", "p_model",
-                     "p_rynek", "p_przed"],
+                     "p_rynek", "p_przed", "grupa"],
          "zdarzenia": [z for z in zdarzenia if z[8] is not None and z[7] <= MAX_KURS_MIGAWKI and z[4] != "dokladny"]}
     (folder / f"{mecz['id']}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")) + "\n",
                                                encoding="utf-8")
@@ -221,12 +222,13 @@ def rozlicz_migawki(h: Historia, folder: Path, wyjscie: Path, teraz: datetime) -
             continue
         wiersz = h.wiersze[i]
         for z in d["zdarzenia"]:
-            rynek, s, zakres, podmiot, typ, wybor, linia, kurs, pew, pm, pr, pp = z
+            rynek, s, zakres, podmiot, typ, wybor, linia, kurs, pew, pm, pr, pp = z[:12]
+            grp = z[12] if len(z) > 12 else grupa(s, typ)
             wynik = rozlicz(Zdarzenie(s, zakres, podmiot, typ, wybor, linia), wiersz)
             if wynik == RECZNIE:
                 continue
             nowe.setdefault(d["start_utc"][:7], []).append(
-                [d["start_utc"][:10], d["liga"], d["id"], grupa(s, typ), rynek, s, zakres, podmiot, typ, wybor,
+                [d["start_utc"][:10], d["liga"], d["id"], grp, rynek, s, zakres, podmiot, typ, wybor,
                  "" if linia is None else linia, kurs, pew, "" if pm is None else pm, "" if pr is None else pr, pp, wynik])
             stat["rozliczone_typy"] += 1
         stat["rozliczone_mecze"] += 1

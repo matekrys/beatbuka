@@ -148,6 +148,10 @@ a dla gościa liczy rożne, które gość oddał rywalom. Zwrot nie wlicza się 
  "grupy": {"gole": {"a": 0.02, "b": 0.97, "typow": 50210}, ...}}   // korekta logit(p') = a + b·logit(p)
 ```
 
+Grupa z dopiskiem `+rynek` (np. `gole+rynek`) to zdarzenia z kontrolą rynkiem. Ich korektę liczymy wyłącznie
+z rozliczonych migawek produkcyjnych, bo backtest historii nie ma kursów Pinnacle na rożne i kartki; do czasu
+zebrania ~300 rozliczonych typów w grupie korekty dla niej nie ma (`a = 0`, `b = 1`).
+
 Pełna tabela kalibracji (przedziały pewności i faktyczna skuteczność) jest w repo:
 `data/kalibracja/tabela.csv`. Strona może pokazać wykres kalibracji z tego pliku (Etap 6 robi własny z kuponów).
 

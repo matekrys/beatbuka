@@ -42,7 +42,7 @@ def test_migawka_i_rozliczenie(tmp_path, W):
     mecz = {"id": 77, "liga": "polska-1", "start_utc": "2025-08-01T18:00:00Z", "gospodarz": "Lech Poznań",
             "gosc": "Legia Warszawa"}
     ids = {"liga": "polska-1", "g": "Lech", "a": "Legia"}
-    zd = [[690, "kartki", "mecz", "suma", "ou", "pow", 4.5, 1.9, 0.55, 0.5, None, 0.54],
+    zd = [[690, "kartki", "mecz", "suma", "ou", "pow", 4.5, 1.9, 0.55, 0.5, None, 0.54, "kartki+rynek"],
           [200741, "gole", "mecz", "suma", "dokladny", "1:0", None, 7.0, 0.12, 0.12, None, 0.12],
           [547, "gole", "mecz", "suma", "1x2", "1", None, 25.0, 0.04, 0.04, None, 0.04]]
     assert K.zapisz_migawke(tmp_path / "oczek", mecz, ids, zd, teraz)
@@ -57,7 +57,7 @@ def test_migawka_i_rozliczenie(tmp_path, W):
     rows = (tmp_path / "rozl/2025-08.csv").read_text(encoding="utf-8").splitlines()
     assert rows[1].endswith(",W") and len(rows) == 2
     kp = K.kosze_produkcji(tmp_path / "rozl")
-    assert kp["kartki"][:, 0].sum() == 1 and kp["kartki"][:, 2].sum() == 1
+    assert kp["kartki+rynek"][:, 0].sum() == 1 and kp["kartki+rynek"][:, 2].sum() == 1
 
 
 def test_migawka_bez_wyniku_znika_po_10_dniach(tmp_path, W):
