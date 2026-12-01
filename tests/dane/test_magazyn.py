@@ -35,3 +35,14 @@ def test_zapis_tylko_zmienionych(tmp_path):
     m.dopisz("x", "2627", [{"data": "2026-01-01", "gospodarz": "A", "gosc": "B"}])
     assert len(m.zapisz()) == 1
     assert m.zapisz() == []
+
+
+def test_schemat_otwarty(tmp_path):
+    m = Magazyn(tmp_path)
+    m.dopisz("x", "2627", [{"data": "2026-01-01", "gospodarz": "A", "gosc": "B", "af_passes_g": 400}])
+    m.dopisz("x", "2627", [{"data": "2026-01-01", "gospodarz": "A", "gosc": "B", "fd_B365H": "2.1"}])
+    m.zapisz()
+    (r,) = Magazyn(tmp_path).wiersze("x", "2627")
+    assert r["af_passes_g"] == "400" and r["fd_B365H"] == "2.1"
+    head = (tmp_path / "x" / "2627.csv").read_text(encoding="utf-8-sig").splitlines()[0]
+    assert head.endswith("af_passes_g,fd_B365H")

@@ -51,7 +51,7 @@ def wybierz_mecze(zdarzenia: list[dict], konfig: Konfig, teraz: datetime, okno_h
     return sorted(wynik, key=lambda e: (e["utcDate"], e["eventId"]))
 
 
-def normalizuj_mecz(det: dict, liga: str, katalog: Katalog, nieznane: dict) -> dict:
+def normalizuj_mecz(det: dict, liga: str, katalog: Katalog, nieznane: dict, pominiete: dict | None = None) -> dict:
     gospodarz, gosc = [x.strip() for x in str(det["matchName"]).split("·", 1)]
     kursy, licz = [], Counter()
     for o in det.get("odds") or []:
@@ -61,6 +61,11 @@ def normalizuj_mecz(det: dict, liga: str, katalog: Katalog, nieznane: dict) -> d
         status, info = katalog.rozpoznaj(o, gospodarz, gosc)
         if status == "pominiety":
             licz["pominiete"] += 1
+            if pominiete is not None:
+                kat = pominiete.setdefault(info, {})
+                n = kat.setdefault(o.get("marketId"), {"nazwa": _bez_druzyn(o.get("marketName"), gospodarz, gosc),
+                                                       "kursy": 0})
+                n["kursy"] += 1
             continue
         if status == "nieznany":
             licz["nieznane"] += 1
@@ -106,6 +111,7 @@ def pobierz_oferte(client: httpx.Client, konfig: Konfig, katalog: Katalog, teraz
     lista = wybierz_mecze(zdarzenia, konfig, teraz)
     turnieje = konfig.po_turnieju_superbet()
     nieznane: dict = {}
+    pominiete: dict = {}
     mecze = []
     for e in lista:
         odp = pobierz(client, f"{BASE}/events/{e['eventId']}", headers=HEADERS)
@@ -117,13 +123,16 @@ def pobierz_oferte(client: httpx.Client, konfig: Konfig, katalog: Katalog, teraz
         if not det:
             raport["bledy"].append(f"mecz {e.get('matchName')}: pusta odpowiedź")
             continue
-        m = normalizuj_mecz(det, turnieje[e["tournamentId"]].klucz, katalog, nieznane)
+        m = normalizuj_mecz(det, turnieje[e["tournamentId"]].klucz, katalog, nieznane, pominiete)
         raport["kursy"].update(m["liczniki"])
         mecze.append(m)
     raport["mecze"] = len(mecze)
     raport["kursy"] = dict(raport["kursy"])
     raport["nieznane_rynki"] = sorted(
         ({**n, "mecze": len(n["mecze"])} for n in nieznane.values()), key=lambda n: (-n["kursy"], str(n["marketId"])))
+    raport["pominiete_rynki"] = {
+        kat: sorted(({"marketId": mid, **v} for mid, v in rynki.items()), key=lambda x: -x["kursy"])
+        for kat, rynki in pominiete.items()}
     po_lidze = defaultdict(int)
     for m in mecze:
         po_lidze[m["liga"]] += 1

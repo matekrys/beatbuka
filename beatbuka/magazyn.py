@@ -1,5 +1,9 @@
 """Magazyn historii meczów: data/historia/<liga>/<sezon>.csv (UTF-8 z BOM, przecinek).
 
+Schemat otwarty: stałe kolumny KOLUMNY (wspólne nazwy, z których korzystają reguły rozliczenia) plus
+dowolne dodatkowe kolumny, które przyniosą źródła (fd_* = surowe kolumny CSV football-data,
+af_* = każdy typ statystyki API-Football). Nowa kolumna dopisuje się sama, bez zmiany kodu.
+
 Jeden wiersz = jeden mecz. Klucz: (data, gospodarz, gość) w nazwach kanonicznych ligi
 (nazwy z football-data, gdy liga ma plik CSV, inaczej z API-Football). Scalanie uzupełnia puste pola,
 nigdy nie nadpisuje wartości z innego źródła, więc ten sam mecz z dwóch źródeł to wciąż jeden wiersz.
@@ -36,6 +40,7 @@ class Magazyn:
     def __init__(self, root: str | Path = "data/historia") -> None:
         self.root = Path(root)
         self._pliki: dict[tuple[str, str], dict[tuple[str, str, str], dict[str, str]]] = {}
+        self._dodatkowe: dict[tuple[str, str], set[str]] = {}
         self._zmienione: set[tuple[str, str]] = set()
 
     def _sciezka(self, liga: str, sezon: str) -> Path:
@@ -46,10 +51,14 @@ class Magazyn:
         if key not in self._pliki:
             p = self._sciezka(liga, sezon)
             wiersze: dict[tuple[str, str, str], dict[str, str]] = {}
+            dodatkowe: set[str] = set()
             if p.exists():
-                for r in csv.DictReader(io.StringIO(p.read_text(encoding="utf-8-sig"))):
-                    wiersze[(r["data"], r["gospodarz"], r["gosc"])] = {k: r.get(k, "") or "" for k in KOLUMNY}
+                reader = csv.DictReader(io.StringIO(p.read_text(encoding="utf-8-sig")))
+                dodatkowe = {k for k in reader.fieldnames or [] if k not in KOLUMNY}
+                for r in reader:
+                    wiersze[(r["data"], r["gospodarz"], r["gosc"])] = {k: v or "" for k, v in r.items() if k}
             self._pliki[key] = wiersze
+            self._dodatkowe[key] = dodatkowe
         return self._pliki[key]
 
     def sezony(self, liga: str) -> list[str]:
@@ -72,8 +81,13 @@ class Magazyn:
         """Zwraca (dodane, uzupełnione)."""
         plik = self._plik(liga, sezon)
         dodane = uzup = 0
+        dodatkowe = self._dodatkowe.setdefault((liga, sezon), set())
         for r in nowe:
             w = {k: _tekst(r.get(k)) for k in KOLUMNY}
+            for k, v in r.items():
+                if k not in KOLUMNY and _tekst(v) != "":
+                    w[k] = _tekst(v)
+                    dodatkowe.add(k)
             w["liga"], w["sezon"] = liga, sezon
             key = (w["data"], w["gospodarz"], w["gosc"])
             stary = plik.get(key)
@@ -82,7 +96,9 @@ class Magazyn:
                 dodane += 1
                 continue
             zmiana = False
-            for k in KOLUMNY:
+            for k in w:
+                if k in ("zrodlo", "liga", "sezon"):
+                    continue
                 if stary.get(k, "") == "" and w[k] != "":
                     stary[k] = w[k]
                     zmiana = True
@@ -100,7 +116,8 @@ class Magazyn:
             p = self._sciezka(liga, sezon)
             p.parent.mkdir(parents=True, exist_ok=True)
             buf = io.StringIO()
-            w = csv.DictWriter(buf, fieldnames=KOLUMNY, lineterminator="\n")
+            kolumny = KOLUMNY + sorted(self._dodatkowe.get((liga, sezon), set()))
+            w = csv.DictWriter(buf, fieldnames=kolumny, lineterminator="\n", restval="")
             w.writeheader()
             for r in sorted(self._pliki[(liga, sezon)].values(), key=lambda r: (r["data"], r["gospodarz"])):
                 w.writerow(r)

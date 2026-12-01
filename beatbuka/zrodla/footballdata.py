@@ -20,6 +20,8 @@ from beatbuka.siec import pobierz
 
 BASE = "https://www.football-data.co.uk"
 SEZONOW_WSTECZ = 5
+# Zmiana zapisu (np. nowe kolumny w magazynie) = jednorazowe ponowne pobranie wszystkich plików.
+FORMAT = 2
 
 # kolumna football-data -> kolumna magazynu
 MAPA = {
@@ -31,6 +33,8 @@ MAPA = {
     "PSCH": "pin_1", "PSCD": "pin_x", "PSCA": "pin_2",
 }
 LICZBOWE = {v for k, v in MAPA.items() if k != "Referee"}
+# kolumny tożsamości meczu: nie trafiają do magazynu jako fd_*
+TOZSAMOSC = {"Div", "Date", "Time", "HomeTeam", "AwayTeam", "Home", "Away", "Country", "League", "Season"}
 
 
 def sezony_wstecz(dzis: date, ile: int = SEZONOW_WSTECZ) -> list[str]:
@@ -71,6 +75,10 @@ def parsuj_csv(tekst: str, nowy: bool) -> list[dict[str, Any]]:
                 w[dst] = int(f) if f.is_integer() and not dst.startswith(("kurs", "pin")) else f
             else:
                 w[dst] = v
+        # schemat otwarty: każda inna kolumna CSV (kursy wszystkich buków, wynik słownie...) jako fd_<kolumna>
+        for k, v in r.items():
+            if k and k not in MAPA and k not in TOZSAMOSC and v is not None and v.strip() != "":
+                w[f"fd_{k.strip()}"] = v.strip()
         if "gole_g" not in w:
             continue
         wynik.append(w)
@@ -79,6 +87,10 @@ def parsuj_csv(tekst: str, nowy: bool) -> list[dict[str, Any]]:
 
 def aktualizuj(client: httpx.Client, konfig: Konfig, magazyn: Magazyn, stan: dict, dzis: date) -> dict[str, Any]:
     """Pobiera brakujące i zmienione pliki. `stan` to data/stan/pliki.json (modyfikowany w miejscu)."""
+    if stan.get("_format") != FORMAT:
+        for k in [k for k in stan if not k.startswith("_")]:
+            del stan[k]
+        stan["_format"] = FORMAT
     raport: dict[str, Any] = {"pobrane": 0, "bez_zmian": 0, "pominiete_kompletne": 0, "bledy": [], "dodane": 0,
                               "uzupelnione": 0, "ligi": {}}
     sezony = sezony_wstecz(dzis)

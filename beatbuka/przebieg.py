@@ -3,6 +3,10 @@
 Kolejność: Superbet (bez oferty nie ma czego liczyć) -> football-data (bez limitu) -> API-Football
 (kolejka w budżecie) -> dopasowania -> OddsPapi (raz dziennie) -> zapis magazynu, stanu, wyjścia i raportu.
 Błąd jednego źródła nie przerywa przebiegu; przebieg kończy się kodem 1 tylko bez oferty Superbetu.
+
+Źródło oferty jest wymienialne: moduł buka ma funkcję pobierz_oferte(client, konfig, katalog, teraz)
+-> (mecze, raport) i zwraca mecze w tym samym kształcie co zrodla/superbet.py. Kupony składamy zawsze
+z oferty Superbetu (decyzja autora), więc innych modułów ofert nie ma. Kursy są surowe, bez podatku.
 """
 from __future__ import annotations
 
@@ -22,6 +26,8 @@ from beatbuka.magazyn import Magazyn, sezon_z_daty
 from beatbuka.rynki import Katalog
 from beatbuka.siec import klient
 from beatbuka.zrodla import apifootball, footballdata, oddspapi, superbet
+
+ZRODLO_OFERTY = superbet
 
 WERSJA_FORMATU = 1
 
@@ -172,7 +178,7 @@ def uruchom(root: str | Path = ".", zdarzenie: str = "workflow_dispatch", migawk
     own = client is None
     client = client or klient()
     try:
-        mecze, r["superbet"] = superbet.pobierz_oferte(client, konfig, katalog, teraz)
+        mecze, r["superbet"] = ZRODLO_OFERTY.pobierz_oferte(client, konfig, katalog, teraz)
         r["fd"] = footballdata.aktualizuj(client, konfig, magazyn, stan_pliki, dzis)
 
         key_af = (env.get("APIFOOTBALL_KEY") or "").strip()

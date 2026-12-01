@@ -6,6 +6,7 @@ Z /status zapisujemy wyłącznie liczby limitu (repo jest publiczne).
 """
 from __future__ import annotations
 
+import re
 from datetime import date, datetime, timezone
 from typing import Any, Callable
 
@@ -57,18 +58,43 @@ def _mecz_ze_listy(f: dict, liga: Liga) -> dict:
     }
 
 
+def _slug(typ: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", typ.lower()).strip("_")
+
+
+def _wartosc(v: Any) -> Any:
+    """„41%” -> 41, „2.54” -> 2.54, None -> None."""
+    if v is None:
+        return None
+    if isinstance(v, str):
+        t = v.strip().rstrip("%")
+        try:
+            f = float(t)
+        except ValueError:
+            return v.strip()
+        return int(f) if f.is_integer() else f
+    return v
+
+
 def parsuj_statystyki(resp: list[dict], gid: int) -> dict[str, Any]:
-    """/fixtures/statistics?half=true -> kolumny magazynu (mecz i 1. połowa)."""
+    """/fixtures/statistics?half=true -> kolumny magazynu.
+
+    Schemat otwarty: KAŻDY typ statystyki trafia jako af_<typ>_<g|a>[_1p|_2p] (posiadanie, podania, xG,
+    strzały z pola karnego... i każdy nowy typ, który API doda). Znane typy dodatkowo w kolumnach wspólnych
+    (rozne_g, celne_a_1p...), z których korzystają reguły rozliczenia.
+    """
     out: dict[str, Any] = {}
     for team in resp or []:
         strona = "g" if (team.get("team") or {}).get("id") == gid else "a"
-        for klucz, suf in (("statistics", ""), ("statistics_1h", "_1p")):
+        for klucz, suf in (("statistics", ""), ("statistics_1h", "_1p"), ("statistics_2h", "_2p")):
             for s in team.get(klucz) or []:
-                kol = TYPY.get(s.get("type"))
-                v = s.get("value")
-                if kol is None:
-                    continue
-                out[f"{kol}_{strona}{suf}"] = 0 if v is None else v
+                typ = str(s.get("type") or "")
+                v = _wartosc(s.get("value"))
+                if typ and v is not None:
+                    out[f"af_{_slug(typ)}_{strona}{suf}"] = v
+                kol = TYPY.get(typ)
+                if kol is not None and suf != "_2p":
+                    out[f"{kol}_{strona}{suf}"] = 0 if v is None else v
     return out
 
 

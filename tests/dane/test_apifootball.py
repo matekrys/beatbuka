@@ -20,10 +20,14 @@ def fixture(fid, league, d, status, h, a, hid, aid, ft=(2, 1), ht=(1, 0)):
 
 STATS = [
     {"team": {"id": 50}, "statistics": [{"type": "Corner Kicks", "value": 7}, {"type": "Yellow Cards", "value": 2},
+                                        {"type": "Ball Possession", "value": "41%"},
+                                        {"type": "expected_goals", "value": "1.66"},
+                                        {"type": "Nowy typ XYZ", "value": 3},
                                         {"type": "Red Cards", "value": None}, {"type": "Total Shots", "value": 15}],
      "statistics_1h": [{"type": "Corner Kicks", "value": 4}, {"type": "Yellow Cards", "value": 1},
                        {"type": "Red Cards", "value": None}]},
     {"team": {"id": 40}, "statistics": [{"type": "Corner Kicks", "value": 3}, {"type": "Yellow Cards", "value": 3},
+                                        {"type": "Ball Possession", "value": "59%"},
                                         {"type": "Red Cards", "value": 1}],
      "statistics_1h": [{"type": "Corner Kicks", "value": 1}, {"type": "Yellow Cards", "value": 0},
                        {"type": "Red Cards", "value": 0}]},
@@ -38,6 +42,9 @@ EVENTS = [
 def test_parsuj_i_kartki():
     d = af.parsuj_statystyki(STATS, gid=50)
     assert (d["rozne_g"], d["rozne_a"], d["rozne_g_1p"], d["czerwone_g"], d["strzaly_g"]) == (7, 3, 4, 0, 15)
+    assert d["af_corner_kicks_g"] == 7 and d["af_ball_possession_a"] == 59 and d["af_expected_goals_g"] == 1.66
+    assert d["af_nowy_typ_xyz_g"] == 3          # nieznany typ zapisuje się sam
+    assert "af_red_cards_g" not in d            # None z API: brak wartości, nie zero
     k = af.kartki_ze_zdarzen(EVENTS, gid=50)
     assert k == {"kartki_sb_g": 1, "kartki_sb_a": 3, "kartki_sb_g_1p": 1, "kartki_sb_a_1p": 0}
 

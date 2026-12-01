@@ -90,10 +90,33 @@ def markdown(r: dict[str, Any], konfig) -> str:
     else:
         L.append("Brak: każdy rynek jest w tabeli albo świadomie pominięty.")
 
+    pom_r = sb.get("pominiete_rynki") or {}
+    braki = {k: v for k, v in pom_r.items() if k in BEZ_STATYSTYKI}
+    L.append("\n## Rynki Superbetu bez statystyki w źródłach\n")
+    L.append("Tych rynków nie da się policzyć ani rozliczyć z football-data i API-Football (bez statystyk zawodników, "
+             "których w tym etapie nie pobieramy). Kombinacje nie są tu brakiem: Etap 3 złoży je z pojedynczych "
+             f"zdarzeń ({sum(x['kursy'] for x in pom_r.get('kombinacje', []))} kursów).\n")
+    if braki:
+        L.append("| Kategoria | Rynki | Kursy | Przykłady |\n| --- | --: | --: | --- |")
+        for kat, lista in sorted(braki.items(), key=lambda kv: -sum(x["kursy"] for x in kv[1])):
+            przyklady = "; ".join(x["nazwa"] for x in lista[:5])
+            L.append(f"| {BEZ_STATYSTYKI[kat]} | {len(lista)} | {sum(x['kursy'] for x in lista)} | {przyklady} |")
+    else:
+        L.append("Brak w tym przebiegu.")
+
     if r.get("log"):
         L.append("\n## Dziennik\n")
         L.extend(f"- {x}" for x in r["log"][:40])
     return "\n".join(L) + "\n"
+
+
+BEZ_STATYSTYKI = {
+    "brak_statystyki": "statystyka spoza źródeł (wrzuty, wybicia od bramki, odbiory, karne, VAR…)",
+    "zawodnicy": "zawodnicy (strzelcy, kartki, strzały zawodnika)",
+    "trenerzy": "trenerzy",
+    "minuty": "przedziały minut",
+    "kolejnosc_i_przebieg": "kolejność i przebieg (pierwszy gol, kto prowadził, wynik w połowach…)",
+}
 
 
 def _bledy(d: dict) -> str:

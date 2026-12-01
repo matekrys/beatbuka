@@ -20,6 +20,7 @@ def test_parsuj_glowny():
     assert w["data"] == "2026-11-29" and w["gospodarz"] == "Arsenal"
     assert (w["gole_g"], w["gole_g_1p"], w["rozne_g"], w["czerwone_a"]) == (2, 1, 7, 1)
     assert w["kurs_1"] == 1.95 and w["kurs_ah_linia"] == -0.75 and w["sedzia"] == "M Oliver"
+    assert w["fd_FTR"] == "H" and "fd_Div" not in w and "fd_HC" not in w   # reszta kolumn CSV: fd_*
 
 
 def test_sezony_wstecz():

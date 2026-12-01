@@ -86,6 +86,7 @@ def test_pelny_przebieg_i_przyrostowosc(tmp_path, mock_client):
     raporty = list((root / "reports/dane").glob("*.md"))
     md = raporty[0].read_text(encoding="utf-8")
     assert "888888" in md and "Gospodarz - nowy rynek" in md
+    assert "## Rynki Superbetu bez statystyki w źródłach" in md
     # prywatność: żadnych kluczy ani danych konta w plikach
     for p in root.rglob("*"):
         if p.is_file() and p.suffix in (".json", ".md", ".csv"):
