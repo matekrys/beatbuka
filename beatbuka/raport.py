@@ -13,7 +13,7 @@ def markdown(r: dict[str, Any], konfig) -> str:
     sb, fd, af, op = r.get("superbet", {}), r.get("fd", {}), r.get("apif", {}), r.get("oddspapi", {})
     dop = r.get("dopasowania", {})
     L.append(f"# Pobierz dane — {r.get('czas_pl')} (czas polski)\n")
-    L.append(f"Uruchomienie: {r.get('powod')} · wersja `{r.get('wersja') or '?'}` · czas {r.get('czas_s', '?')} s\n")
+    L.append(f"{r.get('powod', '').capitalize()} · wersja `{r.get('wersja') or '?'}` · czas {r.get('czas_s', '?')} s\n")
 
     L.append("## Źródła\n")
     L.append("| Źródło | Wynik |\n| --- | --- |")
@@ -52,7 +52,8 @@ def markdown(r: dict[str, Any], konfig) -> str:
             continue
         n = p.get("mecze", 0)
         fd_t = _pct(p.get("fd", 0), n) if liga.fd else "brak pliku"
-        af_t = _pct(p.get("apif", 0), n) if liga.apif else "–"
+        af_t = (_pct(p.get("apif", 0), n - p.get("apif_pozniej", 0)) + (f" + {p['apif_pozniej']} później"
+                if p.get("apif_pozniej") else "")) if liga.apif else "–"
         L.append(f"| {liga.nazwa} | {n} | {fd_t} | {af_t} | {_pct(p.get('oddspapi', 0), n)} |")
         sumy["mecze"] += n
         sumy["oddspapi"] += p.get("oddspapi", 0)
@@ -61,11 +62,13 @@ def markdown(r: dict[str, Any], konfig) -> str:
             sumy["fd_n"] += n
         if liga.apif:
             sumy["apif"] += p.get("apif", 0)
-            sumy["apif_n"] += n
+            sumy["apif_n"] += n - p.get("apif_pozniej", 0)
     L.append(f"| **Razem** | {sumy['mecze']} | {_pct(sumy['fd'], sumy['fd_n'])} | "
              f"{_pct(sumy['apif'], sumy['apif_n'])} | {_pct(sumy['oddspapi'], sumy['mecze'])} |")
     if r.get("ligi_bez_meczow"):
         L.append(f"\nLigi bez meczów w ofercie na 72 h: {', '.join(r['ligi_bez_meczow'])}.")
+    L.append("\n„Później”: mecz dalej niż jutro. Darmowy plan API-Football zna mecze tylko od wczoraj do jutra, "
+             "więc dopasowanie przyjdzie w kolejnych przebiegach.")
 
     pom = dop.get("pominiete", [])
     if pom:

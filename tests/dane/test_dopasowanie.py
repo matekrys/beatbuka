@@ -65,3 +65,26 @@ def test_wczytaj_powiazania(tmp_path):
     f.write_text('[[druzyna]]\nsofascore = "x"\n', encoding="utf-8")
     with pytest.raises(ValueError):
         Powiazania.wczytaj(f)
+
+
+def test_jedna_strona_pewna_wskazuje_mecz():
+    k = [Kandydat("1", "Bayern München", "Hertha BSC", T), Kandydat("2", "RB Leipzig", "Mainz", T)]
+    assert dopasuj_mecz("Bayern Monachium", "Hertha Berlin", T, k, "api_football", BRAK).id == "1"
+    k = [Kandydat("1", "Tychy 71", "Chrobry Głogów", T)]
+    assert dopasuj_mecz("GKS Tychy", "Chrobry Głogów", T, k, "api_football", BRAK).id == "1"
+    # obie strony słabe: nie
+    k = [Kandydat("1", "Reddis", "Getafe", T)]
+    assert dopasuj_mecz("Reus FCR", "Sevilla", T, k, "api_football", BRAK).id is None
+
+
+def test_glosowanie_po_meczach():
+    from beatbuka.dopasowanie import glosuj_druzyny
+    pary = [("Cracovia Krakow", "Korona Kielce", "Cracovia", "Korona Kielce"),
+            ("Wisla Krakow", "Cracovia Krakow", "Wisla", "Cracovia"),
+            ("Korona Kielce", "Zaglebie Lubin", "Korona Kielce", "Piast"),
+            ("Lech Poznan", "Legia Warszawa", "Lech Poznan", "Legia"),
+            ("Legia Warszawa", "Lech Poznan", "Legia", "Lech Poznan")]
+    m = glosuj_druzyny(pary)
+    assert m["Cracovia Krakow"] == "Cracovia" and m["Legia Warszawa"] == "Legia"
+    assert m["Korona Kielce"] == "Korona Kielce"
+    assert "Zaglebie Lubin" not in m and "Wisla Krakow" in m   # 1 głos: Wisla/Wisla Krakow podobne, Zaglebie/Piast nie

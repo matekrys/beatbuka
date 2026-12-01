@@ -12,7 +12,7 @@ from typing import Any, Callable
 import httpx
 
 from beatbuka import limity
-from beatbuka.dopasowanie import Powiazania, przypisz_druzyny
+from beatbuka.dopasowanie import Powiazania, glosuj_druzyny, przypisz_druzyny
 from beatbuka.konfig import Konfig, Liga
 from beatbuka.magazyn import Magazyn, sezon_z_daty
 from beatbuka.siec import Odpowiedz, pobierz
@@ -102,24 +102,56 @@ def _wiersz(m: dict, fid: str, nazwy: dict[str, str]) -> dict[str, Any]:
 
 
 def nazwy_kanoniczne(liga: Liga, magazyn: Magazyn, nazwy_apif: set[str], dzis: date, powiazania: Powiazania,
-                     cache: dict) -> dict[str, str]:
+                     cache: dict, mecze: dict | None = None, sprobowane: set | None = None) -> dict[str, str]:
     """Nazwa API-Football -> nazwa w magazynie ligi (football-data, jeśli liga ma plik CSV).
 
-    Bez pliku CSV nazwą kanoniczną jest nazwa API-Football. Brak pewnej pary = brak wpisu (mecz nie trafi
-    do magazynu z tą nazwą, żeby nie zrobić duplikatu).
+    Bez pliku CSV nazwą kanoniczną jest nazwa API-Football. Z plikiem: najpierw głosowanie po meczach
+    (ten sam dzień ±1 i ten sam wynik w obu źródłach), potem przypisanie po podobieństwie nazw w
+    zamkniętym zbiorze drużyn ligi ze wszystkich sezonów w magazynie. Brak pewnej pary = brak wpisu
+    (mecz nie trafi do magazynu z tą nazwą, żeby nie zrobić duplikatu).
     """
     if not liga.fd:
         return {n: n for n in nazwy_apif}
     zap = cache.setdefault(liga.klucz, {})
     brak = {n for n in nazwy_apif if n not in zap}
+    if sprobowane is not None:
+        brak -= {n for (l, n) in sprobowane if l == liga.klucz}
+        sprobowane |= {(liga.klucz, n) for n in brak}
     if brak:
-        s = sezon_z_daty(dzis)
-        prev = f"{(int(s[:2]) - 1) % 100:02d}{int(s[:2]):02d}"
-        fd_druzyny = magazyn.druzyny(liga.klucz, s) | magazyn.druzyny(liga.klucz, prev)
+        sezony = magazyn.sezony(liga.klucz)
+        fd_druzyny = set().union(*(magazyn.druzyny(liga.klucz, s) for s in sezony)) if sezony else set()
         if fd_druzyny:
-            wynik, _ = przypisz_druzyny(sorted(brak), sorted(fd_druzyny), "api_football", "football_data", powiazania)
-            zap.update(wynik)
+            zajete = set(zap.values())
+            glosy = glosuj_druzyny(_pary_po_wynikach(liga, magazyn, mecze or {}))
+            for a, b in glosy.items():
+                if a in brak and b not in zajete:
+                    zap[a] = b
+                    zajete.add(b)
+            reszta = sorted(n for n in brak if n not in zap)
+            if reszta:
+                wynik, _ = przypisz_druzyny(reszta, sorted(fd_druzyny - zajete), "api_football", "football_data",
+                                            powiazania)
+                zap.update(wynik)
     return {n: zap[n] for n in nazwy_apif if n in zap}
+
+
+def _pary_po_wynikach(liga: Liga, magazyn: Magazyn, mecze: dict) -> list[tuple[str, str, str, str]]:
+    """Mecze API-Football, które mają w CSV dokładnie jeden odpowiednik: ten sam dzień (±1) i ten sam wynik."""
+    po_dniu: dict[str, list[dict]] = {}
+    for s in magazyn.sezony(liga.klucz):
+        for r in magazyn.wiersze(liga.klucz, s):
+            po_dniu.setdefault(r["data"], []).append(r)
+    pary = []
+    for m in mecze.values():
+        if m.get("liga") != liga.klucz or m.get("status") not in limity.ZAKONCZONE or None in (m.get("gole") or [None]):
+            continue
+        d = date.fromisoformat(m["data"])
+        wynik = (str(m["gole"][0]), str(m["gole"][1]))
+        kand = [r for dd in (-1, 0, 1) for r in po_dniu.get(date.fromordinal(d.toordinal() + dd).isoformat(), [])
+                if (r["gole_g"], r["gole_a"]) == wynik]
+        if len(kand) == 1:
+            pary.append((m["g"], m["a"], kand[0]["gospodarz"], kand[0]["gosc"]))
+    return pary
 
 
 def uzupelnij(api: Api, konfig: Konfig, magazyn: Magazyn, stan: dict, dzis: date,
@@ -138,9 +170,12 @@ def uzupelnij(api: Api, konfig: Konfig, magazyn: Magazyn, stan: dict, dzis: date
     po_apif = konfig.po_apif()
     raport: dict[str, Any] = {"wykonane": {}, "bledy": [], "zapisane_mecze": 0}
 
+    sprobowane: set = set()
+
     def ma_staty_fd(m: dict) -> bool:
         liga = konfig.po_kluczu()[m["liga"]]
-        nazwy = nazwy_kanoniczne(liga, magazyn, {m["g"], m["a"]}, dzis, powiazania, cache_nazw)
+        nazwy = nazwy_kanoniczne(liga, magazyn, {m["g"], m["a"]}, dzis, powiazania, cache_nazw, stan["mecze"],
+                                 sprobowane)
         if m["g"] not in nazwy or m["a"] not in nazwy:
             return True        # bez pewnych nazw i tak nie zapiszemy: nie wydawaj zapytania
         return magazyn.ma(liga.klucz, sezon_z_daty(date.fromisoformat(m["data"])), m["data"], nazwy[m["g"]],
@@ -149,12 +184,20 @@ def uzupelnij(api: Api, konfig: Konfig, magazyn: Magazyn, stan: dict, dzis: date
     kolejka = limity.zaplanuj(stan, konfig, dzis, set(), ma_staty_fd)
     raport["kolejka_przed"] = limity.policz(kolejka)
     wykonane: list[limity.Zadanie] = []
-    # Najpierw listy dni (P1), potem kolejka planowana od nowa: listy przynoszą nowe mecze.
-    listy = [z for z in kolejka if z.typ == "lista"]
-    for z in _kolejno(listy, lambda: [z for z in limity.zaplanuj(stan, konfig, dzis, _oferta(), ma_staty_fd)
-                                       if z.typ != "lista"]):
-        if api.zapytania >= budzet:
+    # Kolejka planowana od nowa po każdym zadaniu: listy dni i sezonów przynoszą nowe mecze.
+    proba: set[tuple[str, str]] = set()
+    oferta: set | None = None
+    while api.zapytania < budzet:
+        if oferta is None and not any(z.typ == "lista" for z in limity.zaplanuj(stan, konfig, dzis, set(),
+                                                                                lambda m: True)
+                                      if (z.typ, z.klucz) not in proba):
+            oferta = _oferta()     # listy dni pobrane: dopasuj ofertę raz
+        plan = [z for z in limity.zaplanuj(stan, konfig, dzis, oferta or set(), ma_staty_fd)
+                if (z.typ, z.klucz) not in proba]
+        if not plan:
             break
+        z = plan[0]
+        proba.add((z.typ, z.klucz))
         if z.typ == "lista":
             resp, blad = api.get("/fixtures", {"date": z.klucz, "timezone": "UTC"})
             if blad:
@@ -210,15 +253,11 @@ def uzupelnij(api: Api, konfig: Konfig, magazyn: Magazyn, stan: dict, dzis: date
                     stan["mecze"][fid] = {**_mecz_ze_listy(f, liga), "wstecz": True}
         wykonane.append(z)
     raport["wykonane"] = limity.policz(wykonane)
-    raport["kolejka_po"] = limity.policz(limity.zaplanuj(stan, konfig, dzis, _oferta(), ma_staty_fd))
+    raport["kolejka_po"] = limity.policz(limity.zaplanuj(stan, konfig, dzis, oferta if oferta is not None
+                                                         else _oferta(), ma_staty_fd))
     raport["zapisane_mecze"] = _do_magazynu(konfig, magazyn, stan, dzis, powiazania, cache_nazw, log)
     _przytnij(stan, dzis)
     return raport
-
-
-def _kolejno(pierwsze: list, potem: Callable[[], list]):
-    yield from pierwsze
-    yield from potem()
 
 
 def _do_magazynu(konfig: Konfig, magazyn: Magazyn, stan: dict, dzis: date, powiazania: Powiazania,
@@ -234,16 +273,18 @@ def _do_magazynu(konfig: Konfig, magazyn: Magazyn, stan: dict, dzis: date, powia
         if liga is None:
             continue
         nazwy = nazwy_kanoniczne(liga, magazyn, {n for _, m in lista for n in (m["g"], m["a"])}, dzis, powiazania,
-                                 cache)
+                                 cache, stan["mecze"])
+        bez_nazw: set[str] = set()
         for fid, m in lista:
             if m["g"] not in nazwy or m["a"] not in nazwy:
-                if not m.get("zalogowano_nazwy"):
-                    log(f"API-Football {liga.klucz}: brak pewnej nazwy dla {m['g']} – {m['a']} (mecz {fid})")
-                    m["zalogowano_nazwy"] = True
+                bez_nazw |= {n for n in (m["g"], m["a"]) if n not in nazwy}
                 continue
             d, u = magazyn.dopisz(liga.klucz, sezon_z_daty(date.fromisoformat(m["data"])), [_wiersz(m, fid, nazwy)])
             zmiany += d + u
             m["w_magazynie_v"] = _wersja(m)
+        if bez_nazw:
+            log(f"API-Football {liga.klucz}: bez pewnej pary z football-data (mecze czekają): "
+                f"{', '.join(sorted(bez_nazw)[:12])}" + (f" i {len(bez_nazw) - 12} innych" if len(bez_nazw) > 12 else ""))
     return zmiany
 
 

@@ -71,6 +71,8 @@ def dopasuj_oferte(mecze: list[dict], konfig, magazyn: Magazyn, stan_apif: dict,
             sb_druzyny = sorted({n for m in mecze if m["liga"] == klucz for n in (m["gospodarz"], m["gosc"])})
             fd_druzyny = sorted(magazyn.druzyny(klucz, sezon) | magazyn.druzyny(klucz, poprz))
             fd_mapy[klucz] = przypisz_druzyny(sb_druzyny, fd_druzyny, "superbet", "football_data", powiazania)
+    ostatni_dzien_apif = max((d for d, v in (stan_apif.get("listy") or {}).items() if v.get("pobrano_dnia")),
+                             default=None)
     pokrycie: dict[str, dict] = defaultdict(lambda: defaultdict(int))
     pominiete: list[dict] = []
     for m in mecze:
@@ -83,7 +85,8 @@ def dopasuj_oferte(mecze: list[dict], konfig, magazyn: Magazyn, stan_apif: dict,
         op = mapa_oddspapi.get(str(m.get("betradar")))
         d["oddspapi"] = op
         p["oddspapi"] += bool(op)
-        # API-Football
+        # API-Football (darmowy plan zna mecze tylko do jutra: dalsze to „później”, nie błąd)
+        am = None
         if liga.apif:
             lista = kand.get(liga.klucz, [])
             w = dopasuj_mecz(m["gospodarz"], m["gosc"], start, [k for k, _ in lista], "api_football", powiazania)
@@ -91,14 +94,20 @@ def dopasuj_oferte(mecze: list[dict], konfig, magazyn: Magazyn, stan_apif: dict,
                 am = next(mm for k, mm in lista if k.id == w.id)
                 d["apif"] = {"id": w.id, "gid": am.get("gid"), "aid": am.get("aid"), "pewnosc": w.pewnosc}
                 p["apif"] += 1
+            elif ostatni_dzien_apif and start.date().isoformat() > ostatni_dzien_apif:
+                d["apif"] = None
+                p["apif_pozniej"] += 1
             else:
                 d["apif"] = None
                 pominiete.append({"zrodlo": "API-Football", "liga": liga.klucz, "mecz": f"{m['gospodarz']} – {m['gosc']}",
                                   "start": m["start_utc"], "powod": w.powod})
-        # football-data
+        # football-data: najpierw łańcuch przez API-Football (nazwy potwierdzone wynikami), potem podobieństwo
         if liga.fd:
             mapa, braki = fd_mapy[liga.klucz]
             g, a = mapa.get(m["gospodarz"]), mapa.get(m["gosc"])
+            lancuch = (stan_apif.get("nazwy") or {}).get(liga.klucz) or {}
+            if am and am.get("g") in lancuch and am.get("a") in lancuch:
+                g, a = lancuch[am["g"]], lancuch[am["a"]]
             if g and a:
                 d["fd"] = {"gospodarz": g, "gosc": a}
                 p["fd"] += 1

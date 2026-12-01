@@ -86,6 +86,8 @@ class Katalog:
                 if k in SPEC_POMIN:
                     return "pominiety", SPEC_POMIN[k]
             return "nieznany", "brak w tabeli"
+        if r.typ == "dokladny" and str(kurs.get("name") or "").strip().lower().startswith("inny"):
+            return "pominiety", "inny_wynik"
         try:
             wybor, linia = _wynik(r, kurs, spec, gospodarz, gosc)
         except ValueError as exc:

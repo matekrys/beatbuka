@@ -51,7 +51,8 @@ def test_pominiete_i_nieznane():
     assert KAT.rozpoznaj(k(532, "Inter & tak"), G, A) == ("pominiety", "kombinacje")
     assert KAT.rozpoznaj(k(999999, "x", None, {"player_id": "sr:1"}), G, A) == ("pominiety", "zawodnicy")
     assert KAT.rozpoznaj(k(999999, "x"), G, A)[0] == "nieznany"
-    assert KAT.rozpoznaj(k(200741, "inny wynik"), G, A)[0] == "nieznany"
+    assert KAT.rozpoznaj(k(200741, "Inny wynik"), G, A) == ("pominiety", "inny_wynik")
+    assert KAT.rozpoznaj(k(200741, "dziwny"), G, A)[0] == "nieznany"
 
 
 def test_handicap_azj_rozlicza_sie_poprawnie():

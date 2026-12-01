@@ -26,7 +26,11 @@ EGZONIMY = {
     "bordeaux": "bordeaux", "paryz": "paris", "rotterdam": "rotterdam", "haga": "hague",
     "eindhoven": "eindhoven", "warszawa": "warsaw", "krakow": "krakow", "poznan": "poznan",
     "gdansk": "gdansk", "wroclaw": "wroclaw", "lodz": "lodz", "zagrzeb": "zagreb", "lublana": "ljubljana",
-    "sofia": "sofia", "kair": "cairo",
+    "sofia": "sofia", "kair": "cairo", "lipsk": "leipzig",
+    # formy oryginalne, żeby „München” i „Monachium” spotkały się na „munich”
+    "munchen": "munich", "muenchen": "munich", "koeln": "koln", "praha": "prague", "kobenhavn": "copenhagen",
+    "lisboa": "lisbon", "bucuresti": "bucharest", "beograd": "belgrade", "athina": "athens",
+    "warszawa": "warsaw", "wien": "wien", "nurnberg": "nurnberg", "nuernberg": "nurnberg",
 }
 # Słowa, które nic nie wnoszą do odróżnienia drużyn.
 SZUM = {

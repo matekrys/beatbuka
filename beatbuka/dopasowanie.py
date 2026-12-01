@@ -87,19 +87,33 @@ def dopasuj_mecz(
         elif k.data:
             if abs(datetime.fromisoformat(k.data).date() - start.date()) > timedelta(days=1):
                 continue
-        s = min(ocena(powiazania, "superbet", gospodarz, zrodlo, k.gospodarz),
-                ocena(powiazania, "superbet", gosc, zrodlo, k.gosc))
-        oceny.append((s, k))
+        sg = ocena(powiazania, "superbet", gospodarz, zrodlo, k.gospodarz)
+        sa = ocena(powiazania, "superbet", gosc, zrodlo, k.gosc)
+        oceny.append((_ocena_meczu(sg, sa), min(sg, sa), k))
     if not oceny:
         return WynikDopasowania(None, 0.0, "brak meczu w tym terminie")
     oceny.sort(key=lambda x: -x[0])
-    best, k = oceny[0]
+    best, slabsza, k = oceny[0]
     druga = oceny[1][0] if len(oceny) > 1 else 0.0
     if best < PROG_MECZ:
-        return WynikDopasowania(None, best, f"za słabe podobieństwo ({best:.2f}): {k.gospodarz} – {k.gosc}")
+        return WynikDopasowania(None, best, f"za słabe podobieństwo ({slabsza:.2f}): {k.gospodarz} – {k.gosc}")
     if best - druga < PRZEWAGA:
         return WynikDopasowania(None, best, f"dwóch kandydatów ({best:.2f} i {druga:.2f})")
     return WynikDopasowania(k.id, best)
+
+
+def _ocena_meczu(sg: float, sa: float) -> float:
+    """Obie drużyny podobne (≥ 0,80) albo jedna prawie identyczna (≥ 0,95), a druga choć trochę (≥ 0,30).
+
+    Druga reguła działa, bo w tej samej lidze i w oknie ±3 h drużyna nie gra dwóch meczów: pewna jedna
+    strona (np. „Hertha Berlin” / „Hertha BSC” przy pewnym „Bayernie”) wskazuje ten sam mecz.
+    """
+    lo, hi = min(sg, sa), max(sg, sa)
+    if lo >= PROG_MECZ:
+        return (lo + hi) / 2
+    if hi >= 0.95 and lo >= 0.30:
+        return max(PROG_MECZ, (lo + hi) / 2)
+    return lo
 
 
 def przypisz_druzyny(
@@ -131,3 +145,30 @@ def przypisz_druzyny(
             naj = max(((macierz[(a, b)], b) for b in b_list), default=(0.0, "-"))
             braki[a] = f"brak pewnej pary (najbliżej: {naj[1]} {naj[0]:.2f})"
     return wynik, braki
+
+
+def glosuj_druzyny(pary: Sequence[tuple[str, str, str, str]], podobne: float = 0.5) -> dict[str, str]:
+    """Powiązania nazw z dwóch źródeł na podstawie tych samych meczów (ten sam dzień i wynik).
+
+    pary: (gospodarz_a, gosc_a, gospodarz_b, gosc_b) dla meczów uznanych za ten sam mecz.
+    Nazwa przechodzi, gdy ≥ 2 głosy i ≥ 80% jej głosów wskazuje tę samą nazwę, albo 1 głos przy
+    podobieństwie nazw ≥ `podobne`. Konflikt (dwie nazwy a na jedną b) rozstrzyga liczba głosów.
+    """
+    glosy: dict[str, dict[str, int]] = {}
+    for ga, aa, gb, ab in pary:
+        for x, y in ((ga, gb), (aa, ab)):
+            glosy.setdefault(x, {}).setdefault(y, 0)
+            glosy[x][y] += 1
+    kandydaci = []
+    for x, d in glosy.items():
+        y, n = max(d.items(), key=lambda kv: kv[1])
+        razem = sum(d.values())
+        if (n >= 2 and n / razem >= 0.8) or (n == 1 and razem == 1 and podobienstwo(x, y) >= podobne):
+            kandydaci.append((n, x, y))
+    wynik: dict[str, str] = {}
+    zajete: set[str] = set()
+    for n, x, y in sorted(kandydaci, reverse=True):
+        if y not in zajete:
+            wynik[x] = y
+            zajete.add(y)
+    return wynik

@@ -80,7 +80,7 @@ def migawka(client: httpx.Client, key: str, mecze: list[dict], liczniki: Licznik
             return None
         return odp.dane
 
-    fx = get("/fixtures", {"sportId": "10", "from": dzis.isoformat(), "to": (dzis + timedelta(days=3)).isoformat(),
+    fx = get("/fixtures", {"sportId": "10", "from": dzis.isoformat(), "to": (dzis + timedelta(days=4)).isoformat(),
                            "hasOdds": "true"})
     if not isinstance(fx, list):
         raport["status"] = "błąd listy meczów"
