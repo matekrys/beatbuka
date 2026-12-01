@@ -98,11 +98,24 @@ Kod w nagłówku `Authorization: Bearer <kod>`. Sekret Actions w `X-Actions-Sekr
 
 ## Wynik wykonania (1 grudnia 2026)
 
-- 71 testów (vitest 4 + `@cloudflare/vitest-plugin`, następca przestarzałego `vitest-pool-workers`), typy bez błędów.
+- 83 testy (vitest 4 + `@cloudflare/vitest-plugin`, następca przestarzałego `vitest-pool-workers`), typy bez błędów.
 - Wdrożone: https://beatbuka-bramka.matekrys.workers.dev, baza D1 `beatbuka` (region weur) z migracją `0001_start.sql`.
 - **Decyzja przy wdrożeniu:** konto Cloudflare nie miało subdomeny workers.dev, więc workflow rejestruje ją przez API. Wybrałem `matekrys` (jak GitHub Pages autora); zmienna repo `CF_SUBDOMENA` pozwala wskazać inną przy pierwszej rejestracji, później zmienia się ją w panelu Cloudflare (Workers & Pages → Subdomain).
 - Test SofaScore z Cloudflare: 403 na `api.sofascore.com` i `www.sofascore.com` → zablokowane także z Cloudflare.
 - Zależności przypięte na wersjach sprzed ~2 tygodni (wrangler 4.165.0, vitest 4.1.12, `@cloudflare/vitest-plugin` 1.8.5).
+
+## Zmiana w trakcie: konta Google (dokument projektu, rev. 33–41)
+
+The author changed their decision while the stage was in progress. Implemented in the same session (migration `0002_konta.sql`, version 1.1.0):
+
+- **Osoby zamiast kodów.** The `osoby` table: nickname, e-mail (Google login) and/or code (fallback), role `gracz`/`admin`, own limits, block, last activity. Codes, Apka and the admin secret stay as before. Paths match the Stage 4 plan: `POST /auth/google`, `/admin/osoby`, `/admin/prosby`, `/admin/dziennik`, plus `GET /auth/ja` and `POST /auth/wyloguj`.
+- **Google ID token checked in the Worker** (Google's RS256 keys with a cache, `aud` = `GOOGLE_CLIENT_ID`, `iss`, `exp`/`iat`/`nbf` ±120 s, `email_verified`). A known address gets a 30-day session (`bb_s_…`, only its SHA-256 is stored in the database). An unknown address is queued as a request ("prosi o dostęp", capped at 200); a rejected request returns its own message, and the admin can delete it.
+- **GOOGLE_CLIENT_ID** is a repo variable (not a secret, since it is public on the page), shared with the page; deployment passes it via `--var`.
+- **The admin links their Gmail** to the admin account (`PUT /admin/osoby/:id`), so no extra secret is needed.
+- **Activity log**: logins, logouts, refreshes, coupon saves and edits, requests, admin actions; kept for 180 days, cleaned by the hourly cron along with expired sessions.
+- **Rule "warto"** (new wording): a match from the tips list starts within 90 min and the data is older than 60 min (no free source provides lineups). The "warto po HH:MM" suggestion is max(start − 90 min, freshness + 60 min). Settings `prog_mecz_min` and `prog_dane_przed_meczem_min`.
+- **Message wording** follows the "Język interfejsu" requirement: official, impersonal, no emoji. GitHub errors (e.g. an expired token) go only to the admin panel, not to players.
+- **Data sources**: `DANE_URL` lists Pages (Stage 4) and the `dane` branch; the freshest `swiezosc.json` wins.
 
 ## Samoprzegląd
 
