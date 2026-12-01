@@ -1,0 +1,665 @@
+{
+ "zapytania": [
+  {
+   "url": "https://v3.football.api-sports.io/fixtures?date=2026-11-30",
+   "status": 200,
+   "blad": "",
+   "errors": null,
+   "results": 169,
+   "naglowki_limitu": {
+    "x-ratelimit-limit": "10",
+    "x-ratelimit-remaining": "9",
+    "x-ratelimit-requests-limit": "100",
+    "x-ratelimit-requests-remaining": "92"
+   }
+  },
+  {
+   "url": "https://v3.football.api-sports.io/fixtures?ids=1550212-1553238-1550208",
+   "status": 200,
+   "blad": "",
+   "errors": {
+    "plan": "Free plans do not have access to the Ids parameter."
+   },
+   "results": 0,
+   "naglowki_limitu": {}
+  },
+  {
+   "url": "https://v3.football.api-sports.io/fixtures/statistics?fixture=1550212&half=true",
+   "status": 200,
+   "blad": "",
+   "errors": null,
+   "results": 2,
+   "naglowki_limitu": {
+    "x-ratelimit-limit": "10",
+    "x-ratelimit-remaining": "8",
+    "x-ratelimit-requests-limit": "100",
+    "x-ratelimit-requests-remaining": "91"
+   }
+  },
+  {
+   "url": "https://v3.football.api-sports.io/fixtures?date=2026-11-24",
+   "status": 200,
+   "blad": "",
+   "errors": {
+    "plan": "Free plans do not have access to this date, try from 2026-11-30 to 2026-12-02."
+   },
+   "results": 0,
+   "naglowki_limitu": {}
+  },
+  {
+   "url": "https://v3.football.api-sports.io/fixtures?date=2026-09-15",
+   "status": 200,
+   "blad": "",
+   "errors": {
+    "plan": "Free plans do not have access to this date, try from 2026-11-30 to 2026-12-02."
+   },
+   "results": 0,
+   "naglowki_limitu": {}
+  }
+ ],
+ "wczoraj": {
+  "mecze": 169,
+  "zakonczone": 158,
+  "ligi": [
+   [
+    "666|Friendlies Women",
+    13
+   ],
+   [
+    "1253|Liga Nusantara",
+    9
+   ],
+   [
+    "402|Sudani Premier League",
+    9
+   ],
+   [
+    "587|World Cup - U17",
+    8
+   ],
+   [
+    "760|LFA First Division",
+    7
+   ],
+   [
+    "702|Premier League 2 Division One",
+    6
+   ],
+   [
+    "326|Erovnuli Liga 2",
+    5
+   ],
+   [
+    "343|First League",
+    5
+   ],
+   [
+    "276|FKF Premier League",
+    4
+   ],
+   [
+    "291|Azadegan League",
+    4
+   ],
+   [
+    "173|Second League",
+    4
+   ],
+   [
+    "308|Division 1",
+    3
+   ],
+   [
+    "186|Ligue 1",
+    3
+   ],
+   [
+    "236|First League",
+    3
+   ],
+   [
+    "411|Elite One",
+    3
+   ],
+   [
+    "382|Liga Leumit",
+    3
+   ],
+   [
+    "262|Liga MX",
+    2
+   ],
+   [
+    "275|Liga 2",
+    2
+   ],
+   [
+    "334|Persha Liga",
+    2
+   ],
+   [
+    "324|I-League",
+    2
+   ],
+   [
+    "333|Premier League",
+    2
+   ],
+   [
+    "342|Premier League",
+    2
+   ],
+   [
+    "1240|U19 league",
+    2
+   ],
+   [
+    "277|Super League",
+    2
+   ],
+   [
+    "1254|Premier League 2",
+    2
+   ],
+   [
+    "363|Premier League",
+    2
+   ],
+   [
+    "664|Superliga",
+    2
+   ],
+   [
+    "284|Liga II",
+    2
+   ],
+   [
+    "828|Ligue 2",
+    2
+   ],
+   [
+    "306|Second Division",
+    2
+   ],
+   [
+    "330|Premier League",
+    2
+   ],
+   [
+    "327|Erovnuli Liga",
+    2
+   ],
+   [
+    "701|Liga Revelação U23",
+    2
+   ],
+   [
+    "203|Süper Lig",
+    2
+   ],
+   [
+    "135|Serie A",
+    2
+   ],
+   [
+    "942|Serie C - Girone B",
+    2
+   ],
+   [
+    "94|Primeira Liga",
+    2
+   ],
+   [
+    "1205|Kings Cup",
+    2
+   ],
+   [
+    "421|Division di Honor",
+    1
+   ],
+   [
+    "588|National League",
+    1
+   ]
+  ]
+ },
+ "paczka_ids": [],
+ "statystyki_polowy": [
+  {
+   "team": {
+    "id": 867,
+    "name": "Lecce",
+    "logo": "https://media.api-sports.io/football/teams/867.png"
+   },
+   "statistics": [
+    {
+     "type": "Passes accurate",
+     "value": 274
+    },
+    {
+     "type": "Shots insidebox",
+     "value": 17
+    },
+    {
+     "type": "Shots outsidebox",
+     "value": 3
+    },
+    {
+     "type": "Blocked Shots",
+     "value": 4
+    },
+    {
+     "type": "Free Kicks",
+     "value": 8
+    },
+    {
+     "type": "Shots on Goal",
+     "value": 8
+    },
+    {
+     "type": "Goalkeeper Saves",
+     "value": 2
+    },
+    {
+     "type": "Shots off Goal",
+     "value": 8
+    },
+    {
+     "type": "Offsides",
+     "value": 3
+    },
+    {
+     "type": "Total passes",
+     "value": 360
+    },
+    {
+     "type": "Total Shots",
+     "value": 20
+    },
+    {
+     "type": "Yellow Cards",
+     "value": 3
+    },
+    {
+     "type": "Corner Kicks",
+     "value": 10
+    },
+    {
+     "type": "Fouls",
+     "value": 13
+    },
+    {
+     "type": "Red Cards",
+     "value": 0
+    },
+    {
+     "type": "Ball Possession",
+     "value": "41%"
+    },
+    {
+     "type": "expected_goals",
+     "value": "1.66"
+    }
+   ],
+   "statistics_1h": [
+    {
+     "type": "Passes accurate",
+     "value": 122
+    },
+    {
+     "type": "Shots insidebox",
+     "value": 5
+    },
+    {
+     "type": "Shots outsidebox",
+     "value": 1
+    },
+    {
+     "type": "Blocked Shots",
+     "value": 2
+    },
+    {
+     "type": "Fouls",
+     "value": 5
+    },
+    {
+     "type": "Free Kicks",
+     "value": 2
+    },
+    {
+     "type": "Shots on Goal",
+     "value": 3
+    },
+    {
+     "type": "Goalkeeper Saves",
+     "value": 1
+    },
+    {
+     "type": "Shots off Goal",
+     "value": 1
+    },
+    {
+     "type": "Offsides",
+     "value": 1
+    },
+    {
+     "type": "Total passes",
+     "value": 165
+    },
+    {
+     "type": "Total Shots",
+     "value": 6
+    },
+    {
+     "type": "Yellow Cards",
+     "value": 0
+    },
+    {
+     "type": "Corner Kicks",
+     "value": 6
+    },
+    {
+     "type": "Red Cards",
+     "value": 0
+    },
+    {
+     "type": "Ball Possession",
+     "value": "34%"
+    },
+    {
+     "type": "expected_goals",
+     "value": "0.53"
+    }
+   ],
+   "statistics_2h": [
+    {
+     "type": "Passes accurate",
+     "value": 152
+    },
+    {
+     "type": "Shots insidebox",
+     "value": 12
+    },
+    {
+     "type": "Shots outsidebox",
+     "value": 2
+    },
+    {
+     "type": "Blocked Shots",
+     "value": 2
+    },
+    {
+     "type": "Fouls",
+     "value": 8
+    },
+    {
+     "type": "Free Kicks",
+     "value": 6
+    },
+    {
+     "type": "Shots on Goal",
+     "value": 5
+    },
+    {
+     "type": "Goalkeeper Saves",
+     "value": 1
+    },
+    {
+     "type": "Shots off Goal",
+     "value": 7
+    },
+    {
+     "type": "Offsides",
+     "value": 2
+    },
+    {
+     "type": "Total passes",
+     "value": 195
+    },
+    {
+     "type": "Total Shots",
+     "value": 14
+    },
+    {
+     "type": "Yellow Cards",
+     "value": 3
+    },
+    {
+     "type": "Corner Kicks",
+     "value": 4
+    },
+    {
+     "type": "Red Cards",
+     "value": 0
+    },
+    {
+     "type": "Ball Possession",
+     "value": "48%"
+    },
+    {
+     "type": "expected_goals",
+     "value": "1.13"
+    }
+   ]
+  },
+  {
+   "team": {
+    "id": 499,
+    "name": "Atalanta",
+    "logo": "https://media.api-sports.io/football/teams/499.png"
+   },
+   "statistics": [
+    {
+     "type": "Passes accurate",
+     "value": 471
+    },
+    {
+     "type": "Shots insidebox",
+     "value": 6
+    },
+    {
+     "type": "Shots outsidebox",
+     "value": 2
+    },
+    {
+     "type": "Blocked Shots",
+     "value": 2
+    },
+    {
+     "type": "Free Kicks",
+     "value": 13
+    },
+    {
+     "type": "Shots on Goal",
+     "value": 4
+    },
+    {
+     "type": "Goalkeeper Saves",
+     "value": 7
+    },
+    {
+     "type": "Shots off Goal",
+     "value": 2
+    },
+    {
+     "type": "Offsides",
+     "value": 1
+    },
+    {
+     "type": "Total passes",
+     "value": 560
+    },
+    {
+     "type": "Total Shots",
+     "value": 8
+    },
+    {
+     "type": "Yellow Cards",
+     "value": 1
+    },
+    {
+     "type": "Corner Kicks",
+     "value": 2
+    },
+    {
+     "type": "Fouls",
+     "value": 10
+    },
+    {
+     "type": "Red Cards",
+     "value": 0
+    },
+    {
+     "type": "Ball Possession",
+     "value": "59%"
+    },
+    {
+     "type": "expected_goals",
+     "value": "1.83"
+    }
+   ],
+   "statistics_1h": [
+    {
+     "type": "Passes accurate",
+     "value": 299
+    },
+    {
+     "type": "Shots insidebox",
+     "value": 3
+    },
+    {
+     "type": "Shots outsidebox",
+     "value": 1
+    },
+    {
+     "type": "Blocked Shots",
+     "value": 0
+    },
+    {
+     "type": "Fouls",
+     "value": 2
+    },
+    {
+     "type": "Free Kicks",
+     "value": 5
+    },
+    {
+     "type": "Shots on Goal",
+     "value": 3
+    },
+    {
+     "type": "Goalkeeper Saves",
+     "value": 2
+    },
+    {
+     "type": "Shots off Goal",
+     "value": 1
+    },
+    {
+     "type": "Offsides",
+     "value": 0
+    },
+    {
+     "type": "Total passes",
+     "value": 338
+    },
+    {
+     "type": "Total Shots",
+     "value": 4
+    },
+    {
+     "type": "Yellow Cards",
+     "value": 0
+    },
+    {
+     "type": "Corner Kicks",
+     "value": 1
+    },
+    {
+     "type": "Red Cards",
+     "value": 0
+    },
+    {
+     "type": "Ball Possession",
+     "value": "66%"
+    },
+    {
+     "type": "expected_goals",
+     "value": "0.8"
+    }
+   ],
+   "statistics_2h": [
+    {
+     "type": "Passes accurate",
+     "value": 172
+    },
+    {
+     "type": "Shots insidebox",
+     "value": 3
+    },
+    {
+     "type": "Shots outsidebox",
+     "value": 1
+    },
+    {
+     "type": "Blocked Shots",
+     "value": 2
+    },
+    {
+     "type": "Fouls",
+     "value": 8
+    },
+    {
+     "type": "Free Kicks",
+     "value": 8
+    },
+    {
+     "type": "Shots on Goal",
+     "value": 1
+    },
+    {
+     "type": "Goalkeeper Saves",
+     "value": 5
+    },
+    {
+     "type": "Shots off Goal",
+     "value": 1
+    },
+    {
+     "type": "Offsides",
+     "value": 1
+    },
+    {
+     "type": "Total passes",
+     "value": 222
+    },
+    {
+     "type": "Total Shots",
+     "value": 4
+    },
+    {
+     "type": "Yellow Cards",
+     "value": 1
+    },
+    {
+     "type": "Corner Kicks",
+     "value": 1
+    },
+    {
+     "type": "Red Cards",
+     "value": 0
+    },
+    {
+     "type": "Ball Possession",
+     "value": "52%"
+    },
+    {
+     "type": "expected_goals",
+     "value": "1.03"
+    }
+   ]
+  }
+ ],
+ "data_2026-11-24": 0,
+ "data_2026-09-15": 0
+}
