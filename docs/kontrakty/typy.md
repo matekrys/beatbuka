@@ -1,0 +1,239 @@
+# Kontrakt: typy.json i mecze/&lt;id&gt;.json (Etap 3 → Etap 4 i 5)
+
+Wersja formatu: **1**. Schematy JSON: [`typy.schema.json`](typy.schema.json), [`mecz.schema.json`](mecz.schema.json).
+Przykłady: [`przyklad/typy.json`](przyklad/typy.json), [`przyklad/mecze/14828560.json`](przyklad/mecze/14828560.json).
+
+Pliki generuje Etap 3 (`python -m beatbuka model`) w workflow **Pobierz dane**, zaraz po pobraniu danych,
+i publikuje na gałęzi `dane` obok `oferta.json`:
+
+```
+data/wyjscie/typy.json              wszystkie mecze z oferty i wszystkie zdarzenia z pewnością (ekran Typy, Kupony)
+data/wyjscie/mecze/<id>.json        szczegóły jednego meczu: forma, H2H, średnie (ekran Mecz)
+```
+
+`<id>` to `sb_id` Superbetu, to samo co `mecze[].id` w `typy.json`.
+
+## Zasady wspólne
+
+- Kodowanie UTF-8, JSON bez komentarzy. Liczby z kropką (przecinek dopiero przy wyświetlaniu).
+- Prawdopodobieństwa jako ułamek 0..1 (`0.712` = 71,2%), nie procenty.
+- Kursy **bez podatku**, tak jak w Superbecie. Podatek 12% stosuje strona: kurs × 0,88.
+- Czas zawsze UTC w ISO 8601 (`2026-12-01T18:00:00Z`). Strefę polską dolicza strona.
+- `null` znaczy „brak danych” i strona ma to pokazać jako brak, nie jako zero.
+- Nowe pola mogą dojść bez zmiany `format`. Strona ma ignorować pola, których nie zna.
+  Usunięcie lub zmiana znaczenia pola podnosi `format` o 1.
+
+## typy.json
+
+```jsonc
+{
+  "format": 1,
+  "wygenerowano": "2026-12-01T18:05:12Z",        // koniec liczenia modelu
+  "oferta_z": "2026-12-01T17:51:21Z",            // kiedy pobrano ofertę Superbetu
+  "rynek_z": {"data": "2026-12-01", "buk": "pinnacle"},   // migawka kontroli rynkiem; null gdy jej nie ma
+  "podatek": 0.12,
+  "model": {"wersja": "3.1", "kalibracja": {...}},        // opis kalibracji, niżej
+  "ligi": {"anglia-1": {"nazwa": "Anglia – Premier League", "statystyki": true}},
+  "rynki": {"704": {"nazwa": "Liczba rzutów rożnych", "grupa": "rozne", "stat": "rozne",
+                    "zakres": "mecz", "podmiot": "suma", "typ": "ou"}},
+  "kolumny_typu": ["rynek", "wybor", "linia", "kurs", "combinable", "pewnosc", "uczciwy", "value",
+                   "value_12", "p_model", "p_rynek", "zwrot", "flagi", "pokrycia", "etykieta", "opis"],
+  "symulator": {...},                             // wspólne parametry symulatora betbuildera, niżej
+  "mecze": [ {...} ]
+}
+```
+
+### `ligi`
+
+Klucz to `klucz` ligi z `config/ligi.toml`. `statystyki: false` oznacza ligę bez statystyk meczowych
+(na dziś 1. liga PL, Puchar Polski, Czechy, Austria, Szwajcaria, Dania, puchary krajowe i europejskie
+z wyjątkiem drużyn, które mają statystyki z własnej ligi). Strona pokazuje przy nich etykietę „brak statystyk”.
+
+### `rynki`
+
+Słownik rynków, które występują w pliku. Klucz to `marketId` Superbetu (tekst).
+
+| Pole | Znaczenie |
+| --- | --- |
+| `nazwa` | nazwa rynku z `config/rynki.toml`, bez nazw drużyn |
+| `grupa` | do filtra „rynki” i statystyk: `wynik`, `gole`, `rozne`, `kartki`, `strzaly`, `celne`, `faule`, `spalone`, `obrony` |
+| `stat`, `zakres`, `podmiot`, `typ` | jak w `config/rynki.toml` i `beatbuka/rozliczenie.py` (zakres `mecz`/`1p`/`2p`, podmiot `suma`/`g`/`a`) |
+
+`grupa` = `wynik` dla rynków goli typu 1X2, podwójna szansa, DNB, handicapy, dokładny wynik, połowa/mecz,
+która połowa. Pozostałe rynki goli (liczba goli, BTTS, parzyste, przedziały) mają grupę `gole`.
+Czerwone kartki mają grupę `kartki`.
+
+### `mecze[]`
+
+```jsonc
+{
+  "id": 16090663,                  // sb_id
+  "betradar": "77107434",
+  "liga": "puchar-hiszpania",
+  "start_utc": "2026-12-01T18:00:00Z",
+  "gospodarz": "Antequera", "gosc": "Levante",       // nazwy z Superbetu
+  "dane": {
+    "statystyki": "pelne",          // pelne | tylko_gole | brak (brak = nawet goli za mało: same kursy rynku)
+    "rynek": true,                  // czy była migawka Pinnacle dla tego meczu
+    "mecze_g": 38, "mecze_a": 41,   // ile meczów historii obu drużyn widział model (z wagą czasu > 0)
+    "uwagi": ["Antequera: brak w historii lig, siła z meczów pucharowych"]
+  },
+  "oczekiwane": {                   // oczekiwane wartości końcowe (model + rynek), [gospodarz, gość]
+    "gole": [0.82, 1.61], "gole_1p": [0.36, 0.71], "rozne": [4.1, 5.9], "kartki": [2.3, 1.9],
+    "strzaly": [9.8, 14.2], "celne": [3.1, 5.0], "faule": [12.4, 11.1]
+  },
+  "symulator": {...},               // parametry rozkładów meczu dla betbuildera, niżej
+  "typy": [ [...], [...] ]          // jedno zdarzenie = jedna lista wg kolumny_typu
+}
+```
+
+`oczekiwane` zawiera tylko statystyki, które model liczy dla tego meczu. Mecze są posortowane po `start_utc`.
+
+### Zdarzenie (`typy[]`, kolejność pól wg `kolumny_typu`)
+
+| # | Pole | Typ | Znaczenie |
+| --- | --- | --- | --- |
+| 0 | `rynek` | int | `marketId`, klucz do `rynki` |
+| 1 | `wybor` | str | kod wyniku z Etapu 2: `1`, `X`, `2`, `1X`, `X2`, `12`, `pow`, `pon`, `tak`, `nie`, `2:1`, `parz`, `nieparz`, `1/X`, `2-3`, `3+`, `1p`, `2p` |
+| 2 | `linia` | float/null | linia (2.5, −1, 9.5); przy handicapie to handicap wskazanej drużyny |
+| 3 | `kurs` | float | kurs Superbetu bez podatku |
+| 4 | `combinable` | 0/1 | tag Superbetu: można dodać do betbuildera |
+| 5 | `pewnosc` | float/null | **szansa wejścia**, skalibrowana, po kontroli rynkiem. `null` = model nie umie tego policzyć (brak statystyk), wtedy pola 6–9 też są `null` |
+| 6 | `uczciwy` | float/null | uczciwy kurs = 1 / `pewnosc` |
+| 7 | `value` | float/null | `pewnosc × kurs − 1` (podatek 0%) |
+| 8 | `value_12` | float/null | `pewnosc × kurs × 0,88 − 1` (podatek 12%) |
+| 9 | `p_model` | float/null | szansa z samego modelu statystycznego, przed rynkiem i kalibracją |
+| 10 | `p_rynek` | float/null | szansa z kursu Pinnacle po zdjęciu marży, gdy Pinnacle ma dokładnie to zdarzenie |
+| 11 | `zwrot` | float | szansa zwrotu stawki (linie całkowite i ćwiartkowe), zwykle 0 |
+| 12 | `flagi` | str[] | ostrzeżenia, niżej; zwykle pusta lista |
+| 13 | `pokrycia` | int[14]/null | surowe trafienia w historii, niżej |
+| 14 | `etykieta` | str | gotowy opis zdarzenia po polsku, np. „Rożne: powyżej 8,5”, „Levante: powyżej 1,5 gola” |
+| 15 | `opis` | str | pokrycia w czytelnej postaci, np. „G 7/10 (dom 4/5) · A 6/10 (wyj. 3/5) · H2H 2/3 · śr. 10,8” |
+
+**Pewność przy zwrocie.** Gdy zdarzenie może skończyć się zwrotem (handicap 0, linia 9,0, ćwiartki),
+`pewnosc` to szansa wygranej **pod warunkiem, że nie ma zwrotu** (połowa wygranej liczy się za pół).
+Dzięki temu `uczciwy = 1 / pewnosc` jest dokładnym kursem bez straty i bez zysku, a znak `value`
+mówi prawdę. Oczekiwany zysk na 1j to `(1 − zwrot) × value`. Przy liniach x,5 `zwrot = 0`.
+
+**Value i ukrywanie.** Projekt mówi: zdarzenia z value poniżej −5% są ukryte z kuponów, widoczne w meczu.
+Próg liczy strona z `value` albo `value_12`, zależnie od przełącznika podatku.
+
+**Flagi** (stała lista, strona może dostać nową wartość i ma ją wtedy pokazać jako tekst):
+
+| Flaga | Znaczenie |
+| --- | --- |
+| `brak_rynku` | brak kontroli rynkiem: Pinnacle nie wycenia tej statystyki w tym meczu (pewność z samego modelu) |
+| `rozbieznosc` | model i rynek mocno się różnią (ponad 10 pp. na głównej linii); pewność jest bliżej rynku, ale typ wymaga ostrożności |
+| `brak_statystyk` | liga lub drużyna bez statystyk tej kategorii: `pewnosc = null` albo pewność oparta wyłącznie na rynku |
+| `mala_proba` | mniej niż 8 meczów jednej z drużyn: pewność mocno ściągnięta do średniej ligi |
+| `kurs_spadl` | rezerwa na przyszłość (zmiana kursu między przebiegami) |
+
+**Pokrycia** (`int[14]` albo `null`, gdy brak statystyki w historii):
+
+```
+[g5_traf, g5_n, g10_traf, g10_n, g_dom_traf, g_dom_n,      gospodarz: ostatnie 5, ostatnie 10, ostatnie 5 u siebie
+ a5_traf, a5_n, a10_traf, a10_n, a_wyj_traf, a_wyj_n,      gość: ostatnie 5, ostatnie 10, ostatnie 5 na wyjeździe
+ h2h_traf, h2h_n]                                           mecze bezpośrednie z 5 lat
+```
+
+Trafienie liczymy tak, jakby to zdarzenie było zagrane w tamtym meczu, z perspektywy drużyny:
+zdarzenie „gospodarz powyżej 4,5 rożnego” w meczu wyjazdowym gospodarza liczy jego własne rożne,
+a dla gościa liczy rożne, które gość oddał rywalom. Zwrot nie wlicza się do `n`, połowa wygranej jest trafieniem.
+`n` może być mniejsze niż 5/10, gdy historia jest krótsza.
+
+### `model.kalibracja`
+
+```jsonc
+{"zrodlo": "backtest 2025/26 + rozliczone migawki", "typow": 184220, "od": "2025-08-01", "do": "2026-11-30",
+ "grupy": {"gole": {"a": 0.02, "b": 0.97, "typow": 50210}, ...}}   // korekta logit(p') = a + b·logit(p)
+```
+
+Pełna tabela kalibracji (przedziały pewności i faktyczna skuteczność) jest w repo:
+`data/kalibracja/tabela.csv`. Strona może pokazać wykres kalibracji z tego pliku (Etap 6 robi własny z kuponów).
+
+### `symulator` (betbuilder, Etap 5)
+
+Łączna szansa kilku zdarzeń z jednego meczu liczona jest symulacją. Model meczu: rozkład każdej statystyki
+każdej drużyny (gole: Poisson z poprawką Dixona–Colesa; reszta: ujemny dwumianowy lub Poisson), podział
+na połowy przez losowanie dwumianowe, a zależność między statystykami (więcej strzałów ↔ więcej rożnych,
+celne ↔ gole itd.) przez kopułę gaussowską z macierzą korelacji zmierzoną na historii.
+
+Wspólne dla pliku:
+
+```jsonc
+"symulator": {
+  "wersja": 1,
+  "losowania": 20000,
+  "zmienne": ["gole_g", "gole_a", "rozne_g", "rozne_a", "kartki_g", "kartki_a", "strzaly_g", "strzaly_a",
+              "celne_g", "celne_a", "faule_g", "faule_a"],
+  "korelacje": [[1, -0.05, ...], ...]       // macierz korelacji kopuły, wiersze i kolumny wg "zmienne"
+}
+```
+
+Na mecz (`mecze[].symulator`), tylko statystyki, które ten mecz ma:
+
+```jsonc
+"symulator": {
+  "gole":    {"g": 0.82, "a": 1.61, "k": null, "p1": 0.44, "rho": -0.06},
+  "rozne":   {"g": 4.1,  "a": 5.9,  "k": 18.0, "p1": 0.48},
+  "kartki":  {"g": 2.3,  "a": 1.9,  "k": 9.5,  "p1": 0.38}
+}
+```
+
+- `g`, `a`: średnia na mecz (90 min z doliczonym) gospodarza i gościa,
+- `k`: parametr rozproszenia ujemnego dwumianowego (wariancja = μ + μ²/k); `null` = Poisson,
+- `p1`: udział pierwszej połowy (połowa 1 ~ Dwumianowy(wartość meczu, p1)),
+- `rho`: poprawka Dixona–Colesa dla niskich wyników (tylko gole).
+
+**Jak Etap 5 ma liczyć łączną szansę betbuildera.** Gotowa implementacja w TypeScript jest w
+[`symulator/`](../../symulator/) (bez zależności, działa w przeglądarce):
+`szansaLaczna(zdarzenia, mecz, wspolne)` losuje `losowania` meczów, rozlicza każde zdarzenie tymi samymi
+regułami co `beatbuka/rozliczenie.py` i zwraca
+
+```
+szansa = Π pewnosc_i × [ P_sym(wszystkie wchodzą) / Π P_sym(zdarzenie_i) ]
+```
+
+czyli pewności z `typy` (skalibrowane, z rynkiem) poprawione o zależność zmierzoną w symulacji, obcięte do
+`min(pewnosc_i)`. Dla zdarzeń z różnych meczów zależność wynosi 1, więc to zwykły iloczyn.
+Zdarzenie z `pewnosc = null` nie może wejść do kuponu.
+
+## mecze/&lt;id&gt;.json (ekran Mecz)
+
+```jsonc
+{
+  "format": 1, "id": 16090663, "liga": "puchar-hiszpania", "start_utc": "...",
+  "gospodarz": "Antequera", "gosc": "Levante",
+  "historia": {"g": "Antequera", "a": "Levante"},        // nazwy drużyn w historii (football-data / API-Football)
+  "forma": {
+    "g": [ {"data": "2026-11-28", "liga": "hiszpania-3", "dom": true, "rywal": "Ceuta", "wynik": "W",
+            "gole": [2, 1], "gole_1p": [1, 0], "rozne": [6, 3], "kartki": [2, 3], "strzaly": [14, 8],
+            "celne": [5, 2], "faule": [11, 14], "spalone": null, "obrony": null} ],   // do 10 meczów, najnowsze pierwsze
+    "a": [ ... ]
+  },
+  "h2h": [ {"data": "2024-01-07", "liga": "hiszpania-2", "gospodarz": "Levante", "gosc": "Antequera",
+            "gole": [1, 1], "gole_1p": [0, 1], "rozne": [7, 4], "kartki": [3, 2], ...} ],     // 5 lat, najnowsze pierwsze
+  "statystyki": {
+    "rozne": {
+      "g":    {"za": 5.4, "przeciw": 4.6, "za_dom": 6.1, "przeciw_dom": 4.0, "n": 10, "n_dom": 5},
+      "a":    {"za": 5.0, "przeciw": 4.9, "za_wyj": 4.4, "przeciw_wyj": 5.6, "n": 10, "n_wyj": 5},
+      "liga": {"gospodarz": 5.3, "gosc": 4.5, "n": 380},
+      "model":  [4.4, 5.2],          // oczekiwane z samego modelu
+      "rynek":  [4.0, 6.1],          // oczekiwane z kursów Pinnacle; null gdy brak
+      "koncowe": [4.1, 5.9]          // to samo co typy.json: oczekiwane
+    }
+  }
+}
+```
+
+- `forma.*[].wynik`: `W` / `R` / `P` z perspektywy drużyny; `gole`, `rozne` itd. jako `[drużyna, rywal]`
+  (z perspektywy drużyny, nie gospodarza tamtego meczu), `dom`: czy grała u siebie.
+- `h2h[]`: pary `[gospodarz, gość]` tamtego meczu, jak w historii.
+- `statystyki`: średnie z ostatnich 10 meczów (`za`, `przeciw`), z ostatnich 5 u siebie / na wyjeździe
+  oraz średnia ligi z bieżącego i poprzedniego sezonu. Kartki liczone jak w Superbecie (żółta 1, czerwona 2).
+- Brak statystyki w lidze: pole statystyki ma `null`, a klucza statystyki może nie być w `statystyki`.
+
+## Rozmiar (szacunek, potwierdzony pomiarem po pierwszym przebiegu)
+
+`typy.json` ma około 500 zdarzeń na mecz. Przy 80 meczach to ~1,5 MB surowego JSON i ~250 kB po gzip
+(GitHub Pages wysyła gzip sam). Pliki `mecze/<id>.json` mają po kilkanaście kB.

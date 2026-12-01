@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/matekrys/beatbuka/docs/kontrakty/typy.schema.json",
+  "title": "BeatBuka typy.json (format 1)",
+  "type": "object",
+  "required": ["format", "wygenerowano", "oferta_z", "rynek_z", "podatek", "model", "ligi", "rynki",
+               "kolumny_typu", "symulator", "mecze"],
+  "properties": {
+    "format": {"const": 1},
+    "wygenerowano": {"$ref": "#/$defs/czas"},
+    "oferta_z": {"$ref": "#/$defs/czas"},
+    "rynek_z": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "object", "required": ["data", "buk"],
+         "properties": {"data": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"}, "buk": {"type": "string"}}}
+      ]
+    },
+    "podatek": {"type": "number", "minimum": 0, "maximum": 1},
+    "model": {
+      "type": "object",
+      "required": ["wersja", "kalibracja"],
+      "properties": {
+        "wersja": {"type": "string"},
+        "kalibracja": {
+          "type": "object",
+          "required": ["zrodlo", "typow", "grupy"],
+          "properties": {
+            "zrodlo": {"type": "string"},
+            "typow": {"type": "integer", "minimum": 0},
+            "od": {"type": ["string", "null"]},
+            "do": {"type": ["string", "null"]},
+            "grupy": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object", "required": ["a", "b", "typow"],
+                "properties": {"a": {"type": "number"}, "b": {"type": "number"}, "typow": {"type": "integer"}}
+              }
+            }
+          }
+        }
+      }
+    },
+    "ligi": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "required": ["nazwa", "statystyki"],
+        "properties": {"nazwa": {"type": "string"}, "statystyki": {"type": "boolean"}}
+      }
+    },
+    "rynki": {
+      "type": "object",
+      "propertyNames": {"pattern": "^\\d+$"},
+      "additionalProperties": {
+        "type": "object", "required": ["nazwa", "grupa", "stat", "zakres", "podmiot", "typ"],
+        "properties": {
+          "nazwa": {"type": "string"},
+          "grupa": {"enum": ["wynik", "gole", "rozne", "kartki", "strzaly", "celne", "faule", "spalone", "obrony"]},
+          "stat": {"enum": ["gole", "rozne", "kartki", "strzaly", "celne", "faule", "spalone", "czerwone", "obrony"]},
+          "zakres": {"enum": ["mecz", "1p", "2p"]},
+          "podmiot": {"enum": ["suma", "g", "a"]},
+          "typ": {"type": "string"}
+        }
+      }
+    },
+    "kolumny_typu": {
+      "const": ["rynek", "wybor", "linia", "kurs", "combinable", "pewnosc", "uczciwy", "value", "value_12",
+                "p_model", "p_rynek", "zwrot", "flagi", "pokrycia", "etykieta", "opis"]
+    },
+    "symulator": {
+      "type": "object",
+      "required": ["wersja", "losowania", "zmienne", "korelacje"],
+      "properties": {
+        "wersja": {"const": 1},
+        "losowania": {"type": "integer", "minimum": 1000},
+        "zmienne": {"type": "array", "items": {"type": "string", "pattern": "^[a-z]+_[ga]$"}, "minItems": 2},
+        "korelacje": {"type": "array", "items": {"type": "array", "items": {"type": "number", "minimum": -1, "maximum": 1}}}
+      }
+    },
+    "mecze": {"type": "array", "items": {"$ref": "#/$defs/mecz"}}
+  },
+  "$defs": {
+    "czas": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"},
+    "p": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "para": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2},
+    "rozklad": {
+      "type": "object",
+      "required": ["g", "a", "k", "p1"],
+      "properties": {
+        "g": {"type": "number", "minimum": 0},
+        "a": {"type": "number", "minimum": 0},
+        "k": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "p1": {"type": "number", "minimum": 0, "maximum": 1},
+        "rho": {"type": "number"}
+      }
+    },
+    "mecz": {
+      "type": "object",
+      "required": ["id", "betradar", "liga", "start_utc", "gospodarz", "gosc", "dane", "oczekiwane", "symulator", "typy"],
+      "properties": {
+        "id": {"type": "integer"},
+        "betradar": {"type": ["string", "null"]},
+        "liga": {"type": "string"},
+        "start_utc": {"$ref": "#/$defs/czas"},
+        "gospodarz": {"type": "string"},
+        "gosc": {"type": "string"},
+        "dane": {
+          "type": "object",
+          "required": ["statystyki", "rynek", "mecze_g", "mecze_a", "uwagi"],
+          "properties": {
+            "statystyki": {"enum": ["pelne", "tylko_gole", "brak"]},
+            "rynek": {"type": "boolean"},
+            "mecze_g": {"type": "integer", "minimum": 0},
+            "mecze_a": {"type": "integer", "minimum": 0},
+            "uwagi": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "oczekiwane": {"type": "object", "additionalProperties": {"$ref": "#/$defs/para"}},
+        "symulator": {"type": "object", "additionalProperties": {"$ref": "#/$defs/rozklad"}},
+        "typy": {"type": "array", "items": {"$ref": "#/$defs/typ"}}
+      }
+    },
+    "typ": {
+      "type": "array",
+      "minItems": 16,
+      "maxItems": 16,
+      "prefixItems": [
+        {"type": "integer"},
+        {"type": "string", "minLength": 1},
+        {"type": ["number", "null"]},
+        {"type": "number", "exclusiveMinimum": 1},
+        {"enum": [0, 1]},
+        {"$ref": "#/$defs/p"},
+        {"type": ["number", "null"], "minimum": 1},
+        {"type": ["number", "null"], "minimum": -1},
+        {"type": ["number", "null"], "minimum": -1},
+        {"$ref": "#/$defs/p"},
+        {"$ref": "#/$defs/p"},
+        {"type": "number", "minimum": 0, "maximum": 1},
+        {"type": "array", "items": {"type": "string"}},
+        {"oneOf": [{"type": "null"},
+                   {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 14, "maxItems": 14}]},
+        {"type": "string"},
+        {"type": "string"}
+      ]
+    }
+  }
+}

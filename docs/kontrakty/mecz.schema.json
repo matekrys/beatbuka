@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/matekrys/beatbuka/docs/kontrakty/mecz.schema.json",
+  "title": "BeatBuka mecze/<id>.json (format 1)",
+  "type": "object",
+  "required": ["format", "id", "liga", "start_utc", "gospodarz", "gosc", "historia", "forma", "h2h", "statystyki"],
+  "properties": {
+    "format": {"const": 1},
+    "id": {"type": "integer"},
+    "liga": {"type": "string"},
+    "start_utc": {"type": "string"},
+    "gospodarz": {"type": "string"},
+    "gosc": {"type": "string"},
+    "historia": {
+      "type": "object", "required": ["g", "a"],
+      "properties": {"g": {"type": ["string", "null"]}, "a": {"type": ["string", "null"]}}
+    },
+    "forma": {
+      "type": "object", "required": ["g", "a"],
+      "properties": {
+        "g": {"type": "array", "maxItems": 10, "items": {"$ref": "#/$defs/mecz_formy"}},
+        "a": {"type": "array", "maxItems": 10, "items": {"$ref": "#/$defs/mecz_formy"}}
+      }
+    },
+    "h2h": {"type": "array", "items": {"$ref": "#/$defs/mecz_h2h"}},
+    "statystyki": {
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          {"type": "null"},
+          {
+            "type": "object",
+            "required": ["g", "a", "liga", "model", "rynek", "koncowe"],
+            "properties": {
+              "g": {"$ref": "#/$defs/srednie"},
+              "a": {"$ref": "#/$defs/srednie"},
+              "liga": {
+                "type": "object", "required": ["gospodarz", "gosc", "n"],
+                "properties": {"gospodarz": {"$ref": "#/$defs/liczba"}, "gosc": {"$ref": "#/$defs/liczba"},
+                               "n": {"type": "integer"}}
+              },
+              "model": {"$ref": "#/$defs/para_null"},
+              "rynek": {"$ref": "#/$defs/para_null"},
+              "koncowe": {"$ref": "#/$defs/para_null"}
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "liczba": {"type": ["number", "null"]},
+    "para_null": {"oneOf": [{"type": "null"},
+                            {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}]},
+    "para_int": {"oneOf": [{"type": "null"},
+                           {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}]},
+    "srednie": {
+      "type": "object",
+      "required": ["za", "przeciw", "n"],
+      "properties": {
+        "za": {"$ref": "#/$defs/liczba"}, "przeciw": {"$ref": "#/$defs/liczba"},
+        "za_dom": {"$ref": "#/$defs/liczba"}, "przeciw_dom": {"$ref": "#/$defs/liczba"},
+        "za_wyj": {"$ref": "#/$defs/liczba"}, "przeciw_wyj": {"$ref": "#/$defs/liczba"},
+        "n": {"type": "integer"}, "n_dom": {"type": "integer"}, "n_wyj": {"type": "integer"}
+      }
+    },
+    "staty": {
+      "type": "object",
+      "properties": {
+        "gole": {"$ref": "#/$defs/para_int"}, "gole_1p": {"$ref": "#/$defs/para_int"},
+        "rozne": {"$ref": "#/$defs/para_int"}, "kartki": {"$ref": "#/$defs/para_int"},
+        "strzaly": {"$ref": "#/$defs/para_int"}, "celne": {"$ref": "#/$defs/para_int"},
+        "faule": {"$ref": "#/$defs/para_int"}, "spalone": {"$ref": "#/$defs/para_int"},
+        "obrony": {"$ref": "#/$defs/para_int"}
+      }
+    },
+    "mecz_formy": {
+      "allOf": [
+        {"$ref": "#/$defs/staty"},
+        {"type": "object", "required": ["data", "liga", "dom", "rywal", "wynik", "gole"],
+         "properties": {"data": {"type": "string"}, "liga": {"type": "string"}, "dom": {"type": "boolean"},
+                        "rywal": {"type": "string"}, "wynik": {"enum": ["W", "R", "P"]}}}
+      ]
+    },
+    "mecz_h2h": {
+      "allOf": [
+        {"$ref": "#/$defs/staty"},
+        {"type": "object", "required": ["data", "liga", "gospodarz", "gosc", "gole"],
+         "properties": {"data": {"type": "string"}, "liga": {"type": "string"},
+                        "gospodarz": {"type": "string"}, "gosc": {"type": "string"}}}
+      ]
+    }
+  }
+}

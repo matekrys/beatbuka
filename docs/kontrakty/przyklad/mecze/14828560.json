@@ -1,0 +1,205 @@
+{
+ "format": 1,
+ "id": 14828560,
+ "liga": "anglia-1",
+ "start_utc": "2026-12-02T19:30:00Z",
+ "gospodarz": "Liverpool",
+ "gosc": "Sunderland",
+ "historia": {
+  "g": "Liverpool",
+  "a": "Sunderland"
+ },
+ "forma": {
+  "g": [
+   {
+    "data": "2026-11-29",
+    "liga": "anglia-1",
+    "dom": false,
+    "rywal": "West Ham",
+    "wynik": "W",
+    "gole": [
+     2,
+     0
+    ],
+    "gole_1p": [
+     1,
+     0
+    ],
+    "rozne": [
+     6,
+     4
+    ],
+    "kartki": [
+     1,
+     2
+    ],
+    "strzaly": [
+     17,
+     7
+    ],
+    "celne": [
+     6,
+     2
+    ],
+    "faule": [
+     10,
+     12
+    ],
+    "spalone": null,
+    "obrony": null
+   },
+   {
+    "data": "2026-11-22",
+    "liga": "anglia-1",
+    "dom": true,
+    "rywal": "Nott'm Forest",
+    "wynik": "W",
+    "gole": [
+     3,
+     1
+    ],
+    "gole_1p": [
+     1,
+     1
+    ],
+    "rozne": [
+     9,
+     2
+    ],
+    "kartki": [
+     2,
+     1
+    ],
+    "strzaly": [
+     22,
+     6
+    ],
+    "celne": [
+     8,
+     3
+    ],
+    "faule": [
+     9,
+     13
+    ],
+    "spalone": null,
+    "obrony": null
+   }
+  ],
+  "a": [
+   {
+    "data": "2026-11-29",
+    "liga": "anglia-1",
+    "dom": true,
+    "rywal": "Bournemouth",
+    "wynik": "R",
+    "gole": [
+     1,
+     1
+    ],
+    "gole_1p": [
+     0,
+     1
+    ],
+    "rozne": [
+     5,
+     5
+    ],
+    "kartki": [
+     3,
+     2
+    ],
+    "strzaly": [
+     11,
+     13
+    ],
+    "celne": [
+     4,
+     4
+    ],
+    "faule": [
+     12,
+     10
+    ],
+    "spalone": null,
+    "obrony": null
+   }
+  ]
+ },
+ "h2h": [
+  {
+   "data": "2025-12-03",
+   "liga": "anglia-1",
+   "gospodarz": "Sunderland",
+   "gosc": "Liverpool",
+   "gole": [
+    0,
+    2
+   ],
+   "gole_1p": [
+    0,
+    1
+   ],
+   "rozne": [
+    3,
+    8
+   ],
+   "kartki": [
+    2,
+    1
+   ],
+   "strzaly": [
+    7,
+    19
+   ],
+   "celne": [
+    2,
+    7
+   ],
+   "faule": [
+    13,
+    9
+   ],
+   "spalone": null,
+   "obrony": null
+  }
+ ],
+ "statystyki": {
+  "rozne": {
+   "g": {
+    "za": 7.1,
+    "przeciw": 3.4,
+    "za_dom": 7.8,
+    "przeciw_dom": 3.0,
+    "n": 10,
+    "n_dom": 5
+   },
+   "a": {
+    "za": 4.2,
+    "przeciw": 5.6,
+    "za_wyj": 3.6,
+    "przeciw_wyj": 6.4,
+    "n": 10,
+    "n_wyj": 5
+   },
+   "liga": {
+    "gospodarz": 5.6,
+    "gosc": 4.6,
+    "n": 530
+   },
+   "model": [
+    7.6,
+    3.6
+   ],
+   "rynek": [
+    7.3,
+    3.9
+   ],
+   "koncowe": [
+    7.4,
+    3.8
+   ]
+  },
+  "spalone": null
+ }
+}
