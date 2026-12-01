@@ -20,9 +20,17 @@ Przeglądarkowa apka, która przelicza ofertę piłkarską Superbetu, liczy pewn
 | 3 | model: pewność, value, kalibracja | — |
 | 4 | strona: Typy, Mecz | — |
 | 5 | kupony i betbuilder | — |
-| 6 | bramka: kody, limity, zapis, rozliczanie, statystyki | — |
+| 6 | bramka: kody, limity, zapis, rozliczanie, statystyki | ✅ (czeka na 3 sekrety autora) |
 
 Każdy etap powstaje w osobnej sesji Claude Code.
+
+## Etap 6: bramka
+
+Cloudflare Worker + D1 pod adresem https://beatbuka-bramka.matekrys.workers.dev: kody zamiast kont, limity (3 odświeżenia i 30 zapisów kuponów dziennie na kod), przycisk odświeżania uruchamiający „Pobierz dane”, podpowiedź „warto / nie warto / można, warto po HH:MM”, zapis i automatyczne rozliczanie kuponów, statystyki z trybem podatku, panel admina (API), kupony apki i ich zlecenia, zużycie limitów API. Wdrożenie i testy (71) w workflow „Bramka — testy i wdrożenie”.
+
+- Opis, endpointy i **pierwsze ustawienie krok po kroku pod Windows** (3 sekrety w GitHubie): [`gateway/README.md`](gateway/README.md)
+- Plan i decyzje: [`docs/superpowers/plans/2026-12-01-etap-6-bramka.md`](docs/superpowers/plans/2026-12-01-etap-6-bramka.md)
+- Test SofaScore z Cloudflare (1 grudnia 2026): 403 na `api.sofascore.com` i `www.sofascore.com`, czyli Cloudflare też jest zablokowany.
 
 ## Etap 2: dane
 
