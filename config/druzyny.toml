@@ -5,3 +5,64 @@
 # [[druzyna]]
 # superbet = "Wolverhampton"
 # football_data = "Wolves"
+
+# ---- Etap 3: nazwy API-Football (puchary, UEFA) -> football-data (ligi), których podobieństwo nie łapie
+[[druzyna]]
+api_football = "Atletico Madrid"
+football_data = "Ath Madrid"
+
+[[druzyna]]
+api_football = "Athletic Club"
+football_data = "Ath Bilbao"
+
+[[druzyna]]
+api_football = "Sporting CP"
+football_data = "Sp Lisbon"
+
+[[druzyna]]
+api_football = "SC Braga"
+football_data = "Sp Braga"
+
+[[druzyna]]
+api_football = "Paris Saint Germain"
+football_data = "Paris SG"
+
+[[druzyna]]
+api_football = "Heart Of Midlothian"
+football_data = "Hearts"
+
+[[druzyna]]
+api_football = "Vitória SC"
+football_data = "Guimaraes"
+
+[[druzyna]]
+api_football = "AEK Athens FC"
+football_data = "AEK"
+
+[[druzyna]]
+api_football = "Başakşehir"
+football_data = "Buyuksehyr"
+
+[[druzyna]]
+api_football = "Stade Brestois 29"
+football_data = "Brest"
+
+[[druzyna]]
+api_football = "Union St. Gilloise"
+football_data = "St. Gilloise"
+
+[[druzyna]]
+api_football = "Borussia Mönchengladbach"
+football_data = "M'gladbach"
+
+[[druzyna]]
+api_football = "Eintracht Frankfurt"
+football_data = "Ein Frankfurt"
+
+[[druzyna]]
+api_football = "Nottingham Forest"
+football_data = "Nott'm Forest"
+
+[[druzyna]]
+api_football = "Manchester United"
+football_data = "Man United"
