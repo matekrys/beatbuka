@@ -11,7 +11,14 @@ def main(argv: list[str] | None = None) -> int:
     r = sub.add_parser("rozpoznanie", help="jednorazowe rozpoznanie źródeł")
     r.add_argument("--out", default="data/rozpoznanie")
     r.add_argument("--runda", type=int, default=1)
+    d = sub.add_parser("pobierz", help="przebieg „Pobierz dane”")
+    d.add_argument("--zdarzenie", default="workflow_dispatch", help="schedule albo workflow_dispatch")
+    d.add_argument("--migawka", default="auto", choices=["auto", "tak", "nie"], help="migawka OddsPapi")
+    d.add_argument("--root", default=".")
     a = p.parse_args(argv)
+    if a.cmd == "pobierz":
+        from beatbuka import przebieg
+        return przebieg.uruchom(a.root, a.zdarzenie, a.migawka)
     if a.cmd == "rozpoznanie":
         from beatbuka import rozpoznanie
         return rozpoznanie.runda2(a.out) if a.runda == 2 else rozpoznanie.main(a.out)

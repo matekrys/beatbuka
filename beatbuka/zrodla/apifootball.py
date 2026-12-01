@@ -122,9 +122,15 @@ def nazwy_kanoniczne(liga: Liga, magazyn: Magazyn, nazwy_apif: set[str], dzis: d
     return {n: zap[n] for n in nazwy_apif if n in zap}
 
 
-def uzupelnij(api: Api, konfig: Konfig, magazyn: Magazyn, stan: dict, dzis: date, druzyny_oferty: set,
-              powiazania: Powiazania, budzet: int, log: Callable[[str], None]) -> dict[str, Any]:
-    """Wykonuje kolejkę zadań w ramach budżetu. Stan (data/stan/apif.json) jest modyfikowany w miejscu."""
+def uzupelnij(api: Api, konfig: Konfig, magazyn: Magazyn, stan: dict, dzis: date,
+              druzyny_oferty: Callable[[], set] | set, powiazania: Powiazania, budzet: int,
+              log: Callable[[str], None]) -> dict[str, Any]:
+    """Wykonuje kolejkę zadań w ramach budżetu. Stan (data/stan/apif.json) jest modyfikowany w miejscu.
+
+    druzyny_oferty może być funkcją: wtedy liczona jest po pobraniu list dni (dopasowanie oferty
+    do meczów API-Football potrzebuje świeżych list).
+    """
+    _oferta = druzyny_oferty if callable(druzyny_oferty) else (lambda: druzyny_oferty)
     stan.setdefault("listy", {})
     stan.setdefault("mecze", {})
     stan.setdefault("sezony_wstecz", {})
@@ -140,12 +146,12 @@ def uzupelnij(api: Api, konfig: Konfig, magazyn: Magazyn, stan: dict, dzis: date
         return magazyn.ma(liga.klucz, sezon_z_daty(date.fromisoformat(m["data"])), m["data"], nazwy[m["g"]],
                           nazwy[m["a"]], pole="rozne_g")
 
-    kolejka = limity.zaplanuj(stan, konfig, dzis, druzyny_oferty, ma_staty_fd)
+    kolejka = limity.zaplanuj(stan, konfig, dzis, set(), ma_staty_fd)
     raport["kolejka_przed"] = limity.policz(kolejka)
     wykonane: list[limity.Zadanie] = []
     # Najpierw listy dni (P1), potem kolejka planowana od nowa: listy przynoszą nowe mecze.
     listy = [z for z in kolejka if z.typ == "lista"]
-    for z in _kolejno(listy, lambda: [z for z in limity.zaplanuj(stan, konfig, dzis, druzyny_oferty, ma_staty_fd)
+    for z in _kolejno(listy, lambda: [z for z in limity.zaplanuj(stan, konfig, dzis, _oferta(), ma_staty_fd)
                                        if z.typ != "lista"]):
         if api.zapytania >= budzet:
             break
@@ -204,7 +210,7 @@ def uzupelnij(api: Api, konfig: Konfig, magazyn: Magazyn, stan: dict, dzis: date
                     stan["mecze"][fid] = {**_mecz_ze_listy(f, liga), "wstecz": True}
         wykonane.append(z)
     raport["wykonane"] = limity.policz(wykonane)
-    raport["kolejka_po"] = limity.policz(limity.zaplanuj(stan, konfig, dzis, druzyny_oferty, ma_staty_fd))
+    raport["kolejka_po"] = limity.policz(limity.zaplanuj(stan, konfig, dzis, _oferta(), ma_staty_fd))
     raport["zapisane_mecze"] = _do_magazynu(konfig, magazyn, stan, dzis, powiazania, cache_nazw, log)
     _przytnij(stan, dzis)
     return raport
