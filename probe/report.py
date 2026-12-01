@@ -36,12 +36,15 @@ def build_report(results: list[CheckResult], meta: dict[str, str]) -> tuple[str,
             order.append(res.source)
     sources = {s: source_verdict([r.verdict for r in results if r.source == s]) for s in order}
     blocked = [s for s in order if sources[s] == ZABLOKOWANE]
-    decision = "plan_a" if not blocked else "fallback"
-    sentence = (
-        "Plan A działa: wszystkie źródła odpowiadają z tego miejsca."
-        if not blocked
-        else f"Potrzebny plan awaryjny dla: {', '.join(blocked)}."
-    )
+    errored = [s for s in order if sources[s] == BLAD]
+    if blocked:
+        decision, sentence = "fallback", f"Potrzebny plan awaryjny dla: {', '.join(blocked)}."
+    elif errored:
+        # Odstępstwo od planu: BŁĄD to nie dowód, że źródło działa, więc nie ogłaszamy planu A.
+        decision = "errors"
+        sentence = f"Brak blokad, ale werdykt niepewny przez błędy w: {', '.join(errored)}."
+    else:
+        decision, sentence = "plan_a", "Plan A działa: wszystkie źródła odpowiadają z tego miejsca."
 
     where = meta.get("where", "?")
     started = meta.get("started_at", "?")
@@ -83,6 +86,7 @@ def build_report(results: list[CheckResult], meta: dict[str, str]) -> tuple[str,
         "meta": dict(meta),
         "sources": sources,
         "blocked_sources": blocked,
+        "error_sources": errored,
         "decision": decision,
         "decision_text": sentence,
         "steps": [asdict(r) for r in results],

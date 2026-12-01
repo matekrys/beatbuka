@@ -61,3 +61,10 @@ def test_samples_in_details_and_pipes_escaped():
     assert "<details>" in md
     assert "a \\| b" in md
     assert data["steps"][0]["note"] == "a | b"
+
+
+def test_errors_are_not_plan_a():
+    md, data = build_report([r("superbet", "OK"), r("sofascore", "BŁĄD")], META)
+    assert data["decision"] == "errors"
+    assert "Plan A" not in md
+    assert "Brak blokad, ale werdykt niepewny przez błędy w: sofascore." in md
