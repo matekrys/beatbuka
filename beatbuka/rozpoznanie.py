@@ -372,3 +372,63 @@ def main(out: str = "data/rozpoznanie") -> int:
     _zapisz(path, "log.json", log)
     print("\n".join(log))
     return 0
+
+
+# ---------------------------------------------------------------- runda 2
+
+def runda2(out: str = "data/rozpoznanie") -> int:
+    """Nazwy turniejów Superbetu z /struct oraz dostęp API-Football po dacie i paczką ids (≤ 5 zapytań)."""
+    path = Path(out)
+    log: list[str] = []
+    with klient() as c:
+        st = pobierz(c, f"{SB_BASE}/struct", headers=SB_HEADERS)
+        if st.ok:
+            d = st.dane.get("data") or {}
+            nazwy = lambda lst: {str(x.get("id")): _name(x, "name") for x in lst or []}
+            sports = d.get("sports") or []
+            _zapisz(path, "superbet-struct.json", {
+                "sporty": nazwy(sports), "kategorie": nazwy(d.get("categories")),
+                "turnieje": nazwy(d.get("tournaments")),
+                "turnieje_przyklad_pelny": (d.get("tournaments") or [None])[:3],
+            })
+            log.append(f"superbet struct: {len(d.get('tournaments') or [])} turniejów")
+        key = os.environ.get("APIFOOTBALL_KEY", "").strip()
+        if key:
+            wynik: dict[str, Any] = {"zapytania": []}
+            h = {"x-apisports-key": key}
+
+            def get(path_: str, params: dict) -> Odpowiedz:
+                odp = pobierz(c, f"{AF_BASE}{path_}", headers=h, params=params, sekrety=[key], odstep=7.0, proby=1)
+                dane = odp.dane if isinstance(odp.dane, dict) else {}
+                wynik["zapytania"].append({"url": odp.url, "status": odp.status, "blad": odp.blad,
+                                           "errors": dane.get("errors") or None, "results": dane.get("results"),
+                                           "naglowki_limitu": _limit_headers(odp)})
+                return odp
+
+            wczoraj = (datetime.now(timezone.utc) - timedelta(days=1)).strftime("%Y-%m-%d")
+            fx = get("/fixtures", {"date": wczoraj})
+            items = (fx.dane or {}).get("response") or [] if isinstance(fx.dane, dict) else []
+            done = [f for f in items if f["fixture"]["status"]["short"] in ("FT", "AET", "PEN")]
+            done.sort(key=lambda f: f["league"]["id"] not in (39, 106, 140, 135, 78, 61))
+            ids = [str(f["fixture"]["id"]) for f in done[:3]]
+            wynik["wczoraj"] = {"mecze": len(items), "zakonczone": len(done),
+                                "ligi": Counter(f"{f['league']['id']}|{f['league']['name']}" for f in items).most_common(40)}
+            if ids:
+                bt = get("/fixtures", {"ids": "-".join(ids)})
+                resp = (bt.dane or {}).get("response") or [] if isinstance(bt.dane, dict) else []
+                wynik["paczka_ids"] = [{
+                    "klucze": sorted(r.keys()),
+                    "statystyki": r.get("statistics"),
+                    "zdarzenia_kartki": [e for e in r.get("events") or [] if e.get("type") == "Card"],
+                    "score": r.get("score"), "league": r.get("league"), "teams": r.get("teams"),
+                } for r in resp]
+                half = get("/fixtures/statistics", {"fixture": ids[0], "half": "true"})
+                wynik["statystyki_polowy"] = (half.dane or {}).get("response") if isinstance(half.dane, dict) else None
+            for d_ in ("2026-11-24", "2026-09-15"):
+                o = get("/fixtures", {"date": d_})
+                wynik[f"data_{d_}"] = len((o.dane or {}).get("response") or []) if isinstance(o.dane, dict) else None
+            _zapisz(path, "apifootball-runda2.json", wynik)
+            log.append(f"api-football runda 2: {len(wynik['zapytania'])} zapytań")
+    _zapisz(path, "log-runda2.json", log)
+    print("\n".join(log))
+    return 0

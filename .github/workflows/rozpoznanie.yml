@@ -2,6 +2,10 @@ name: Rozpoznanie źródeł (Etap 2)
 
 on:
   workflow_dispatch:
+    inputs:
+      runda:
+        description: "Runda rozpoznania (1 albo 2)"
+        default: "1"
 
 permissions:
   contents: write
@@ -25,7 +29,7 @@ jobs:
         env:
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
           APIFOOTBALL_KEY: ${{ secrets.APIFOOTBALL_KEY }}
-        run: python -m beatbuka rozpoznanie --out data/rozpoznanie
+        run: python -m beatbuka rozpoznanie --out data/rozpoznanie --runda "${{ inputs.runda }}"
       - name: Zapis do repo
         run: |
           git config user.name "github-actions[bot]"
