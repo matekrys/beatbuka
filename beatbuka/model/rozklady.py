@@ -2,7 +2,11 @@
 
 Dla każdej statystyki liczymy dokładny łączny rozkład (gospodarz, gość) w meczu i w obu połowach:
 - gole: dwa rozkłady Poissona z poprawką Dixona–Colesa dla niskich wyników,
-- pozostałe: ujemny dwumianowy (wariancja μ + μ²/k) albo Poisson (k = None), drużyny niezależne,
+- pozostałe: „suma + podział”: suma obu drużyn ma rozkład ujemny dwumianowy (wariancja μ + μ²/k; k = None
+  to Poisson), a podział sumy między drużyny beta-dwumianowy ze średnią μ_g/(μ_g+μ_a) i koncentracją φ
+  (φ = None to zwykły dwumianowy). Dane pokazują, że rożne i strzały drużyn są skorelowane ujemnie (jedna
+  dominuje, druga nie), a kartki dodatnio (sędzia, temperatura meczu); ten model obsługuje oba przypadki,
+  a niezależne rozkłady drużyn nie,
 - połowy: przerzedzanie dwumianowe z udziałem 1. połowy p1 (każdy gol/rożny trafia do 1. połowy z szansą p1).
 
 Szansa zdarzenia to suma pól macierzy, na których zdarzenie wchodzi, przy czym o „wchodzi” decyduje ta sama
@@ -36,6 +40,7 @@ class Rozklad:
     k: float | None = None
     p1: float = 0.45
     rho: float = 0.0
+    phi: float | None = None
 
 
 def pmf(mu: float, k: float | None, n: int) -> np.ndarray:
@@ -100,11 +105,25 @@ def macierze(stat: str, r: Rozklad, polowy: bool | None = None) -> Macierze:
             t = m[sc[:, None, :, None], sc[None, :, None, :]] * bb[:, None, :, None] * bb[None, :, None, :]
             t *= (ok[:, None, :, None] & ok[None, :, None, :])
         return Macierze(stat, m, m1, m2, t)
-    pg, pa = pmf(r.g, r.k, n), pmf(r.a, r.k, n)
-    m = np.outer(pg, pa)
-    m1 = np.outer(pmf(r.g * r.p1, r.k, n), pmf(r.a * r.p1, r.k, n))
-    m2 = np.outer(pmf(r.g * (1 - r.p1), r.k, n), pmf(r.a * (1 - r.p1), r.k, n))
-    return Macierze(stat, m, m1, m2)
+    m = suma_podzial(r.g, r.a, r.k, r.phi, n)
+    b1, b2 = _binom(n, r.p1), _binom(n, 1 - r.p1)
+    return Macierze(stat, m, b1.T @ m @ b1, b2.T @ m @ b2)
+
+
+def suma_podzial(mg: float, ma: float, k: float | None, phi: float | None, n: int) -> np.ndarray:
+    """P(g, a) = P(suma = g+a) · P(podział g | suma). Siatka n×n, renormalizowana."""
+    mt = max(mg + ma, 1e-9)
+    pi = min(max(mg / mt, 1e-6), 1 - 1e-6)
+    pt = pmf(mt, k, 2 * n - 1)
+    g = np.arange(n)[:, None]
+    a = np.arange(n)[None, :]
+    t = g + a
+    if phi is None:
+        podz = sps.binom.pmf(g, t, pi)
+    else:
+        podz = sps.betabinom.pmf(g, t, pi * phi, (1 - pi) * phi)
+    m = pt[t] * podz
+    return m / m.sum()
 
 
 def _stat_dict(stat: str, g: float, a: float, g1: float | None = None, a1: float | None = None) -> dict:

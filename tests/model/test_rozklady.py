@@ -102,3 +102,32 @@ def test_pewnosc_przy_zwrocie_i_cwiartkach():
     k = 1 / pew
     ev = w * (k - 1) + pw * (k - 1) / 2 - pp / 2 - pr
     assert ev == pytest.approx(0, abs=1e-12)
+
+
+def test_suma_podzial_zachowuje_srednie_i_daje_ujemna_korelacje():
+    m = R.suma_podzial(6.0, 4.0, None, 10.0, 32)
+    i = np.arange(32)
+    eg, ea = m.sum(1) @ i, m.sum(0) @ i
+    assert (eg, ea) == pytest.approx((6.0, 4.0), rel=1e-3)
+    cov = (m * np.outer(i, i)).sum() - eg * ea
+    assert cov < 0
+    poi = R.suma_podzial(6.0, 4.0, None, None, 32)
+    assert np.allclose(poi, np.outer(R.pmf(6.0, None, 32), R.pmf(4.0, None, 32)), atol=1e-6)
+
+
+def test_rozproszenie_odtwarza_parametry():
+    from beatbuka.model.sily import rozproszenie
+    rng = np.random.default_rng(5)
+    n = 60000
+    mg = rng.uniform(3, 8, n)
+    ma = rng.uniform(3, 8, n)
+    mt = mg + ma
+    k, phi = 12.0, 9.0
+    t = rng.negative_binomial(k, k / (k + mt))
+    pi = rng.beta(mg / mt * phi, ma / mt * phi)
+    xg = rng.binomial(t, pi)
+    ke, phie = rozproszenie(xg.astype(float), (t - xg).astype(float), mg, ma)
+    assert ke == pytest.approx(k, rel=0.15) and phie == pytest.approx(phi, rel=0.2)
+    xg2, xa2 = rng.poisson(mg), rng.poisson(ma)
+    ke2, phie2 = rozproszenie(xg2.astype(float), xa2.astype(float), mg, ma)
+    assert (ke2 is None or ke2 > 200) and (phie2 is None or phie2 > 200)

@@ -150,9 +150,9 @@ def dopasuj(h: Historia, stat: str, do_dnia: np.datetime64, c0: float | None = N
     for _ in range(ITERACJE):
         muh, mua = pred()
         bh = (C_BAZA * sr_h + np.bincount(li, w * xg, len(lig_set))) / \
-             (C_BAZA + np.bincount(li, w * muh / bh[li], len(lig_set)))
+             (C_BAZA + np.bincount(li, w * muh / np.maximum(bh[li], 1e-9), len(lig_set)))
         ba = (C_BAZA * sr_a + np.bincount(li, w * xa, len(lig_set))) / \
-             (C_BAZA + np.bincount(li, w * mua / ba[li], len(lig_set)))
+             (C_BAZA + np.bincount(li, w * mua / np.maximum(ba[li], 1e-9), len(lig_set)))
         muh, mua = pred()
         lic = np.bincount(G, w * xg, nd) + np.bincount(A, w * xa, nd)
         mia = np.bincount(G, w * muh, nd) + np.bincount(A, w * mua, nd)
@@ -204,3 +204,26 @@ def udzial_1p(h: Historia, stat: str, liga: str | None = None, do_dnia: np.datet
         if m.sum() >= min_meczow:
             return float(v1[m].sum() / max(v[m].sum(), 1e-9))
     return domyslnie
+
+
+def rozproszenie(xg: np.ndarray, xa: np.ndarray, mg: np.ndarray, ma: np.ndarray,
+                 w: np.ndarray | None = None) -> tuple[float | None, float | None]:
+    """Metoda momentów: (k sumy, φ podziału). None = brak nadmiernego rozrzutu (Poisson / dwumianowy).
+
+    Suma T ~ NB(μ, k): Var = μ + μ²/k.  Podział X_g | T ~ BetaBin(T, π, φ):
+    Var = Tπ(1−π)·(1 + (T−1)/(φ+1)).
+    """
+    w = np.ones_like(xg, dtype=float) if w is None else w
+    t, mt = xg + xa, mg + ma
+    nad = np.sum(w * ((t - mt) ** 2 - mt))
+    k = float(np.sum(w * mt ** 2) / nad) if nad > 0 else None
+    if k is not None and k > 1e4:
+        k = None
+    pi = mg / np.maximum(mt, 1e-9)
+    licz = np.sum(w * ((xg - t * pi) ** 2 - t * pi * (1 - pi)))
+    mian = np.sum(w * t * (t - 1) * pi * (1 - pi))
+    if licz <= 0 or mian <= 0:
+        return k, None
+    rho_s = licz / mian                       # = 1/(φ+1)
+    phi = 1 / rho_s - 1
+    return k, (float(phi) if phi < 1e4 else None)
