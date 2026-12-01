@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Iterable, Mapping
 
 KOLUMNY = [
-    "data", "start_utc", "liga", "sezon", "gospodarz", "gosc", "zrodlo", "apif_id",
+    "data", "start_utc", "liga", "sezon", "gospodarz", "gosc", "zrodlo", "apif_id", "apif_gid", "apif_aid",
     "gole_g", "gole_a", "gole_g_1p", "gole_a_1p",
     "strzaly_g", "strzaly_a", "celne_g", "celne_a", "rozne_g", "rozne_a", "faule_g", "faule_a",
     "spalone_g", "spalone_a", "obrony_g", "obrony_a",
