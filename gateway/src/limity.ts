@@ -1,0 +1,53 @@
+import { dzienPL } from "./czas";
+import type { Ktos } from "./typy";
+import type { Ustawienia } from "./ustawienia";
+
+export type Akcja = "odswiezenie" | "kupon";
+
+export function limitDla(akcja: Akcja, u: Ustawienia): number {
+  return akcja === "odswiezenie" ? u.limit_odswiezen : u.limit_kuponow;
+}
+
+/**
+ * Atomowo zużywa 1 z limitu dziennego. false = limit wyczerpany.
+ * Admin nie ma limitów (licznik i tak rośnie, żeby było widać zużycie).
+ */
+export async function zuzyj(db: D1Database, ktos: Ktos, akcja: Akcja, u: Ustawienia, teraz: Date): Promise<boolean> {
+  const limit = ktos.rola === "admin" ? Number.MAX_SAFE_INTEGER : limitDla(akcja, u);
+  if (limit <= 0) return false;
+  const r = await db
+    .prepare(
+      `INSERT INTO zuzycie (kod_id, dzien, akcja, ile) VALUES (?, ?, ?, 1)
+       ON CONFLICT (kod_id, dzien, akcja) DO UPDATE SET ile = ile + 1 WHERE ile < ?`,
+    )
+    .bind(ktos.id, dzienPL(teraz), akcja, limit)
+    .run();
+  return r.meta.changes > 0;
+}
+
+export async function oddaj(db: D1Database, ktos: Ktos, akcja: Akcja, teraz: Date): Promise<void> {
+  await db
+    .prepare("UPDATE zuzycie SET ile = MAX(ile - 1, 0) WHERE kod_id = ? AND dzien = ? AND akcja = ?")
+    .bind(ktos.id, dzienPL(teraz), akcja)
+    .run();
+}
+
+export interface StanLimitu {
+  limit: number | null;
+  zuzyte: number;
+  zostalo: number | null;
+}
+
+export async function stanLimitow(db: D1Database, ktos: Ktos, u: Ustawienia, teraz: Date): Promise<Record<Akcja, StanLimitu>> {
+  const { results } = await db
+    .prepare("SELECT akcja, ile FROM zuzycie WHERE kod_id = ? AND dzien = ?")
+    .bind(ktos.id, dzienPL(teraz))
+    .all<{ akcja: Akcja; ile: number }>();
+  const ile = (a: Akcja) => results.find((r) => r.akcja === a)?.ile ?? 0;
+  const jeden = (a: Akcja): StanLimitu => {
+    if (ktos.rola === "admin") return { limit: null, zuzyte: ile(a), zostalo: null };
+    const limit = limitDla(a, u);
+    return { limit, zuzyte: ile(a), zostalo: Math.max(limit - ile(a), 0) };
+  };
+  return { odswiezenie: jeden("odswiezenie"), kupon: jeden("kupon") };
+}

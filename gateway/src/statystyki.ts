@@ -1,0 +1,174 @@
+import type { KuponWyjscie, TrybPodatku } from "./kupony";
+import { wyplata } from "./rozliczanie";
+
+export function podatekWTrybie(k: { podatek: number }, tryb: TrybPodatku): number {
+  return tryb === "jak" ? k.podatek : tryb === "12" ? 0.12 : 0;
+}
+
+/** Bilans kuponu w j w danym trybie podatku; null dla nierozliczonych. */
+export function bilansKuponu(k: KuponWyjscie, tryb: TrybPodatku): number | null {
+  const w = wyplata(k.status, k.stawka_j, podatekWTrybie(k, tryb), k.kurs_efektywny);
+  return w === null ? null : w - k.stawka_j;
+}
+
+const PRZEDZIALY: [string, number, number][] = [
+  ["poniżej 2,5", 1, 2.5],
+  ["2,5–3,5", 2.5, 3.5],
+  ["3,5–5", 3.5, 5],
+  ["5–10", 5, 10],
+  ["10–100", 10, 100],
+  ["100+", 100, Infinity],
+];
+
+export function przedzialKursu(kurs: number): string {
+  return PRZEDZIALY.find(([, od, do_]) => kurs >= od && kurs < do_)?.[0] ?? "100+";
+}
+
+interface Grupa {
+  kupony: number;
+  rozliczone: number;
+  wygrane: number;
+  przegrane: number;
+  zwroty: number;
+  stawki: number;
+  bilans: number;
+}
+
+function pustaGrupa(): Grupa {
+  return { kupony: 0, rozliczone: 0, wygrane: 0, przegrane: 0, zwroty: 0, stawki: 0, bilans: 0 };
+}
+
+function r2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
+function r4(n: number): number {
+  return Math.round(n * 10_000) / 10_000;
+}
+
+function wynikGrupy(g: Grupa) {
+  return {
+    kupony: g.kupony,
+    rozliczone: g.rozliczone,
+    wygrane: g.wygrane,
+    przegrane: g.przegrane,
+    zwroty: g.zwroty,
+    skutecznosc: g.wygrane + g.przegrane ? r4(g.wygrane / (g.wygrane + g.przegrane)) : null,
+    stawki: r2(g.stawki),
+    bilans: r2(g.bilans),
+    roi: g.stawki ? r4(g.bilans / g.stawki) : null,
+  };
+}
+
+interface GrupaZdarzen {
+  zdarzenia: number;
+  wygrane: number;
+  przegrane: number;
+}
+
+function wynikZdarzen(g: GrupaZdarzen) {
+  return { ...g, skutecznosc: g.wygrane + g.przegrane ? r4(g.wygrane / (g.wygrane + g.przegrane)) : null };
+}
+
+/** Statystyki z listy kuponów (po stronie Workera, żeby strona dostała gotowe liczby). */
+export function policzStatystyki(kupony: KuponWyjscie[], tryb: TrybPodatku) {
+  const razem = pustaGrupa();
+  const wgPrzedzialu = new Map<string, Grupa>();
+  const zdarzeniaRazem: GrupaZdarzen = { zdarzenia: 0, wygrane: 0, przegrane: 0 };
+  const wgKategorii = new Map<string, GrupaZdarzen>();
+  const wgLigi = new Map<string, GrupaZdarzen>();
+  const kalibracja = new Map<number, { n: number; suma: number; trafione: number }>();
+  const dni = new Map<string, number>();
+  let otwarte = 0;
+  let reczne = 0;
+
+  const rozliczone = kupony
+    .filter((k) => k.status === "wygrany" || k.status === "przegrany" || k.status === "zwrot")
+    .sort((a, b) => (a.rozliczono ?? "").localeCompare(b.rozliczono ?? "") || a.id - b.id);
+
+  for (const k of kupony) {
+    razem.kupony++;
+    if (k.status === "otwarty") otwarte++;
+    if (k.status === "reczne") reczne++;
+    const p = przedzialKursu(k.kurs);
+    const g = wgPrzedzialu.get(p) ?? pustaGrupa();
+    g.kupony++;
+    wgPrzedzialu.set(p, g);
+
+    for (const z of k.zdarzenia) {
+      if (z.wynik !== "wygrane" && z.wynik !== "przegrane") continue;
+      const traf = z.wynik === "wygrane";
+      for (const [mapa, klucz] of [
+        [wgKategorii, z.kategoria],
+        [wgLigi, z.liga ?? "bez ligi"],
+      ] as const) {
+        const gz = mapa.get(klucz) ?? { zdarzenia: 0, wygrane: 0, przegrane: 0 };
+        gz.zdarzenia++;
+        traf ? gz.wygrane++ : gz.przegrane++;
+        mapa.set(klucz, gz);
+      }
+      zdarzeniaRazem.zdarzenia++;
+      traf ? zdarzeniaRazem.wygrane++ : zdarzeniaRazem.przegrane++;
+      if (z.pewnosc !== null) {
+        const kosz = Math.min(Math.floor(z.pewnosc * 10), 9); // 0–10%, …, 90–100%
+        const kk = kalibracja.get(kosz) ?? { n: 0, suma: 0, trafione: 0 };
+        kk.n++;
+        kk.suma += z.pewnosc;
+        if (traf) kk.trafione++;
+        kalibracja.set(kosz, kk);
+      }
+    }
+  }
+
+  let seriaW = 0;
+  let seriaP = 0;
+  let najW = 0;
+  let najP = 0;
+  for (const k of rozliczone) {
+    const b = bilansKuponu(k, tryb)!;
+    for (const g of [razem, wgPrzedzialu.get(przedzialKursu(k.kurs))!]) {
+      g.rozliczone++;
+      g.stawki += k.stawka_j;
+      g.bilans += b;
+      if (k.status === "wygrany") g.wygrane++;
+      else if (k.status === "przegrany") g.przegrane++;
+      else g.zwroty++;
+    }
+    const dzien = (k.rozliczono ?? "").slice(0, 10);
+    dni.set(dzien, (dni.get(dzien) ?? 0) + b);
+    if (k.status === "wygrany") {
+      seriaW++;
+      seriaP = 0;
+    } else if (k.status === "przegrany") {
+      seriaP++;
+      seriaW = 0;
+    }
+    najW = Math.max(najW, seriaW);
+    najP = Math.max(najP, seriaP);
+  }
+
+  let narastajaco = 0;
+  const bilansWCzasie = [...dni.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([dzien, b]) => {
+      narastajaco += b;
+      return { dzien, bilans_dnia: r2(b), bilans: r2(narastajaco) };
+    });
+
+  const kolejnosc = PRZEDZIALY.map(([n]) => n);
+  return {
+    podatek: tryb,
+    kupony: { ...wynikGrupy(razem), otwarte, reczne },
+    zdarzenia: wynikZdarzen(zdarzeniaRazem),
+    serie: { najdluzsza_wygranych: najW, najdluzsza_przegranych: najP },
+    bilans_w_czasie: bilansWCzasie,
+    przedzialy: [...wgPrzedzialu.entries()]
+      .sort(([a], [b]) => kolejnosc.indexOf(a) - kolejnosc.indexOf(b))
+      .map(([przedzial, g]) => ({ przedzial, ...wynikGrupy(g) })),
+    rynki: [...wgKategorii.entries()].map(([kategoria, g]) => ({ kategoria, ...wynikZdarzen(g) })).sort((a, b) => b.zdarzenia - a.zdarzenia),
+    ligi: [...wgLigi.entries()].map(([liga, g]) => ({ liga, ...wynikZdarzen(g) })).sort((a, b) => b.zdarzenia - a.zdarzenia),
+    kalibracja: [...kalibracja.entries()]
+      .sort(([a], [b]) => a - b)
+      .map(([kosz, k]) => ({ od: kosz / 10, do: (kosz + 1) / 10, zdarzenia: k.n, deklarowana: r4(k.suma / k.n), faktyczna: r4(k.trafione / k.n) })),
+  };
+}

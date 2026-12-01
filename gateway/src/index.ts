@@ -1,0 +1,19 @@
+import { obsluz, uruchomNalezneZlecenia, type Zaleznosci } from "./app";
+import type { Env } from "./typy";
+
+const zaleznosci: Zaleznosci = {
+  teraz: () => new Date(),
+  fetch: (input, init) => fetch(input, init),
+  pamiec: new Map(),
+};
+
+export default {
+  fetch(req: Request, env: Env): Promise<Response> {
+    return obsluz(req, env, zaleznosci);
+  },
+  async scheduled(_c: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(
+      uruchomNalezneZlecenia(env, zaleznosci.fetch, new Date()).then((w) => console.log(`Zlecenia kuponów apki: ${w}`)),
+    );
+  },
+} satisfies ExportedHandler<Env>;

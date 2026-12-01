@@ -1,0 +1,317 @@
+import { BladHttp } from "./http";
+import { zuzyj } from "./limity";
+import type { Env, Ktos } from "./typy";
+import { czytajUstawienia } from "./ustawienia";
+
+export const KATEGORIE = ["wynik", "gole", "rozne", "kartki", "strzaly", "faule", "spalone", "inne"] as const;
+export type Kategoria = (typeof KATEGORIE)[number];
+export type WynikZdarzenia = "otwarte" | "wygrane" | "przegrane" | "zwrot" | "reczne";
+export type StatusKuponu = "otwarty" | "wygrany" | "przegrany" | "zwrot" | "reczne";
+
+/** Ile po starcie meczu wolno jeszcze zapisać zdarzenie (zakład tuż przed gwizdkiem, zapis chwilę później). */
+const TOLERANCJA_STARTU_MIN = 10;
+const MAKS_ZDARZEN = 40;
+
+export interface ZdarzenieWejscie {
+  mecz_id: string;
+  mecz: string;
+  liga: string | null;
+  start_utc: string;
+  rynek: string;
+  typ: string;
+  linia: number | null;
+  kategoria: Kategoria;
+  kurs: number;
+  pewnosc: number | null;
+  betbuilder: boolean;
+}
+
+export interface KuponWejscie {
+  kurs: number;
+  stawka_j: number;
+  podatek: 0 | 0.12;
+  zagrany: boolean;
+  przedzial: string | null;
+  zdarzenia: ZdarzenieWejscie[];
+}
+
+function zly(pole: string, opis: string): never {
+  throw new BladHttp(400, "zly_kupon", `${pole}: ${opis}`);
+}
+
+function tekst(v: unknown, pole: string, maks = 120): string {
+  if (typeof v === "number") v = String(v);
+  if (typeof v !== "string" || !v.trim() || v.length > maks) zly(pole, `tekst od 1 do ${maks} znaków`);
+  return (v as string).trim();
+}
+
+function liczba(v: unknown, pole: string, od: number, do_: number): number {
+  if (typeof v === "string" && v.trim()) v = Number(v.replace(",", "."));
+  if (typeof v !== "number" || !Number.isFinite(v) || v < od || v > do_) zly(pole, `liczba od ${od} do ${do_}`);
+  return v as number;
+}
+
+export function czytajPodatek(v: unknown): 0 | 0.12 {
+  if (v === 0 || v === "0" || v === 0.0) return 0;
+  if (v === 0.12 || v === 12 || v === "12" || v === "0.12" || v === undefined) return 0.12;
+  zly("podatek", "0 albo 12 (%)");
+}
+
+export function kluczZdarzenia(z: Pick<ZdarzenieWejscie, "mecz_id" | "rynek" | "typ" | "linia">): string {
+  return `${z.mecz_id}|${z.rynek}|${z.typ}|${z.linia ?? ""}`;
+}
+
+export function czytajKupon(d: Record<string, unknown>, teraz: Date): KuponWejscie {
+  if (!Array.isArray(d.zdarzenia) || d.zdarzenia.length < 1 || d.zdarzenia.length > MAKS_ZDARZEN) {
+    zly("zdarzenia", `lista od 1 do ${MAKS_ZDARZEN} zdarzeń`);
+  }
+  const zdarzenia = (d.zdarzenia as unknown[]).map((e, i): ZdarzenieWejscie => {
+    if (!e || typeof e !== "object") zly(`zdarzenia[${i}]`, "obiekt");
+    const o = e as Record<string, unknown>;
+    const start = new Date(String(o.start_utc));
+    if (Number.isNaN(start.getTime())) zly(`zdarzenia[${i}].start_utc`, "data ISO");
+    if (start.getTime() < teraz.getTime() - TOLERANCJA_STARTU_MIN * 60_000) {
+      throw new BladHttp(400, "mecz_trwa", `Mecz ${String(o.mecz ?? "")} już trwa albo się skończył. Kupon zapisuje się przed meczem.`);
+    }
+    const kat = (o.kategoria ?? "inne") as Kategoria;
+    if (!KATEGORIE.includes(kat)) zly(`zdarzenia[${i}].kategoria`, KATEGORIE.join(", "));
+    return {
+      mecz_id: tekst(o.mecz_id, `zdarzenia[${i}].mecz_id`, 40),
+      mecz: tekst(o.mecz, `zdarzenia[${i}].mecz`),
+      liga: o.liga == null ? null : tekst(o.liga, `zdarzenia[${i}].liga`, 40),
+      start_utc: start.toISOString(),
+      rynek: tekst(o.rynek, `zdarzenia[${i}].rynek`),
+      typ: tekst(o.typ, `zdarzenia[${i}].typ`, 80),
+      linia: o.linia == null ? null : liczba(o.linia, `zdarzenia[${i}].linia`, -1000, 1000),
+      kategoria: kat,
+      kurs: liczba(o.kurs, `zdarzenia[${i}].kurs`, 1.01, 1000),
+      pewnosc: o.pewnosc == null ? null : liczba(o.pewnosc, `zdarzenia[${i}].pewnosc`, 0, 1),
+      betbuilder: o.betbuilder === true,
+    };
+  });
+  const klucze = new Set(zdarzenia.map(kluczZdarzenia));
+  if (klucze.size !== zdarzenia.length) zly("zdarzenia", "to samo zdarzenie dwa razy");
+  return {
+    kurs: liczba(d.kurs, "kurs", 1.01, 1_000_000),
+    stawka_j: d.stawka_j === undefined ? 1 : liczba(d.stawka_j, "stawka_j", 0.01, 1000),
+    podatek: czytajPodatek(d.podatek),
+    zagrany: d.zagrany === undefined ? true : d.zagrany === true,
+    przedzial: d.przedzial == null ? null : tekst(d.przedzial, "przedzial", 20),
+    zdarzenia,
+  };
+}
+
+function zaokr(n: number, miejsca = 4): number {
+  const m = 10 ** miejsca;
+  return Math.round(n * m) / m;
+}
+
+export async function zapiszKupon(
+  db: D1Database,
+  wlasciciel: { id: number },
+  k: KuponWejscie,
+  teraz: Date,
+  extra: { zlecenie_id?: number | null; idem?: string | null } = {},
+): Promise<number | null> {
+  const pierwszy = k.zdarzenia.map((z) => z.start_utc).sort()[0]!;
+  const wyliczony = zaokr(k.zdarzenia.reduce((a, z) => a * z.kurs, 1));
+  const r = await db
+    .prepare(
+      `INSERT INTO kupony (kod_id, zlecenie_id, przedzial, utworzono, pierwszy_start, kurs, kurs_wyliczony, stawka_j, podatek, zagrany, idem)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (idem) DO NOTHING RETURNING id`,
+    )
+    .bind(wlasciciel.id, extra.zlecenie_id ?? null, k.przedzial, teraz.toISOString(), pierwszy, k.kurs, wyliczony, k.stawka_j, k.podatek, k.zagrany ? 1 : 0, extra.idem ?? null)
+    .first<{ id: number }>();
+  if (!r) return null; // duplikat idem
+  await db.batch(
+    k.zdarzenia.map((z) =>
+      db
+        .prepare(
+          `INSERT INTO zdarzenia (kupon_id, klucz, mecz_id, mecz, liga, start_utc, rynek, typ, linia, kategoria, kurs, pewnosc, betbuilder)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .bind(r.id, kluczZdarzenia(z), z.mecz_id, z.mecz, z.liga, z.start_utc, z.rynek, z.typ, z.linia, z.kategoria, z.kurs, z.pewnosc, z.betbuilder ? 1 : 0),
+    ),
+  );
+  return r.id;
+}
+
+export async function zapiszKuponKodu(env: Env, ktos: Ktos, d: Record<string, unknown>, teraz: Date): Promise<number> {
+  const k = czytajKupon(d, teraz);
+  const u = await czytajUstawienia(env.DB);
+  if (!(await zuzyj(env.DB, ktos, "kupon", u, teraz))) {
+    throw new BladHttp(429, "limit_kuponow", `Wykorzystałeś dzisiejszy limit zapisów kuponów (${u.limit_kuponow}). Reset o północy.`);
+  }
+  return (await zapiszKupon(env.DB, ktos, k, teraz))!;
+}
+
+/** Poprawka kursu, stawki, podatku lub flagi „zagrałem” — tylko właściciel i tylko przed pierwszym meczem. */
+export async function poprawKupon(env: Env, ktos: Ktos, id: number, d: Record<string, unknown>, teraz: Date): Promise<void> {
+  const k = await env.DB.prepare("SELECT kod_id, pierwszy_start FROM kupony WHERE id = ?").bind(id).first<{ kod_id: number; pierwszy_start: string }>();
+  if (!k || k.kod_id !== ktos.id) throw new BladHttp(404, "nie_ma_kuponu", "Nie ma takiego kuponu na Twoim kodzie.");
+  if (new Date(k.pierwszy_start) <= teraz) {
+    throw new BladHttp(409, "po_starcie", "Pierwszy mecz już się zaczął. Kupon jest zamknięty do zmian, żeby bilans był uczciwy.");
+  }
+  const zmiany: [string, unknown][] = [];
+  if (d.kurs !== undefined) zmiany.push(["kurs", liczba(d.kurs, "kurs", 1.01, 1_000_000)]);
+  if (d.stawka_j !== undefined) zmiany.push(["stawka_j", liczba(d.stawka_j, "stawka_j", 0.01, 1000)]);
+  if (d.podatek !== undefined) zmiany.push(["podatek", czytajPodatek(d.podatek)]);
+  if (d.zagrany !== undefined) zmiany.push(["zagrany", d.zagrany === true ? 1 : 0]);
+  if (!zmiany.length) throw new BladHttp(400, "brak_zmian", "Podaj kurs, stawka_j, podatek albo zagrany.");
+  await env.DB.prepare(`UPDATE kupony SET ${zmiany.map(([k]) => `${k} = ?`).join(", ")} WHERE id = ?`)
+    .bind(...zmiany.map(([, v]) => v), id)
+    .run();
+}
+
+// ---------- Odczyt ----------
+
+export type TrybPodatku = "jak" | "12" | "0";
+export type Filtr = "zagrane" | "zapisane" | "wszystkie";
+
+export interface ZdarzenieWyjscie {
+  id: number;
+  klucz: string;
+  mecz_id: string;
+  mecz: string;
+  liga: string | null;
+  start_utc: string;
+  rynek: string;
+  typ: string;
+  linia: number | null;
+  kategoria: string;
+  kurs: number;
+  pewnosc: number | null;
+  betbuilder: boolean;
+  wynik: WynikZdarzenia;
+  uwagi: string | null;
+}
+
+export interface KuponWyjscie {
+  id: number;
+  kod_id: number;
+  kto: string;
+  zlecenie_id: number | null;
+  przedzial: string | null;
+  utworzono: string;
+  pierwszy_start: string;
+  kurs: number;
+  kurs_wyliczony: number | null;
+  kurs_efektywny: number | null;
+  stawka_j: number;
+  podatek: number;
+  zagrany: boolean;
+  status: StatusKuponu;
+  rozliczono: string | null;
+  edytowalny: boolean;
+  zdarzenia: ZdarzenieWyjscie[];
+}
+
+export interface Zakres {
+  sql: string; // warunek WHERE na tabeli kupony (alias c) i kody (alias k)
+  parametry: unknown[];
+  anonimowy: boolean;
+}
+
+/** Zakres danych z parametru `zakres` z kontrolą, kto co widzi. */
+export function zakres(ktos: Ktos, z: string | null, domyslny = "moje"): Zakres {
+  const wartosc = z ?? domyslny;
+  if (wartosc === "moje") return { sql: "c.kod_id = ?", parametry: [ktos.id], anonimowy: false };
+  if (wartosc === "apka") return { sql: "k.rola = 'apka'", parametry: [], anonimowy: false };
+  if (wartosc === "wszyscy") return { sql: "k.rola IN ('kod', 'admin')", parametry: [], anonimowy: true };
+  let m = /^zlecenie:(\d+)$/.exec(wartosc);
+  if (m) return { sql: "k.rola = 'apka' AND c.zlecenie_id = ?", parametry: [Number(m[1])], anonimowy: false };
+  if (ktos.rola === "admin") {
+    if (wartosc === "wszystkie") return { sql: "1 = 1", parametry: [], anonimowy: false };
+    m = /^kod:(\d+)$/.exec(wartosc);
+    if (m) return { sql: "c.kod_id = ?", parametry: [Number(m[1])], anonimowy: false };
+  }
+  throw new BladHttp(ktos.rola === "admin" ? 400 : 403, "zly_zakres", "Dostępne zakresy: moje, wszyscy (zbiorczo), apka, zlecenie:ID; admin także wszystkie i kod:ID.");
+}
+
+export function filtrSql(f: string | null, domyslny: Filtr = "zagrane"): string {
+  const w = (f ?? domyslny) as Filtr;
+  if (w === "zagrane") return "c.zagrany = 1";
+  if (w === "zapisane") return "c.zagrany = 0";
+  if (w === "wszystkie") return "1 = 1";
+  throw new BladHttp(400, "zly_filtr", "filtr: zagrane, zapisane albo wszystkie.");
+}
+
+export async function wczytajKupony(
+  db: D1Database,
+  z: Zakres,
+  filtr: string,
+  teraz: Date,
+  opcje: { limit?: number; przed?: number | null; status?: string | null } = {},
+): Promise<KuponWyjscie[]> {
+  const warunki = [z.sql, filtr];
+  const parametry = [...z.parametry];
+  if (opcje.przed) {
+    warunki.push("c.id < ?");
+    parametry.push(opcje.przed);
+  }
+  if (opcje.status) {
+    warunki.push("c.status = ?");
+    parametry.push(opcje.status);
+  }
+  const limit = opcje.limit ?? 100_000;
+  const { results: kupony } = await db
+    .prepare(
+      `SELECT c.*, k.nazwa AS kto FROM kupony c JOIN kody k ON k.id = c.kod_id
+       WHERE ${warunki.join(" AND ")} ORDER BY c.id DESC LIMIT ?`,
+    )
+    .bind(...parametry, limit)
+    .all<Record<string, unknown>>();
+  if (!kupony.length) return [];
+  const ids = kupony.map((k) => k.id as number);
+  const zdarzenia: Record<string, unknown>[] = [];
+  // D1 ma limit 100 parametrów na zapytanie.
+  for (let i = 0; i < ids.length; i += 90) {
+    const czesc = ids.slice(i, i + 90);
+    const { results } = await db
+      .prepare(`SELECT * FROM zdarzenia WHERE kupon_id IN (${czesc.map(() => "?").join(",")}) ORDER BY start_utc, id`)
+      .bind(...czesc)
+      .all<Record<string, unknown>>();
+    zdarzenia.push(...results);
+  }
+  const wgKuponu = new Map<number, ZdarzenieWyjscie[]>();
+  for (const e of zdarzenia) {
+    const lista = wgKuponu.get(e.kupon_id as number) ?? [];
+    lista.push({
+      id: e.id as number,
+      klucz: e.klucz as string,
+      mecz_id: e.mecz_id as string,
+      mecz: e.mecz as string,
+      liga: e.liga as string | null,
+      start_utc: e.start_utc as string,
+      rynek: e.rynek as string,
+      typ: e.typ as string,
+      linia: e.linia as number | null,
+      kategoria: e.kategoria as string,
+      kurs: e.kurs as number,
+      pewnosc: e.pewnosc as number | null,
+      betbuilder: !!e.betbuilder,
+      wynik: e.wynik as WynikZdarzenia,
+      uwagi: (e.uwagi as string | null) ?? null,
+    });
+    wgKuponu.set(e.kupon_id as number, lista);
+  }
+  return kupony.map((c) => ({
+    id: c.id as number,
+    kod_id: c.kod_id as number,
+    kto: c.kto as string,
+    zlecenie_id: (c.zlecenie_id as number | null) ?? null,
+    przedzial: (c.przedzial as string | null) ?? null,
+    utworzono: c.utworzono as string,
+    pierwszy_start: c.pierwszy_start as string,
+    kurs: c.kurs as number,
+    kurs_wyliczony: (c.kurs_wyliczony as number | null) ?? null,
+    kurs_efektywny: (c.kurs_efektywny as number | null) ?? null,
+    stawka_j: c.stawka_j as number,
+    podatek: c.podatek as number,
+    zagrany: !!c.zagrany,
+    status: c.status as StatusKuponu,
+    rozliczono: (c.rozliczono as string | null) ?? null,
+    edytowalny: new Date(c.pierwszy_start as string) > teraz,
+    zdarzenia: wgKuponu.get(c.id as number) ?? [],
+  }));
+}

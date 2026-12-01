@@ -1,0 +1,25 @@
+name = "beatbuka-bramka"
+main = "src/index.ts"
+compatibility_date = "2026-11-15"
+workers_dev = true
+preview_urls = false
+
+# Co godzinę (minuta 7) bramka sprawdza, czy któreś zlecenie kuponów apki jest do wykonania.
+[triggers]
+crons = ["7 * * * *"]
+
+[vars]
+GH_REPO = "matekrys/beatbuka"
+GH_REF = "main"
+WORKFLOW_DANYCH = "pobierz-dane.yml"
+# Pusty = zlecenia kuponów apki nie uruchamiają workflow (Etap 5 jeszcze go nie ma).
+WORKFLOW_KUPONOW_APKI = ""
+DANE_URL = "https://raw.githubusercontent.com/matekrys/beatbuka/dane/data/wyjscie/"
+DOZWOLONE_ORIGINY = "https://matekrys.github.io"
+
+# database_id wpisuje workflow wdrożenia (gateway-deploy.yml) po znalezieniu albo utworzeniu bazy.
+[[d1_databases]]
+binding = "DB"
+database_name = "beatbuka"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
