@@ -3,6 +3,7 @@
 import { czyWarto, PROGI_DOMYSLNE } from '../logika/czyWarto';
 import { dzienPL } from '../logika/format';
 import { policzStatystyki } from '../logika/statystyki';
+import { T } from '../teksty';
 import type { Swiezosc } from '../typy';
 import type {
   Bramka, KuponZapisany, StanBramki, StatusKuponu, Uzytkownik, WynikLogowania, ZakresHistorii,
@@ -52,10 +53,10 @@ function losowa(ziarno: number): () => number {
 }
 
 const PRZYKLADY = [
-  ['Lech – Legia', 'Rożne pow. 8,5'], ['Arsenal – Chelsea', 'Obie strzelą: tak'], ['Inter – Genoa', 'Wygrana Inter'],
-  ['Real Sociedad – Real Madryt', 'Gole pow. 2,5'], ['Coventry – Ipswich', 'Kartki pow. 3,5'], ['Raków – Pogoń', 'Lech lub remis'],
-  ['Barnsley – Wycombe', 'Rożne pon. 11,5'], ['Bayern – Hertha', 'Bayern (−1,5)'], ['Leverkusen – Lipsk', 'Strzały celne pow. 8,5'],
-  ['Slovan Liberec – Baník', 'Gole pon. 3,5'], ['Huddersfield – Stevenage', 'Wygrana Huddersfield'], ['Oxford – Sheffield W.', 'Kartki pow. 4,5'],
+  ['Lech – Legia', 'Rożne: powyżej 8,5'], ['Arsenal – Chelsea', 'Obie drużyny strzelą: tak'], ['Inter – Genoa', 'Inter: wygrana'],
+  ['Real Sociedad – Real Madryt', 'Gole: powyżej 2,5'], ['Coventry – Ipswich', 'Kartki: powyżej 3,5'], ['Raków – Pogoń', 'Raków lub remis'],
+  ['Barnsley – Wycombe', 'Rożne: poniżej 11,5'], ['Bayern – Hertha', 'Handicap: Bayern (−1,5)'], ['Leverkusen – Lipsk', 'Strzały celne: powyżej 8,5'],
+  ['Slovan Liberec – Baník', 'Gole: poniżej 3,5'], ['Huddersfield – Stevenage', 'Huddersfield: wygrana'], ['Oxford – Sheffield W.', 'Kartki: powyżej 4,5'],
 ];
 const PRZEDZIALY: [string, number, number][] = [['2,5–3,5', 2.5, 3.5], ['3,5–5', 3.5, 5], ['5–10', 5, 10], ['100+', 100, 400]];
 
@@ -151,7 +152,7 @@ export function utworzAtrape(swiezosc: () => Promise<Swiezosc | null>): Bramka {
       await siec();
       const k = kod.trim().toUpperCase();
       const m = /^([A-ZĄĆĘŁŃÓŚŹŻ]{2,16})-([A-Z2-9]{4,8})$/.exec(k);
-      if (!m) return { status: 'blad', komunikat: 'Kod ma postać NAZWA-XXXXXX, np. TOMEK-7K2Q9M.' };
+      if (!m) return { status: 'blad', komunikat: T.konto.kodFormat };
       const nazwa = m[1].charAt(0) + m[1].slice(1).toLowerCase();
       return zaloguj(nazwa, m[1] === 'ADMIN' ? 'admin' : 'uzytkownik', 'kod');
     },
@@ -180,22 +181,22 @@ export function utworzAtrape(swiezosc: () => Promise<Swiezosc | null>): Bramka {
     async odswiez() {
       await siec();
       const u = uzytkownik();
-      if (!u) return { uruchomiono: false, zuzytoLimit: false, komunikat: 'Zaloguj się, żeby odświeżyć dane.' };
+      if (!u) return { uruchomiono: false, zuzytoLimit: false, komunikat: T.swiezosc.bramkaZaloguj };
       const { ost } = await ostatnie();
       const wiekMin = (Date.now() - Date.parse(ost.czas_utc)) / 60_000;
       if (wiekMin < PROGI_DOMYSLNE.swiezeMin) {
-        return { uruchomiono: false, zuzytoLimit: false, komunikat: 'Dane są świeże. Wczytałem najnowsze bez zużycia limitu.' };
+        return { uruchomiono: false, zuzytoLimit: false, komunikat: T.swiezosc.bramkaSwieze };
       }
       const { limit, uzyte } = u.limity.odswiez;
       if (limit != null && uzyte >= limit) {
-        return { uruchomiono: false, zuzytoLimit: false, komunikat: `Dzisiejszy limit odświeżeń (${limit}) jest wykorzystany. Wraca o północy.` };
+        return { uruchomiono: false, zuzytoLimit: false, komunikat: T.swiezosc.bramkaLimit(limit) };
       }
       pamiec.odswiezenia.push({ czas_utc: new Date().toISOString(), kto: u.ksywka, zuzyl: true });
       zapisz();
       return {
         uruchomiono: true,
         zuzytoLimit: limit != null,
-        komunikat: 'Atrapa: w prawdziwej bramce ruszyłby teraz przebieg „Pobierz dane” (ok. 10 min).',
+        komunikat: T.swiezosc.bramkaDemo,
       };
     },
     async kupony(zakres) {
@@ -213,7 +214,7 @@ export function utworzAtrape(swiezosc: () => Promise<Swiezosc | null>): Bramka {
         return [
           { id: '1', ksywka: 'Autor', email: 'autor@•••.com', rola: 'admin', metoda: 'google', aktywna: true, limity: { odswiez: 0, zapis: 0 }, ostatnio: new Date(Date.now() - 5 * 60_000).toISOString(), kupony: 34, bilans: 3.42 },
           { id: '2', ksywka: 'Tomek', email: 'tomek@•••.com', rola: 'uzytkownik', metoda: 'google', aktywna: true, limity: { odswiez: 3, zapis: 30 }, ostatnio: new Date(Date.now() - 3 * 3_600_000).toISOString(), kupony: 41, bilans: -4.1 },
-          { id: '3', ksywka: 'Kuba', email: '— (kod KUBA-••9M)', rola: 'uzytkownik', metoda: 'kod', aktywna: true, limity: { odswiez: 3, zapis: 30 }, ostatnio: new Date(Date.now() - 2 * 86_400_000).toISOString(), kupony: 22, bilans: 1.86 },
+          { id: '3', ksywka: 'Kuba', email: 'kod KUBA-••9M', rola: 'uzytkownik', metoda: 'kod', aktywna: true, limity: { odswiez: 3, zapis: 30 }, ostatnio: new Date(Date.now() - 2 * 86_400_000).toISOString(), kupony: 22, bilans: 1.86 },
           { id: '4', ksywka: 'Michał', email: 'michal@•••.com', rola: 'uzytkownik', metoda: 'google', aktywna: false, limity: { odswiez: 1, zapis: 10 }, ostatnio: null, kupony: 0, bilans: 0 },
         ];
       },
@@ -240,29 +241,29 @@ export function utworzAtrape(swiezosc: () => Promise<Swiezosc | null>): Bramka {
       async reczne() {
         await siec();
         return [
-          { klucz: 'a', mecz: 'GKS Tychy – Chrobry Głogów', zdarzenie: 'Rożne pow. 8,5', kupony: 2, powod: '1. liga: brak statystyk meczowych w źródłach' },
-          { klucz: 'b', mecz: 'Odra Opole – Ruch Chorzów', zdarzenie: 'Kartki pow. 4,5', kupony: 1, powod: 'Puchar Polski: brak statystyk meczowych' },
+          { klucz: 'a', mecz: 'GKS Tychy – Chrobry Głogów', zdarzenie: 'Rożne: powyżej 8,5', kupony: 2, powod: 'Brak statystyk meczowych dla ligi' },
+          { klucz: 'b', mecz: 'Odra Opole – Ruch Chorzów', zdarzenie: 'Kartki: powyżej 4,5', kupony: 1, powod: 'Brak statystyk meczowych dla rozgrywek' },
         ];
       },
       async zlecenia() {
         await siec();
         return [
-          { id: 'z1', nazwa: 'Codzienny 2,5–3,5', przedzial: '2,5–3,5', okno: 'mecze dnia', kiedy: 'codziennie 5:00', aktywne: true, kupony: 30, bilans: 1.24 },
-          { id: 'z2', nazwa: 'Codzienny 5–10', przedzial: '5–10', okno: 'mecze dnia', kiedy: 'codziennie 5:00', aktywne: true, kupony: 30, bilans: -6.8 },
-          { id: 'z3', nazwa: 'Weekend 5–10', przedzial: '5–10', okno: 'pt 18:00 – nd 23:59', kiedy: 'piątek 12:00', aktywne: true, kupony: 4, bilans: 5.3 },
-          { id: 'z4', nazwa: 'Loteria 100+', przedzial: '100+', okno: 'mecze dnia', kiedy: 'codziennie 5:00', aktywne: false, kupony: 30, bilans: -30 },
+          { id: 'z1', nazwa: 'Codzienny 2,5–3,5', przedzial: '2,5–3,5', okno: 'Mecze dnia', kiedy: 'Codziennie 5:00', aktywne: true, kupony: 30, bilans: 1.24 },
+          { id: 'z2', nazwa: 'Codzienny 5–10', przedzial: '5–10', okno: 'Mecze dnia', kiedy: 'Codziennie 5:00', aktywne: true, kupony: 30, bilans: -6.8 },
+          { id: 'z3', nazwa: 'Weekend 5–10', przedzial: '5–10', okno: 'Pt 18:00 – nd 23:59', kiedy: 'Piątek 12:00', aktywne: true, kupony: 4, bilans: 5.3 },
+          { id: 'z4', nazwa: 'Dzienny 100+', przedzial: '100+', okno: 'Mecze dnia', kiedy: 'Codziennie 5:00', aktywne: false, kupony: 30, bilans: -30 },
         ];
       },
       async dziennik() {
         await siec();
         const t = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
         return [
-          { czas: t(5), kto: 'Autor', akcja: 'logowanie', opis: 'Google' },
-          { czas: t(42), kto: 'Tomek', akcja: 'zapis', opis: 'kupon 3,5–5, kurs 4,12, zagrany' },
-          { czas: t(65), kto: 'Tomek', akcja: 'odswiezenie', opis: 'przebieg uruchomiony (2/3)' },
-          { czas: t(190), kto: 'Kuba', akcja: 'odswiezenie', opis: 'dane świeże, bez limitu' },
-          { czas: t(300), kto: 'Autor', akcja: 'admin', opis: 'dodano adres michal@•••.com' },
-          { czas: t(1440), kto: 'Kuba', akcja: 'logowanie', opis: 'kod KUBA-••9M' },
+          { czas: t(5), kto: 'Autor', akcja: 'logowanie', opis: 'Konto Google' },
+          { czas: t(42), kto: 'Tomek', akcja: 'zapis', opis: 'Kupon 3,5–5, kurs 4,12, zagrany' },
+          { czas: t(65), kto: 'Tomek', akcja: 'odswiezenie', opis: 'Aktualizacja uruchomiona (2 z 3)' },
+          { czas: t(190), kto: 'Kuba', akcja: 'odswiezenie', opis: 'Dane aktualne, bez zużycia limitu' },
+          { czas: t(300), kto: 'Autor', akcja: 'admin', opis: 'Dodano adres michal@•••.com' },
+          { czas: t(1440), kto: 'Kuba', akcja: 'logowanie', opis: 'Kod dostępu KUBA-••9M' },
         ];
       },
     },

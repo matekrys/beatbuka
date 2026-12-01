@@ -6,6 +6,10 @@ import { oknoLogowania, odswiezStanBramki, trasa, uzytkownik } from '../stan';
 import { Ikona, Logo } from './Ikona';
 import { Logowanie } from './Logowanie';
 import { Okno } from './Okno';
+import { T } from '../teksty';
+
+const N = T.nawigacja;
+const K = T.konto;
 
 type Pozycja = { id: string; href: string; nazwa: string; ikona: string };
 
@@ -18,7 +22,7 @@ async function wyloguj() {
   await bramka.wyloguj();
   uzytkownik.value = null;
   void odswiezStanBramki();
-  pokaz('Wylogowano.');
+  pokaz(K.wylogowano);
 }
 
 function KartaUzytkownika() {
@@ -26,7 +30,7 @@ function KartaUzytkownika() {
   if (!u) {
     return (
       <button class="przycisk" onClick={() => (oknoLogowania.value = true)}>
-        <Ikona n="osoba" /> Zaloguj się
+        <Ikona n="osoba" /> {K.zaloguj}
       </button>
     );
   }
@@ -35,9 +39,9 @@ function KartaUzytkownika() {
       <span class="awatar" aria-hidden="true">{u.ksywka.charAt(0)}</span>
       <span class="kto">
         <b>{u.ksywka}</b>
-        <span>{u.rola === 'admin' ? 'admin' : u.metoda === 'google' ? 'konto Google' : 'kod dostępu'}</span>
+        <span>{u.rola === 'admin' ? K.rola.admin : K.metoda[u.metoda]}</span>
       </span>
-      <button class="przycisk duch maly" onClick={wyloguj} aria-label="Wyloguj" title="Wyloguj">
+      <button class="przycisk duch maly" onClick={wyloguj} aria-label={K.wyloguj} title={K.wyloguj}>
         <Ikona n="wyloguj" />
       </button>
     </div>
@@ -48,18 +52,18 @@ export function Uklad({ children }: { children: ComponentChildren }) {
   const [wiecej, setWiecej] = useState(false);
   const u = uzytkownik.value;
   const pozycje: Pozycja[] = [
-    { id: 'typy', href: '#/', nazwa: 'Typy', ikona: 'typy' },
-    { id: 'kupony', href: '#/kupony', nazwa: 'Kupony', ikona: 'kupony' },
-    { id: 'historia', href: '#/historia', nazwa: 'Historia', ikona: 'historia' },
+    { id: 'typy', href: '#/', nazwa: N.typy, ikona: 'typy' },
+    { id: 'kupony', href: '#/kupony', nazwa: N.kupony, ikona: 'kupony' },
+    { id: 'historia', href: '#/historia', nazwa: N.historia, ikona: 'historia' },
   ];
   const admin = u?.rola === 'admin';
 
   return (
     <div class="app">
-      <a class="skip" href="#tresc">Przejdź do treści</a>
+      <a class="skip" href="#tresc">{T.aplikacja.przejdzDoTresci}</a>
       <aside class="sidebar">
         <Logo />
-        <nav class="menu" aria-label="Główne menu">
+        <nav class="menu" aria-label={T.aplikacja.menuGlowne}>
           {pozycje.map((p) => (
             <a key={p.id} href={p.href} aria-current={aktywny(p.id) ? 'page' : undefined}>
               <Ikona n={p.ikona} />
@@ -68,18 +72,18 @@ export function Uklad({ children }: { children: ComponentChildren }) {
           ))}
           {admin && (
             <>
-              <div class="etykieta">Zarządzanie</div>
+              <div class="etykieta">{N.zarzadzanie}</div>
               <a href="#/admin" aria-current={aktywny('admin') ? 'page' : undefined}>
                 <Ikona n="admin" />
-                Admin
+                {N.admin}
               </a>
             </>
           )}
         </nav>
         <div class="stopka">
           {bramka.rodzaj === 'atrapa' && (
-            <span class="znacznik atrapa-znak" title="Logowanie, limity, historia i admin działają na atrapie do czasu wdrożenia bramki (Etap 6).">
-              <Ikona n="sygnal" /> atrapa bramki
+            <span class="znacznik atrapa-znak" title={T.aplikacja.demoOpis}>
+              <Ikona n="sygnal" /> {T.aplikacja.demo}
             </span>
           )}
           <KartaUzytkownika />
@@ -90,12 +94,12 @@ export function Uklad({ children }: { children: ComponentChildren }) {
         <header class="gora">
           <Logo />
           {u ? (
-            <button class="przycisk duch maly" onClick={() => setWiecej(true)} aria-label={`Konto: ${u.ksywka}`}>
+            <button class="przycisk duch maly" onClick={() => setWiecej(true)} aria-label={K.konto(u.ksywka)}>
               <span class="awatar" aria-hidden="true">{u.ksywka.charAt(0)}</span>
             </button>
           ) : (
             <button class="przycisk maly" onClick={() => (oknoLogowania.value = true)}>
-              Zaloguj
+              {K.zalogujKrotko}
             </button>
           )}
         </header>
@@ -104,7 +108,7 @@ export function Uklad({ children }: { children: ComponentChildren }) {
         </main>
       </div>
 
-      <nav class="dol" aria-label="Główne menu">
+      <nav class="dol" aria-label={T.aplikacja.menuGlowne}>
         {pozycje.map((p) => (
           <a key={p.id} href={p.href} aria-current={aktywny(p.id) ? 'page' : undefined}>
             <Ikona n={p.ikona} />
@@ -113,43 +117,41 @@ export function Uklad({ children }: { children: ComponentChildren }) {
         ))}
         <button onClick={() => setWiecej(true)} aria-haspopup="dialog" aria-current={aktywny('admin') ? 'page' : undefined}>
           <Ikona n="menu" />
-          Więcej
+          {N.wiecej}
         </button>
       </nav>
 
-      <Okno otwarte={wiecej} tytul="Więcej" onZamknij={() => setWiecej(false)}>
+      <Okno otwarte={wiecej} tytul={N.wiecej} onZamknij={() => setWiecej(false)}>
         <div class="menu-wiecej">
           {u ? (
             <div class="uzytk">
               <span class="awatar" aria-hidden="true">{u.ksywka.charAt(0)}</span>
               <span class="kto">
                 <b>{u.ksywka}</b>
-                <span>{u.rola === 'admin' ? 'admin' : u.metoda === 'google' ? 'konto Google' : 'kod dostępu'}</span>
+                <span>{u.rola === 'admin' ? K.rola.admin : K.metoda[u.metoda]}</span>
               </span>
             </div>
           ) : (
             <button onClick={() => { setWiecej(false); oknoLogowania.value = true; }}>
-              <Ikona n="osoba" /> Zaloguj się
+              <Ikona n="osoba" /> {K.zaloguj}
             </button>
           )}
           {admin && (
             <a href="#/admin" onClick={() => setWiecej(false)}>
-              <Ikona n="admin" /> Panel admina
+              <Ikona n="admin" /> {N.admin}
             </a>
           )}
           <a href="https://github.com/matekrys/beatbuka#readme" target="_blank" rel="noopener">
-            <Ikona n="ksiazka" /> Jak to działa
+            <Ikona n="ksiazka" /> {T.aplikacja.instrukcja}
           </a>
           {u && (
             <button onClick={() => { setWiecej(false); void wyloguj(); }}>
-              <Ikona n="wyloguj" /> Wyloguj
+              <Ikona n="wyloguj" /> {K.wyloguj}
             </button>
           )}
         </div>
         {bramka.rodzaj === 'atrapa' && (
-          <p class="mute" style={{ fontSize: 12.5 }}>
-            Logowanie, limity, historia i admin działają na atrapie do czasu wdrożenia bramki (Etap 6).
-          </p>
+          <p class="mute" style={{ fontSize: 12.5 }}>{T.aplikacja.demoOpis}</p>
         )}
       </Okno>
 

@@ -1,4 +1,5 @@
 // Odczyt plików danych publikowanych razem ze stroną (web/public/dane/ → /beatbuka/dane/).
+import { T } from './teksty';
 import type { Indeks, PlikMeczu, Swiezosc } from './typy';
 
 const BAZA = `${import.meta.env.BASE_URL}dane/`;
@@ -9,10 +10,10 @@ async function pobierz<T>(plik: string, swiezo = false): Promise<T> {
   try {
     r = await fetch(url, { cache: swiezo ? 'no-store' : 'default' });
   } catch {
-    throw new Error('Brak połączenia. Sprawdź internet i spróbuj ponownie.');
+    throw new Error(T.bledy.brakPolaczenia);
   }
-  if (r.status === 404) throw new Error('Brak pliku z danymi. Przebieg „Pobierz dane” jeszcze nie opublikował wyników.');
-  if (!r.ok) throw new Error(`Serwer odpowiedział błędem ${r.status}.`);
+  if (r.status === 404) throw new Error(T.bledy.brakPliku);
+  if (!r.ok) throw new Error(T.bledy.serwer(r.status));
   return (await r.json()) as T;
 }
 

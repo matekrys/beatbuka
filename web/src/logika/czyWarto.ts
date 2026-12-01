@@ -1,5 +1,6 @@
 // Podpowiedź „czy warto odświeżyć” (spec: Kody, limity, historia, rozliczanie).
 // Ta sama reguła żyje w bramce (Etap 6); tu działa atrapa i zapas, gdy bramka milczy.
+import { T } from '../teksty';
 import { dzienPL, godzina } from './format';
 
 export interface Progi {
@@ -51,15 +52,15 @@ export function czyWarto(we: WejscieWarto): Podpowiedz {
   if (wiekMin < progi.swiezeMin) {
     return {
       werdykt: 'nie_warto',
-      powody: [`dane mają ${czasTrwania(wiekMin)}, przycisk wczyta je bez zużycia limitu`],
+      powody: [T.czyWarto.swieze(czasTrwania(wiekMin))],
       zuzyjeLimit: false,
     };
   }
 
   const powody: string[] = [];
-  if (wiekMin > progi.stareMin) powody.push(`od odświeżenia minęło ${czasTrwania(wiekMin)} (próg ${czasTrwania(progi.stareMin)})`);
-  if (dzienPL(new Date(ost)) < dzienPL(we.teraz)) powody.push('dane są z wczoraj');
-  if (we.migawkaDzien !== dzienPL(we.teraz)) powody.push('dzisiejsza migawka kursów Pinnacle jeszcze nie powstała');
+  if (wiekMin > progi.stareMin) powody.push(T.czyWarto.stare(czasTrwania(wiekMin), czasTrwania(progi.stareMin)));
+  if (dzienPL(new Date(ost)) < dzienPL(we.teraz)) powody.push(T.czyWarto.wczoraj);
+  if (we.migawkaDzien !== dzienPL(we.teraz)) powody.push(T.czyWarto.brakMigawki);
 
   const przyszle = we.mecze
     .filter((m) => !m.sklady && Date.parse(m.start_utc) > teraz)
@@ -67,22 +68,21 @@ export function czyWarto(we: WejscieWarto): Podpowiedz {
   const bliskie = przyszle.filter((m) => Date.parse(m.start_utc) - teraz <= progi.skladyMin * MIN);
   if (bliskie.length) {
     const nazwy = bliskie.slice(0, 2).map((m) => m.nazwa).join(', ');
-    const reszta = bliskie.length > 2 ? ` i ${bliskie.length - 2} inne` : '';
-    powody.push(`w ciągu ${czasTrwania(progi.skladyMin)} startuje ${nazwy}${reszta}, a składów jeszcze nie ma`);
+    powody.push(T.czyWarto.sklady(czasTrwania(progi.skladyMin), nazwy, Math.max(0, bliskie.length - 2)));
   }
 
   if (powody.length) return { werdykt: 'warto', powody, zuzyjeLimit: true };
 
   // Najbliższy dobry moment: składy następnego meczu albo upływ progu „stare”.
   const kandydaci: { t: number; powod: string }[] = [
-    { t: ost + progi.stareMin * MIN, powod: `dane będą miały ${czasTrwania(progi.stareMin)}` },
+    { t: ost + progi.stareMin * MIN, powod: T.czyWarto.powodWiek(czasTrwania(progi.stareMin)) },
   ];
   const nast = przyszle[0];
-  if (nast) kandydaci.push({ t: Date.parse(nast.start_utc) - SKLADY_PRZED_MIN * MIN, powod: `składy na ${nast.nazwa}` });
+  if (nast) kandydaci.push({ t: Date.parse(nast.start_utc) - SKLADY_PRZED_MIN * MIN, powod: T.czyWarto.powodSklady(nast.nazwa) });
   const najlepszy = kandydaci.filter((k) => k.t > teraz).sort((a, b) => a.t - b.t)[0];
   return {
     werdykt: 'mozna',
-    powody: [`dane mają ${czasTrwania(wiekMin)}, nic pilnego się nie zmieniło`],
+    powody: [T.czyWarto.bezZmian(czasTrwania(wiekMin))],
     ...(najlepszy ? { kiedy: { godzina: godzina(new Date(najlepszy.t)), powod: najlepszy.powod } } : {}),
     zuzyjeLimit: true,
   };

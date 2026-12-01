@@ -7,8 +7,9 @@ import { EkranKupony } from './ekrany/Kupony';
 import { EkranMecz } from './ekrany/Mecz';
 import { EkranTypy } from './ekrany/Typy';
 import { odswiezSesje, odswiezStanBramki, trasa, zaladujIndeks } from './stan';
+import { T } from './teksty';
 
-const TYTULY = { typy: 'Typy', kupony: 'Kupony', historia: 'Historia', admin: 'Admin', brak: 'Nie ma takiej strony' } as const;
+const TYTULY = { typy: T.nawigacja.typy, kupony: T.nawigacja.kupony, historia: T.nawigacja.historia, admin: T.nawigacja.admin, brak: T.aplikacja.strona404 } as const;
 
 export function App() {
   useEffect(() => {
@@ -33,8 +34,8 @@ export function App() {
       {t.ekran === 'admin' && <EkranAdmin zakladka={t.zakladka} />}
       {t.ekran === 'brak' && (
         <div style={{ marginTop: 32 }}>
-          <Pusty tytul="Nie ma takiej strony" opis="Link jest nieaktualny albo literówka w adresie." ikona="pusto">
-            <a class="przycisk" href="#/">Wróć do typów</a>
+          <Pusty tytul={T.aplikacja.strona404} opis={T.aplikacja.strona404Opis} ikona="pusto">
+            <a class="przycisk" href="#/">{T.aplikacja.wrocDoTypow}</a>
           </Pusty>
         </div>
       )}

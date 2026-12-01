@@ -1,36 +1,36 @@
-import { liczba } from '../logika/format';
-import type { Pokrycia as P, Pokrycie } from '../typy';
+import { T } from '../teksty';
 
-const ul = (x: Pokrycie) => (x ? `${x[0]}/${x[1]}` : null);
+const H = T.zdarzenie.historia;
 
-/** „8/10 gosp. · 7/10 gość · 4/5 u siebie · 3/5 na wyjeździe · H2H 3/3 · śr. 10,8” */
-export function Pokrycia({ p, krotko }: { p: P | null; krotko?: boolean }) {
-  if (!p) return <span class="pokrycia">brak historii do porównania</span>;
+/** Pokrycia z kontraktu (int[14]): gospodarz 10 i u siebie 5, gość 10 i na wyjeździe 5, H2H. */
+export function Pokrycia({ p, opis }: { p: number[] | null; opis?: string }) {
+  if (!p) return <span class="pokrycia">{H.brak}</span>;
+  const ul = (i: number) => (p[i + 1] > 0 ? `${p[i]}/${p[i + 1]}` : null);
   const el: [string, string | null][] = [
-    ['gosp.', ul(p.g)],
-    ['gość', ul(p.a)],
-    [krotko ? 'dom' : 'u siebie', ul(p.g_dom)],
-    [krotko ? 'wyj.' : 'na wyjeździe', ul(p.a_wyj)],
-    ['H2H', ul(p.h2h)],
+    [H.gosp, ul(2)],
+    [H.dom, ul(4)],
+    [H.gosc, ul(8)],
+    [H.wyj, ul(10)],
   ];
+  const h2h = ul(12);
+  const sr = opis?.match(/śr\.\s*([\d,]+)/)?.[1];
   return (
-    <span class="pokrycia">
+    <span class="pokrycia" title={opis || H.opis}>
       {el
         .filter(([, v]) => v)
-        .map(([n, v]) =>
-          n === 'H2H' ? (
-            <span key={n}>
-              H2H <b>{v}</b>
-            </span>
-          ) : (
-            <span key={n}>
-              <b>{v}</b> {n}
-            </span>
-          ),
-        )}
-      {p.srednia != null && (
+        .map(([n, v]) => (
+          <span key={n}>
+            <b>{v}</b> {n}
+          </span>
+        ))}
+      {h2h && (
         <span>
-          śr. <b>{liczba(p.srednia, 1)}</b>
+          {H.h2h} <b>{h2h}</b>
+        </span>
+      )}
+      {sr && (
+        <span>
+          śr. <b>{sr}</b>
         </span>
       )}
     </span>

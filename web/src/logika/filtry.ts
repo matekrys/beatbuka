@@ -16,6 +16,13 @@ export const FILTRY_DOMYSLNE: Filtry = { okno: '72h', ligi: [], grupy: [], minPe
 /** Value = pewność × kurs × (1 − podatek) − 1 (spec: Model). */
 export const valueTypu = (p: number, kurs: number, podatek: number): number => p * kurs * (1 - podatek) - 1;
 
+/** Value typu przy danym podatku: z modelu (value / value_12), a gdy brak, policzone. */
+export function valueZTypu(t: { pewnosc: number | null; kurs: number; value?: number | null; value_12?: number | null }, podatek: number): number | null {
+  if (t.pewnosc == null) return null;
+  const z = podatek > 0 ? t.value_12 : t.value;
+  return z ?? valueTypu(t.pewnosc, t.kurs, podatek);
+}
+
 export interface TypZMeczem extends TypWIndeksie {
   m: MeczNaglowek;
   value: number;
@@ -41,7 +48,7 @@ export function filtrujTypy(ind: Indeks, f: Filtry, podatek: number, teraz: Date
     const r = ind.rynki[t.rynek];
     if (grupy.size && (!r || !grupy.has(grupaRynku(r)))) continue;
     if (t.pewnosc < f.minPewnosc) continue;
-    const value = valueTypu(t.pewnosc, t.kurs, podatek);
+    const value = valueZTypu(t, podatek)!;
     if (f.tylkoValue && value <= 0) continue;
     out.push({ ...t, m, value });
   }

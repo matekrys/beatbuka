@@ -16,7 +16,7 @@ mkdirSync(WY, { recursive: true });
 const PORT = 4179;
 const BAZA = `http://127.0.0.1:${PORT}/beatbuka/`;
 
-const serwer = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], { stdio: 'pipe' });
+const serwer = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], { stdio: 'pipe', detached: true });
 await new Promise((ok) => serwer.stdout.on('data', (d) => String(d).includes('Local') && ok()));
 
 const ZALOGOWANY = JSON.stringify({ sesja: { ksywka: 'Autor', rola: 'admin', metoda: 'google' }, odswiezenia: [] });
@@ -38,7 +38,7 @@ async function ekran(nazwa, hash, { szer, wys, zalogowany = false, pelny = false
 }
 
 // pierwszy mecz z ligi (pełna historia) do zrzutów meczu
-const meczId = process.env.MECZ ?? '';
+const meczId = process.env.MECZ ?? '14828560';
 const TEL = { szer: 390, wys: 844 };
 const PC = { szer: 1440, wys: 900 };
 
@@ -51,16 +51,17 @@ await ekran('mecz-forma-1440', `#/mecz/${meczId}/forma`, { ...PC, pelny: true })
 await ekran('mecz-statystyki-390', `#/mecz/${meczId}/statystyki`, { ...TEL, pelny: true });
 await ekran('mecz-statystyki-1440', `#/mecz/${meczId}/statystyki`, { ...PC, pelny: true });
 await ekran('mecz-h2h-1440', `#/mecz/${meczId}/h2h`, { ...PC });
-await ekran('odswiez-390', '#/', { ...TEL, zalogowany: true, akcja: (s) => s.getByRole('button', { name: /Odśwież/ }).first().click().then(() => s.waitForTimeout(400)) });
-await ekran('odswiez-1440', '#/', { ...PC, zalogowany: true, akcja: (s) => s.getByRole('button', { name: /Odśwież/ }).first().click().then(() => s.waitForTimeout(400)) });
-await ekran('logowanie-390', '#/', { ...TEL, akcja: (s) => s.getByRole('button', { name: 'Zaloguj' }).first().click().then(() => s.waitForTimeout(400)) });
+await ekran('odswiez-390', '#/', { ...TEL, zalogowany: true, akcja: (s) => s.getByRole('button', { name: /Odśwież dane/ }).first().click().then(() => s.waitForTimeout(400)) });
+await ekran('odswiez-1440', '#/', { ...PC, zalogowany: true, akcja: (s) => s.getByRole('button', { name: /Odśwież dane/ }).first().click().then(() => s.waitForTimeout(400)) });
+await ekran('logowanie-390', '#/', { ...TEL, akcja: (s) => s.getByRole('button', { name: 'Zaloguj', exact: true }).first().click().then(() => s.waitForTimeout(400)) });
 await ekran('kupony-390', '#/kupony', { ...TEL, pelny: true });
 await ekran('kupony-1440', '#/kupony', { ...PC });
 await ekran('historia-390', '#/historia', { ...TEL, zalogowany: true, pelny: true });
 await ekran('historia-1440', '#/historia', { ...PC, zalogowany: true, pelny: true });
 await ekran('admin-1440', '#/admin/api', { ...PC, zalogowany: true });
 await ekran('admin-osoby-390', '#/admin/osoby', { ...TEL, zalogowany: true });
-await ekran('pusty-filtr-390', '#/', { ...TEL, akcja: async (s) => { await s.getByRole('button', { name: /Tylko value/ }).click(); await s.locator('#minp').selectOption('0.9'); await s.waitForTimeout(300); } });
+await ekran('pusty-filtr-390', '#/', { ...TEL, akcja: async (s) => { await s.getByRole('button', { name: /Tylko z value/ }).click(); await s.locator('#minp').selectOption('0.9'); await s.waitForTimeout(300); } });
 
 await przeglad.close();
-serwer.kill();
+process.kill(-serwer.pid, 'SIGTERM');
+process.exit(0);

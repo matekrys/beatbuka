@@ -1,21 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Ikona } from '../komponenty/Ikona';
-import { Kurs, Pewnosc, Value } from '../komponenty/Liczby';
+import { Flagi, Kurs, Pewnosc, Value } from '../komponenty/Liczby';
 import { PasekSwiezosci } from '../komponenty/PasekSwiezosci';
 import { Pokrycia } from '../komponenty/Pokrycia';
 import { Segment } from '../komponenty/Segment';
 import { Blad, Pusty, SzkieletLista } from '../komponenty/Stany';
 import { filtrujTypy, FILTRY_DOMYSLNE, meczWOknie, type Filtry, type Okno, type Sort, type TypZMeczem } from '../logika/filtry';
-import { GRUPY, kiedy, kurs, nazwaZdarzenia, procent, type Grupa } from '../logika/format';
+import { etykieta, nazwaLigi } from '../logika/etykieta';
+import { GRUPY, kiedy, kurs, procent, type Grupa } from '../logika/format';
+import { T } from '../teksty';
 import { filtry, idz, indeks, ustawienia, zaladujIndeks } from '../stan';
 import type { Indeks } from '../typy';
 
 const NA_STRONE = 50;
-const OKNA: { id: Okno; nazwa: string }[] = [
-  { id: 'dzis', nazwa: 'Dziś' },
-  { id: '24h', nazwa: '24 h' },
-  { id: '72h', nazwa: '72 h' },
-];
+const TT = T.typy;
+const OKNA: { id: Okno; nazwa: string }[] = (['dzis', '24h', '72h'] as const).map((id) => ({ id, nazwa: TT.okna[id] }));
 const MIN_P = [0, 0.5, 0.6, 0.7, 0.8, 0.9];
 
 const zmien = (z: Partial<Filtry>) => (filtry.value = { ...filtry.value, ...z });
@@ -39,21 +38,21 @@ function WyborLig({ ind }: { ind: Indeks }) {
   const teraz = new Date();
   const ligi = [...new Set(ind.mecze.map((m) => m.liga))]
     .map((l) => ({ l, n: ind.mecze.filter((m) => m.liga === l && meczWOknie(m, f.okno, teraz)).length }))
-    .sort((a, b) => b.n - a.n || (ind.ligi[a.l] ?? a.l).localeCompare(ind.ligi[b.l] ?? b.l, 'pl'));
+    .sort((a, b) => b.n - a.n || nazwaLigi(ind.ligi, a.l).localeCompare(nazwaLigi(ind.ligi, b.l), 'pl'));
   const wyb = new Set(f.ligi);
-  const etykieta = f.ligi.length === 0 ? 'Wszystkie ligi' : f.ligi.length === 1 ? (ind.ligi[f.ligi[0]] ?? f.ligi[0]) : `Ligi: ${f.ligi.length}`;
+  const napis = f.ligi.length === 0 ? TT.wszystkieLigi : f.ligi.length === 1 ? nazwaLigi(ind.ligi, f.ligi[0]) : TT.ligiWybrane(f.ligi.length);
 
   return (
     <div class="popover" ref={ref}>
       <button class="chip" aria-pressed={f.ligi.length > 0} aria-expanded={otwarte} aria-haspopup="true" onClick={() => setOtwarte(!otwarte)}>
-        {etykieta}
+        {napis}
         <Ikona n="dol" />
       </button>
       {otwarte && (
-        <div class="panel" role="menu" aria-label="Ligi">
+        <div class="panel" role="menu" aria-label={TT.ligi}>
           <button class="opcja" role="menuitemcheckbox" aria-checked={wyb.size === 0} onClick={() => zmien({ ligi: [] })}>
             <span class="pud">{wyb.size === 0 && <Ikona n="check" />}</span>
-            Wszystkie ligi
+            {TT.wszystkieLigi}
           </button>
           {ligi.map(({ l, n }) => (
             <button
@@ -69,7 +68,7 @@ function WyborLig({ ind }: { ind: Indeks }) {
               }}
             >
               <span class="pud">{wyb.has(l) && <Ikona n="check" />}</span>
-              {ind.ligi[l] ?? l}
+              {nazwaLigi(ind.ligi, l)}
               <span class="ile">{n}</span>
             </button>
           ))}
@@ -86,24 +85,24 @@ function PanelFiltrow({ ind }: { ind: Indeks }) {
   return (
     <div class="filtry">
       <div class="rzad">
-        <Segment etykieta="Okno czasu" wartosc={f.okno} opcje={OKNA} onZmiana={(okno) => zmien({ okno })} />
+        <Segment etykieta={TT.okno} wartosc={f.okno} opcje={OKNA} onZmiana={(okno) => zmien({ okno })} />
         <WyborLig ind={ind} />
         <span class="pole">
-          <label class="sr-only" for="minp">Minimalna pewność</label>
+          <label class="sr-only" for="minp">{TT.minPewnosc}</label>
           <select id="minp" value={String(f.minPewnosc)} onChange={(e) => zmien({ minPewnosc: Number((e.target as HTMLSelectElement).value) })}>
             {MIN_P.map((p) => (
-              <option key={p} value={String(p)}>{p === 0 ? 'Min. pewność: dowolna' : `Min. ${procent(p)}`}</option>
+              <option key={p} value={String(p)}>{p === 0 ? TT.minDowolna : TT.minOd(procent(p))}</option>
             ))}
           </select>
         </span>
         <button class="przelacznik rozpycha" aria-pressed={f.tylkoValue} onClick={() => zmien({ tylkoValue: !f.tylkoValue })}>
-          <span class="gw" aria-hidden="true">★</span> Tylko value
+          <span class="gw" aria-hidden="true">★</span> {TT.tylkoValue}
         </button>
       </div>
       <div class="rzad">
-        <div class="chipy" role="group" aria-label="Rynki">
+        <div class="chipy" role="group" aria-label={TT.rynki}>
           <button class="chip" aria-pressed={grupy.size === 0} onClick={() => zmien({ grupy: [] })}>
-            Wszystkie rynki
+            {TT.wszystkieRynki}
           </button>
           {GRUPY.map((g) => (
             <button
@@ -122,7 +121,7 @@ function PanelFiltrow({ ind }: { ind: Indeks }) {
           ))}
           {zmienione && (
             <button class="chip" onClick={() => (filtry.value = FILTRY_DOMYSLNE)} style={{ borderStyle: 'dashed' }}>
-              <Ikona n="zamknij" /> Wyczyść
+              <Ikona n="zamknij" /> {TT.wyczysc}
             </button>
           )}
         </div>
@@ -131,21 +130,22 @@ function PanelFiltrow({ ind }: { ind: Indeks }) {
   );
 }
 
+const KK = TT.kolumny;
 const KOLUMNY: { id: Sort | null; nazwa: string; prawo?: boolean }[] = [
-  { id: 'start', nazwa: 'Mecz' },
-  { id: null, nazwa: 'Zdarzenie' },
-  { id: 'pewnosc', nazwa: 'Pewność' },
-  { id: 'kurs', nazwa: 'Kurs', prawo: true },
-  { id: null, nazwa: 'Uczciwy', prawo: true },
-  { id: 'value', nazwa: 'Value', prawo: true },
-  { id: null, nazwa: 'Pokrycia' },
+  { id: 'start', nazwa: KK.mecz },
+  { id: null, nazwa: KK.zdarzenie },
+  { id: 'pewnosc', nazwa: KK.pewnosc },
+  { id: 'kurs', nazwa: KK.kurs, prawo: true },
+  { id: null, nazwa: KK.uczciwy, prawo: true },
+  { id: 'value', nazwa: KK.value, prawo: true },
+  { id: null, nazwa: KK.historia },
 ];
 
 function Tabela({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
   const f = filtry.value;
   return (
     <table class="tabela-typow">
-      <caption class="sr-only">Ranking typów</caption>
+      <caption class="sr-only">{TT.ranking}</caption>
       <thead>
         <tr>
           {KOLUMNY.map((k) => (
@@ -163,15 +163,18 @@ function Tabela({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
               <td style={{ maxWidth: 260 }}>
                 <div class="mecz-kom">
                   <a href={href}>{t.m.gospodarz} – {t.m.gosc}</a>
-                  <span class="num">{kiedy(t.m.start_utc)} · {ind.ligi[t.m.liga] ?? t.m.liga}</span>
+                  <span class="num">{kiedy(t.m.start_utc)} · {nazwaLigi(ind.ligi, t.m.liga)}</span>
                 </div>
               </td>
-              <td class="zdarzenie">{nazwaZdarzenia(ind.rynki[t.rynek], t.wybor, t.linia, t.m)}</td>
+              <td class="zdarzenie">
+                {etykieta(t, ind.rynki, t.m)}
+                <Flagi f={t.flagi} />
+              </td>
               <td><Pewnosc p={t.pewnosc!} /></td>
               <td class="prawo"><Kurs k={t.kurs} /></td>
-              <td class="prawo num mute">{kurs(1 / t.pewnosc!)}</td>
+              <td class="prawo num mute">{kurs(t.uczciwy ?? 1 / t.pewnosc!)}</td>
               <td class="prawo"><Value v={t.value} /></td>
-              <td><Pokrycia p={t.pokrycia} krotko /></td>
+              <td><Pokrycia p={t.pokrycia} opis={t.opis} /></td>
             </tr>
           );
         })}
@@ -190,15 +193,16 @@ function Karty({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
             <span class="num">{kiedy(t.m.start_utc)}</span>
           </div>
           <div class="srodek">
-            <span class="zdarzenie">{nazwaZdarzenia(ind.rynki[t.rynek], t.wybor, t.linia, t.m)}</span>
+            <span class="zdarzenie">{etykieta(t, ind.rynki, t.m)}</span>
             <Pewnosc p={t.pewnosc!} />
           </div>
           <div class="liczby num">
-            <span>kurs <Kurs k={t.kurs} /></span>
-            <span>uczciwy {kurs(1 / t.pewnosc!)}</span>
+            <span>{TT.kurs} <Kurs k={t.kurs} /></span>
+            <span>{TT.uczciwy} {kurs(t.uczciwy ?? 1 / t.pewnosc!)}</span>
             <Value v={t.value} />
+            <Flagi f={t.flagi} />
           </div>
-          <Pokrycia p={t.pokrycia} krotko />
+          <Pokrycia p={t.pokrycia} opis={t.opis} />
         </a>
       ))}
     </div>
@@ -218,8 +222,8 @@ export function EkranTypy() {
     <>
       <div class="naglowek-ekranu">
         <div>
-          <h1>Typy</h1>
-          <p>Najbardziej prawdopodobne zdarzenia z oferty Superbetu, z pokryciem w historii.</p>
+          <h1>{TT.tytul}</h1>
+          <p>{TT.opis}</p>
         </div>
       </div>
       <PasekSwiezosci />
@@ -237,29 +241,20 @@ export function EkranTypy() {
         <>
           <PanelFiltrow ind={ind} />
           <div class="podsumowanie" aria-live="polite">
-            <span>
-              <b>{typy.length.toLocaleString('pl-PL')}</b> {typy.length === 1 ? 'typ' : typy.length % 10 >= 2 && typy.length % 10 <= 4 && (typy.length % 100 < 10 || typy.length % 100 >= 20) ? 'typy' : 'typów'} w{' '}
-              <b>{new Set(typy.map((t) => t.mecz)).size}</b> meczach
-            </span>
+            <span class="num">{TT.licznik(typy.length, new Set(typy.map((t) => t.mecz)).size)}</span>
             <span class="info-podsum">
               {ind.zrodlo_typow === 'rynek' && (
-                <span class="znacznik info" title="Dopóki model (Etap 3) nie publikuje typów, pewność to kurs Superbetu bez marży. Pokrycia są liczone z historii.">
-                  pewność z rynku · model w drodze
-                </span>
+                <span class="znacznik info" title={TT.zrodloRynekOpis}>{TT.zrodloRynek}</span>
               )}
-              <span>podatek {podatek === 0.12 ? '12%' : '0%'}</span>
+              <span>{TT.podatek(podatek === 0.12 ? '12%' : '0%')}</span>
             </span>
           </div>
           {typy.length === 0 ? (
             ind.mecze.length === 0 ? (
-              <Pusty tytul="Brak meczów w ofercie" opis="Superbet nie ma teraz meczów z ligi z listy. Następny przebieg pobierania jest o 5:00 albo z przycisku Odśwież." ikona="pilka" />
+              <Pusty tytul={TT.pustaOferta} opis={TT.pustaOfertaOpis} ikona="pilka" />
             ) : (
-              <Pusty
-                tytul="Nic nie pasuje do filtrów"
-                opis={f.tylkoValue && podatek > 0 ? 'Z podatkiem 12% value ma niewiele typów. Wyłącz „Tylko value” albo poluzuj filtry.' : 'Poszerz okno czasu, wybierz więcej lig albo obniż minimalną pewność.'}
-                ikona="filtr"
-              >
-                <button class="przycisk" onClick={() => (filtry.value = FILTRY_DOMYSLNE)}>Wyczyść filtry</button>
+              <Pusty tytul={TT.pustyFiltr} opis={f.tylkoValue && podatek > 0 ? TT.pustyValueOpis : TT.pustyFiltrOpis} ikona="filtr">
+                <button class="przycisk" onClick={() => (filtry.value = FILTRY_DOMYSLNE)}>{TT.wyczysc}</button>
               </Pusty>
             )
           ) : (
@@ -269,7 +264,7 @@ export function EkranTypy() {
               {ile < typy.length && (
                 <div class="wiecej">
                   <button class="przycisk" onClick={() => setIle(ile + NA_STRONE)}>
-                    Pokaż więcej <span class="mute num">({Math.min(NA_STRONE, typy.length - ile)} z {typy.length - ile})</span>
+                    {TT.pokazWiecej(Math.min(NA_STRONE, typy.length - ile))}
                   </button>
                 </div>
               )}

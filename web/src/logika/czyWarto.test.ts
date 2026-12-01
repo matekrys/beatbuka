@@ -37,13 +37,13 @@ describe('czy warto odświeżyć', () => {
     });
     expect(w.werdykt).toBe('mozna');
     // składy ok. 60 min przed meczem: 19:30 UTC = 20:30 PL → warto po 19:30
-    expect(w.kiedy).toEqual({ godzina: '19:30', powod: 'składy na Lech – Legia' });
+    expect(w.kiedy).toEqual({ godzina: '19:30', powod: 'składy: Lech – Legia' });
   });
 
   it('po północy dane z poprzedniego dnia: warto', () => {
     const w = czyWarto({ ...baza, migawkaDzien: '2026-12-02', teraz: T('2026-12-01T23:30:00Z'), ostatnie: '2026-12-01T22:30:00Z' });
     expect(w.werdykt).toBe('warto');
-    expect(w.powody.join(' ')).toContain('wczoraj');
+    expect(w.powody.join(' ')).toContain('poprzedniego dnia');
   });
 
   it('brak dzisiejszej migawki Pinnacle: warto', () => {
@@ -56,7 +56,7 @@ describe('czy warto odświeżyć', () => {
     const w = czyWarto({ ...baza, teraz: T('2026-12-01T17:00:00Z'), ostatnie: '2026-12-01T16:00:00Z' });
     expect(w.werdykt).toBe('mozna');
     expect(w.zuzyjeLimit).toBe(true);
-    expect(w.kiedy).toEqual({ godzina: '20:00', powod: 'dane będą miały 3 h' });
+    expect(w.kiedy).toEqual({ godzina: '20:00', powod: 'dane osiągną 3 h' });
   });
 
   it('progi z ustawień admina', () => {

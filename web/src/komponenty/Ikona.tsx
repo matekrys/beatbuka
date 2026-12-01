@@ -44,7 +44,7 @@ export function IkonaGoogle() {
 
 export function Logo() {
   return (
-    <a class="logo" href="#/" aria-label="BeatBuka — strona główna">
+    <a class="logo" href="#/" aria-label="BeatBuka, strona główna">
       <svg viewBox="0 0 64 64" aria-hidden="true">
         <rect x="2" y="2" width="60" height="60" rx="14" fill="#0A0A0B" stroke="#FFD60A" stroke-width="3" />
         <path d="M12 38 L21 38 L26 29 L32 44 L50 26" fill="none" stroke="#FFD60A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />

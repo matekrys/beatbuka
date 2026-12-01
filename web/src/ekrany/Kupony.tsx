@@ -3,13 +3,16 @@ import { Ikona } from '../komponenty/Ikona';
 import { Segment } from '../komponenty/Segment';
 import { kurs, procent } from '../logika/format';
 import { ustawienia } from '../stan';
+import { T } from '../teksty';
+
+const K = T.kupony;
 
 const PRZEDZIALY = [
   { id: '2.5-3.5', nazwa: '2,5–3,5', srodek: 3 },
   { id: '3.5-5', nazwa: '3,5–5', srodek: 4.2 },
   { id: '5-10', nazwa: '5–10', srodek: 7 },
   { id: '100+', nazwa: '100+', srodek: 120 },
-  { id: 'wlasny', nazwa: 'Własny', srodek: 6 },
+  { id: 'wlasny', nazwa: T.kupony.wlasny, srodek: 6 },
 ] as const;
 type P = (typeof PRZEDZIALY)[number]['id'];
 
@@ -23,45 +26,42 @@ export function EkranKupony() {
     <>
       <div class="naglowek-ekranu">
         <div>
-          <h1>Kupony</h1>
-          <p>Najwyższa szansa trafienia przy kursie w wybranym przedziale, plus 2 alternatywy.</p>
+          <h1>{K.tytul}</h1>
+          <p>{K.opis}</p>
         </div>
       </div>
       <div class="kontrolki" style={{ justifyContent: 'space-between' }}>
-        <Segment etykieta="Przedział kursu" wartosc={p} onZmiana={setP} opcje={PRZEDZIALY.map(({ id, nazwa }) => ({ id, nazwa }))} />
+        <Segment etykieta={K.przedzial} wartosc={p} onZmiana={setP} opcje={PRZEDZIALY.map(({ id, nazwa }) => ({ id, nazwa }))} />
         <Segment
-          etykieta="Podatek od stawki"
+          etykieta={K.podatek}
           wartosc={pod === 0.12 ? '12' : '0'}
           onZmiana={(v) => (ustawienia.value = { ...ustawienia.value, podatek: v === '12' ? 0.12 : 0 })}
           opcje={[
-            { id: '12', nazwa: 'Podatek 12%' },
-            { id: '0', nazwa: 'Bez podatku' },
+            { id: '12', nazwa: K.podatek12 },
+            { id: '0', nazwa: K.podatek0 },
           ]}
         />
       </div>
 
       <section class="karta etap5" style={{ marginTop: 20 }} aria-labelledby="etap5-t">
         <div style={{ position: 'relative' }}>
-          <span class="znacznik">Etap 5 · w budowie</span>
-          <h2 id="etap5-t" style={{ marginTop: 14 }}>Składanie kuponów jeszcze się buduje</h2>
-          <p>
-            Przeglądarka sama złoży kupon z typów, które widzisz na ekranie Typy. Bez limitów i bez czekania na serwer.
-          </p>
+          <span class="znacznik">{K.wkrotce}</span>
+          <h2 id="etap5-t" style={{ marginTop: 14 }}>{K.modulTytul}</h2>
+          <p>{K.modulOpis}</p>
           <ul>
-            <li><Ikona n="check" /> Kurs łączny w przedziale {przedzial.nazwa}, najwyższa szansa trafienia, przy remisie wyższe value.</li>
-            <li><Ikona n="check" /> Betbuilder z jednego meczu liczony symulacją, bo zdarzenia w meczu są powiązane.</li>
-            <li><Ikona n="check" /> 2 alternatywy różniące się co najmniej 2 zdarzeniami.</li>
-            <li><Ikona n="check" /> „Zagraj / zapisz”: kurs z Superbetu do poprawienia, stawka w j, zagrany albo tylko zapisany.</li>
+            {K.cechy(przedzial.nazwa).map((c) => (
+              <li key={c}><Ikona n="check" /> {c}</li>
+            ))}
           </ul>
         </div>
-        <div class="makieta" aria-label="Podgląd karty kuponu">
+        <div class="makieta" aria-label={K.podglad}>
           <div class="naglowek-kuponu">
             <div>
-              <small class="mute">kurs łączny</small>
+              <small class="mute">{K.kursLaczny}</small>
               <div class="duzy">{przedzial.id === '100+' ? '120,00' : kurs(przedzial.srodek)}</div>
             </div>
             <div style={{ textAlign: 'right' }}>
-              <small class="mute">szansa</small>
+              <small class="mute">{K.szansa}</small>
               <div class="kurs" style={{ fontSize: 28 }}>{procent(0.93 / przedzial.srodek, przedzial.id === '100+' ? 1 : 0)}</div>
             </div>
           </div>
@@ -72,16 +72,14 @@ export function EkranKupony() {
             </div>
           ))}
           <p class="wzor">
-            Za 1j: 1 × {pod === 0.12 ? '0,88' : '1,00'} × {przedzial.id === '100+' ? '120,00' : kurs(przedzial.srodek)} = <b>{kurs(przedzial.id === '100+' ? (1 - pod) * 120 : wygrana)} j</b>
+            {K.wygrana}: 1 × {pod === 0.12 ? '0,88' : '1,00'} × {przedzial.id === '100+' ? '120,00' : kurs(przedzial.srodek)} = <b>{kurs(przedzial.id === '100+' ? (1 - pod) * 120 : wygrana)} j</b>
           </p>
-          <button class="przycisk" disabled title="Dostępne w Etapie 5">
-            Zagraj / zapisz · Etap 5
+          <button class="przycisk" disabled title={K.wkrotce}>
+            {K.zapisz}
           </button>
         </div>
       </section>
-      <p class="mute" style={{ fontSize: 13, marginTop: 12 }}>
-        Przełącznik podatku zapamiętuje się w tej przeglądarce i zmienia value na ekranie Typy. Każdy zapisany kupon zapamięta podatek z chwili zapisu.
-      </p>
+      <p class="mute" style={{ fontSize: 13, marginTop: 12 }}>{K.przelacznikOpis}</p>
     </>
   );
 }

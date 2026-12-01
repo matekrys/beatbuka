@@ -1,4 +1,5 @@
 // Formatowanie liczb, czasu i nazw zdarzeń po polsku. Czyste funkcje, bez DOM.
+import { T } from '../teksty';
 
 const MINUS = '−';
 export const STREFA = 'Europe/Warsaw';
@@ -64,9 +65,9 @@ export function kiedy(t: string | Date, teraz: Date = new Date()): string {
   const dz = dzienPL(t);
   const roz = roznicaDni(dz, dzienPL(teraz));
   const g = godzina(t);
-  if (roz === 0) return `dziś ${g}`;
-  if (roz === 1) return `jutro ${g}`;
-  if (roz === -1) return `wczoraj ${g}`;
+  if (roz === 0) return `${T.czas.dzis} ${g}`;
+  if (roz === 1) return `${T.czas.jutro} ${g}`;
+  if (roz === -1) return `${T.czas.wczoraj} ${g}`;
   if (roz > 1 && roz < 7) return `${DNI[new Date(`${dz}T12:00:00Z`).getUTCDay()]} ${g}`;
   const [, mm, dd] = dz.split('-');
   return `${dd}.${mm} ${g}`;
@@ -80,12 +81,11 @@ export function dataKrotka(dz: string): string {
 
 export function ileTemu(t: string | Date, teraz: Date = new Date()): string {
   const min = Math.floor((teraz.getTime() - d(t).getTime()) / 60_000);
-  if (min < 1) return 'przed chwilą';
-  if (min < 60) return `${min} min temu`;
+  if (min < 1) return T.czas.przedChwila;
+  if (min < 60) return T.czas.minTemu(min);
   const h = Math.floor(min / 60);
-  if (h < 24) return min % 60 ? `${h} h ${min % 60} min temu` : `${h} h temu`;
-  const dni = Math.floor(h / 24);
-  return dni === 1 ? '1 dzień temu' : `${dni} dni temu`;
+  if (h < 24) return T.czas.hTemu(h, min % 60);
+  return T.czas.dniTemu(Math.floor(h / 24));
 }
 
 // ---------------------------------------------------------------- rynki
@@ -128,7 +128,12 @@ export const GRUPY: { id: Grupa; nazwa: string }[] = [
 
 const WYNIKOWE = new Set(['1x2', 'podwojna', 'dnb', 'handicap_azj', 'handicap_eur', 'polowa_mecz', 'dokladny']);
 
-export function grupaRynku(r: Rynek): Grupa {
+export function grupaRynku(r: Rynek & { grupa?: string }): Grupa {
+  if (r.grupa) {
+    if (r.grupa === 'celne') return 'strzaly';
+    if (['wynik', 'gole', 'rozne', 'kartki', 'strzaly'].includes(r.grupa)) return r.grupa as Grupa;
+    return 'inne';
+  }
   if (r.stat === 'gole') return WYNIKOWE.has(r.typ) ? 'wynik' : 'gole';
   if (r.stat === 'rozne') return 'rozne';
   if (r.stat === 'kartki' || r.stat === 'czerwone' || r.stat === 'zolte') return 'kartki';
@@ -140,70 +145,63 @@ function druzyna(w: string, m: Druzyny): string {
   return w === '1' ? m.gospodarz : w === '2' ? m.gosc : 'remis';
 }
 
+/** Zapasowa etykieta zdarzenia w stylu Etapu 3 („Rożne: powyżej 8,5”, „Lech: wygrana”). */
 export function nazwaZdarzenia(r: Rynek, wybor: string, l: number | null, m: Druzyny): string {
   const pol = r.zakres === '1p' ? '1. połowa: ' : r.zakres === '2p' ? '2. połowa: ' : '';
   const stat = STATY[r.stat] ?? r.stat;
-  const pod = r.podmiot === 'g' ? `${m.gospodarz}: ` : r.podmiot === 'a' ? `${m.gosc}: ` : '';
-  const statPrefix = r.stat === 'gole' ? '' : `${wielka(stat)}: `;
+  const Stat = wielka(stat);
+  const gole = r.stat === 'gole';
+  const team = r.podmiot === 'g' ? m.gospodarz : r.podmiot === 'a' ? m.gosc : null;
+  const kier = wybor === 'pow' ? 'powyżej' : 'poniżej';
   let s: string;
   switch (r.typ) {
-    case '1x2': {
-      const core = wybor === 'X' ? 'remis' : `wygrana ${druzyna(wybor, m)}`;
-      s = `${statPrefix}${core}`;
-      if (r.stat !== 'gole') s = `${wielka(stat)}: więcej ${wybor === 'X' ? '— remis' : druzyna(wybor, m)}`;
+    case '1x2':
+      if (gole) s = wybor === 'X' ? 'remis' : `${druzyna(wybor, m)}: wygrana`;
+      else s = wybor === 'X' ? `${Stat}: remis` : `${Stat}: więcej ${druzyna(wybor, m)}`;
       break;
-    }
     case 'podwojna':
       s = wybor === '12' ? 'bez remisu' : `${druzyna(wybor[0] === 'X' ? wybor[1] : wybor[0], m)} lub remis`;
       break;
     case 'dnb':
-      s = `${druzyna(wybor, m)} (bez remisu)`;
+      s = `${druzyna(wybor, m)}: zakład bez remisu`;
       break;
-    case 'ou': {
-      const kier = wybor === 'pow' ? 'pow.' : 'pon.';
-      s = `${pod}${pod ? stat : wielka(stat)} ${kier} ${linia(l ?? 0)}`;
+    case 'ou':
+      if (team) s = gole ? `${team}: ${kier} ${linia(l ?? 0)} gola` : `${team}: ${stat} ${kier} ${linia(l ?? 0)}`;
+      else s = `${Stat}: ${kier} ${linia(l ?? 0)}`;
       break;
-    }
     case 'btts':
-      s = `obie strzelą: ${wybor}`;
+      s = `obie drużyny strzelą: ${wybor}`;
       break;
-    case 'kazda_pow': {
-      const st = r.stat === 'gole' ? 'gola' : stat;
-      s = `obie drużyny pow. ${linia(l ?? 0)} ${st}: ${wybor}`;
+    case 'kazda_pow':
+      s = `obie drużyny powyżej ${linia(l ?? 0)} ${gole ? 'gola' : stat}: ${wybor}`;
       break;
-    }
     case 'handicap_azj':
-      s = `${statPrefix}${druzyna(wybor, m)} (${zeZnakiem(l ?? 0)})`;
+      s = `${gole ? 'Handicap' : `${Stat}, handicap`}: ${druzyna(wybor, m)} (${zeZnakiem(l ?? 0)})`;
       break;
     case 'handicap_eur':
-      s = `${statPrefix}handicap 1X2 (${zeZnakiem(l ?? 0)}): ${druzyna(wybor, m)}`;
+      s = `${gole ? 'Handicap 1X2' : `${Stat}, handicap 1X2`} (${zeZnakiem(l ?? 0)}): ${druzyna(wybor, m)}`;
       break;
     case 'dokladny':
-      s = `wynik ${wybor}`;
+      s = `dokładny wynik: ${wybor}`;
       break;
     case 'parzyste':
-      s = `${pod}${pod ? stat : wielka(stat)}: ${wybor === 'parz' ? 'parzyste' : 'nieparzyste'}`;
+      s = `${team ? `${team}: ${stat}` : Stat}: ${wybor === 'parz' ? 'parzysta liczba' : 'nieparzysta liczba'}`;
       break;
     case 'multi':
-      s = `${pod}${pod ? stat : wielka(stat)}: ${wybor.replace('-', '–')}`;
+      s = `${team ? `${team}: ${stat}` : Stat}: ${wybor.replace('-', '–')}`;
       break;
     case 'polowa_mecz':
       s = `połowa/mecz: ${wybor}`;
       break;
     case 'ktora_polowa': {
-      const kto = r.podmiot === 'g' ? ` (${m.gospodarz})` : r.podmiot === 'a' ? ` (${m.gosc})` : '';
+      const kto = team ? ` (${team})` : '';
       s = wybor === 'X' ? `tyle samo goli w obu połowach${kto}` : `więcej goli w ${wybor === '1p' ? '1.' : '2.'} połowie${kto}`;
       break;
     }
     default:
-      s = `${stat} ${wybor}${l != null ? ` ${linia(l)}` : ''}`;
+      s = `${Stat}: ${wybor}${l != null ? ` ${linia(l)}` : ''}`;
   }
-  s = wielka(s);
-  return pol ? `${pol}${s.charAt(0).toLowerCase() === s.charAt(0) ? s : lowerFirstUnlessName(s, m)}` : s;
-}
-
-// Po „1. połowa: ” pierwszą literę zmniejszamy, chyba że to nazwa drużyny.
-function lowerFirstUnlessName(s: string, m: Druzyny): string {
-  if (s.startsWith(m.gospodarz) || s.startsWith(m.gosc)) return s;
-  return s.charAt(0).toLowerCase() + s.slice(1);
+  if (!pol) return wielka(s);
+  const zNazwa = s.startsWith(m.gospodarz) || s.startsWith(m.gosc);
+  return pol + (zNazwa ? s : s.charAt(0).toLowerCase() + s.slice(1));
 }

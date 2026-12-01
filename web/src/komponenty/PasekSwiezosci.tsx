@@ -3,13 +3,12 @@ import { bramka } from '../bramka';
 import { pokaz } from '../komunikat';
 import { czyWarto, PROGI_DOMYSLNE, type Podpowiedz } from '../logika/czyWarto';
 import { godzina, ileTemu, kiedy } from '../logika/format';
-import {
-  daneIndeksu, oknoLogowania, odswiezSesje, odswiezStanBramki, stanBramki, uzytkownik, zaladujIndeks,
-} from '../stan';
+import { daneIndeksu, oknoLogowania, odswiezSesje, odswiezStanBramki, stanBramki, uzytkownik, zaladujIndeks } from '../stan';
+import { T } from '../teksty';
 import { Ikona } from './Ikona';
 import { Okno } from './Okno';
 
-const SLOWO: Record<Podpowiedz['werdykt'], string> = { warto: 'Warto', mozna: 'Można', nie_warto: 'Nie warto' };
+const S = T.swiezosc;
 
 function useMinuta() {
   const [, set] = useState(0);
@@ -19,7 +18,7 @@ function useMinuta() {
   }, []);
 }
 
-/** Podpowiedź z bramki, a gdy milczy, policzona lokalnie z danych strony. */
+/** Podpowiedź z bramki, a gdy bramka nie odpowiada, wyliczona lokalnie z danych strony. */
 function podpowiedz(): { ostatnie: string; kto: string | null; w_toku: boolean; p: Podpowiedz } | null {
   const ind = daneIndeksu.value;
   if (!ind) return null;
@@ -29,12 +28,7 @@ function podpowiedz(): { ostatnie: string; kto: string | null; w_toku: boolean; 
   const mecze = ind.mecze
     .filter((m) => Date.parse(m.start_utc) > teraz.getTime() && Date.parse(m.start_utc) - teraz.getTime() < 86_400_000)
     .map((m) => ({ nazwa: `${m.gospodarz} – ${m.gosc}`, start_utc: m.start_utc, sklady: false }));
-  return {
-    ostatnie: ind.dane_utc,
-    kto: null,
-    w_toku: false,
-    p: czyWarto({ teraz, ostatnie: ind.dane_utc, migawkaDzien: ind.migawka_dzien, mecze, progi: PROGI_DOMYSLNE }),
-  };
+  return { ostatnie: ind.dane_utc, kto: null, w_toku: false, p: czyWarto({ teraz, ostatnie: ind.dane_utc, migawkaDzien: ind.migawka_dzien, mecze, progi: PROGI_DOMYSLNE }) };
 }
 
 export function PasekSwiezosci() {
@@ -50,8 +44,8 @@ export function PasekSwiezosci() {
       <div class="swiezosc" aria-busy="true">
         <span class="kropka" />
         <div class="opis">
-          <strong>Wczytuję dane…</strong>
-          <span>oferta, kursy i historia</span>
+          <strong>{S.wczytywanie}</strong>
+          <span>{S.zakres}</span>
         </div>
       </div>
     );
@@ -64,12 +58,11 @@ export function PasekSwiezosci() {
   async function wczytajNajnowsze(cicho = false) {
     try {
       await zaladujIndeks(true);
-      if (!cicho) pokaz('Wczytano najnowsze dane.');
+      if (!cicho) pokaz(S.wczytano);
     } catch (e) {
       pokaz((e as Error).message);
     }
   }
-
   async function odswiez() {
     setCzeka(true);
     try {
@@ -85,24 +78,33 @@ export function PasekSwiezosci() {
   }
 
   const p = s.p;
+  const zamknijIWczytaj = () => {
+    setOtwarte(false);
+    void wczytajNajnowsze();
+  };
   return (
     <>
-      <section class="swiezosc" aria-label="Świeżość danych">
+      <section class="swiezosc" aria-label={S.etykieta}>
         <span class={`kropka${s.w_toku ? ' w-toku' : wiekMin < 30 ? ' swieze' : ''}`} aria-hidden="true" />
         <div class="opis">
           <strong class="num">
-            {s.w_toku ? 'Trwa pobieranie danych…' : `Dane z ${kiedy(s.ostatnie)}`}
+            {s.w_toku ? S.trwa : (
+              <>
+                <span class="dlugi">{S.ostatnia(kiedy(s.ostatnie))}</span>
+                <span class="krotki">{S.ostatniaKrotka(kiedy(s.ostatnie))}</span>
+              </>
+            )}
           </strong>
           <span>
-            {ileTemu(s.ostatnie)}
-            {s.kto ? ` · odświeżył ${s.kto}` : ' · przebieg automatyczny'}
-            {ind.migawka_dzien ? ` · Pinnacle z ${ind.migawka_dzien.slice(8, 10)}.${ind.migawka_dzien.slice(5, 7)}` : ''}
+            {ileTemu(s.ostatnie)} · {s.kto ? S.odswiezyl(s.kto) : S.automatyczna}
+            {ind.migawka_dzien ? ` · ${S.pinnacle(`${ind.migawka_dzien.slice(8, 10)}.${ind.migawka_dzien.slice(5, 7)}`)}` : ''}
           </span>
         </div>
         <div class="akcje">
-          <button class="przycisk zloty" onClick={() => setOtwarte(true)} aria-haspopup="dialog" title={zostalo != null ? `Zostało ${zostalo} z ${lim!.limit} odświeżeń na dziś` : undefined}>
+          <button class="przycisk zloty" onClick={() => setOtwarte(true)} aria-haspopup="dialog" aria-label={zostalo != null ? `${S.odswiez}. ${S.pozostalo(zostalo, lim!.limit!)}` : S.odswiez} title={zostalo != null ? S.pozostalo(zostalo, lim!.limit!) : undefined}>
             <Ikona n="odswiez" />
-            <span class="etykieta-odsw">Odśwież</span>
+            <span class="etykieta-odsw dlugi">{S.odswiez}</span>
+            <span class="etykieta-odsw krotki">{S.odswiezKrotko}</span>
             {zostalo != null && <span class="licznik">{zostalo}/{lim!.limit}</span>}
           </button>
         </div>
@@ -110,64 +112,49 @@ export function PasekSwiezosci() {
 
       <Okno
         otwarte={otwarte}
-        tytul="Czy warto odświeżyć?"
+        tytul={S.tytulOkna}
         onZamknij={() => setOtwarte(false)}
         stopka={
           !u ? (
             <>
               <button class="przycisk zloty" onClick={() => { setOtwarte(false); oknoLogowania.value = true; }}>
-                <Ikona n="osoba" /> Zaloguj się
+                <Ikona n="osoba" /> {T.konto.zaloguj}
               </button>
-              <button class="przycisk" onClick={() => { setOtwarte(false); void wczytajNajnowsze(); }}>
-                Wczytaj najnowsze
-              </button>
+              <button class="przycisk" onClick={zamknijIWczytaj}>{S.przyciskWczytaj}</button>
             </>
-          ) : p.werdykt === 'nie_warto' || !p.zuzyjeLimit ? (
+          ) : !p.zuzyjeLimit ? (
             <button class="przycisk bialy" disabled={czeka} onClick={odswiez}>
-              <Ikona n="odswiez" /> {czeka ? 'Wczytuję…' : 'Wczytaj najnowsze (bez limitu)'}
+              <Ikona n="odswiez" /> {czeka ? S.trwaWczytywanie : S.przyciskWczytajBezLimitu}
             </button>
           ) : (
             <>
               <button class="przycisk zloty" disabled={czeka || zostalo === 0} onClick={odswiez}>
                 <Ikona n="odswiez" />
-                {czeka ? 'Uruchamiam…' : zostalo != null ? `Odśwież (zużyje 1 z ${zostalo})` : 'Odśwież'}
+                {czeka ? S.trwaUruchamianie : S.przyciskOdswiez(zostalo)}
               </button>
-              <button class="przycisk" disabled={czeka} onClick={() => { setOtwarte(false); void wczytajNajnowsze(); }}>
-                Tylko wczytaj najnowsze
-              </button>
+              <button class="przycisk" disabled={czeka} onClick={zamknijIWczytaj}>{S.przyciskWczytaj}</button>
             </>
           )
         }
       >
         <div class={`werdykt ${p.werdykt}`}>
           <div>
-            <div class="slowo">{SLOWO[p.werdykt]}</div>
-            <small class="num">
-              ostatnie odświeżenie {godzina(s.ostatnie)}, {ileTemu(s.ostatnie)}
-              {s.kto ? ` (${s.kto})` : ''}
-            </small>
+            <div class="slowo">{S.werdykt[p.werdykt]}</div>
+            <small class="num">{S.ostatniaSzczegol(godzina(s.ostatnie), ileTemu(s.ostatnie), s.kto)}</small>
           </div>
         </div>
         <ul class="powody">
-          {p.powody.map((x) => (
-            <li key={x}>{x.charAt(0).toUpperCase() + x.slice(1)}.</li>
-          ))}
-          {p.kiedy && (
-            <li>
-              <span>
-                Najbliższy dobry moment: <b class="num">po {p.kiedy.godzina}</b> ({p.kiedy.powod}).
-              </span>
-            </li>
-          )}
+          {p.powody.map((x) => <li key={x}>{x}</li>)}
+          {p.kiedy && <li>{S.zalecanyTermin(p.kiedy.godzina, p.kiedy.powod)}</li>}
         </ul>
         {u && lim && (
           <div class="limit-info">
-            <span>Odświeżenia dziś</span>
-            <b>{lim.limit == null ? 'bez limitu (admin)' : `${lim.uzyte} z ${lim.limit} zużyte`}</b>
+            <span>{S.limitDzis}</span>
+            <b>{lim.limit == null ? S.bezLimitu : S.limitStan(lim.uzyte, lim.limit)}</b>
           </div>
         )}
-        {!u && <p class="komunikat">Odświeżenie uruchamia pobieranie danych i wymaga logowania. Wczytanie najnowszych plików jest zawsze darmowe.</p>}
-        {bramka.rodzaj === 'atrapa' && <p class="mute" style={{ fontSize: 12.5 }}>Bramka działa jeszcze na atrapie: limit liczy się w tej przeglądarce, a przebieg nie rusza naprawdę.</p>}
+        {!u && <p class="komunikat">{S.wymagaLogowania}</p>}
+        {bramka.rodzaj === 'atrapa' && <p class="mute" style={{ fontSize: 12.5 }}>{S.demo}</p>}
       </Okno>
     </>
   );

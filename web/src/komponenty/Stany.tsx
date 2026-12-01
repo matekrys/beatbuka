@@ -1,4 +1,5 @@
 import type { ComponentChildren } from 'preact';
+import { T } from '../teksty';
 import { Ikona } from './Ikona';
 
 export function Pusty(p: { tytul: string; opis?: ComponentChildren; ikona?: string; children?: ComponentChildren }) {
@@ -20,11 +21,11 @@ export function Blad(p: { opis: string; onPonow?: () => void }) {
       <div class="ikona">
         <Ikona n="uwaga" />
       </div>
-      <h2>Coś poszło nie tak</h2>
+      <h2>{T.bledy.ogolny}</h2>
       <p>{p.opis}</p>
       {p.onPonow && (
         <button class="przycisk" onClick={p.onPonow}>
-          <Ikona n="odswiez" /> Spróbuj ponownie
+          <Ikona n="odswiez" /> {T.aplikacja.sprobujPonownie}
         </button>
       )}
     </div>
@@ -37,7 +38,7 @@ export function Szkielet({ w = '100%', h = 16, r }: { w?: string | number; h?: n
 
 export function SzkieletLista({ ile = 6, h = 96 }: { ile?: number; h?: number }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }} aria-busy="true" aria-label="Wczytywanie">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }} aria-busy="true" aria-label={T.aplikacja.wczytywanie}>
       {Array.from({ length: ile }, (_, i) => (
         <Szkielet key={i} h={h} r={12} />
       ))}

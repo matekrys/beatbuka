@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
+import { T } from '../teksty';
 import { Ikona } from './Ikona';
 
 /** Okno na <dialog>: fokus w środku, Esc i kliknięcie tła zamykają. */
@@ -25,7 +26,7 @@ export function Okno(p: { otwarte: boolean; tytul: string; onZamknij: () => void
         <>
           <div class="glowa">
             <h2 id="okno-tytul">{p.tytul}</h2>
-            <button class="zamknij" onClick={p.onZamknij} aria-label="Zamknij">
+            <button class="zamknij" onClick={p.onZamknij} aria-label={T.aplikacja.zamknij}>
               <Ikona n="zamknij" />
             </button>
           </div>

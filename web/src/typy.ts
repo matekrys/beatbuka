@@ -1,17 +1,12 @@
-// Kształt plików z web/public/dane/ (skrypt scripts/przygotuj-dane.mjs).
-// Typy modelu (Etap 3) trafiają do tych samych pól; kontrakt: docs/kontrakty/typy.md.
+// Kształt plików z web/public/dane/ (scripts/przygotuj-dane.mjs), zgodny z kontraktem
+// Etapu 3: docs/kontrakty/typy.md. Pola, których strona nie zna, są ignorowane.
 import type { Rynek } from './logika/format';
 
 export type Para = [number, number];
-export type Pokrycie = [number, number] | null;
 
-export interface Pokrycia {
-  g: Pokrycie;
-  a: Pokrycie;
-  g_dom: Pokrycie;
-  a_wyj: Pokrycie;
-  h2h: Pokrycie;
-  srednia: number | null;
+export interface RynekOpis extends Rynek {
+  nazwa?: string;
+  grupa?: string;
 }
 
 export interface Typ {
@@ -21,11 +16,28 @@ export interface Typ {
   kurs: number;
   laczony: boolean;
   pewnosc: number | null;
-  ostrzezenie?: string;
-  pokrycia: Pokrycia | null;
+  uczciwy: number | null;
+  value: number | null;
+  value_12: number | null;
+  p_model: number | null;
+  p_rynek: number | null;
+  zwrot: number;
+  flagi: string[];
+  /** [g5, n, g10, n, g_dom, n, a5, n, a10, n, a_wyj, n, h2h, n] */
+  pokrycia: number[] | null;
+  etykieta: string;
+  opis: string;
 }
 export interface TypWIndeksie extends Typ {
   mecz: string;
+}
+
+export interface DaneMeczu {
+  statystyki: 'pelne' | 'tylko_gole' | 'brak' | string;
+  rynek: boolean;
+  mecze_g: number;
+  mecze_a: number;
+  uwagi: string[];
 }
 
 export interface MeczNaglowek {
@@ -35,9 +47,9 @@ export interface MeczNaglowek {
   gospodarz: string;
   gosc: string;
   kursy_1x2: [number | null, number | null, number | null];
-  pinnacle: boolean;
-  historia: { g: number; a: number; h2h: number };
-  staty_ligi: string;
+  pewnosci_1x2: [number | null, number | null, number | null];
+  dane: DaneMeczu | null;
+  oczekiwane: Record<string, Para>;
   typow?: number;
 }
 
@@ -47,13 +59,15 @@ export interface Indeks {
   dane_utc: string;
   migawka_dzien: string | null;
   zrodlo_typow: 'model' | 'rynek';
-  ligi: Record<string, string>;
-  rynki: Record<string, Rynek>;
+  model: { wersja: string | null } | null;
+  ligi: Record<string, { nazwa: string; statystyki: boolean }>;
+  rynki: Record<string, RynekOpis>;
   mecze: MeczNaglowek[];
   typy: TypWIndeksie[];
   bledy: string[];
 }
 
+/** Mecz w formie (z perspektywy drużyny: [drużyna, rywal]). */
 export interface WierszFormy {
   data: string;
   liga: string;
@@ -62,13 +76,9 @@ export interface WierszFormy {
   wynik: 'W' | 'R' | 'P';
   gole: Para;
   gole_1p: Para | null;
-  staty: Record<string, Para>;
+  [stat: string]: Para | null | string | boolean;
 }
-export interface SredniaDruzyny {
-  za: number;
-  przeciw: number;
-  n: number;
-}
+/** Mecz bezpośredni (pary [gospodarz, gość] tamtego meczu). */
 export interface MeczH2H {
   data: string;
   liga: string;
@@ -76,21 +86,30 @@ export interface MeczH2H {
   gosc: string;
   gole: Para;
   gole_1p: Para | null;
-  staty: Record<string, Para>;
-  nasz_gospodarz_u_siebie: boolean;
+  [stat: string]: Para | null | string;
 }
+export interface StatystykaMeczu {
+  g: { za: number | null; przeciw: number | null; za_dom?: number | null; przeciw_dom?: number | null; n: number } | null;
+  a: { za: number | null; przeciw: number | null; za_wyj?: number | null; przeciw_wyj?: number | null; n: number } | null;
+  liga: { gospodarz: number; gosc: number; n: number } | null;
+  model?: Para | null;
+  rynek?: Para | null;
+  koncowe?: Para | null;
+}
+export interface Szczegoly {
+  historia: { g: string; a: string } | null;
+  forma: { g: WierszFormy[]; a: WierszFormy[] } | null;
+  h2h: MeczH2H[];
+  statystyki: Record<string, StatystykaMeczu | null>;
+}
+
 export interface PlikMeczu {
   format: number;
   mecz: MeczNaglowek;
   typy: Typ[];
-  forma: { g: WierszFormy[]; a: WierszFormy[] };
-  srednie: {
-    g: Record<string, SredniaDruzyny>;
-    a: Record<string, SredniaDruzyny>;
-    liga: Record<string, { druzyna: number; n: number }>;
-  };
-  h2h: MeczH2H[];
-  rynki: Record<string, Rynek>;
+  rynki: Record<string, RynekOpis>;
+  symulator: unknown;
+  szczegoly: Szczegoly | null;
 }
 
 export interface Swiezosc {

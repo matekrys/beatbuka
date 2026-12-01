@@ -56,26 +56,26 @@ describe('nazwy zdarzeń', () => {
   const m = { gospodarz: 'Lech', gosc: 'Legia' };
   const r = (stat: string, zakres: string, podmiot: string, typ: string) => ({ stat, zakres, podmiot, typ });
   it('1X2 i podwójna szansa', () => {
-    expect(nazwaZdarzenia(r('gole', 'mecz', 'suma', '1x2'), '1', null, m)).toBe('Wygrana Lech');
+    expect(nazwaZdarzenia(r('gole', 'mecz', 'suma', '1x2'), '1', null, m)).toBe('Lech: wygrana');
     expect(nazwaZdarzenia(r('gole', 'mecz', 'suma', '1x2'), 'X', null, m)).toBe('Remis');
-    expect(nazwaZdarzenia(r('gole', '1p', 'suma', '1x2'), '2', null, m)).toBe('1. połowa: wygrana Legia');
+    expect(nazwaZdarzenia(r('gole', '1p', 'suma', '1x2'), '2', null, m)).toBe('1. połowa: Legia: wygrana');
     expect(nazwaZdarzenia(r('gole', 'mecz', 'suma', 'podwojna'), '1X', null, m)).toBe('Lech lub remis');
     expect(nazwaZdarzenia(r('gole', 'mecz', 'suma', 'podwojna'), '12', null, m)).toBe('Bez remisu');
   });
   it('powyżej/poniżej z podmiotem i połową', () => {
-    expect(nazwaZdarzenia(r('rozne', 'mecz', 'suma', 'ou'), 'pow', 8.5, m)).toBe('Rożne pow. 8,5');
-    expect(nazwaZdarzenia(r('gole', 'mecz', 'g', 'ou'), 'pon', 1.5, m)).toBe('Lech: gole pon. 1,5');
-    expect(nazwaZdarzenia(r('kartki', '2p', 'a', 'ou'), 'pow', 1.5, m)).toBe('2. połowa: Legia: kartki pow. 1,5');
+    expect(nazwaZdarzenia(r('rozne', 'mecz', 'suma', 'ou'), 'pow', 8.5, m)).toBe('Rożne: powyżej 8,5');
+    expect(nazwaZdarzenia(r('gole', 'mecz', 'g', 'ou'), 'pon', 1.5, m)).toBe('Lech: poniżej 1,5 gola');
+    expect(nazwaZdarzenia(r('kartki', '2p', 'a', 'ou'), 'pow', 1.5, m)).toBe('2. połowa: Legia: kartki powyżej 1,5');
   });
   it('BTTS, handicap, dokładny wynik, parzystość', () => {
-    expect(nazwaZdarzenia(r('gole', 'mecz', 'suma', 'btts'), 'tak', null, m)).toBe('Obie strzelą: tak');
-    expect(nazwaZdarzenia(r('gole', 'mecz', 'suma', 'handicap_azj'), '1', -1.5, m)).toBe('Lech (−1,5)');
-    expect(nazwaZdarzenia(r('rozne', 'mecz', 'suma', 'handicap_azj'), '2', 2.5, m)).toBe('Rożne: Legia (+2,5)');
+    expect(nazwaZdarzenia(r('gole', 'mecz', 'suma', 'btts'), 'tak', null, m)).toBe('Obie drużyny strzelą: tak');
+    expect(nazwaZdarzenia(r('gole', 'mecz', 'suma', 'handicap_azj'), '1', -1.5, m)).toBe('Handicap: Lech (−1,5)');
+    expect(nazwaZdarzenia(r('rozne', 'mecz', 'suma', 'handicap_azj'), '2', 2.5, m)).toBe('Rożne, handicap: Legia (+2,5)');
     expect(nazwaZdarzenia(r('gole', 'mecz', 'suma', 'handicap_eur'), 'X', -1, m)).toBe('Handicap 1X2 (−1): remis');
-    expect(nazwaZdarzenia(r('gole', 'mecz', 'suma', 'dokladny'), '2:1', null, m)).toBe('Wynik 2:1');
-    expect(nazwaZdarzenia(r('rozne', 'mecz', 'suma', 'parzyste'), 'parz', null, m)).toBe('Rożne: parzyste');
-    expect(nazwaZdarzenia(r('gole', 'mecz', 'suma', 'dnb'), '1', null, m)).toBe('Lech (bez remisu)');
-    expect(nazwaZdarzenia(r('gole', 'mecz', 'suma', 'kazda_pow'), 'tak', 1.5, m)).toBe('Obie drużyny pow. 1,5 gola: tak');
+    expect(nazwaZdarzenia(r('gole', 'mecz', 'suma', 'dokladny'), '2:1', null, m)).toBe('Dokładny wynik: 2:1');
+    expect(nazwaZdarzenia(r('rozne', 'mecz', 'suma', 'parzyste'), 'parz', null, m)).toBe('Rożne: parzysta liczba');
+    expect(nazwaZdarzenia(r('gole', 'mecz', 'suma', 'dnb'), '1', null, m)).toBe('Lech: zakład bez remisu');
+    expect(nazwaZdarzenia(r('gole', 'mecz', 'suma', 'kazda_pow'), 'tak', 1.5, m)).toBe('Obie drużyny powyżej 1,5 gola: tak');
     expect(nazwaZdarzenia(r('gole', 'mecz', 'suma', 'multi'), '2-3', null, m)).toBe('Gole: 2–3');
     expect(nazwaZdarzenia(r('gole', 'mecz', 'suma', 'polowa_mecz'), 'X/1', null, m)).toBe('Połowa/mecz: X/1');
     expect(nazwaZdarzenia(r('gole', 'mecz', 'suma', 'ktora_polowa'), '2p', null, m)).toBe('Więcej goli w 2. połowie');

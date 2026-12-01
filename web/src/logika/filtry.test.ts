@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filtrujTypy, valueTypu, FILTRY_DOMYSLNE, type Filtry } from './filtry';
+import { filtrujTypy, valueTypu, valueZTypu, FILTRY_DOMYSLNE, type Filtry } from './filtry';
 import type { Indeks, TypWIndeksie } from '../typy';
 
 const teraz = new Date('2026-12-01T17:00:00Z'); // 18:00 PL
@@ -9,6 +9,7 @@ const mecz = (id: string, start: string, liga = 'polska-1') => ({
 });
 const typ = (m: string, rynek: number, p: number | null, k: number): TypWIndeksie => ({
   mecz: m, rynek, wybor: 'pow', linia: 8.5, kurs: k, laczony: false, pewnosc: p, pokrycia: null,
+  uczciwy: null, value: null, value_12: null, p_model: null, p_rynek: null, zwrot: 0, flagi: [], etykieta: '', opis: '',
 });
 const ind = {
   rynki: {
@@ -39,6 +40,12 @@ describe('filtry typów', () => {
     expect(filtrujTypy(ind, f({ ligi: ['anglia-1'] }), 0, teraz).map((t) => t.mecz)).toEqual(['c']);
     expect(filtrujTypy(ind, f({ grupy: ['kartki'] }), 0, teraz).map((t) => t.rynek)).toEqual([3]);
     expect(filtrujTypy(ind, f({ minPewnosc: 0.75 }), 0, teraz).map((t) => t.mecz)).toEqual(['d', 'b']);
+  });
+  it('value z modelu ma pierwszeństwo przed wyliczonym', () => {
+    expect(valueZTypu({ pewnosc: 0.5, kurs: 2, value: 0.05, value_12: -0.1 }, 0.12)).toBe(-0.1);
+    expect(valueZTypu({ pewnosc: 0.5, kurs: 2, value: 0.05, value_12: -0.1 }, 0)).toBe(0.05);
+    expect(valueZTypu({ pewnosc: 0.5, kurs: 2 }, 0)).toBeCloseTo(0);
+    expect(valueZTypu({ pewnosc: null, kurs: 2 }, 0)).toBeNull();
   });
   it('value z podatkiem i filtr tylko value', () => {
     expect(valueTypu(0.9, 1.25, 0)).toBeCloseTo(0.125);

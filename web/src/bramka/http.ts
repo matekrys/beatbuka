@@ -1,5 +1,6 @@
 // Prawdziwa bramka: Cloudflare Worker z gateway/ (Etap 6). Adres w VITE_BRAMKA_URL.
 // Sesja: token z /auth/google albo kod, w nagłówku Authorization: Bearer.
+import { T } from '../teksty';
 import { BladBramki, type Bramka, type Uzytkownik, type WynikLogowania } from './typy';
 
 const KLUCZ_TOKENU = 'bb.token';
@@ -42,8 +43,8 @@ function zaladujGis(): Promise<Gis> {
     const s = document.createElement('script');
     s.src = 'https://accounts.google.com/gsi/client';
     s.async = true;
-    s.onload = () => (window.google ? ok(window.google) : zle(new Error('GIS')));
-    s.onerror = () => zle(new Error('Nie udało się wczytać logowania Google.'));
+    s.onload = () => (window.google ? ok(window.google) : zle(new Error(T.konto.googleBlad)));
+    s.onerror = () => zle(new Error(T.konto.googleBlad));
     document.head.appendChild(s);
   });
 }
@@ -53,7 +54,7 @@ async function tokenGoogle(clientId: string): Promise<string> {
   return new Promise((ok, zle) => {
     g.accounts.id.initialize({ client_id: clientId, callback: (r) => ok(r.credential), use_fedcm_for_prompt: true });
     g.accounts.id.prompt((n) => {
-      if (n.isNotDisplayed() || n.isSkippedMoment()) zle(new Error('Okno Google się nie pokazało. Odblokuj wyskakujące okna albo zaloguj się kodem.'));
+      if (n.isNotDisplayed() || n.isSkippedMoment()) zle(new Error(T.konto.googleNiePokazano));
     });
   });
 }
@@ -73,20 +74,20 @@ export function utworzHttp(adres: string, googleClientId: string | undefined): B
         body: cialo ? JSON.stringify(cialo) : undefined,
       });
     } catch {
-      throw new BladBramki('Bramka nie odpowiada. Sprawdź internet i spróbuj za chwilę.');
+      throw new BladBramki(T.bledy.bramka);
     }
     const json = (await r.json().catch(() => ({}))) as { blad?: string } & T;
-    if (!r.ok) throw new BladBramki(json.blad ?? `Błąd bramki (${r.status}).`, r.status);
+    if (!r.ok) throw new BladBramki(json.blad ?? T.bledy.bramkaKod(r.status), r.status);
     return json;
   }
 
   const zalogowano = (j: { token?: string; uzytkownik?: Uzytkownik; prosba?: boolean; komunikat?: string }): WynikLogowania => {
-    if (j.prosba) return { status: 'prosba', komunikat: j.komunikat ?? 'Wysłano prośbę o dostęp. Admin musi ją zatwierdzić.' };
+    if (j.prosba) return { status: 'prosba', komunikat: j.komunikat ?? T.konto.prosba };
     if (j.token && j.uzytkownik) {
       ustawToken(j.token);
       return { status: 'ok', uzytkownik: j.uzytkownik };
     }
-    return { status: 'blad', komunikat: j.komunikat ?? 'Nie udało się zalogować.' };
+    return { status: 'blad', komunikat: j.komunikat ?? T.konto.nieudane };
   };
 
   return {
@@ -101,7 +102,7 @@ export function utworzHttp(adres: string, googleClientId: string | undefined): B
       }
     },
     async zalogujGoogle() {
-      if (!googleClientId) return { status: 'blad', komunikat: 'Logowanie Google nie jest jeszcze skonfigurowane. Użyj kodu.' };
+      if (!googleClientId) return { status: 'blad', komunikat: T.konto.googleBrakKonfiguracji };
       try {
         const credential = await tokenGoogle(googleClientId);
         return zalogowano(await api('POST', '/auth/google', { credential }));

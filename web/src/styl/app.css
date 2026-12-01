@@ -387,7 +387,7 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
   .wiersz-typu { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.6fr) 120px 72px 84px; }
   .wiersz-typu .pokrycia { grid-column: auto; margin: 0; }
 }
-@media (max-width: 719px) { .wiersz-typu .value-kol, .wiersz-typu .uczciwy-kol { display: none; } }
+
 
 /* forma */
 .dwie-kolumny { display: grid; gap: 16px; margin-top: 18px; }
@@ -545,3 +545,48 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .tabela-wrap { overflow-x: auto; }
 .tabela-wrap .tabela-adm { min-width: 560px; }
 .tabela-adm td:first-child { white-space: nowrap; }
+
+/* ------------------------------------------------------------ kontrakt Etapu 3: flagi, prognoza, nagłówki */
+
+.flagi { display: inline-flex; flex-wrap: wrap; gap: 4px 6px; margin-left: 8px; vertical-align: 2px; }
+.flaga { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: var(--radius-pill); border: 1px solid var(--color-line); color: var(--color-mute); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.flaga svg { width: 12px; height: 12px; }
+.karta-typu .flagi { margin-left: 0; }
+.grupa-rynkow h2 { font-family: 'Inter Variable', var(--font-body); font-size: 12px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; color: var(--color-mute); margin-bottom: 8px; display: flex; gap: 8px; align-items: baseline; }
+.grupa-rynkow h2 span { font-variant-numeric: tabular-nums; letter-spacing: 0; font-weight: 600; }
+.rozwin { margin-top: 6px; }
+.uwaga-meczu { position: relative; text-align: center; margin-top: 14px; font-size: 13px; color: var(--color-mute); }
+.nazwa-st .prognoza { color: var(--color-ink); font-weight: 600; margin-top: 2px; }
+.porownanie .naglowki b { font-size: 14px; text-align: right; }
+.porownanie .naglowki b:last-child { text-align: left; }
+.porownanie .kol { display: flex; flex-direction: column; gap: 6px; }
+.wynik.neutralny { background: var(--color-surface2); color: var(--color-ink); }
+.akcje-wiersza { white-space: nowrap; }
+.akcje-wiersza .przycisk + .przycisk { margin-left: 6px; }
+.zuzycie > .num { min-width: 64px; }
+.value-kol { text-align: right; }
+
+/* ------------------------------------------------------------ poprawki po drugim przeglądzie */
+
+.krotki { display: none; }
+@media (max-width: 560px) {
+  .dlugi { display: none; }
+  .krotki { display: inline; }
+  .swiezosc .opis strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .swiezosc .przycisk .etykieta-odsw.krotki { display: inline; }
+  .swiezosc .przycisk:has(.licznik) .etykieta-odsw { display: none; }
+  .kontrolki .segment { width: 100%; }
+  .kontrolki .segment button { flex: 1 1 auto; padding: 0 10px; }
+  .porownanie .nazwa-st { min-width: 74px; font-size: 12.5px; }
+  .porownanie .rz { gap: 8px; }
+}
+.tabela-typow th:nth-child(5) { width: 112px; }
+
+/* wiersz zdarzenia w meczu na telefonie: pewność | value | kurs w jednym rzędzie */
+@media (max-width: 719px) {
+  .wiersz-typu { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .wiersz-typu .value-kol { display: block; grid-row: 3; grid-column: 2; }
+  .wiersz-typu .pewnosc { grid-row: 3; grid-column: 1; }
+  .wiersz-typu .kurs-box { grid-row: 3; grid-column: 3; }
+  .wiersz-typu .nazwa { grid-column: 1 / -1; }
+}
