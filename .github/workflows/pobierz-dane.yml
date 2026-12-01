@@ -53,11 +53,18 @@ jobs:
           python -m beatbuka pobierz --zdarzenie "${{ github.event_name }}" --migawka "${{ inputs.migawka || 'auto' }}"
           echo "kod=$?" >> "$GITHUB_OUTPUT"
 
+      - name: Model (Etap 3) — typy, pewność, value, kalibracja
+        id: model
+        if: always()
+        continue-on-error: true
+        run: python -m beatbuka model
+
       - name: Zapis historii, stanu i raportu na main
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/historia data/stan reports/dane 2>/dev/null || true
+          git add data/historia data/stan data/kalibracja reports/dane 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "Brak zmian do zapisania."
           else
@@ -69,6 +76,7 @@ jobs:
           fi
 
       - name: Publikacja plików wyjściowych na gałąź dane
+        if: always()
         run: |
           if [ ! -f data/wyjscie/przebieg.json ]; then echo "Brak plików wyjściowych (przebieg pominięty)."; exit 0; fi
           cp -r data/wyjscie "$RUNNER_TEMP/wyjscie"
@@ -80,6 +88,10 @@ jobs:
           git add README.md data/wyjscie
           git commit -q -m "Dane wyjściowe $(TZ=Europe/Warsaw date '+%Y-%m-%d %H:%M')"
           git push -q -f origin HEAD:dane
+
+      - name: Wynik modelu
+        if: steps.model.outcome == 'failure'
+        run: echo "::warning::Model (Etap 3) padł; dane Etapu 2 są opublikowane bez typy.json. Szczegóły w logu kroku Model."
 
       - name: Wynik przebiegu
         if: steps.przebieg.outputs.kod != '0'
