@@ -83,18 +83,26 @@ Kod w nagłówku `Authorization: Bearer <kod>`. Sekret Actions w `X-Actions-Sekr
 
 ## Zadania
 
-- [ ] 1. Szkielet `gateway/` (package.json, tsconfig, wrangler.toml, vitest), `GET /zdrowie`, CORS. Test: zdrowie, CORS dla dozwolonego i obcego originu, preflight.
-- [ ] 2. Migracja D1 i moduł ustawień z wartościami domyślnymi. Test: domyślne progi, zapis i odczyt.
-- [ ] 3. Kody: generowanie, skrót, tworzenie/wyłączanie/nowy kod/lista, autoryzacja (kod, admin, Actions), blokada zgadywania. Testy.
-- [ ] 4. Limity dzienne (czas PL) i `/kod/sprawdz`. Testy z podmienionym zegarem.
-- [ ] 5. Świeżość danych i podpowiedź „warto / nie warto / można, warto po HH:MM”. Testy czystej funkcji na wszystkich regułach.
-- [ ] 6. `/odswiez` z atomową rezerwacją i wywołaniem GitHuba (podmieniony `fetch`). Testy: świeże bez limitu, limit, błąd GitHuba nie zjada limitu, dwa kliknięcia.
-- [ ] 7. Zapis kuponu, walidacja, poprawka do startu, lista z zakresami i widocznością. Testy.
-- [ ] 8. Rozliczanie: endpointy Actions, reguły kuponu, kolejka ręczna w adminie. Testy.
-- [ ] 9. Statystyki i historia z trybem podatku. Testy liczbowe.
-- [ ] 10. Kupony apki, zlecenia CRUD, zużycie API, przegląd admina, test SofaScore. Testy.
-- [ ] 11. Workflow `gateway-deploy.yml` (testy → D1 → migracje → deploy → sekrety → test zdrowia i SofaScore) i `gateway-test.yml` na PR/push. Wdrożenie i sprawdzenie.
-- [ ] 12. README (`gateway/README.md` z instrukcją pod Windows + wiersz w głównym), podsumowanie w Claude Docs, raport do kierownika.
+- [x] 1. Szkielet `gateway/` (package.json, tsconfig, wrangler.toml, vitest), `GET /zdrowie`, CORS. Test: zdrowie, CORS dla dozwolonego i obcego originu, preflight.
+- [x] 2. Migracja D1 i moduł ustawień z wartościami domyślnymi. Test: domyślne progi, zapis i odczyt.
+- [x] 3. Kody: generowanie, skrót, tworzenie/wyłączanie/nowy kod/lista, autoryzacja (kod, admin, Actions), blokada zgadywania. Testy.
+- [x] 4. Limity dzienne (czas PL) i `/kod/sprawdz`. Testy z podmienionym zegarem.
+- [x] 5. Świeżość danych i podpowiedź „warto / nie warto / można, warto po HH:MM”. Testy czystej funkcji na wszystkich regułach.
+- [x] 6. `/odswiez` z atomową rezerwacją i wywołaniem GitHuba (podmieniony `fetch`). Testy: świeże bez limitu, limit, błąd GitHuba nie zjada limitu, dwa kliknięcia.
+- [x] 7. Zapis kuponu, walidacja, poprawka do startu, lista z zakresami i widocznością. Testy.
+- [x] 8. Rozliczanie: endpointy Actions, reguły kuponu, kolejka ręczna w adminie. Testy.
+- [x] 9. Statystyki i historia z trybem podatku. Testy liczbowe.
+- [x] 10. Kupony apki, zlecenia CRUD, zużycie API, przegląd admina, test SofaScore. Testy.
+- [x] 11. Workflow `gateway-deploy.yml` (testy → D1 → migracje → deploy → sekrety → test zdrowia i SofaScore) i `gateway-test.yml` na PR/push. Wdrożenie i sprawdzenie.
+- [x] 12. README (`gateway/README.md` z instrukcją pod Windows + wiersz w głównym), podsumowanie w Claude Docs, raport do kierownika.
+
+## Wynik wykonania (1 grudnia 2026)
+
+- 71 testów (vitest 4 + `@cloudflare/vitest-plugin`, następca przestarzałego `vitest-pool-workers`), typy bez błędów.
+- Wdrożone: https://beatbuka-bramka.matekrys.workers.dev, baza D1 `beatbuka` (region weur) z migracją `0001_start.sql`.
+- **Decyzja przy wdrożeniu:** konto Cloudflare nie miało subdomeny workers.dev, więc workflow rejestruje ją przez API. Wybrałem `matekrys` (jak GitHub Pages autora); zmienna repo `CF_SUBDOMENA` pozwala wskazać inną przy pierwszej rejestracji, później zmienia się ją w panelu Cloudflare (Workers & Pages → Subdomain).
+- Test SofaScore z Cloudflare: 403 na `api.sofascore.com` i `www.sofascore.com` → zablokowane także z Cloudflare.
+- Zależności przypięte na wersjach sprzed ~2 tygodni (wrangler 4.165.0, vitest 4.1.12, `@cloudflare/vitest-plugin` 1.8.5).
 
 ## Samoprzegląd
 
