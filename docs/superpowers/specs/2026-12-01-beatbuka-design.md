@@ -55,7 +55,7 @@ Najciaśniejszy limit to OddsPapi, około 8 zapytań dziennie. Kontrola rynkiem 
 | --- | --- | --- | --- |
 | Superbet (wewnętrzne adresy strony) | oferta, kursy, betbuilder | brak oficjalnego | tylko ligi z listy, najwyżej 1 zapytanie na sekundę |
 | [football-data.co.uk](https://www.football-data.co.uk/) (pliki CSV) | historia: wyniki, połowy, rożne, kartki, strzały, faule, kursy zamknięcia Pinnacle | brak, darmowe pliki | sezon zakończony pobierany raz, bieżący tylko gdy plik się zmienił |
-| [API-Football](https://www.api-football.com/pricing) (klucz autora) | świeże mecze, ligi bez statystyk w CSV, rozliczenia | 100 zapytań na dzień | kolejka z priorytetami, do 20 meczów w jednym zapytaniu, reszta przechodzi na kolejny dzień |
+| [API-Football](https://www.api-football.com/pricing) (klucz autora) | świeże mecze, ligi bez statystyk w CSV, rozliczenia | 100 zapytań na dzień; darmowy plan zna mecze tylko od wczoraj do jutra, sezony po lidze tylko 2022–2024 | kolejka z priorytetami (1 zapytanie na mecz, z 1. połową), reszta przechodzi na kolejny dzień |
 | [OddsPapi](https://oddspapi.io/us/docs/requests-and-quota) (klucz autora) | kursy 350+ buków, w tym Pinnacle, do kontroli rynkiem | około 250 zapytań na miesiąc | raz dziennie rano, tylko mecze z kandydatami do kuponów; licznik w panelu admina |
 
 Jeśli limity okażą się za ciasne, w zapasie są inne darmowe API kursów, np. odds-api.io albo PropLine (deklarują około 1000 zapytań dziennie, do sprawdzenia w praktyce).
