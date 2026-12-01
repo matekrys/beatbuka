@@ -189,7 +189,14 @@ export async function logowanieGoogle(env: Env, req: Request, credential: unknow
     if (e instanceof BladHttp && e.status === 401) await zapiszBlad(env, req, teraz);
     throw e;
   }
-  const w = await env.DB.prepare(`SELECT ${KOLUMNY} FROM osoby o WHERE o.email = ? AND o.rola IN ('gracz', 'admin')`).bind(ja.email).first<WierszOsoby>();
+  // Pierwszy admin: Gmail autora z sekretu BRAMKA_ADMIN_EMAIL loguje do konta admina.
+  let w: WierszOsoby | null = null;
+  if (env.ADMIN_EMAIL && (await rowneSekrety(ja.email, env.ADMIN_EMAIL.trim().toLowerCase()))) {
+    const admin = await kontoAdmina(env, teraz);
+    w = { id: admin.id, ksywka: admin.nazwa, rola: "admin", aktywny: 1, limit_odswiezen: null, limit_kuponow: null };
+  } else {
+    w = await env.DB.prepare(`SELECT ${KOLUMNY} FROM osoby o WHERE o.email = ? AND o.rola IN ('gracz', 'admin')`).bind(ja.email).first<WierszOsoby>();
+  }
   if (!w) {
     const p = await env.DB.prepare("SELECT status FROM prosby WHERE email = ?").bind(ja.email).first<{ status: string }>();
     if (p?.status === "odrzucona") {
@@ -207,7 +214,7 @@ export async function logowanieGoogle(env: Env, req: Request, credential: unknow
       ).bind(ja.email, ja.imie, teraz.toISOString(), teraz.toISOString()),
       ...(p ? [] : wpisy(env.DB, null, "prosba", ja.imie ?? "bez imienia", teraz)),
     ]);
-    throw new BladHttp(403, "brak_dostepu", "Dostęp tylko na zaproszenie. Prośba o dostęp została przekazana administratorowi.", { prosba: true });
+    throw new BladHttp(403, "brak_dostepu", "Dostęp wymaga zatwierdzenia przez administratora. Prośba o dostęp została przekazana.", { prosba: true });
   }
   if (!w.aktywny) zablokowany();
   const token = tokenSesji();

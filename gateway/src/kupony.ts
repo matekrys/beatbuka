@@ -141,7 +141,9 @@ export async function zapiszKuponKodu(env: Env, ktos: Ktos, d: Record<string, un
   const k = czytajKupon(d, teraz);
   const u = await czytajUstawienia(env.DB);
   if (!(await zuzyj(env.DB, ktos, "kupon", u, teraz))) {
-    throw new BladHttp(429, "limit_kuponow", `Dzienny limit zapisów kuponów (${ktos.limit_kuponow ?? u.limit_kuponow}) został wykorzystany. Limit odnawia się o północy.`);
+    throw new BladHttp(429, "limit_kuponow", "Dzienny limit zapisów kuponów został wykorzystany. Kolejny zapis będzie dostępny jutro.", {
+      limit: ktos.limit_kuponow ?? u.limit_kuponow,
+    });
   }
   const id = (await zapiszKupon(env.DB, ktos, k, teraz))!;
   await env.DB.batch(wpisy(env.DB, ktos.id, "kupon", `#${id}, kurs ${k.kurs}, ${k.zdarzenia.length} zd., ${k.zagrany ? "zagrany" : "zapisany"}`, teraz));

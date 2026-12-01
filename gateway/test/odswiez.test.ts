@@ -84,6 +84,7 @@ describe("stan i odświeżanie", () => {
     const r = await wywolaj(z, "POST", "/odswiez", { kod });
     expect(r.status).toBe(429);
     expect(r.json.blad).toBe("limit_odswiezen");
+    expect(r.json.komunikat).toBe("Dzienny limit odświeżeń został wykorzystany. Kolejne odświeżenie będzie dostępne jutro.");
     // Odrzucone przez limit nie blokuje innych na 30 min.
     const inny = await nowyKod(z, "Inny");
     expect((await wywolaj(z, "POST", "/odswiez", { kod: inny.kod })).json.wynik).toBe("uruchomiono");
@@ -141,5 +142,42 @@ describe("kilka źródeł danych", () => {
     const n = z.wywolania.length;
     await stanDanych(z.fetch, "https://pages.test/, https://raw.test", z.pamiec, z.teraz());
     expect(z.wywolania.length).toBe(n);
+  });
+});
+
+describe("przebieg w toku na GitHubie i budżet API-Football", () => {
+  it("trwający przebieg (np. ręczny w Actions) = w toku, bez limitu i bez drugiego uruchomienia", async () => {
+    await env.DB.exec("DELETE FROM odswiezenia; DELETE FROM zuzycie;");
+    const z = zaleznosci("2026-12-01T12:00:00Z", {
+      [`${DANE}swiezosc.json`]: () => Response.json({ dane_utc: "2026-12-01T07:00:00Z" }),
+      "https://api.github.com/repos/matekrys/beatbuka/actions/workflows/pobierz-dane.yml/runs": () =>
+        Response.json({ workflow_runs: [{ status: "in_progress" }, { status: "completed" }] }),
+      [GH]: () => new Response(null, { status: 204 }),
+    });
+    const { kod } = await nowyKod(z, "Czekajacy");
+    const r = await wywolaj(z, "POST", "/odswiez", { kod });
+    expect(r.json).toMatchObject({ wynik: "w_toku", kod: "aktualizacja_w_toku", zuzyto_limit: false });
+    expect(z.wywolania.some((q) => q.url === GH)).toBe(false);
+  });
+
+  it("pusty budżet API-Football: komunikat mówi wprost, że bez nowych statystyk", async () => {
+    await env.DB.exec("DELETE FROM odswiezenia; DELETE FROM zuzycie;");
+    const z = zaleznosci("2026-12-01T12:00:00Z", {
+      [`${DANE}swiezosc.json`]: () => Response.json({ dane_utc: "2026-12-01T07:00:00Z" }),
+      [`${DANE}przebieg.json`]: () => Response.json({ czas_utc: "2026-12-01T07:00:00+00:00", apif: { limit_dzienny: 100, limit_po: 92 } }),
+      [GH]: () => new Response(null, { status: 204 }),
+    });
+    const { kod } = await nowyKod(z, "Budzet");
+    const s = await wywolaj(z, "GET", "/stan", { kod });
+    expect(s.json.api_football).toEqual({ zuzyte: 92, limit: 100, rezerwa: 10, dostepne: 0 });
+    const r = await wywolaj(z, "POST", "/odswiez", { kod });
+    expect(r.json.kod).toBe("aktualizacja_bez_statystyk");
+    expect(r.json.komunikat).toContain("bez nowych statystyk");
+  });
+
+  it("nowa doba UTC zeruje licznik API-Football", async () => {
+    const { budzetApiFootball } = await import("../src/swiezosc");
+    const b = budzetApiFootball({ czas_utc: "2026-11-30T21:00:00Z", apif: { limit_dzienny: 100, limit_po: 95 } }, new Date("2026-12-01T06:00:00Z"));
+    expect(b).toMatchObject({ zuzyte: 0, dostepne: 90 });
   });
 });

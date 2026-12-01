@@ -7,6 +7,8 @@ export interface Env {
   DIAG_TOKEN?: string;
   /** Client ID OAuth Google (jawny, ten sam co na stronie). Pusty = logowanie Google wyłączone. */
   GOOGLE_CLIENT_ID?: string;
+  /** Gmail autora: logowanie Google tym adresem daje konto admina (sekret, nie w repo). */
+  ADMIN_EMAIL?: string;
   /** Zmienne z wrangler.toml. */
   GH_REPO: string;
   GH_REF: string;

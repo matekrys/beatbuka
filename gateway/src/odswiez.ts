@@ -1,6 +1,6 @@
 import { godzinaPL, minutMiedzy } from "./czas";
 import { wpisy } from "./dziennik";
-import { uruchomWorkflow } from "./github";
+import { trwaPrzebieg, uruchomWorkflow } from "./github";
 import { BladHttp } from "./http";
 import { oddaj, stanLimitow, zuzyj } from "./limity";
 import { podpowiedz, stanDanych, type Podpowiedz } from "./swiezosc";
@@ -24,6 +24,8 @@ async function ostatnieUruchomienie(db: D1Database): Promise<OstatnieUruchomieni
 
 export interface Stan {
   dane: { utc: string | null; zrodlo: string };
+  /** Budżet API-Football: dostepne = 0 oznacza, że przebieg odświeży tylko ofertę i kursy. */
+  api_football: { zuzyte: number; limit: number; rezerwa: number; dostepne: number } | null;
   ostatnie_odswiezenie: { czas: string; godzina: string; minut_temu: number; kto: string } | null;
   podpowiedz: Podpowiedz;
   limity?: Awaited<ReturnType<typeof stanLimitow>>;
@@ -51,7 +53,13 @@ export async function stan(env: Env, z: Zaleznosci, ktos: Ktos | null): Promise<
     };
   }
 
-  const wynik: Stan = { dane: { utc: dane.dane_utc, zrodlo: dane.zrodlo }, ostatnie_odswiezenie: ostatnie, podpowiedz: p };
+  const af = dane.api_football ?? null;
+  const wynik: Stan = {
+    dane: { utc: dane.dane_utc, zrodlo: dane.zrodlo },
+    api_football: af ? { zuzyte: af.zuzyte, limit: af.limit, rezerwa: af.rezerwa, dostepne: af.dostepne } : null,
+    ostatnie_odswiezenie: ostatnie,
+    podpowiedz: p,
+  };
   if (ktos) wynik.limity = await stanLimitow(env.DB, ktos, u, teraz);
   if (ktos?.rola === "admin") {
     const r = await env.DB.prepare("SELECT COUNT(DISTINCT klucz) AS n FROM zdarzenia WHERE wynik = 'reczne'").first<{ n: number }>();
@@ -62,6 +70,8 @@ export async function stan(env: Env, z: Zaleznosci, ktos: Ktos | null): Promise<
 
 export interface WynikOdswiezenia {
   wynik: "uruchomiono" | "swieze" | "w_toku";
+  /** Kod komunikatu dla strony: dane_aktualne, aktualizacja_w_toku, aktualizacja_uruchomiona, aktualizacja_bez_statystyk. */
+  kod: string;
   zuzyto_limit: boolean;
   komunikat: string;
   stan: Stan;
@@ -73,6 +83,7 @@ export async function odswiez(env: Env, z: Zaleznosci, ktos: Ktos): Promise<Wyni
   if (s.podpowiedz.ocena === "nie_warto") {
     return {
       wynik: s.podpowiedz.w_toku ? "w_toku" : "swieze",
+      kod: s.podpowiedz.w_toku ? "aktualizacja_w_toku" : "dane_aktualne",
       zuzyto_limit: false,
       komunikat: s.podpowiedz.w_toku
         ? "Aktualizacja danych jest w toku. Nowe dane pojawią się w ciągu kilku minut. Limit nie został wykorzystany."
@@ -81,6 +92,15 @@ export async function odswiez(env: Env, z: Zaleznosci, ktos: Ktos): Promise<Wyni
     };
   }
   const u = await czytajUstawienia(env.DB);
+  const wToku = () => ({
+    wynik: "w_toku" as const,
+    kod: "aktualizacja_w_toku",
+    zuzyto_limit: false,
+    komunikat: "Aktualizacja danych jest w toku. Nowe dane pojawią się w ciągu kilku minut. Limit nie został wykorzystany.",
+  });
+
+  // 0. Przebieg uruchomiony inną drogą (o 5:00, ręcznie w Actions) też blokuje drugi.
+  if ((await trwaPrzebieg(z.fetch, env, env.WORKFLOW_DANYCH)) === true) return { ...wToku(), stan: s };
 
   // 1. Rezerwacja: jedno zapytanie, więc dwa kliknięcia naraz nie odpalą dwóch przebiegów.
   const progOd = new Date(teraz.getTime() - u.prog_swieze_min * 60_000).toISOString();
@@ -93,18 +113,14 @@ export async function odswiez(env: Env, z: Zaleznosci, ktos: Ktos): Promise<Wyni
     .bind(ktos.id, teraz.toISOString(), progOd)
     .first<{ id: number }>();
   if (!rez) {
-    return {
-      wynik: "w_toku",
-      zuzyto_limit: false,
-      komunikat: "Aktualizacja danych została już uruchomiona. Limit nie został wykorzystany.",
-      stan: await stan(env, z, ktos),
-    };
+    return { ...wToku(), stan: await stan(env, z, ktos) };
   }
 
   // 2. Limit.
   if (!(await zuzyj(env.DB, ktos, "odswiezenie", u, teraz))) {
     await env.DB.prepare("DELETE FROM odswiezenia WHERE id = ?").bind(rez.id).run();
-    throw new BladHttp(429, "limit_odswiezen", `Dzienny limit odświeżeń (${ktos.limit_odswiezen ?? u.limit_odswiezen}) został wykorzystany. Limit odnawia się o północy.`, {
+    throw new BladHttp(429, "limit_odswiezen", "Dzienny limit odświeżeń został wykorzystany. Kolejne odświeżenie będzie dostępne jutro.", {
+      limit: ktos.limit_odswiezen ?? u.limit_odswiezen,
       podpowiedz: s.podpowiedz,
     });
   }
@@ -120,10 +136,14 @@ export async function odswiez(env: Env, z: Zaleznosci, ktos: Ktos): Promise<Wyni
     env.DB.prepare("UPDATE odswiezenia SET wynik = 'uruchomiono' WHERE id = ?").bind(rez.id),
     ...wpisy(env.DB, ktos.id, "odswiezenie", null, teraz),
   ]);
+  const bezStatystyk = s.api_football?.dostepne === 0;
   return {
     wynik: "uruchomiono",
+    kod: bezStatystyk ? "aktualizacja_bez_statystyk" : "aktualizacja_uruchomiona",
     zuzyto_limit: ktos.rola !== "admin",
-    komunikat: "Aktualizacja danych uruchomiona. Nowe dane pojawią się w ciągu 5–10 minut.",
+    komunikat: bezStatystyk
+      ? "Aktualizacja danych uruchomiona. Zostaną odświeżone oferta i kursy, bez nowych statystyk: dzienny limit zapytań o statystyki został wykorzystany. Nowe dane pojawią się w ciągu 5–10 minut."
+      : "Aktualizacja danych uruchomiona. Nowe dane pojawią się w ciągu 5–10 minut.",
     stan: await stan(env, z, ktos),
   };
 }

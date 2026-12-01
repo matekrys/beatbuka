@@ -47,6 +47,7 @@ describe("podpowiedź czy warto", () => {
     expect(p.ocena).toBe("warto");
     expect(p.powody).toEqual(["ostatnia aktualizacja 3 h 30 min temu"]);
     expect(p.tekst).toBe("Zalecane odświeżenie: ostatnia aktualizacja 3 h 30 min temu.");
+    expect(p).toMatchObject({ kod: "zalecane", powody_kody: ["ponad_prog_h"] });
   });
 
   it("warto, gdy mecz z typów startuje w 90 min, a dane mają ponad 60 min", () => {

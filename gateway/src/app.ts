@@ -31,7 +31,7 @@ import { bilansKuponu, policzStatystyki } from "./statystyki";
 import type { Env } from "./typy";
 import { czytajUstawienia, DOMYSLNE, zapiszUstawienia } from "./ustawienia";
 
-export const WERSJA = "1.1.0";
+export const WERSJA = "1.2.0";
 
 export interface Zaleznosci {
   teraz: () => Date;
@@ -189,7 +189,13 @@ trasa("GET", "/admin/przeglad", async ({ req, env, z }) => {
   ]);
   return json({
     wersja: WERSJA,
-    sekrety: { kod_admina: !!env.ADMIN_KOD, token_github: !!env.GH_TOKEN, sekret_actions: !!env.ACTIONS_SEKRET, google_client_id: !!env.GOOGLE_CLIENT_ID },
+    sekrety: {
+      kod_admina: !!env.ADMIN_KOD,
+      email_admina: !!env.ADMIN_EMAIL,
+      token_github: !!env.GH_TOKEN,
+      sekret_actions: !!env.ACTIONS_SEKRET,
+      google_client_id: !!env.GOOGLE_CLIENT_ID,
+    },
     konfiguracja: { repo: env.GH_REPO, workflow_danych: env.WORKFLOW_DANYCH, workflow_kuponow_apki: env.WORKFLOW_KUPONOW_APKI || null, dane_url: env.DANE_URL },
     osoby: osoby!.results[0],
     prosby_czekajace: (prosby!.results[0] as { czeka: number }).czeka,

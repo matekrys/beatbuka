@@ -98,7 +98,7 @@ Kod w nagłówku `Authorization: Bearer <kod>`. Sekret Actions w `X-Actions-Sekr
 
 ## Wynik wykonania (1 grudnia 2026)
 
-- 83 testy (vitest 4 + `@cloudflare/vitest-plugin`, następca przestarzałego `vitest-pool-workers`), typy bez błędów.
+- 87 testów (vitest 4 + `@cloudflare/vitest-plugin`, następca przestarzałego `vitest-pool-workers`), typy bez błędów.
 - Wdrożone: https://beatbuka-bramka.matekrys.workers.dev, baza D1 `beatbuka` (region weur) z migracją `0001_start.sql`.
 - **Decyzja przy wdrożeniu:** konto Cloudflare nie miało subdomeny workers.dev, więc workflow rejestruje ją przez API. Wybrałem `matekrys` (jak GitHub Pages autora); zmienna repo `CF_SUBDOMENA` pozwala wskazać inną przy pierwszej rejestracji, później zmienia się ją w panelu Cloudflare (Workers & Pages → Subdomain).
 - Test SofaScore z Cloudflare: 403 na `api.sofascore.com` i `www.sofascore.com` → zablokowane także z Cloudflare.
@@ -111,7 +111,10 @@ Autor zmienił decyzję w trakcie etapu. Wdrożone w tej samej sesji (migracja `
 - **Osoby zamiast kodów.** Tabela `osoby`: ksywka, e-mail (logowanie Google) i/lub kod (zapas), rola `gracz`/`admin`, własne limity, blokada, ostatnia aktywność. Kody, Apka i kod admina z sekretu działają jak wcześniej. Ścieżki zgodne z planem Etapu 4: `POST /auth/google`, `/admin/osoby`, `/admin/prosby`, `/admin/dziennik`, do tego `GET /auth/ja` i `POST /auth/wyloguj`.
 - **Token ID Google sprawdzany w Workerze** (klucze RS256 Google z pamięcią, `aud` = `GOOGLE_CLIENT_ID`, `iss`, `exp`/`iat`/`nbf` ±120 s, `email_verified`). Znany adres dostaje sesję na 30 dni (`bb_s_…`, w bazie tylko SHA-256). Nieznany trafia do kolejki próśb (najwyżej 200); odrzucona prośba ma własny komunikat, admin może ją usunąć.
 - **GOOGLE_CLIENT_ID** to zmienna repo (nie sekret, bo jest jawna na stronie), wspólna ze stroną; wdrożenie podaje ją przez `--var`.
-- **Admin podpina swój Gmail** do konta admina (`PUT /admin/osoby/:id`), więc nie trzeba dodatkowego sekretu.
+- **Pierwszy admin przez Gmail:** sekret `BRAMKA_ADMIN_EMAIL` (prośba kierownika); logowanie Google tym adresem trafia do konta admina. Admin może też podpiąć adres przez `PUT /admin/osoby/:id`.
+- **Przebieg w toku z innego źródła** (cron o 5:00, ręczny w Actions): przed uruchomieniem bramka pyta GitHuba o aktywne przebiegi workflow danych; trwający = `w_toku` bez limitu.
+- **Budżet API-Football** z `przebieg.json` (`apif.limit_dzienny`, `apif.limit_po`, rezerwa 10, doba UTC): `/stan.api_football`, a przy `dostepne = 0` odświeżenie dostaje kod `aktualizacja_bez_statystyk` i mówi wprost, że będą tylko oferta i kursy. Przycisk nie jest blokowany (Etap 2: rezerwę zostawia każdy przebieg).
+- **Kody komunikatów** obok tekstów (`blad`, `kod`, `powody_kody`), żeby strona mogła podstawić własne teksty.
 - **Dziennik aktywności**: logowania, wylogowania, odświeżenia, zapisy i poprawki kuponów, prośby, działania admina; 180 dni, sprzątany cronem co godzinę razem z wygasłymi sesjami.
 - **Reguła „warto”** (nowe brzmienie): mecz z listy typów startuje w ciągu 90 min, a dane są starsze niż 60 min (żadne darmowe źródło nie daje składów). Podpowiedź „warto po HH:MM” = max(start − 90 min, świeżość + 60 min). Ustawienia `prog_mecz_min` i `prog_dane_przed_meczem_min`.
 - **Język komunikatów** według wymagania „Język interfejsu”: oficjalnie, bezosobowo, bez emoji. Szczegóły błędów GitHuba (np. wygasły token) trafiają tylko do panelu admina, nie do graczy.

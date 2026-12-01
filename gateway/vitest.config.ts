@@ -14,6 +14,7 @@ export default defineConfig(async () => {
             ACTIONS_SEKRET: "sekret-actions-testowy",
             GH_TOKEN: "gh-token-testowy",
             DIAG_TOKEN: "diag-testowy",
+            ADMIN_EMAIL: "Autor.Testowy@gmail.com",
             GOOGLE_CLIENT_ID: "test-klient.apps.googleusercontent.com",
           },
         },

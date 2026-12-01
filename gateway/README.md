@@ -11,7 +11,8 @@ Cloudflare Worker w TypeScript z bazą D1. Jedyne miejsce z kluczami i jedyna dr
 
 - **Google (podstawowe).** Strona pokazuje przycisk Google Identity Services i wysyła otrzymany token do `POST /auth/google`. Bramka sprawdza podpis Google, adresata (`GOOGLE_CLIENT_ID`) i potwierdzony e-mail. Adres z listy osób dostaje sesję na 30 dni (`bb_s_…`). Nieznany adres trafia do kolejki „prosi o dostęp” w panelu admina.
 - **Kod (zapas dla osób bez Gmaila).** Kod w stylu `TOMEK-7K2Q9M` nadaje admin. W bazie jest tylko jego skrót SHA-256.
-- **Kod admina** z sekretu Workera działa zawsze, także bez Google. Admin może podpiąć swój Gmail do konta admina (`PUT /admin/osoby/:id` z `email`) i logować się już przez Google.
+- **Admin.** Gmail autora z sekretu `BRAMKA_ADMIN_EMAIL` loguje przez Google prosto do konta admina (adres nie trafia do repo). Kod admina z sekretu `BRAMKA_KOD_ADMINA` działa zawsze, także bez Google. Kolejnych adminów nadaje się rolą `admin` w `/admin/osoby`.
+- **Adresy e-mail** są tylko w D1 i w odpowiedziach `/admin/*`; nie trafiają do logów, dziennika ani statystyk. Na zewnątrz widać ksywkę.
 - Sesję albo kod strona wysyła w nagłówku `Authorization: Bearer …`. Wielkość liter w kodzie nie ma znaczenia; w tokenie sesji ma.
 - 20 nieudanych prób z jednego adresu IP w godzinie blokuje logowanie z tego adresu do końca godziny.
 
@@ -30,6 +31,10 @@ Sekret dodaje się zawsze tak samo: repo **beatbuka** na GitHubie → zakładka 
    ```
 3. Zobaczysz coś w stylu `ADMIN-3F9A0C…` (24 znaki po myślniku). To Twój kod admina. Zapisz go w menedżerze haseł albo w notatce na telefonie.
 4. Dodaj sekret: **Name** `BRAMKA_KOD_ADMINA`, **Secret** ten kod.
+
+### 1a. Twój Gmail jako admin → sekret `BRAMKA_ADMIN_EMAIL`
+
+Dodaj sekret: **Name** `BRAMKA_ADMIN_EMAIL`, **Secret** adres Gmail, którym będziesz się logować na stronie (np. `jan.kowalski@gmail.com`). Po wdrożeniu przycisk „Zaloguj przez Google” zaloguje Cię od razu jako admina.
 
 ### 2. Token GitHuba do przycisku „Odśwież” → sekret `BRAMKA_GH_TOKEN`
 
@@ -58,42 +63,35 @@ Client ID nie jest tajny (widać go w kodzie strony), więc to **zmienna**, nie 
 
 1. Wejdź na https://console.cloud.google.com i zaloguj się swoim Gmailem.
 2. U góry kliknij wybór projektu → **New project** → nazwa `BeatBuka` → **Create**. Upewnij się, że u góry jest wybrany projekt BeatBuka.
-3. Menu ☰ → **APIs & Services** → **OAuth consent screen** (w nowym wyglądzie: **Google Auth Platform** → **Branding**) → **Get started**. App name `BeatBuka`, User support email: Twój Gmail → **Next** → Audience: **External** → **Next** → Contact: Twój Gmail → **Next** → zaznacz zgodę → **Create**.
-4. **Audience** → przy **Publishing status** kliknij **Publish app** → **Confirm**. (Bez tego zalogować się mogą tylko osoby dopisane jako testerzy. Apka prosi wyłącznie o adres e-mail i imię, czyli zakresy podstawowe, dla których Google zwykle nie wymaga weryfikacji. Jeśli konsola mimo to poprosi o weryfikację, napisz, to obejdziemy to listą testerów.)
-5. **Clients** (albo **Credentials** → **Create credentials** → **OAuth client ID**) → **Create client** → Application type **Web application** → Name `BeatBuka strona`.
-6. **Authorized JavaScript origins** → **Add URI** → `https://matekrys.github.io`, i drugi → `http://localhost:5173` (podgląd lokalny). **Authorized redirect URIs** zostaw puste → **Create**.
-7. Skopiuj **Client ID** (kończy się na `.apps.googleusercontent.com`). Client secret nie jest potrzebny.
-8. Repo beatbuka → **Settings** → **Secrets and variables** → **Actions** → zakładka **Variables** → **New repository variable** → **Name** `GOOGLE_CLIENT_ID`, **Value** Client ID → **Add variable**.
+3. Menu ☰ → **Google Auth Platform** (w starszym wyglądzie: **APIs & Services** → **OAuth consent screen**) → **Get started**. App name `BeatBuka`, User support email: Twój Gmail → **Next** → Audience: **External** → **Next** → Contact: Twój Gmail → **Next** → zaznacz zgodę → **Create**.
+4. **Data Access** (albo **Scopes**): **nie dodawaj żadnych zakresów**. Logowanie Google Identity Services korzysta tylko z podstawowych `openid`, `email` i `profile`, które są „non-sensitive”.
+5. **Audience** → przy **Publishing status: Testing** kliknij **Publish app** → **Confirm**. Status zmieni się na **In production**. Nie dopisuj nikogo do „Test users”: znajomi logują się bez tego, a dostęp i tak kontroluje bramka (lista osób i prośby).
+6. **Weryfikacja.** Przy samych zakresach podstawowych Google nie wymaga weryfikacji aplikacji, a znajomi nie zobaczą ekranu „Google nie zweryfikował tej aplikacji” (ten pojawia się dla zakresów wrażliwych). Na ekranie logowania zobaczą zwykłe okno „Zaloguj się w BeatBuka przez Google”. Sprawdzenie: **Verification Center** pokazuje, że weryfikacja nie jest wymagana. Jeśli pokaże coś innego, napisz, zanim cokolwiek tam klikniesz.
+7. **Clients** (albo **Credentials** → **Create credentials** → **OAuth client ID**) → **Create client** → Application type **Web application** → Name `BeatBuka strona`.
+8. **Authorized JavaScript origins** → **Add URI** → `https://matekrys.github.io`, i drugi → `http://localhost:5173` (podgląd lokalny). **Authorized redirect URIs** zostaw puste → **Create**.
+9. Skopiuj **Client ID** (kończy się na `.apps.googleusercontent.com`). Client secret nie jest potrzebny.
+10. Repo beatbuka → **Settings** → **Secrets and variables** → **Actions** → zakładka **Variables** → **New repository variable** → **Name** `GOOGLE_CLIENT_ID`, **Value** Client ID → **Add variable**.
 
 ### 5. Wdrożenie z sekretami i sprawdzenie
 
 1. Repo → zakładka **Actions** → po lewej **Bramka — testy i wdrożenie** → po prawej **Run workflow** → **Run workflow**.
-2. Po 2–3 minutach przebieg ma zielony znaczek. Kliknij go: w **Summary** tabelka „Sekrety Workera” ma cztery „tak”, a sekcja „Bramka” pokazuje wynik testu SofaScore.
-3. W przeglądarce otwórz https://beatbuka-bramka.matekrys.workers.dev/zdrowie. Powinieneś zobaczyć `{"ok":true,"wersja":"1.1.0"}`.
+2. Po 2–3 minutach przebieg ma zielony znaczek. Kliknij go: w **Summary** tabelka „Sekrety Workera” ma pięć „tak”, a sekcja „Bramka” pokazuje wynik testu SofaScore.
+3. W przeglądarce otwórz https://beatbuka-bramka.matekrys.workers.dev/zdrowie. Powinieneś zobaczyć `{"ok":true,"wersja":"1.2.0"}`.
 4. Test kodu admina w PowerShellu (wpisz swój kod zamiast `TWOJ-KOD`):
    ```powershell
    Invoke-RestMethod https://beatbuka-bramka.matekrys.workers.dev/admin/przeglad -Headers @{ Authorization = 'Bearer TWOJ-KOD' }
    ```
-   W `sekrety` zobaczysz cztery `True`. Błąd 401 oznacza literówkę w kodzie.
-5. Podepnij swojego Gmaila do konta admina (wtedy zalogujesz się na stronie przyciskiem Google). Najpierw sprawdź id konta admina:
+   W `sekrety` zobaczysz pięć `True`. Błąd 401 oznacza literówkę w kodzie.
+5. Znajomych dodajesz w panelu admina na stronie (Etap 4). Do tego czasu z PowerShella:
    ```powershell
    $h = @{ Authorization = 'Bearer TWOJ-KOD' }
-   (Invoke-RestMethod https://beatbuka-bramka.matekrys.workers.dev/auth/ja -Headers $h).osoba.id
-   ```
-   Wyjdzie liczba, np. `2`. Potem (z Twoim adresem):
-   ```powershell
-   Invoke-RestMethod https://beatbuka-bramka.matekrys.workers.dev/admin/osoby/2 -Method Put -Headers $h -ContentType 'application/json' -Body '{"email":"twoj.adres@gmail.com"}'
-   ```
-   Odpowiedź `ok : True` znaczy, że gotowe.
-6. Znajomych dodajesz w panelu admina na stronie (Etap 4). Do tego czasu z PowerShella:
-   ```powershell
    Invoke-RestMethod https://beatbuka-bramka.matekrys.workers.dev/admin/osoby -Method Post -Headers $h -ContentType 'application/json' -Body '{"ksywka":"Tomek","email":"tomek@gmail.com"}'
    ```
    Bez `email` bramka wygeneruje kod (pole `kod` w odpowiedzi, widoczne tylko raz, np. `TOMEK-7K2Q9M`).
 
 ## Endpointy
 
-Odpowiedzi to JSON; błąd ma postać `{"blad": "kod_bledu", "komunikat": "zdanie po polsku"}`. Komunikaty są w tonie z `docs/jezyk-interfejsu.md` (oficjalnie, bez emoji i wykrzykników), więc strona może je pokazywać wprost.
+Odpowiedzi to JSON; błąd ma postać `{"blad": "kod_bledu", "komunikat": "zdanie po polsku"}`. Każdy komunikat ma stały kod (`blad`, `kod` w odświeżeniu, `kod` i `powody_kody` w podpowiedzi), który strona może zamienić na własny tekst z `docs/jezyk-interfejsu.md`. Teksty bramki są w tym samym tonie (oficjalnie, bez emoji i wykrzykników), więc można je też pokazać wprost.
 
 ### Logowanie i stan
 
@@ -105,11 +103,13 @@ Odpowiedzi to JSON; błąd ma postać `{"blad": "kod_bledu", "komunikat": "zdani
 | `GET /auth/ja` | zalogowany | `{osoba, limity}` bez wpisu w dzienniku (do odświeżenia stanu strony) |
 | `POST /auth/wyloguj` | zalogowany | usuwa bieżącą sesję Google |
 | `GET /stan` | każdy, zalogowany widzi więcej | świeżość danych, ostatnie odświeżenie (godzina, ile minut temu, ksywka albo „automat”), podpowiedź „czy warto”; zalogowany: limity; admin: licznik ręcznych |
-| `POST /odswiez` | zalogowany | `swieze` (bez limitu), `w_toku` (ktoś właśnie uruchomił) albo `uruchomiono` (zużywa 1 z limitu) |
+| `POST /odswiez` | zalogowany | `wynik`: `swieze` (bez limitu), `w_toku` (przebieg już trwa: z przycisku, o 5:00 albo ręczny w Actions; bramka pyta GitHuba) albo `uruchomiono` (zużywa 1 z limitu); `kod`: `dane_aktualne`, `aktualizacja_w_toku`, `aktualizacja_uruchomiona`, `aktualizacja_bez_statystyk` (budżet API-Football wyczerpany: odświeży się tylko oferta i kursy) |
 
 `osoba` = `{id, nazwa (ksywka), rola: "gracz" | "admin", limit_odswiezen, limit_kuponow}`. `limity` = `{odswiezenie: {limit, zuzyte, zostalo}, kupon: {…}}` (dla admina `limit: null`).
 
-Podpowiedź: `{ocena: "warto" | "nie_warto" | "mozna", tekst, powody[], warto_po, warto_po_godzina, wiek_min, w_toku}`. Reguły z dokumentu projektu: **warto**, gdy od odświeżenia minęło ponad 3 h, gdy w ciągu 90 min startuje mecz z listy typów, a dane są starsze niż 60 min, gdy po północy dane są z poprzedniego dnia albo gdy po 5:00 nie ma dzisiejszej migawki kursów; **nie warto**, gdy dane mają mniej niż 30 min; w pozostałych **można** z najbliższym dobrym momentem.
+`/stan` zawiera też `api_football` = `{zuzyte, limit, rezerwa: 10, dostepne}` z ostatniego `przebieg.json` (licznik zeruje się o północy UTC; `dostepne: 0` = następny przebieg bez nowych statystyk).
+
+Podpowiedź: `{ocena: "warto" | "nie_warto" | "mozna", kod, tekst, powody[], powody_kody[], warto_po, warto_po_godzina, wiek_min, w_toku}`. Kody: `dane_aktualne`, `aktualizacja_w_toku`, `zalecane`, `mozliwe`, `mozliwe_bez_zmian`; powody: `brak_danych`, `ponad_prog_h`, `dane_z_wczoraj`, `brak_migawki`, `mecz_wkrotce`. Reguły z dokumentu projektu: **warto**, gdy od odświeżenia minęło ponad 3 h, gdy w ciągu 90 min startuje mecz z listy typów, a dane są starsze niż 60 min, gdy po północy dane są z poprzedniego dnia albo gdy po 5:00 nie ma dzisiejszej migawki kursów; **nie warto**, gdy dane mają mniej niż 30 min; w pozostałych **można** z najbliższym dobrym momentem.
 
 ### Kupony i statystyki
 

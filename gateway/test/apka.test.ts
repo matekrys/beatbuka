@@ -112,7 +112,7 @@ describe("zużycie API i przegląd admina", () => {
     expect(a.json.najnowsze.oddspapi.szczegoly).toEqual({ status: "zrobiona" });
     expect((await wywolaj(z, "POST", "/actions/zuzycie-api", { naglowki: akcje, body: { wpisy: [{ zrodlo: "ZŁE ŹRÓDŁO" }] } })).status).toBe(400);
     const p = await wywolaj(z, "GET", "/admin/przeglad", { kod: ADMIN });
-    expect(p.json.sekrety).toEqual({ kod_admina: true, token_github: true, sekret_actions: true, google_client_id: true });
+    expect(p.json.sekrety).toEqual({ kod_admina: true, email_admina: true, token_github: true, sekret_actions: true, google_client_id: true });
     expect(p.json.zuzycie_api_dzis.length).toBe(2);
     expect(JSON.stringify(p.json)).not.toContain("gh-token-testowy");
   });

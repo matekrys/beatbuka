@@ -2,7 +2,7 @@ name: Bramka — testy i wdrożenie
 
 # Wdraża bramkę (Cloudflare Worker + D1) po każdej zmianie w gateway/ na main.
 # Sekrety repo: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (wdrożenie)
-# oraz BRAMKA_KOD_ADMINA, BRAMKA_GH_TOKEN, BRAMKA_SEKRET_ACTIONS (przenoszone do sekretów Workera; puste są pomijane).
+# oraz BRAMKA_KOD_ADMINA, BRAMKA_ADMIN_EMAIL, BRAMKA_GH_TOKEN, BRAMKA_SEKRET_ACTIONS (przenoszone do sekretów Workera; puste są pomijane).
 # Zmienna repo (nie sekret): GOOGLE_CLIENT_ID — client ID OAuth Google, wspólny ze stroną.
 on:
   push:
@@ -105,6 +105,7 @@ jobs:
       - name: Sekrety Workera
         env:
           ADMIN_KOD: ${{ secrets.BRAMKA_KOD_ADMINA }}
+          ADMIN_EMAIL: ${{ secrets.BRAMKA_ADMIN_EMAIL }}
           GH_TOKEN_BRAMKI: ${{ secrets.BRAMKA_GH_TOKEN }}
           ACTIONS_SEKRET: ${{ secrets.BRAMKA_SEKRET_ACTIONS }}
           GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
@@ -114,8 +115,8 @@ jobs:
           diag="$(openssl rand -hex 24)"
           echo "::add-mask::$diag"
           echo "$diag" > "$RUNNER_TEMP/diag"
-          jq -n --arg a "$ADMIN_KOD" --arg g "$GH_TOKEN_BRAMKI" --arg s "$ACTIONS_SEKRET" --arg d "$diag" \
-            '{ADMIN_KOD: $a, GH_TOKEN: $g, ACTIONS_SEKRET: $s, DIAG_TOKEN: $d} | with_entries(select(.value != ""))' > "$RUNNER_TEMP/sekrety.json"
+          jq -n --arg a "$ADMIN_KOD" --arg m "$ADMIN_EMAIL" --arg g "$GH_TOKEN_BRAMKI" --arg s "$ACTIONS_SEKRET" --arg d "$diag" \
+            '{ADMIN_KOD: $a, ADMIN_EMAIL: $m, GH_TOKEN: $g, ACTIONS_SEKRET: $s, DIAG_TOKEN: $d} | with_entries(select(.value != ""))' > "$RUNNER_TEMP/sekrety.json"
           npx wrangler secret bulk "$RUNNER_TEMP/sekrety.json" > /dev/null
           rm -f "$RUNNER_TEMP/sekrety.json"
           {
@@ -123,6 +124,7 @@ jobs:
             echo "| Sekret GitHuba | Ustawiony |"
             echo "| --- | --- |"
             echo "| BRAMKA_KOD_ADMINA | $([ -n "$ADMIN_KOD" ] && echo tak || echo '**nie** (panel admina wyłączony)') |"
+            echo "| BRAMKA_ADMIN_EMAIL | $([ -n "$ADMIN_EMAIL" ] && echo tak || echo '**nie** (admin loguje się tylko kodem)') |"
             echo "| BRAMKA_GH_TOKEN | $([ -n "$GH_TOKEN_BRAMKI" ] && echo tak || echo '**nie** (przycisk odświeżania nie zadziała)') |"
             echo "| BRAMKA_SEKRET_ACTIONS | $([ -n "$ACTIONS_SEKRET" ] && echo tak || echo '**nie** (rozliczanie z Actions wyłączone)') |"
             echo "| zmienna GOOGLE_CLIENT_ID | $([ -n "$GOOGLE_CLIENT_ID" ] && echo tak || echo '**nie** (logowanie Google wyłączone, działają kody)') |"

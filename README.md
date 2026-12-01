@@ -26,9 +26,9 @@ Każdy etap powstaje w osobnej sesji Claude Code.
 
 ## Etap 6: bramka
 
-Cloudflare Worker + D1 pod adresem https://beatbuka-bramka.matekrys.workers.dev: konta na zaproszenie z logowaniem Google (kody jako zapas), kolejka „prosi o dostęp”, dziennik aktywności, limity (3 odświeżenia i 30 zapisów kuponów dziennie na osobę, plus limity własne), przycisk odświeżania uruchamiający „Pobierz dane”, podpowiedź „warto / nie warto / można, warto po HH:MM”, zapis i automatyczne rozliczanie kuponów, statystyki z trybem podatku, panel admina (API), kupony apki i ich zlecenia, zużycie limitów API. Wdrożenie i testy (83) w workflow „Bramka — testy i wdrożenie”.
+Cloudflare Worker + D1 pod adresem https://beatbuka-bramka.matekrys.workers.dev: konta na zaproszenie z logowaniem Google (kody jako zapas), kolejka „prosi o dostęp”, dziennik aktywności, limity (3 odświeżenia i 30 zapisów kuponów dziennie na osobę, plus limity własne), przycisk odświeżania uruchamiający „Pobierz dane”, podpowiedź „warto / nie warto / można, warto po HH:MM”, zapis i automatyczne rozliczanie kuponów, statystyki z trybem podatku, panel admina (API), kupony apki i ich zlecenia, zużycie limitów API. Wdrożenie i testy (87) w workflow „Bramka — testy i wdrożenie”.
 
-- Opis, endpointy i **pierwsze ustawienie krok po kroku pod Windows** (3 sekrety i Google Client ID w GitHubie): [`gateway/README.md`](gateway/README.md)
+- Opis, endpointy i **pierwsze ustawienie krok po kroku pod Windows** (4 sekrety i Google Client ID w GitHubie): [`gateway/README.md`](gateway/README.md)
 - Plan i decyzje: [`docs/superpowers/plans/2026-12-01-etap-6-bramka.md`](docs/superpowers/plans/2026-12-01-etap-6-bramka.md)
 - Test SofaScore z Cloudflare (1 grudnia 2026): 403 na `api.sofascore.com` i `www.sofascore.com`, czyli Cloudflare też jest zablokowany.
 

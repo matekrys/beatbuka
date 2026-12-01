@@ -194,6 +194,16 @@ describe("logowanie Google", () => {
     expect((await wywolaj(z, "GET", "/admin/osoby", { kod: r.json.token })).status).toBe(200);
   });
 
+  it("Gmail z sekretu ADMIN_EMAIL loguje do konta admina bez żadnej konfiguracji w bazie", async () => {
+    const z = zG();
+    const r = await wywolaj(z, "POST", "/auth/google", { body: { credential: await tokenGoogle("autor.testowy@gmail.com") } });
+    expect(r.status).toBe(200);
+    expect(r.json.osoba).toMatchObject({ nazwa: "Admin", rola: "admin" });
+    const przezKod = (await wywolaj(z, "GET", "/auth/ja", { kod: ADMIN })).json.osoba.id;
+    expect(r.json.osoba.id).toBe(przezKod);
+    expect((await wywolaj(z, "GET", "/admin/przeglad", { kod: r.json.token })).status).toBe(200);
+  });
+
   it("odrzuca: zły podpis, obce aud, wygasły, zły wystawca, niepotwierdzony e-mail, nieznany kid", async () => {
     const z = zG();
     await wywolaj(z, "POST", "/admin/osoby", { kod: ADMIN, body: { ksywka: "Cel", email: "cel@gmail.com" } });
