@@ -1,0 +1,130 @@
+import { env } from "cloudflare:test";
+import { beforeEach, describe, expect, it } from "vitest";
+import { ADMIN, nowyKod, wywolaj, zaleznosci } from "./pomoc";
+
+const DANE = "https://raw.githubusercontent.com/matekrys/beatbuka/dane/data/wyjscie/";
+const GH = "https://api.github.com/repos/matekrys/beatbuka/actions/workflows/pobierz-dane.yml/dispatches";
+
+function swiat(teraz: string, daneUtc: string | null, gh: () => Response = () => new Response(null, { status: 204 })) {
+  return zaleznosci(teraz, {
+    [`${DANE}swiezosc.json`]: () => (daneUtc ? Response.json({ format: 1, dane_utc: daneUtc, migawka_dzien: "2026-12-01", mecze: [] }) : new Response("", { status: 404 })),
+    [`${DANE}przebieg.json`]: () => new Response("", { status: 404 }),
+    [GH]: gh,
+  });
+}
+
+beforeEach(async () => {
+  await env.DB.exec("DELETE FROM odswiezenia; DELETE FROM zuzycie;");
+});
+
+describe("stan i odświeżanie", () => {
+  it("stan bez kodu: podpowiedź, bez nazwy kodu i limitów", async () => {
+    const z = swiat("2026-12-01T12:00:00Z", "2026-12-01T07:00:00Z");
+    const r = await wywolaj(z, "GET", "/stan");
+    expect(r.status).toBe(200);
+    expect(r.json.podpowiedz.ocena).toBe("warto");
+    expect(r.json.ostatnie_odswiezenie).toMatchObject({ kto: "automat", godzina: "08:00", minut_temu: 300 });
+    expect(r.json.limity).toBeUndefined();
+  });
+
+  it("dane świeże: przycisk nie zużywa limitu i nie woła GitHuba", async () => {
+    const z = swiat("2026-12-01T12:00:00Z", "2026-12-01T11:50:00Z");
+    const { kod } = await nowyKod(z, "Swiezy");
+    const r = await wywolaj(z, "POST", "/odswiez", { kod });
+    expect(r.json).toMatchObject({ wynik: "swieze", zuzyto_limit: false });
+    expect(z.wywolania.some((q) => q.url.startsWith("https://api.github.com"))).toBe(false);
+    expect(r.json.stan.limity.odswiezenie.zuzyte).toBe(0);
+  });
+
+  it("dane stare: uruchamia workflow z tokenem i zużywa limit", async () => {
+    const z = swiat("2026-12-01T12:00:00Z", "2026-12-01T07:00:00Z");
+    const { kod } = await nowyKod(z, "Stary");
+    const r = await wywolaj(z, "POST", "/odswiez", { kod });
+    expect(r.status).toBe(200);
+    expect(r.json).toMatchObject({ wynik: "uruchomiono", zuzyto_limit: true });
+    const gh = z.wywolania.find((q) => q.url === GH)!;
+    expect(gh.method).toBe("POST");
+    expect(gh.headers.get("Authorization")).toBe("Bearer gh-token-testowy");
+    expect(await gh.json()).toEqual({ ref: "main", inputs: { migawka: "auto" } });
+    expect(r.json.stan.limity.odswiezenie).toEqual({ limit: 3, zuzyte: 1, zostalo: 2 });
+    expect(r.json.stan.podpowiedz).toMatchObject({ ocena: "nie_warto", w_toku: true });
+    // Widać, który kod odświeżył (nazwa, nie kod).
+    const s = await wywolaj(z, "GET", "/stan", { kod });
+    expect(s.json.ostatnie_odswiezenie).toMatchObject({ kto: "Stary", minut_temu: 0 });
+    expect((await wywolaj(z, "GET", "/stan")).json.ostatnie_odswiezenie.kto).toBe("ktoś z kodem");
+  });
+
+  it("drugi kod tuż po pierwszym nie odpala drugiego przebiegu", async () => {
+    const z = swiat("2026-12-01T12:00:00Z", "2026-12-01T07:00:00Z");
+    const a = await nowyKod(z, "PierwszyA");
+    const b = await nowyKod(z, "DrugiB");
+    await wywolaj(z, "POST", "/odswiez", { kod: a.kod });
+    z.ustawCzas("2026-12-01T12:05:00Z");
+    const r = await wywolaj(z, "POST", "/odswiez", { kod: b.kod });
+    expect(r.json).toMatchObject({ wynik: "w_toku", zuzyto_limit: false });
+    expect(z.wywolania.filter((q) => q.url === GH)).toHaveLength(1);
+  });
+
+  it("dwa kliknięcia jednocześnie: jeden przebieg", async () => {
+    const z = swiat("2026-12-01T12:00:00Z", "2026-12-01T07:00:00Z");
+    const a = await nowyKod(z, "Rownolegly");
+    const [r1, r2] = await Promise.all([wywolaj(z, "POST", "/odswiez", { kod: a.kod }), wywolaj(z, "POST", "/odswiez", { kod: a.kod })]);
+    expect([r1.json.wynik, r2.json.wynik].sort()).toEqual(["uruchomiono", "w_toku"]);
+    expect(z.wywolania.filter((q) => q.url === GH)).toHaveLength(1);
+  });
+
+  it("limit 3 dziennie, reset o północy czasu polskiego", async () => {
+    const z = swiat("2026-12-01T08:00:00Z", "2026-12-01T03:00:00Z");
+    const { kod } = await nowyKod(z, "Limitowy");
+    for (const t of ["08:00", "09:00", "10:00"]) {
+      z.ustawCzas(`2026-12-01T${t}:00Z`);
+      expect((await wywolaj(z, "POST", "/odswiez", { kod })).json.wynik).toBe("uruchomiono");
+    }
+    z.ustawCzas("2026-12-01T11:00:00Z");
+    const r = await wywolaj(z, "POST", "/odswiez", { kod });
+    expect(r.status).toBe(429);
+    expect(r.json.blad).toBe("limit_odswiezen");
+    // Odrzucone przez limit nie blokuje innych na 30 min.
+    const inny = await nowyKod(z, "Inny");
+    expect((await wywolaj(z, "POST", "/odswiez", { kod: inny.kod })).json.wynik).toBe("uruchomiono");
+    z.ustawCzas("2026-12-01T23:30:00Z"); // 00:30 w Polsce, nowy dzień
+    expect((await wywolaj(z, "POST", "/odswiez", { kod })).json.wynik).toBe("uruchomiono");
+  });
+
+  it("błąd GitHuba nie zjada limitu i zostaje w logu admina", async () => {
+    const z = swiat("2026-12-01T12:00:00Z", "2026-12-01T07:00:00Z", () => new Response("Bad credentials", { status: 401 }));
+    const { kod } = await nowyKod(z, "Pech");
+    const r = await wywolaj(z, "POST", "/odswiez", { kod });
+    expect(r.status).toBe(502);
+    expect(r.json.komunikat).toContain("token GitHuba jest nieważny");
+    expect(r.json.komunikat).not.toContain("gh-token-testowy");
+    const s = await wywolaj(z, "GET", "/stan", { kod });
+    expect(s.json.limity.odswiezenie.zuzyte).toBe(0);
+    const p = await wywolaj(z, "GET", "/admin/przeglad", { kod: ADMIN });
+    expect(p.json.ostatni_blad_github.szczegol).toContain("token GitHuba");
+  });
+
+  it("admin bez limitu", async () => {
+    const z = swiat("2026-12-01T08:00:00Z", "2026-12-01T03:00:00Z");
+    for (let i = 0; i < 5; i++) {
+      z.ustawCzas(`2026-12-01T${String(8 + i).padStart(2, "0")}:00:00Z`);
+      expect((await wywolaj(z, "POST", "/odswiez", { kod: ADMIN })).json.wynik).toBe("uruchomiono");
+    }
+  });
+
+  it("zapas: przebieg.json, gdy nie ma swiezosc.json", async () => {
+    const z = zaleznosci("2026-12-01T18:00:00Z", {
+      [`${DANE}przebieg.json`]: () => Response.json({ czas_utc: "2026-12-01T17:42:26+00:00", oddspapi: { status: "zrobiona" } }),
+    });
+    const r = await wywolaj(z, "GET", "/stan");
+    expect(r.json.dane).toEqual({ utc: "2026-12-01T17:42:26.000Z", zrodlo: "przebieg.json" });
+    expect(r.json.podpowiedz.ocena).toBe("nie_warto");
+  });
+
+  it("brak plików danych: stan i tak działa", async () => {
+    const r = await wywolaj(zaleznosci(), "GET", "/stan");
+    expect(r.status).toBe(200);
+    expect(r.json.dane.zrodlo).toBe("brak");
+    expect(r.json.podpowiedz.ocena).toBe("warto");
+  });
+});
