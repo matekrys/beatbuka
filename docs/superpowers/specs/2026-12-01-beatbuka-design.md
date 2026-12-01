@@ -40,7 +40,7 @@ BeatBuka to przeglądarkowa apka, która przelicza ofertę piłkarską, wskazuje
 
 - **Wszystko za darmo.** Darmowe plany: GitHub (Actions, Pages), Cloudflare (Workers, D1), darmowe klucze API z kursami. Autor ma klucze do OddsPapi i API-Football (szczegóły w tabeli źródeł niżej), w folderze `Apka_kupny` na swoim komputerze. Klucze trafiają wyłącznie do sekretów GitHuba i Cloudflare, nigdy do kodu ani do czatu.
 - **Superbet nie ma publicznego API.** Oferta pochodzi z wewnętrznych adresów używanych przez ich stronę. Są nieoficjalne i mogą się zmienić bez ostrzeżenia, więc kod pobierający musi być odizolowany: jeden moduł na źródło, łatwy do wymiany.
-- **Statystyki meczowe** pochodzą z nieoficjalnego API SofaScore, z tymi samymi zastrzeżeniami.
+- **Statystyki meczowe** pochodzą z darmowych plików CSV [football-data.co.uk](https://www.football-data.co.uk/) (historia) i z API-Football (świeże mecze, ligi bez statystyk w CSV, rozliczenia). SofaScore odpadło po Etapie 1: blokuje adresy IP GitHuba (HTTP 403).
 - **Pinnacle**, najlepszy wzorzec uczciwej ceny, zamknął publiczne API w lipcu 2025 ([dokumentacja Pinnacle](https://github.com/pinnacleapi/pinnacleapi-documentation)). Kursy innych buków bierzemy z darmowych API autora.
 - **Blokady botów.** Źródła mogą odrzucać zapytania z serwerowni (GitHub, Cloudflare). Sprawdzamy to testem przed budową (sekcja Ryzyka).
 - **Telefon i komputer.** Strona responsywna, czyli układ dopasowuje się do szerokości ekranu. Pełna obsługa od 360 px szerokości.
@@ -49,13 +49,13 @@ BeatBuka to przeglądarkowa apka, która przelicza ofertę piłkarską, wskazuje
 
 ### Źródła danych i budżet zapytań
 
-Najciaśniejszy limit to OddsPapi, około 8 zapytań dziennie, dlatego kontrola rynkiem obejmuje tylko mecze z kandydatami do kuponów, a nie całą ofertę. Historię meczów pobieramy raz i trzymamy w repo, a potem dociągamy wyłącznie nowe mecze.
+Najciaśniejszy limit to OddsPapi, około 8 zapytań dziennie. Kontrola rynkiem to jedna poranna migawka kursów dla meczów z oferty z listy lig, pobierana najwyżej raz dziennie (szczegóły i rachunek zapytań w planie Etapu 2). Historię meczów pobieramy raz i trzymamy w repo, a potem dociągamy wyłącznie nowe mecze.
 
 | Źródło | Do czego | Darmowy limit | Jak oszczędzamy |
 | --- | --- | --- | --- |
 | Superbet (wewnętrzne adresy strony) | oferta, kursy, betbuilder | brak oficjalnego | tylko ligi z listy, najwyżej 1 zapytanie na sekundę |
-| SofaScore (nieoficjalne API) | terminarz, wyniki, statystyki, historia | brak oficjalnego, ryzyko blokady | historia trzymana w repo, potem tylko nowe mecze |
-| [API-Football](https://www.api-football.com/pricing) (klucz autora) | zapas dla statystyk i rozliczeń, gdy SofaScore zawiedzie | 100 zapytań na dzień | tylko rozliczenia i uzupełnianie braków |
+| [football-data.co.uk](https://www.football-data.co.uk/) (pliki CSV) | historia: wyniki, połowy, rożne, kartki, strzały, faule, kursy zamknięcia Pinnacle | brak, darmowe pliki | sezon zakończony pobierany raz, bieżący tylko gdy plik się zmienił |
+| [API-Football](https://www.api-football.com/pricing) (klucz autora) | świeże mecze, ligi bez statystyk w CSV, rozliczenia | 100 zapytań na dzień | kolejka z priorytetami, do 20 meczów w jednym zapytaniu, reszta przechodzi na kolejny dzień |
 | [OddsPapi](https://oddspapi.io/us/docs/requests-and-quota) (klucz autora) | kursy 350+ buków, w tym Pinnacle, do kontroli rynkiem | około 250 zapytań na miesiąc | raz dziennie rano, tylko mecze z kandydatami do kuponów; licznik w panelu admina |
 
 Jeśli limity okażą się za ciasne, w zapasie są inne darmowe API kursów, np. odds-api.io albo PropLine (deklarują około 1000 zapytań dziennie, do sprawdzenia w praktyce).
@@ -68,7 +68,7 @@ Wybrane: **A**, czyli GitHub Actions do liczenia, GitHub Pages na stronę i Clou
 | --- | --- | --- | --- | --- |
 | A | GitHub Actions + GitHub Pages + Cloudflare Worker/D1 | darmowe, bez serwera do utrzymania, kod i dane w GitHubie | dane odświeżane z przycisku, nie na żywo; ryzyko blokady adresów IP GitHuba | **wybrane** |
 | B | darmowa maszyna wirtualna Oracle Cloud (Frankfurt) | pełna kontrola, odświeżanie co kilka minut | serwer do administrowania, Oracle wyłącza nieużywane darmowe maszyny, ryzyko blokad podobne | odrzucone: za dużo utrzymania na start; plan awaryjny |
-| C | Cloudflare Workers + D1 do wszystkiego | szybkie, darmowe | darmowy plan daje za mało czasu procesora na przeliczenie setek rynków; SofaScore odrzuca zapytania z Cloudflare | odrzucone |
+| C | Cloudflare Workers + D1 do wszystkiego | szybkie, darmowe | darmowy plan daje za mało czasu procesora na przeliczenie setek rynków; źródła odrzucają zapytania z serwerowni | odrzucone |
 
 Wcześniej odpadła też Supabase do kont użytkowników. Autor nie chce kont, a bramka z D1 robi to samo prościej.
 
@@ -77,9 +77,9 @@ Wcześniej odpadła też Supabase do kont użytkowników. Autor nie chce kont, a
 ## Architektura
 
 ```
- Superbet            SofaScore            API kursów (OddsPapi, API-Football)
- oferta, kursy,      wyniki,              kursy innych buków,
- betbuilder          statystyki           zapas statystyk
+ Superbet            football-data CSV    API-Football + OddsPapi
+ oferta, kursy,      historia wyników     świeże statystyki, rozliczenia;
+ betbuilder          i statystyk          kursy innych buków
      │                   │                    │
      ▼                   ▼                    ▼
  ┌──────────────────────────────────────────────────────────────┐
@@ -154,9 +154,9 @@ Apka składa kupon o najwyższej łącznej szansie trafienia, którego kurs mie�
 | Odświeżenie danych z przycisku | 3 dziennie na kod | jeśli ktoś odświeżył w ostatnich 30 min, wszyscy dostają świeże dane bez zużycia limitu |
 | Zapis kuponu | 30 dziennie na kod | chroni bazę przed zaśmieceniem |
 | Składanie kuponów | bez limitu | liczy przeglądarka |
-| Odświeżanie automatyczne | brak; jeden przebieg dziennie o 5:00 tylko do rozliczeń i kuponów apki | korzysta tylko ze źródeł bez limitu (Superbet, SofaScore), nie zużywa OddsPapi ani API-Football |
+| Odświeżanie automatyczne | brak; jeden przebieg dziennie o 5:00 tylko do rozliczeń i kuponów apki | Superbet i football-data bez limitu; API-Football w ramach dziennej kolejki; poranna migawka OddsPapi, jeśli tego dnia jeszcze jej nie było |
 
-**Odświeżanie tylko pod przyciskiem (decyzja autora).** Nie ma odpytywania co godzinę, bo zjadłoby darmowe limity. OddsPapi odpytujemy najwyżej raz dziennie, przy pierwszym odświeżeniu po 5:00. Kolejne naciśnięcia przycisku tego dnia odświeżają ofertę i statystyki, a kontrolę rynkiem biorą z porannej migawki.
+**Odświeżanie tylko pod przyciskiem (decyzja autora).** Nie ma odpytywania co godzinę, bo zjadłoby darmowe limity. OddsPapi odpytujemy najwyżej raz dziennie, przy pierwszym przebiegu po 5:00, czyli zwykle w przebiegu o 5:00 (od Etapu 2). Kolejne naciśnięcia przycisku tego dnia odświeżają ofertę i statystyki, a kontrolę rynkiem biorą z porannej migawki.
 
 **Czy warto odświeżyć.** Przy przycisku zawsze widać, kiedy było ostatnie odświeżenie (godzina, ile minut temu, który kod), a kliknięcie otwiera okno z podpowiedzią, zanim zużyje limit. Podpowiedź liczy apka z tego, co już ma:
 
@@ -216,13 +216,13 @@ Liczby w szkicu są przykładowe. Gwiazdka oznacza value i jest jedynym złotym 
 
 ## Ryzyka, test na start, decyzje dla budującego
 
-**Test źródeł przed budową.** Jednorazowy skrypt uruchomiony w GitHub Actions odpytuje: ofertę Superbetu (mecze, wszystkie rynki jednego meczu, kurs betbuildera), SofaScore (terminarz, statystyki jednego zakończonego meczu, ostatnie mecze drużyny) oraz oba API autora (limit, ligi, rynki: rożne i kartki). Wynik to raport: kod odpowiedzi, czas, próbka danych. Jeśli Superbet albo SofaScore blokują GitHuba, przechodzimy na plan awaryjny z sekcji Podejścia, zanim powstanie reszta.
+**Test źródeł przed budową.** Jednorazowy skrypt uruchomiony w GitHub Actions odpytuje: ofertę Superbetu (mecze, wszystkie rynki jednego meczu, kurs betbuildera), SofaScore (terminarz, statystyki jednego zakończonego meczu, ostatnie mecze drużyny) oraz oba API autora (limit, ligi, rynki: rożne i kartki). Wynik to raport: kod odpowiedzi, czas, próbka danych. **Wynik (Etap 1):** Superbet, API-Football i OddsPapi działają z GitHuba, SofaScore blokuje (403). Decyzja autora: statystyki z football-data.co.uk i API-Football, bez SofaScore.
 
 | Ryzyko | Skutek | Co robimy |
 | --- | --- | --- |
 | Źródła blokują serwery GitHuba | brak danych | test na start; plan awaryjny: komputer autora albo maszyna wirtualna |
 | Superbet zmienia swoje wewnętrzne adresy | pobieranie pada | jeden moduł na źródło; błąd przebiegu widoczny w apce i w panelu admina |
-| Inne nazwy drużyn w Superbecie, SofaScore i API kursów | złe statystyki pod meczem | dopasowanie po dacie, lidze i podobieństwie nazw; tabela ręcznych powiązań; niepewne dopasowanie = mecz pominięty i zalogowany |
+| Inne nazwy drużyn w Superbecie, football-data, API-Football i OddsPapi | złe statystyki pod meczem | dopasowanie po dacie, lidze i podobieństwie nazw; tabela ręcznych powiązań; niepewne dopasowanie = mecz pominięty i zalogowany |
 | Nazwy rynków Superbetu nie pasują do statystyk | rynek bez pewności | jawna tabela mapowania rynek → statystyka → reguła rozliczenia; nieznane rynki pomijane i liczone w raporcie |
 | Darmowe limity API kursów | brak kontroli rynkiem | pobieranie tylko lig z listy, pamięć podręczna, licznik zużycia w adminie; bez rynku pewność = sam model z oznaczeniem |
 | Model zbyt pewny siebie | straty mimo wysokich % | ściąganie do średniej, kontrola rynkiem, kalibracja na rozliczonych typach |
@@ -242,7 +242,7 @@ Liczby w szkicu są przykładowe. Gwiazdka oznacza value i jest jedynym złotym 
 Każdy etap to osobna sesja Claude Code na tym samym repo `matekrys/beatbuka` i z tym samym dokumentem. O starcie kolejnej sesji decyduje Claude, gdy poprzedni etap jest scalony i sprawdzony. Każda sesja zaczyna od przeczytania tego dokumentu i planu etapu, a kończy zmianami wypchniętymi na GitHuba i krótkim podsumowaniem tutaj.
 
 1. **Etap 0, projekt (ta sesja):** projekt, nazwa, logo, repo z dokumentacją.
-2. **Etap 1, test źródeł:** skrypt w Actions sprawdza Superbet, SofaScore, API-Football i OddsPapi z serwerów GitHuba. Wynik decyduje o planie awaryjnym.
+2. **Etap 1, test źródeł:** skrypt w Actions sprawdza Superbet, SofaScore, API-Football i OddsPapi z serwerów GitHuba. Wynik: SofaScore odpada (403), statystyki z football-data i API-Football.
 3. **Etap 2, dane:** pobieranie oferty i historii, magazyn danych w repo, dopasowanie drużyn i tabela mapowania rynków.
 4. **Etap 3, model:** pewność, uczciwy kurs, value, kontrola rynkiem, kalibracja, testy na historii.
 5. **Etap 4, strona:** ekrany Typy i Mecz w Złotej Nocy, telefon i komputer, GitHub Pages.
