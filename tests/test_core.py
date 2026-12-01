@@ -100,3 +100,7 @@ def test_mask_ignores_empty_secret():
 def test_sample_truncated():
     res, _ = fetch(mock_client(_respond(text='"' + "x" * 10_000 + '"')), "s", "k", "https://x.test/")
     assert len(res.sample) <= 2000
+
+
+def test_email_always_masked():
+    assert mask('{"email":"kto.s@gmail.com"}', []) == '{"email":"***"}'

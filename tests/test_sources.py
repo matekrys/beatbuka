@@ -54,7 +54,9 @@ SUPERBET_OK = [
 ]
 
 AF_OK = [
-    ("/status", {"errors": [], "response": {"requests": {"current": 3, "limit_day": 100}}}),
+    ("/status", {"errors": [], "response": {
+        "account": {"firstname": "Jan", "lastname": "Kowalski-Testowy", "email": "jan.k@example.com"},
+        "requests": {"current": 3, "limit_day": 100}}}),
     ("/fixtures/statistics", {"errors": [], "response": [{"team": {"id": 1}, "statistics": [
         {"type": "Corner Kicks", "value": 4}, {"type": "Yellow Cards", "value": 2}]}]}),
     ("/fixtures", {"errors": [], "response": [
@@ -189,3 +191,11 @@ def test_superbet_markets_and_betbuilder():
 
 def test_sources_order():
     assert [m.NAME for m in SOURCES] == ["superbet", "sofascore", "apifootball", "oddspapi"]
+
+
+def test_apifootball_status_personal_data_removed():
+    results = apifootball.run(Router(AF_OK).client(), ENV)
+    sample = results[0].sample
+    for leaked in ("Jan", "Kowalski", "jan.k@example.com", "example.com"):
+        assert leaked not in sample
+    assert '"account":"***"' in sample

@@ -7,6 +7,7 @@ a kursy API-Football trzyma jeszcze 7 dni po meczu.
 """
 from __future__ import annotations
 
+import re
 from datetime import timedelta
 from typing import Mapping
 
@@ -14,7 +15,7 @@ import httpx
 
 from probe.core import (
     BLAD, CARD_WORDS, CORNER_WORDS, NO_MATCH, OK, ZABLOKOWANE, CheckResult, add_note, chain_broken_note,
-    fetch, has_any, now_warsaw, skip_rest, skipped, yes_no,
+    fetch, has_any, mask, now_warsaw, skip_rest, skipped, yes_no,
 )
 
 NAME = "apifootball"
@@ -53,6 +54,13 @@ def run(client: httpx.Client, env: Mapping[str, str]) -> list[CheckResult]:
 
     status, data = get(STEPS[0], "/status")
     results = [status]
+    # /status zwraca imię, nazwisko i e-mail właściciela konta: nie mogą trafić do publicznego raportu.
+    account = ((data or {}).get("response") or {}).get("account") if isinstance(data, dict) else None
+    if isinstance(account, dict) or "account" in status.sample:
+        personal = [str(v) for v in (account or {}).values() if v]
+        personal += [w for v in personal for w in str(v).split() if len(w) > 2]
+        status.sample = mask(status.sample, personal)
+        status.sample = re.sub(r'"account"\s*:\s*\{[^{}]*\}', '"account":"***"', status.sample)
     if status.verdict != OK:
         return results + skip_rest(NAME, STEPS[1:], chain_broken_note(status))
     resp = data.get("response") or {}

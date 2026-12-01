@@ -5,6 +5,7 @@ Zasada: żaden błąd sieci nie wychodzi stąd jako wyjątek. Każdy problem to 
 from __future__ import annotations
 
 import json
+import re
 import time
 from dataclasses import dataclass
 from typing import Any, Mapping, Sequence
@@ -70,11 +71,17 @@ def make_client() -> httpx.Client:
     )
 
 
+EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+
+
 def mask(text: str, secrets: Sequence[str]) -> str:
-    for secret in secrets:
-        if secret:
-            text = text.replace(secret, "***")
-    return text
+    """Zamienia klucze i dane osobowe (sekrety z listy oraz każdy adres e-mail) na ***.
+
+    Repo jest publiczne, więc raport nie może zawierać nic, co identyfikuje autora.
+    """
+    for secret in sorted((s for s in secrets if s), key=len, reverse=True):
+        text = text.replace(secret, "***")
+    return EMAIL_RE.sub("***", text)
 
 
 def classify(status: int | None, content_type: str, body: str) -> tuple[str, str]:
