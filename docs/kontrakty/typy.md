@@ -125,7 +125,7 @@ Próg liczy strona z `value` albo `value_12`, zależnie od przełącznika podatk
 | `brak_rynku` | brak kontroli rynkiem: Pinnacle nie wycenia tej statystyki w tym meczu (pewność z samego modelu) |
 | `rozbieznosc` | model i rynek mocno się różnią (ponad 10 pp. na głównej linii); pewność jest bliżej rynku, ale typ wymaga ostrożności |
 | `brak_statystyk` | liga lub drużyna bez statystyk tej kategorii: `pewnosc = null` albo pewność oparta wyłącznie na rynku |
-| `mala_proba` | mniej niż 8 meczów jednej z drużyn: pewność mocno ściągnięta do średniej ligi |
+| `mala_proba` | mało danych: mniej niż 8 meczów jednej z drużyn w ostatnim roku (pewność mocno ściągnięta do średniej ligi) albo rynek połowy statystyki, dla której nie mamy danych z połów ani kursów rynku na połowę |
 | `kurs_spadl` | rezerwa na przyszłość (zmiana kursu między przebiegami) |
 
 **Pokrycia** (`int[14]` albo `null`, gdy brak statystyki w historii):
@@ -153,10 +153,18 @@ Pełna tabela kalibracji (przedziały pewności i faktyczna skuteczność) jest 
 
 ### `symulator` (betbuilder, Etap 5)
 
-Łączna szansa kilku zdarzeń z jednego meczu liczona jest symulacją. Model meczu: rozkład każdej statystyki
-każdej drużyny (gole: Poisson z poprawką Dixona–Colesa; reszta: ujemny dwumianowy lub Poisson), podział
-na połowy przez losowanie dwumianowe, a zależność między statystykami (więcej strzałów ↔ więcej rożnych,
-celne ↔ gole itd.) przez kopułę gaussowską z macierzą korelacji zmierzoną na historii.
+Łączna szansa kilku zdarzeń z jednego meczu liczona jest symulacją. Model meczu, ten sam co dla
+pojedynczych zdarzeń:
+
+- **gole**: dwa rozkłady Poissona (gospodarz, gość) z poprawką Dixona–Colesa dla niskich wyników,
+- **pozostałe statystyki: suma + podział.** Suma obu drużyn ma rozkład ujemny dwumianowy (`k`), a podział sumy
+  między drużyny jest beta-dwumianowy ze średnią `g/(g+a)` i koncentracją `phi`. Dane pokazują, że rożne
+  i strzały drużyn są skorelowane ujemnie (jedna dominuje), a kartki dodatnio (sędzia); ten model łapie oba,
+  a niezależne rozkłady drużyn nie,
+- **połowy**: każda jednostka (gol, rożny, kartka) trafia do 1. połowy z szansą `p1` (losowanie dwumianowe),
+- **zależność między statystykami** (np. przewaga w strzałach ↔ przewaga w rożnych, więcej strzałów ↔ więcej
+  goli): kopuła gaussowska na dwóch zmiennych na statystykę: `<stat>_suma` (ile się działo) i `<stat>_udzial`
+  (kto dominował), z macierzą korelacji zmierzoną na resztach modelu w historii.
 
 Wspólne dla pliku:
 
@@ -164,9 +172,9 @@ Wspólne dla pliku:
 "symulator": {
   "wersja": 1,
   "losowania": 20000,
-  "zmienne": ["gole_g", "gole_a", "rozne_g", "rozne_a", "kartki_g", "kartki_a", "strzaly_g", "strzaly_a",
-              "celne_g", "celne_a", "faule_g", "faule_a"],
-  "korelacje": [[1, -0.05, ...], ...]       // macierz korelacji kopuły, wiersze i kolumny wg "zmienne"
+  "zmienne": ["gole_suma", "gole_udzial", "rozne_suma", "rozne_udzial", "kartki_suma", "kartki_udzial",
+              "strzaly_suma", "strzaly_udzial", "celne_suma", "celne_udzial", "faule_suma", "faule_udzial"],
+  "korelacje": [[1, 0.02, ...], ...]       // macierz korelacji kopuły, wiersze i kolumny wg "zmienne"
 }
 ```
 
@@ -174,16 +182,18 @@ Na mecz (`mecze[].symulator`), tylko statystyki, które ten mecz ma:
 
 ```jsonc
 "symulator": {
-  "gole":    {"g": 0.82, "a": 1.61, "k": null, "p1": 0.44, "rho": -0.06},
-  "rozne":   {"g": 4.1,  "a": 5.9,  "k": 18.0, "p1": 0.48},
-  "kartki":  {"g": 2.3,  "a": 1.9,  "k": 9.5,  "p1": 0.38}
+  "gole":    {"g": 0.82, "a": 1.61, "k": null, "phi": null, "p1": 0.44, "rho": -0.06},
+  "rozne":   {"g": 4.1,  "a": 5.9,  "k": 95.0, "phi": 14.3, "p1": 0.49},
+  "kartki":  {"g": 2.3,  "a": 1.9,  "k": 16.6, "phi": null, "p1": 0.40}
 }
 ```
 
 - `g`, `a`: średnia na mecz (90 min z doliczonym) gospodarza i gościa,
-- `k`: parametr rozproszenia ujemnego dwumianowego (wariancja = μ + μ²/k); `null` = Poisson,
-- `p1`: udział pierwszej połowy (połowa 1 ~ Dwumianowy(wartość meczu, p1)),
-- `rho`: poprawka Dixona–Colesa dla niskich wyników (tylko gole).
+- `k`: rozproszenie sumy (ujemny dwumianowy, wariancja = μ + μ²/k); `null` = Poisson,
+- `phi`: koncentracja podziału sumy (beta-dwumianowy); `null` = zwykły dwumianowy. Gole: zawsze `null`
+  (gole losujemy z Poissona gospodarza i gościa osobno, z poprawką `rho`),
+- `p1`: udział pierwszej połowy,
+- `rho`: poprawka Dixona–Colesa (tylko gole).
 
 **Jak Etap 5 ma liczyć łączną szansę betbuildera.** Gotowa implementacja w TypeScript jest w
 [`symulator/`](../../symulator/) (bez zależności, działa w przeglądarce):
@@ -233,7 +243,9 @@ Zdarzenie z `pewnosc = null` nie może wejść do kuponu.
   oraz średnia ligi z bieżącego i poprzedniego sezonu. Kartki liczone jak w Superbecie (żółta 1, czerwona 2).
 - Brak statystyki w lidze: pole statystyki ma `null`, a klucza statystyki może nie być w `statystyki`.
 
-## Rozmiar (szacunek, potwierdzony pomiarem po pierwszym przebiegu)
+## Rozmiar (pomiar na ofercie z 2026-12-01: 79 meczów, 42 tys. zdarzeń)
 
-`typy.json` ma około 500 zdarzeń na mecz. Przy 80 meczach to ~1,5 MB surowego JSON i ~250 kB po gzip
-(GitHub Pages wysyła gzip sam). Pliki `mecze/<id>.json` mają po kilkanaście kB.
+`typy.json` ma około 530 zdarzeń na mecz: ~7,5 MB surowego JSON i ~1,1 MB po gzip. To plik dla skryptu
+budującego stronę (Etap 4 robi z niego własne, odchudzone pliki), a nie do pobierania wprost na telefonie.
+Pliki `mecze/<id>.json` mają po 5–10 kB. Precyzja: pewności 4 miejsca po przecinku, value i szanse 3,
+uczciwy kurs 2.

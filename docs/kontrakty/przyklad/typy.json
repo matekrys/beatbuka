@@ -132,18 +132,18 @@
   "wersja": 1,
   "losowania": 20000,
   "zmienne": [
-   "gole_g",
-   "gole_a",
-   "rozne_g",
-   "rozne_a",
-   "kartki_g",
-   "kartki_a",
-   "strzaly_g",
-   "strzaly_a",
-   "celne_g",
-   "celne_a",
-   "faule_g",
-   "faule_a"
+   "gole_suma",
+   "gole_udzial",
+   "rozne_suma",
+   "rozne_udzial",
+   "kartki_suma",
+   "kartki_udzial",
+   "strzaly_suma",
+   "strzaly_udzial",
+   "celne_suma",
+   "celne_udzial",
+   "faule_suma",
+   "faule_udzial"
   ],
   "korelacje": [
    [
@@ -367,37 +367,43 @@
      "a": 0.93,
      "k": null,
      "p1": 0.44,
-     "rho": -0.06
+     "rho": -0.06,
+     "phi": null
     },
     "rozne": {
      "g": 7.4,
      "a": 3.8,
      "k": 14.0,
-     "p1": 0.48
+     "p1": 0.48,
+     "phi": 14.0
     },
     "kartki": {
      "g": 1.7,
      "a": 2.3,
      "k": 9.5,
-     "p1": 0.38
+     "p1": 0.38,
+     "phi": null
     },
     "strzaly": {
      "g": 18.9,
      "a": 8.6,
      "k": 11.0,
-     "p1": 0.47
+     "p1": 0.47,
+     "phi": 14.0
     },
     "celne": {
      "g": 6.3,
      "a": 2.9,
      "k": 13.0,
-     "p1": 0.47
+     "p1": 0.47,
+     "phi": 14.0
     },
     "faule": {
      "g": 9.8,
      "a": 11.6,
      "k": 30.0,
-     "p1": 0.49
+     "p1": 0.49,
+     "phi": null
     }
    },
    "typy": [

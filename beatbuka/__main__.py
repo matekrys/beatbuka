@@ -1,4 +1,4 @@
-"""CLI: python -m beatbuka pobierz | rozpoznanie"""
+"""CLI: python -m beatbuka pobierz | model | rozpoznanie"""
 from __future__ import annotations
 
 import argparse
@@ -15,7 +15,16 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--zdarzenie", default="workflow_dispatch", help="schedule albo workflow_dispatch")
     d.add_argument("--migawka", default="auto", choices=["auto", "tak", "nie"], help="migawka OddsPapi")
     d.add_argument("--root", default=".")
+    m = sub.add_parser("model", help="Etap 3: typy z oferty (po pobraniu danych)")
+    m.add_argument("--root", default=".")
+    m.add_argument("--backtest", action="store_true", help="backtest na historii i dobór parametrów (ręcznie)")
     a = p.parse_args(argv)
+    if a.cmd == "model":
+        if a.backtest:
+            from beatbuka.model import backtest
+            return backtest.uruchom(a.root)
+        from beatbuka.model import przebieg as przebieg_modelu
+        return przebieg_modelu.uruchom(a.root)
     if a.cmd == "pobierz":
         from beatbuka import przebieg
         return przebieg.uruchom(a.root, a.zdarzenie, a.migawka)

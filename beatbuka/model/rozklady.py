@@ -72,7 +72,7 @@ def _binom(n: int, p: float) -> np.ndarray:
     """B[x, x1] = P(x1 z x trafia do połowy) dla x, x1 < n."""
     x = np.arange(n)[:, None]
     x1 = np.arange(n)[None, :]
-    with np.errstate(invalid="ignore"):
+    with np.errstate(invalid="ignore", divide="ignore", over="ignore"):
         b = comb(x, x1) * p ** x1 * (1 - p) ** (x - x1)
     b[x1 > x] = 0.0
     return np.nan_to_num(b)

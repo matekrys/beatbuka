@@ -48,25 +48,27 @@ class Sily:
     def _ref(self, liga: str) -> str | None:
         return None if czy_puchar(liga) else liga
 
-    def _sg(self, d: int | None) -> tuple[float, float]:
-        if d is None:
-            return 1.0, 1.0
-        gr = self.grupa_druzyny[d]
-        return self.s_atak.get(gr, 1.0), self.s_obr.get(gr, 1.0)
-
     def baza_ligi(self, liga: str) -> tuple[float, float]:
         return self.baza.get(liga, self.srednia)
 
     def mu(self, liga: str, g: int | None, a: int | None,
            grupa_g: str | None = None, grupa_a: str | None = None) -> tuple[float, float]:
-        """Oczekiwane wartości gospodarza i gościa. Drużyna spoza historii (None) = przeciętna drużyna grupy."""
-        bg, ba = self.baza_ligi(liga)
-        ref = self._ref(liga)
+        """Oczekiwane wartości gospodarza i gościa. Drużyna spoza historii (None) = przeciętna drużyna grupy.
+
+        Rozgrywki bez danych tej statystyki (np. rożne w pucharach): mecz liczymy jak ligowy w lidze
+        gospodarza (albo gościa), bo średnia wszystkich lig i siły grup z kilku awansów to za mało.
+        """
+        gr_g = self.grupa_druzyny[g] if g is not None else grupa_g
+        gr_a = self.grupa_druzyny[a] if a is not None else grupa_a
+        if liga in self.baza:
+            bg, ba = self.baza[liga]
+            ref = self._ref(liga)
+        else:
+            ref = next((x for x in (gr_g, gr_a) if x in self.baza and not czy_puchar(x)), None)
+            bg, ba = self.baza[ref] if ref else self.srednia
         rs_a, rs_o = (self.s_atak.get(ref, 1.0), self.s_obr.get(ref, 1.0)) if ref else (1.0, 1.0)
-        sa_g, so_g = (self.s_atak.get(grupa_g, 1.0), self.s_obr.get(grupa_g, 1.0)) if g is None and grupa_g \
-            else self._sg(g)
-        sa_a, so_a = (self.s_atak.get(grupa_a, 1.0), self.s_obr.get(grupa_a, 1.0)) if a is None and grupa_a \
-            else self._sg(a)
+        sa_g, so_g = self.s_atak.get(gr_g, 1.0), self.s_obr.get(gr_g, 1.0)
+        sa_a, so_a = self.s_atak.get(gr_a, 1.0), self.s_obr.get(gr_a, 1.0)
         at_g = (self.atak[g] if g is not None else 1.0) * sa_g / rs_a
         ob_g = (self.obrona[g] if g is not None else 1.0) * so_g / rs_o
         at_a = (self.atak[a] if a is not None else 1.0) * sa_a / rs_a
@@ -126,7 +128,7 @@ def dopasuj(h: Historia, stat: str, do_dnia: np.datetime64, c0: float | None = N
     dom = np.array([not czy_puchar(l) for l in lig_set])
     sr_h = float(np.sum((sw * bh)[dom]) / max(np.sum(sw[dom]), 1e-9)) if dom.any() else float(np.mean(bh))
     sr_a = float(np.sum((sw * ba)[dom]) / max(np.sum(sw[dom]), 1e-9)) if dom.any() else float(np.mean(ba))
-    m_druz = (sr_h + sr_a) / 2
+    m_druz = max((sr_h + sr_a) / 2, 1e-3)
 
     at = np.ones(nd)
     ob = np.ones(nd)
