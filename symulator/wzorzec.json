@@ -1,0 +1,448 @@
+{
+ "mecz": {
+  "gole": {
+   "g": 1.9,
+   "a": 0.95,
+   "k": null,
+   "phi": null,
+   "p1": 0.44,
+   "rho": 0.0
+  },
+  "rozne": {
+   "g": 6.4,
+   "a": 3.9,
+   "k": 72.0,
+   "phi": 12.4,
+   "p1": 0.48
+  },
+  "kartki": {
+   "g": 1.8,
+   "a": 2.3,
+   "k": 15.0,
+   "phi": null,
+   "p1": 0.4
+  },
+  "strzaly": {
+   "g": 16.5,
+   "a": 9.8,
+   "k": 72.0,
+   "phi": 24.7,
+   "p1": 0.47
+  },
+  "celne": {
+   "g": 5.6,
+   "a": 3.2,
+   "k": 47.0,
+   "phi": 50.0,
+   "p1": 0.47
+  }
+ },
+ "wspolne": {
+  "wersja": 1,
+  "losowania": 20000,
+  "zmienne": [
+   "gole_suma",
+   "gole_udzial",
+   "rozne_suma",
+   "rozne_udzial",
+   "kartki_suma",
+   "kartki_udzial",
+   "strzaly_suma",
+   "strzaly_udzial",
+   "celne_suma",
+   "celne_udzial",
+   "faule_suma",
+   "faule_udzial"
+  ],
+  "korelacje": [
+   [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ]
+ },
+ "pojedyncze": [
+  {
+   "zdarzenie": {
+    "statystyka": "gole",
+    "zakres": "mecz",
+    "podmiot": "suma",
+    "typ": "1x2",
+    "wybor": "1",
+    "linia": null
+   },
+   "p": 0.5961827330999061
+  },
+  {
+   "zdarzenie": {
+    "statystyka": "gole",
+    "zakres": "mecz",
+    "podmiot": "suma",
+    "typ": "ou",
+    "wybor": "pow",
+    "linia": 2.5
+   },
+   "p": 0.5423791164789341
+  },
+  {
+   "zdarzenie": {
+    "statystyka": "gole",
+    "zakres": "1p",
+    "podmiot": "suma",
+    "typ": "ou",
+    "wybor": "pow",
+    "linia": 0.5
+   },
+   "p": 0.7146389333418615
+  },
+  {
+   "zdarzenie": {
+    "statystyka": "gole",
+    "zakres": "mecz",
+    "podmiot": "suma",
+    "typ": "btts",
+    "wybor": "tak",
+    "linia": null
+   },
+   "p": 0.5215346781977023
+  },
+  {
+   "zdarzenie": {
+    "statystyka": "rozne",
+    "zakres": "mecz",
+    "podmiot": "suma",
+    "typ": "ou",
+    "wybor": "pow",
+    "linia": 9.5
+   },
+   "p": 0.5686041389075276
+  },
+  {
+   "zdarzenie": {
+    "statystyka": "rozne",
+    "zakres": "mecz",
+    "podmiot": "g",
+    "typ": "ou",
+    "wybor": "pow",
+    "linia": 5.5
+   },
+   "p": 0.5852966607830362
+  },
+  {
+   "zdarzenie": {
+    "statystyka": "rozne",
+    "zakres": "mecz",
+    "podmiot": "suma",
+    "typ": "1x2",
+    "wybor": "1",
+    "linia": null
+   },
+   "p": 0.6853335081655413
+  },
+  {
+   "zdarzenie": {
+    "statystyka": "rozne",
+    "zakres": "1p",
+    "podmiot": "suma",
+    "typ": "ou",
+    "wybor": "pow",
+    "linia": 4.5
+   },
+   "p": 0.5440817003128133
+  },
+  {
+   "zdarzenie": {
+    "statystyka": "kartki",
+    "zakres": "mecz",
+    "podmiot": "suma",
+    "typ": "ou",
+    "wybor": "pow",
+    "linia": 3.5
+   },
+   "p": 0.5607574124492113
+  },
+  {
+   "zdarzenie": {
+    "statystyka": "strzaly",
+    "zakres": "mecz",
+    "podmiot": "a",
+    "typ": "ou",
+    "wybor": "pow",
+    "linia": 9.5
+   },
+   "p": 0.4899300087214678
+  },
+  {
+   "zdarzenie": {
+    "statystyka": "celne",
+    "zakres": "mecz",
+    "podmiot": "suma",
+    "typ": "ou",
+    "wybor": "pow",
+    "linia": 8.5
+   },
+   "p": 0.5085339790677004
+  },
+  {
+   "zdarzenie": {
+    "statystyka": "gole",
+    "zakres": "mecz",
+    "podmiot": "suma",
+    "typ": "handicap_azj",
+    "wybor": "1",
+    "linia": -0.75
+   },
+   "p": 0.540110519291677
+  }
+ ],
+ "laczne": [
+  {
+   "zdarzenia": [
+    {
+     "statystyka": "gole",
+     "zakres": "mecz",
+     "podmiot": "suma",
+     "typ": "1x2",
+     "wybor": "1",
+     "linia": null
+    },
+    {
+     "statystyka": "rozne",
+     "zakres": "mecz",
+     "podmiot": "g",
+     "typ": "ou",
+     "wybor": "pow",
+     "linia": 5.5
+    }
+   ],
+   "p_razem": 0.349155,
+   "p_kazde": [
+    0.596955,
+    0.58504
+   ]
+  },
+  {
+   "zdarzenia": [
+    {
+     "statystyka": "gole",
+     "zakres": "mecz",
+     "podmiot": "suma",
+     "typ": "ou",
+     "wybor": "pow",
+     "linia": 2.5
+    },
+    {
+     "statystyka": "celne",
+     "zakres": "mecz",
+     "podmiot": "suma",
+     "typ": "ou",
+     "wybor": "pow",
+     "linia": 8.5
+    }
+   ],
+   "p_razem": 0.27603,
+   "p_kazde": [
+    0.54254,
+    0.50925
+   ]
+  },
+  {
+   "zdarzenia": [
+    {
+     "statystyka": "gole",
+     "zakres": "mecz",
+     "podmiot": "suma",
+     "typ": "1x2",
+     "wybor": "1",
+     "linia": null
+    },
+    {
+     "statystyka": "gole",
+     "zakres": "mecz",
+     "podmiot": "suma",
+     "typ": "ou",
+     "wybor": "pow",
+     "linia": 2.5
+    },
+    {
+     "statystyka": "kartki",
+     "zakres": "mecz",
+     "podmiot": "suma",
+     "typ": "ou",
+     "wybor": "pow",
+     "linia": 3.5
+    }
+   ],
+   "p_razem": 0.215005,
+   "p_kazde": [
+    0.596955,
+    0.54254,
+    0.563625
+   ]
+  }
+ ]
+}
