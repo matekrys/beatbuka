@@ -22,14 +22,16 @@ KOLUMNY_STAT = {
     "spalone": ("spalone_g", "spalone_a"),
     "zolte": ("zolte_g", "zolte_a"),
     "czerwone": ("czerwone_g", "czerwone_a"),
+    "obrony": ("obrony_g", "obrony_a"),
+    "kartki_sb": ("kartki_sb_g", "kartki_sb_a"),
 }
-TYPY = {"1x2", "podwojna", "ou", "handicap_azj", "handicap_eur", "btts", "dokladny", "parzyste", "dnb",
+TYPY = {"kazda_pow", "1x2", "podwojna", "ou", "handicap_azj", "handicap_eur", "btts", "dokladny", "parzyste", "dnb",
         "polowa_mecz", "multi", "czyste_konto", "wygra_do_zera", "ktora_polowa"}
 
 
 @dataclass(frozen=True)
 class Zdarzenie:
-    statystyka: str          # gole, rozne, kartki, punkty_kartkowe, strzaly, celne, faule, spalone, zolte, czerwone
+    statystyka: str          # gole, rozne, kartki, strzaly, celne, faule, spalone, zolte, czerwone, obrony
     zakres: str              # mecz, 1p, 2p
     podmiot: str             # suma, g (gospodarz), a (gość)
     typ: str                 # jeden z TYPY
@@ -50,11 +52,7 @@ def _num(v) -> float | None:
 def para(stat: Mapping, statystyka: str, zakres: str) -> tuple[float, float] | None:
     """(gospodarz, gość) dla statystyki w zakresie mecz/1p/2p. None gdy brak danych."""
     if statystyka == "kartki":
-        z, c = para(stat, "zolte", zakres), para(stat, "czerwone", zakres)
-        return None if z is None or c is None else (z[0] + c[0], z[1] + c[1])
-    if statystyka == "punkty_kartkowe":
-        z, c = para(stat, "zolte", zakres), para(stat, "czerwone", zakres)
-        return None if z is None or c is None else (10 * z[0] + 25 * c[0], 10 * z[1] + 25 * c[1])
+        return _kartki_superbet(stat, zakres)
     if statystyka not in KOLUMNY_STAT:
         return None
     kg, ka = KOLUMNY_STAT[statystyka]
@@ -70,6 +68,22 @@ def para(stat: Mapping, statystyka: str, zakres: str) -> tuple[float, float] | N
     else:
         return None
     return None if g is None or a is None else (g, a)
+
+
+def _kartki_superbet(stat: Mapping, zakres: str) -> tuple[float, float] | None:
+    """Kartki wg Superbetu: żółta = 1, czerwona = 2, czerwona po dwóch żółtych = 3 łącznie.
+
+    Dokładnie liczymy tylko z kolumn kartki_sb_* (wyliczonych ze zdarzeń meczu). Bez nich wynik jest
+    pewny wyłącznie wtedy, gdy nie było czerwonej kartki (wtedy kartki = żółte). Inaczej None -> RECZNIE,
+    bo źródła różnie liczą żółtą poprzedzającą czerwoną.
+    """
+    dokladne = para(stat, "kartki_sb", zakres)
+    if dokladne is not None:
+        return dokladne
+    z, c = para(stat, "zolte", zakres), para(stat, "czerwone", zakres)
+    if z is None or c is None or c != (0.0, 0.0):
+        return None
+    return z
 
 
 def _wartosc(pr: tuple[float, float], podmiot: str) -> float:
@@ -151,6 +165,11 @@ def rozlicz(z: Zdarzenie, stat: Mapping) -> str:
             return RECZNIE
         # linia to handicap gospodarza, np. -1 dla (0:1)
         return W if z.wybor == _1x2((g + z.linia, a)) else P
+    if z.typ == "kazda_pow":
+        if z.linia is None:
+            return RECZNIE
+        obie = g > z.linia and a > z.linia
+        return W if (z.wybor == "tak") == obie else P
     if z.typ == "btts":
         oba = g > 0 and a > 0
         return W if (z.wybor == "tak") == oba else P

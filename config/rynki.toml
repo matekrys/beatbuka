@@ -1,0 +1,213 @@
+# Mapowanie rynków Superbetu: rynek -> statystyka -> reguła rozliczenia.
+#
+# Klucz to marketId Superbetu (stały; nazwa rynku zawiera nazwy drużyn, więc się zmienia).
+# Pola:
+#   nazwa    przykładowa nazwa z oferty (tylko dla ludzi)
+#   stat     gole | rozne | kartki | strzaly | celne | faule | spalone | czerwone | obrony
+#   zakres   mecz | 1p | 2p                       (czas regulaminowy z doliczonym, bez dogrywki)
+#   podmiot  suma | g (gospodarz) | a (gość)
+#   typ      reguła z beatbuka/rozliczenie.py:
+#            1x2, podwojna, dnb, ou (powyżej/poniżej), handicap_azj, handicap_eur, btts,
+#            dokladny, parzyste, multi (przedział), polowa_mecz, ktora_polowa, kazda_pow
+#
+# Kartki wg Superbetu (opis rynku 690): żółta = 1, czerwona = 2, czerwona po dwóch żółtych = 3 łącznie.
+# Linia z pola `specifiers` kursu: total (ou), hcp (handicapy). Wynik zdarzenia z nazwy/kodu kursu.
+# Rynku nie ma w tabeli = trafia do raportu jako nieznany. Rynek z sekcji [pominiete] = świadomie pomijany.
+
+[rynki]
+# ---- wynik meczu
+"547"    = { nazwa = "Mecz", stat = "gole", zakres = "mecz", podmiot = "suma", typ = "1x2" }
+"531"    = { nazwa = "Podwójna szansa", stat = "gole", zakres = "mecz", podmiot = "suma", typ = "podwojna" }
+"555"    = { nazwa = "Zakład bez remisu", stat = "gole", zakres = "mecz", podmiot = "suma", typ = "dnb" }
+"562"    = { nazwa = "1.połowa - 1X2", stat = "gole", zakres = "1p", podmiot = "suma", typ = "1x2" }
+"554"    = { nazwa = "1.połowa - podwójna szansa", stat = "gole", zakres = "1p", podmiot = "suma", typ = "podwojna" }
+"563"    = { nazwa = "1.połowa - zakład bez remisu", stat = "gole", zakres = "1p", podmiot = "suma", typ = "dnb" }
+"560"    = { nazwa = "2.połowa - 1X2", stat = "gole", zakres = "2p", podmiot = "suma", typ = "1x2" }
+"573"    = { nazwa = "2.połowa - podwójna szansa", stat = "gole", zakres = "2p", podmiot = "suma", typ = "podwojna" }
+"572"    = { nazwa = "2.połowa - zakład bez remisu", stat = "gole", zakres = "2p", podmiot = "suma", typ = "dnb" }
+"2365"   = { nazwa = "1. połowa/mecz", stat = "gole", zakres = "mecz", podmiot = "suma", typ = "polowa_mecz" }
+"574"    = { nazwa = "Połowa z większą liczbą goli", stat = "gole", zakres = "mecz", podmiot = "suma", typ = "ktora_polowa" }
+"200813" = { nazwa = "Połowa z największą liczbą goli gospodarza", stat = "gole", zakres = "mecz", podmiot = "g", typ = "ktora_polowa" }
+"200827" = { nazwa = "Połowa z największą liczbą goli gościa", stat = "gole", zakres = "mecz", podmiot = "a", typ = "ktora_polowa" }
+
+# ---- handicapy goli
+"200736" = { nazwa = "Handicap", stat = "gole", zakres = "mecz", podmiot = "suma", typ = "handicap_azj" }
+"200737" = { nazwa = "1.połowa - handicap", stat = "gole", zakres = "1p", podmiot = "suma", typ = "handicap_azj" }
+"200739" = { nazwa = "2.połowa - handicap", stat = "gole", zakres = "2p", podmiot = "suma", typ = "handicap_azj" }
+"546"    = { nazwa = "Handicap 1X2", stat = "gole", zakres = "mecz", podmiot = "suma", typ = "handicap_eur" }
+"553"    = { nazwa = "1.połowa - handicap 1x2", stat = "gole", zakres = "1p", podmiot = "suma", typ = "handicap_eur" }
+"551"    = { nazwa = "2.połowa - handicap 1X2", stat = "gole", zakres = "2p", podmiot = "suma", typ = "handicap_eur" }
+
+# ---- liczba goli
+"200734" = { nazwa = "Liczba goli", stat = "gole", zakres = "mecz", podmiot = "suma", typ = "ou" }
+"200735" = { nazwa = "1.połowa - liczba goli", stat = "gole", zakres = "1p", podmiot = "suma", typ = "ou" }
+"200738" = { nazwa = "2.połowa - liczba goli", stat = "gole", zakres = "2p", podmiot = "suma", typ = "ou" }
+"544"    = { nazwa = "Gospodarz - liczba goli", stat = "gole", zakres = "mecz", podmiot = "g", typ = "ou" }
+"535"    = { nazwa = "Gość - liczba goli", stat = "gole", zakres = "mecz", podmiot = "a", typ = "ou" }
+"2529"   = { nazwa = "1.połowa - gospodarz - liczba goli", stat = "gole", zakres = "1p", podmiot = "g", typ = "ou" }
+"2531"   = { nazwa = "1.połowa - gość - liczba goli", stat = "gole", zakres = "1p", podmiot = "a", typ = "ou" }
+"201506" = { nazwa = "2.połowa - gospodarz - liczba goli", stat = "gole", zakres = "2p", podmiot = "g", typ = "ou" }
+"201507" = { nazwa = "2.połowa - gość - liczba goli", stat = "gole", zakres = "2p", podmiot = "a", typ = "ou" }
+"2528"   = { nazwa = "Gospodarz strzeli gola", stat = "gole", zakres = "mecz", podmiot = "g", typ = "ou", linia = 0.5 }
+"2530"   = { nazwa = "Gość strzeli gola", stat = "gole", zakres = "mecz", podmiot = "a", typ = "ou", linia = 0.5 }
+"200255" = { nazwa = "1.połowa - gospodarz strzeli gola", stat = "gole", zakres = "1p", podmiot = "g", typ = "ou", linia = 0.5 }
+"200242" = { nazwa = "1.połowa - gość strzeli gola", stat = "gole", zakres = "1p", podmiot = "a", typ = "ou", linia = 0.5 }
+"200940" = { nazwa = "2.połowa - gospodarz strzeli gola", stat = "gole", zakres = "2p", podmiot = "g", typ = "ou", linia = 0.5 }
+"200941" = { nazwa = "2.połowa - gość strzeli gola", stat = "gole", zakres = "2p", podmiot = "a", typ = "ou", linia = 0.5 }
+"200733" = { nazwa = "Obie drużyny strzelą powyżej 1.5 gola", stat = "gole", zakres = "mecz", podmiot = "suma", typ = "kazda_pow", linia = 1.5 }
+"539"    = { nazwa = "Obie drużyny strzelą", stat = "gole", zakres = "mecz", podmiot = "suma", typ = "btts" }
+"565"    = { nazwa = "1.połowa - obie drużyny strzelą", stat = "gole", zakres = "1p", podmiot = "suma", typ = "btts" }
+"549"    = { nazwa = "2.połowa - obie drużyny strzelą", stat = "gole", zakres = "2p", podmiot = "suma", typ = "btts" }
+"200741" = { nazwa = "Dokładny wynik", stat = "gole", zakres = "mecz", podmiot = "suma", typ = "dokladny" }
+"537"    = { nazwa = "Dokładny wynik (wariant)", stat = "gole", zakres = "mecz", podmiot = "suma", typ = "dokladny" }
+"1079"   = { nazwa = "1.połowa - dokładny wynik", stat = "gole", zakres = "1p", podmiot = "suma", typ = "dokladny" }
+"200819" = { nazwa = "2. połowa - dokładny wynik", stat = "gole", zakres = "2p", podmiot = "suma", typ = "dokladny" }
+"543"    = { nazwa = "Nieparzysta/parzysta liczba goli", stat = "gole", zakres = "mecz", podmiot = "suma", typ = "parzyste" }
+"200241" = { nazwa = "1.połowa - liczba goli nieparzysta/parzysta", stat = "gole", zakres = "1p", podmiot = "suma", typ = "parzyste" }
+"200243" = { nazwa = "Gospodarz - liczba goli nieparzysta/parzysta", stat = "gole", zakres = "mecz", podmiot = "g", typ = "parzyste" }
+"200236" = { nazwa = "Gość - liczba goli nieparzysta/parzysta", stat = "gole", zakres = "mecz", podmiot = "a", typ = "parzyste" }
+"541"    = { nazwa = "Dokładna liczba goli", stat = "gole", zakres = "mecz", podmiot = "suma", typ = "multi" }
+"540"    = { nazwa = "Gospodarz - dokładna liczba goli", stat = "gole", zakres = "mecz", podmiot = "g", typ = "multi" }
+"545"    = { nazwa = "Gość - dokładna liczba goli", stat = "gole", zakres = "mecz", podmiot = "a", typ = "multi" }
+"568"    = { nazwa = "1.połowa - dokładna liczba goli", stat = "gole", zakres = "1p", podmiot = "suma", typ = "multi" }
+"558"    = { nazwa = "1.połowa - gospodarz - dokładna liczba goli", stat = "gole", zakres = "1p", podmiot = "g", typ = "multi" }
+"569"    = { nazwa = "1.połowa - gość - dokładna liczba goli", stat = "gole", zakres = "1p", podmiot = "a", typ = "multi" }
+"200807" = { nazwa = "Przedział goli", stat = "gole", zakres = "mecz", podmiot = "suma", typ = "multi" }
+"200820" = { nazwa = "1. połowa - przedział goli", stat = "gole", zakres = "1p", podmiot = "suma", typ = "multi" }
+"200829" = { nazwa = "2.Połowa - przedział goli", stat = "gole", zakres = "2p", podmiot = "suma", typ = "multi" }
+"200818" = { nazwa = "Gospodarz - przedział goli", stat = "gole", zakres = "mecz", podmiot = "g", typ = "multi" }
+"200831" = { nazwa = "Gość - przedział goli", stat = "gole", zakres = "mecz", podmiot = "a", typ = "multi" }
+"200758" = { nazwa = "1.połowa - gospodarz przedział goli", stat = "gole", zakres = "1p", podmiot = "g", typ = "multi" }
+"200759" = { nazwa = "1.połowa - gość przedział goli", stat = "gole", zakres = "1p", podmiot = "a", typ = "multi" }
+"200760" = { nazwa = "2.połowa - gospodarz przedział goli", stat = "gole", zakres = "2p", podmiot = "g", typ = "multi" }
+"200761" = { nazwa = "2.połowa - gość przedział goli", stat = "gole", zakres = "2p", podmiot = "a", typ = "multi" }
+
+# ---- rzuty rożne (Superbet: „Corners (BLENDED)”)
+"704"    = { nazwa = "Liczba rzutów rożnych", stat = "rozne", zakres = "mecz", podmiot = "suma", typ = "ou" }
+"713"    = { nazwa = "Gospodarz - liczba rzutów rożnych", stat = "rozne", zakres = "mecz", podmiot = "g", typ = "ou" }
+"733"    = { nazwa = "Gość - liczba rzutów rożnych", stat = "rozne", zakres = "mecz", podmiot = "a", typ = "ou" }
+"878"    = { nazwa = "1. połowa - liczba rzutów rożnych", stat = "rozne", zakres = "1p", podmiot = "suma", typ = "ou" }
+"873"    = { nazwa = "1. połowa - gospodarz liczba rzutów rożnych", stat = "rozne", zakres = "1p", podmiot = "g", typ = "ou" }
+"884"    = { nazwa = "1. połowa - gość liczba rzutów rożnych", stat = "rozne", zakres = "1p", podmiot = "a", typ = "ou" }
+"240082" = { nazwa = "2. połowa - liczba rzutów rożnych", stat = "rozne", zakres = "2p", podmiot = "suma", typ = "ou" }
+"240083" = { nazwa = "2. połowa - gospodarz liczba rzutów rożnych", stat = "rozne", zakres = "2p", podmiot = "g", typ = "ou" }
+"240084" = { nazwa = "2. połowa - gość liczba rzutów rożnych", stat = "rozne", zakres = "2p", podmiot = "a", typ = "ou" }
+"717"    = { nazwa = "Liczba rzutów rożnych - H2H", stat = "rozne", zakres = "mecz", podmiot = "suma", typ = "1x2" }
+"882"    = { nazwa = "1. połowa - najwięcej rzutów rożnych", stat = "rozne", zakres = "1p", podmiot = "suma", typ = "1x2" }
+"240081" = { nazwa = "2. połowa - najwięcej rzutów rożnych", stat = "rozne", zakres = "2p", podmiot = "suma", typ = "1x2" }
+"732"    = { nazwa = "Rzuty rożne handicap", stat = "rozne", zakres = "mecz", podmiot = "suma", typ = "handicap_azj" }
+"872"    = { nazwa = "1. połowa - rzuty rożne - handicap", stat = "rozne", zakres = "1p", podmiot = "suma", typ = "handicap_azj" }
+"240085" = { nazwa = "2. połowa - rzuty rożne - handicap", stat = "rozne", zakres = "2p", podmiot = "suma", typ = "handicap_azj" }
+"702"    = { nazwa = "Nieparzysta/parzysta liczba rzutów rożnych", stat = "rozne", zakres = "mecz", podmiot = "suma", typ = "parzyste" }
+"880"    = { nazwa = "1.połowa - nieparzysta/parzysta liczba rzutów rożnych", stat = "rozne", zakres = "1p", podmiot = "suma", typ = "parzyste" }
+"699"    = { nazwa = "Liczba rzutów rożnych - przedziały", stat = "rozne", zakres = "mecz", podmiot = "suma", typ = "multi" }
+"875"    = { nazwa = "1.połowa - przedział rzutów rożnych", stat = "rozne", zakres = "1p", podmiot = "suma", typ = "multi" }
+"685"    = { nazwa = "Gospodarz - przedział rzutów rożnych", stat = "rozne", zakres = "mecz", podmiot = "g", typ = "multi" }
+"739"    = { nazwa = "Gość - przedział rzutów rożnych", stat = "rozne", zakres = "mecz", podmiot = "a", typ = "multi" }
+"200685" = { nazwa = "Każda z drużyn powyżej X rzutów rożnych", stat = "rozne", zakres = "mecz", podmiot = "suma", typ = "kazda_pow" }
+
+# ---- kartki (żółta 1, czerwona 2, czerwona po dwóch żółtych 3)
+"690"    = { nazwa = "Liczba kartek", stat = "kartki", zakres = "mecz", podmiot = "suma", typ = "ou" }
+"700"    = { nazwa = "Gospodarz - liczba kartek", stat = "kartki", zakres = "mecz", podmiot = "g", typ = "ou" }
+"708"    = { nazwa = "Gość - liczba kartek", stat = "kartki", zakres = "mecz", podmiot = "a", typ = "ou" }
+"1009"   = { nazwa = "1. połowa - liczba kartek", stat = "kartki", zakres = "1p", podmiot = "suma", typ = "ou" }
+"1010"   = { nazwa = "1. połowa - gospodarz liczba kartek", stat = "kartki", zakres = "1p", podmiot = "g", typ = "ou" }
+"1007"   = { nazwa = "1. połowa - gość liczba kartek", stat = "kartki", zakres = "1p", podmiot = "a", typ = "ou" }
+"240087" = { nazwa = "2. połowa - liczba kartek", stat = "kartki", zakres = "2p", podmiot = "suma", typ = "ou" }
+"240088" = { nazwa = "2. połowa - gospodarz liczba kartek", stat = "kartki", zakres = "2p", podmiot = "g", typ = "ou" }
+"240089" = { nazwa = "2. połowa - gość liczba kartek", stat = "kartki", zakres = "2p", podmiot = "a", typ = "ou" }
+"696"    = { nazwa = "Najwięcej kartek", stat = "kartki", zakres = "mecz", podmiot = "suma", typ = "1x2" }
+"200840" = { nazwa = "1. połowa - najwięcej kartek", stat = "kartki", zakres = "1p", podmiot = "suma", typ = "1x2" }
+"240086" = { nazwa = "2. połowa - najwięcej kartek", stat = "kartki", zakres = "2p", podmiot = "suma", typ = "1x2" }
+"232924" = { nazwa = "Liczba kartek - handicap", stat = "kartki", zakres = "mecz", podmiot = "suma", typ = "handicap_azj" }
+"238707" = { nazwa = "1. połowa - liczba kartek - handicap", stat = "kartki", zakres = "1p", podmiot = "suma", typ = "handicap_azj" }
+"240090" = { nazwa = "2. połowa - liczba kartek - handicap", stat = "kartki", zakres = "2p", podmiot = "suma", typ = "handicap_azj" }
+"692"    = { nazwa = "Dokładna liczba kartek", stat = "kartki", zakres = "mecz", podmiot = "suma", typ = "multi" }
+"1011"   = { nazwa = "1.połowa - dokładna liczba kartek", stat = "kartki", zakres = "1p", podmiot = "suma", typ = "multi" }
+"231045" = { nazwa = "Każda z drużyn powyżej X kartek", stat = "kartki", zakres = "mecz", podmiot = "suma", typ = "kazda_pow" }
+"233941" = { nazwa = "Liczba czerwonych kartek", stat = "czerwone", zakres = "mecz", podmiot = "suma", typ = "ou" }
+"233942" = { nazwa = "Liczba czerwonych kartek gospodarza", stat = "czerwone", zakres = "mecz", podmiot = "g", typ = "ou" }
+"233943" = { nazwa = "Liczba czerwonych kartek gościa", stat = "czerwone", zakres = "mecz", podmiot = "a", typ = "ou" }
+"233944" = { nazwa = "1.połowa - liczba czerwonych kartek", stat = "czerwone", zakres = "1p", podmiot = "suma", typ = "ou" }
+"233945" = { nazwa = "1.połowa - liczba czerwonych kartek gospodarza", stat = "czerwone", zakres = "1p", podmiot = "g", typ = "ou" }
+"233946" = { nazwa = "1.połowa - liczba czerwonych kartek gościa", stat = "czerwone", zakres = "1p", podmiot = "a", typ = "ou" }
+
+# ---- strzały (Opta: „strzały na bramkę” = wszystkie strzały)
+"201590" = { nazwa = "Liczba strzałów", stat = "strzaly", zakres = "mecz", podmiot = "suma", typ = "ou" }
+"201591" = { nazwa = "Liczba strzałów gospodarza", stat = "strzaly", zakres = "mecz", podmiot = "g", typ = "ou" }
+"201592" = { nazwa = "Liczba strzałów gościa", stat = "strzaly", zakres = "mecz", podmiot = "a", typ = "ou" }
+"201614" = { nazwa = "1. połowa - liczba strzałów", stat = "strzaly", zakres = "1p", podmiot = "suma", typ = "ou" }
+"201615" = { nazwa = "1. połowa - gospodarz liczba strzałów", stat = "strzaly", zakres = "1p", podmiot = "g", typ = "ou" }
+"201616" = { nazwa = "1. połowa - gość liczba strzałów", stat = "strzaly", zakres = "1p", podmiot = "a", typ = "ou" }
+"240097" = { nazwa = "2. połowa - liczba strzałów", stat = "strzaly", zakres = "2p", podmiot = "suma", typ = "ou" }
+"240098" = { nazwa = "2. połowa - gospodarz liczba strzałów", stat = "strzaly", zakres = "2p", podmiot = "g", typ = "ou" }
+"240099" = { nazwa = "2. połowa - gość liczba strzałów", stat = "strzaly", zakres = "2p", podmiot = "a", typ = "ou" }
+"201586" = { nazwa = "Najwięcej strzałów", stat = "strzaly", zakres = "mecz", podmiot = "suma", typ = "1x2" }
+"201610" = { nazwa = "1. połowa - najwięcej strzałów", stat = "strzaly", zakres = "1p", podmiot = "suma", typ = "1x2" }
+"240096" = { nazwa = "2. połowa - najwięcej strzałów", stat = "strzaly", zakres = "2p", podmiot = "suma", typ = "1x2" }
+"201589" = { nazwa = "Strzały - handicap", stat = "strzaly", zakres = "mecz", podmiot = "suma", typ = "handicap_azj" }
+"201613" = { nazwa = "1. połowa - liczba strzałów - handicap", stat = "strzaly", zakres = "1p", podmiot = "suma", typ = "handicap_azj" }
+"240100" = { nazwa = "2. połowa - liczba strzałów - handicap", stat = "strzaly", zakres = "2p", podmiot = "suma", typ = "handicap_azj" }
+"201597" = { nazwa = "Każda z drużyn powyżej X strzałów", stat = "strzaly", zakres = "mecz", podmiot = "suma", typ = "kazda_pow" }
+
+# ---- strzały celne
+"200702" = { nazwa = "Liczba celnych strzałów", stat = "celne", zakres = "mecz", podmiot = "suma", typ = "ou" }
+"200703" = { nazwa = "Liczba celnych strzałów - gospodarz", stat = "celne", zakres = "mecz", podmiot = "g", typ = "ou" }
+"200704" = { nazwa = "Liczba celnych strzałów - gość", stat = "celne", zakres = "mecz", podmiot = "a", typ = "ou" }
+"201526" = { nazwa = "1. połowa - liczba celnych strzałów", stat = "celne", zakres = "1p", podmiot = "suma", typ = "ou" }
+"201527" = { nazwa = "1. połowa - gospodarz liczba celnych strzałów", stat = "celne", zakres = "1p", podmiot = "g", typ = "ou" }
+"232978" = { nazwa = "1. połowa - gość liczba celnych strzałów", stat = "celne", zakres = "1p", podmiot = "a", typ = "ou" }
+"240092" = { nazwa = "2. połowa - liczba celnych strzałów", stat = "celne", zakres = "2p", podmiot = "suma", typ = "ou" }
+"240093" = { nazwa = "2. połowa - gospodarz liczba celnych strzałów", stat = "celne", zakres = "2p", podmiot = "g", typ = "ou" }
+"240094" = { nazwa = "2. połowa - gość liczba celnych strzałów", stat = "celne", zakres = "2p", podmiot = "a", typ = "ou" }
+"200698" = { nazwa = "Najwięcej celnych strzałów", stat = "celne", zakres = "mecz", podmiot = "suma", typ = "1x2" }
+"200701" = { nazwa = "Liczba celnych strzałów - handicap", stat = "celne", zakres = "mecz", podmiot = "suma", typ = "handicap_azj" }
+"201525" = { nazwa = "1. połowa - liczba celnych strzałów - handicap", stat = "celne", zakres = "1p", podmiot = "suma", typ = "handicap_azj" }
+"240095" = { nazwa = "2. połowa - liczba celnych strzałów - handicap", stat = "celne", zakres = "2p", podmiot = "suma", typ = "handicap_azj" }
+"200709" = { nazwa = "Każda z drużyn powyżej X celnych strzałów", stat = "celne", zakres = "mecz", podmiot = "suma", typ = "kazda_pow" }
+
+# ---- faule, spalone, obrony bramkarzy
+"200690" = { nazwa = "Liczba fauli", stat = "faule", zakres = "mecz", podmiot = "suma", typ = "ou" }
+"200691" = { nazwa = "Liczba fauli - gospodarz", stat = "faule", zakres = "mecz", podmiot = "g", typ = "ou" }
+"200692" = { nazwa = "Liczba fauli - gość", stat = "faule", zakres = "mecz", podmiot = "a", typ = "ou" }
+"201568" = { nazwa = "1. połowa - liczba fauli", stat = "faule", zakres = "1p", podmiot = "suma", typ = "ou" }
+"201569" = { nazwa = "1. połowa - gospodarz liczba fauli", stat = "faule", zakres = "1p", podmiot = "g", typ = "ou" }
+"201570" = { nazwa = "1. połowa - gość liczba fauli", stat = "faule", zakres = "1p", podmiot = "a", typ = "ou" }
+"240102" = { nazwa = "2. połowa - liczba fauli", stat = "faule", zakres = "2p", podmiot = "suma", typ = "ou" }
+"240103" = { nazwa = "2. połowa - gospodarz liczba fauli", stat = "faule", zakres = "2p", podmiot = "g", typ = "ou" }
+"240104" = { nazwa = "2. połowa - gość liczba fauli", stat = "faule", zakres = "2p", podmiot = "a", typ = "ou" }
+"200697" = { nazwa = "Każda z drużyn powyżej X fauli", stat = "faule", zakres = "mecz", podmiot = "suma", typ = "kazda_pow" }
+"200714" = { nazwa = "Liczba spalonych", stat = "spalone", zakres = "mecz", podmiot = "suma", typ = "ou" }
+"200715" = { nazwa = "Spalone - gospodarz", stat = "spalone", zakres = "mecz", podmiot = "g", typ = "ou" }
+"200716" = { nazwa = "Spalone - gość", stat = "spalone", zakres = "mecz", podmiot = "a", typ = "ou" }
+"201763" = { nazwa = "1. połowa - liczba spalonych", stat = "spalone", zakres = "1p", podmiot = "suma", typ = "ou" }
+"201764" = { nazwa = "1. połowa - gospodarz liczba spalonych", stat = "spalone", zakres = "1p", podmiot = "g", typ = "ou" }
+"201765" = { nazwa = "1. połowa - gość liczba spalonych", stat = "spalone", zakres = "1p", podmiot = "a", typ = "ou" }
+"240122" = { nazwa = "2. połowa - liczba spalonych", stat = "spalone", zakres = "2p", podmiot = "suma", typ = "ou" }
+"240123" = { nazwa = "2. połowa - gospodarz liczba spalonych", stat = "spalone", zakres = "2p", podmiot = "g", typ = "ou" }
+"240124" = { nazwa = "2. połowa - gość liczba spalonych", stat = "spalone", zakres = "2p", podmiot = "a", typ = "ou" }
+"200721" = { nazwa = "Każda z drużyn powyżej X spalonych", stat = "spalone", zakres = "mecz", podmiot = "suma", typ = "kazda_pow" }
+"238103" = { nazwa = "Liczba obronionych strzałów przez bramkarza", stat = "obrony", zakres = "mecz", podmiot = "suma", typ = "ou" }
+"234753" = { nazwa = "Gospodarz - liczba obronionych strzałów", stat = "obrony", zakres = "mecz", podmiot = "g", typ = "ou" }
+"234754" = { nazwa = "Gość - liczba obronionych strzałów", stat = "obrony", zakres = "mecz", podmiot = "a", typ = "ou" }
+"238107" = { nazwa = "1. połowa - liczba obronionych strzałów", stat = "obrony", zakres = "1p", podmiot = "suma", typ = "ou" }
+"238105" = { nazwa = "1. połowa - gospodarz obronione strzały", stat = "obrony", zakres = "1p", podmiot = "g", typ = "ou" }
+"238106" = { nazwa = "1. połowa - gość obronione strzały", stat = "obrony", zakres = "1p", podmiot = "a", typ = "ou" }
+"238104" = { nazwa = "Każda z drużyn powyżej X obronionych strzałów", stat = "obrony", zakres = "mecz", podmiot = "suma", typ = "kazda_pow" }
+
+# Świadomie pomijane: kombinacje (do złożenia z pojedynczych zdarzeń w betbuilderze),
+# rynki minutowe, zawodnicy, kolejność zdarzeń, statystyki, których nie ma w żadnym źródle.
+# Rynki z kluczami specifiers: player*, coach*, from/to, xnr, goalnr, eventnr, cornernr, bookingnr,
+# scorenr są pomijane automatycznie (kategoria w raporcie).
+[pominiete]
+kombinacje = [532, 533, 542, 557, 200571, 200752, 200755, 200756, 200762, 200764, 200768, 200772, 200773,
+  200791, 200815, 201501, 201502, 201503, 201504, 201505, 201511, 201517, 201518, 201519, 201520, 201521,
+  231000, 231001, 231002, 231003, 231004, 231005, 231006, 231007, 231008, 231009, 231010, 231011, 231194,
+  231389, 231525, 231526, 200914, 233953]
+kolejnosc_i_przebieg = [200748, 200751, 200794, 200809, 200811, 200821, 200826, 200830, 201803, 201804,
+  201805, 232507, 232508, 232509, 232510, 232513, 232514, 232515, 232516, 200803, 200684, 240128, 2370, 727, 735]
+brak_statystyki = [200742, 200743, 233455, 233456, 233489, 233490, 233491, 233527, 233528, 233529,
+  201659, 201660, 201661, 201666, 230900, 230901, 230902, 230904, 230909, 230910, 230911, 230933, 230934,
+  230935, 230937, 240117, 240118, 240119, 231044, 238108, 237073, 237074, 237081, 237082, 237083, 237084,
+  237086, 237091, 237092, 237093, 239959, 240046]
+awans_i_puchary = [936, 937, 939, 234099, 235472, 235623]

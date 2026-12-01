@@ -48,8 +48,9 @@ def z(stat, zakres, podmiot, typ, wybor, linia=None):
     (z("rozne", "2p", "suma", "ou", "pow", 4.5), W),         # 2. połowa: 10 − 5 = 5 rożnych
     (z("rozne", "mecz", "suma", "1x2", "1"), W),
     (z("rozne", "mecz", "suma", "handicap_azj", "1", -3.5), W),
-    (z("kartki", "mecz", "suma", "ou", "pow", 5.5), W),       # 2+3+0+1 = 6
-    (z("punkty_kartkowe", "mecz", "suma", "ou", "pow", 65.5), W),  # 50 + 25 = 75
+    (z("kartki", "mecz", "suma", "ou", "pow", 5.5), RECZNIE),  # czerwona bez zdarzeń: nie zgadujemy
+    (z("rozne", "mecz", "suma", "kazda_pow", "tak", 2.5), W),
+    (z("rozne", "mecz", "suma", "kazda_pow", "tak", 3.5), P),
     (z("celne", "mecz", "a", "ou", "pon", 2.5), W),
     (z("faule", "mecz", "suma", "ou", "pow", 20.5), RECZNIE),  # brak fauli w statystykach
     (z("kartki", "1p", "suma", "ou", "pow", 1.5), RECZNIE),    # brak kartek z 1. połowy
@@ -62,3 +63,13 @@ def test_kurs_po_rozliczeniu():
     assert kurs_po_rozliczeniu(PW, 1.9) == pytest.approx(1.45)
     assert kurs_po_rozliczeniu(PP, 1.9) == 0.5
     assert kurs_po_rozliczeniu(Z, 1.9) == 1.0
+
+
+def test_kartki_superbet():
+    bez_czerwonych = {"zolte_g": 2, "zolte_a": 3, "czerwone_g": 0, "czerwone_a": 0}
+    assert rozlicz(z("kartki", "mecz", "suma", "ou", "pow", 4.5), bez_czerwonych) == W
+    assert rozlicz(z("kartki", "mecz", "a", "ou", "pon", 3.5), bez_czerwonych) == W
+    # ze zdarzeń: gość 1 żółta + czerwona po dwóch żółtych (3) = 4 kartki
+    dokladne = {**STAT, "kartki_sb_g": 2, "kartki_sb_a": 4}
+    assert rozlicz(z("kartki", "mecz", "suma", "ou", "pow", 5.5), dokladne) == W
+    assert rozlicz(z("kartki", "mecz", "suma", "handicap_azj", "1", 1.5), dokladne) == P
