@@ -1,4 +1,5 @@
 import { godzinaPL, minutMiedzy } from "./czas";
+import { wpisy } from "./dziennik";
 import { uruchomWorkflow } from "./github";
 import { BladHttp } from "./http";
 import { oddaj, stanLimitow, zuzyj } from "./limity";
@@ -15,7 +16,7 @@ interface OstatnieUruchomienie {
 async function ostatnieUruchomienie(db: D1Database): Promise<OstatnieUruchomienie | null> {
   return db
     .prepare(
-      `SELECT o.czas, k.nazwa FROM odswiezenia o JOIN kody k ON k.id = o.kod_id
+      `SELECT o.czas, k.ksywka AS nazwa FROM odswiezenia o JOIN osoby k ON k.id = o.osoba_id
        WHERE o.wynik IN ('uruchamiam', 'uruchomiono') ORDER BY o.czas DESC LIMIT 1`,
     )
     .first<OstatnieUruchomienie>();
@@ -46,7 +47,7 @@ export async function stan(env: Env, z: Zaleznosci, ktos: Ktos | null): Promise<
       czas: chwila.toISOString(),
       godzina: godzinaPL(chwila),
       minut_temu: Math.max(minutMiedzy(chwila, teraz), 0),
-      kto: automat ? "automat" : ktos ? ost!.nazwa : "ktoś z kodem",
+      kto: automat ? "automat" : ktos ? ost!.nazwa : "użytkownik",
     };
   }
 
@@ -73,7 +74,9 @@ export async function odswiez(env: Env, z: Zaleznosci, ktos: Ktos): Promise<Wyni
     return {
       wynik: s.podpowiedz.w_toku ? "w_toku" : "swieze",
       zuzyto_limit: false,
-      komunikat: s.podpowiedz.w_toku ? "Przebieg już trwa. Nowe dane pojawią się za kilka minut, limit nie zużyty." : "Dane są świeże. Wczytaj je bez zużycia limitu.",
+      komunikat: s.podpowiedz.w_toku
+        ? "Aktualizacja danych jest w toku. Nowe dane pojawią się w ciągu kilku minut. Limit nie został wykorzystany."
+        : "Dane są aktualne. Limit nie został wykorzystany.",
       stan: s,
     };
   }
@@ -82,7 +85,7 @@ export async function odswiez(env: Env, z: Zaleznosci, ktos: Ktos): Promise<Wyni
   // 1. Rezerwacja: jedno zapytanie, więc dwa kliknięcia naraz nie odpalą dwóch przebiegów.
   const progOd = new Date(teraz.getTime() - u.prog_swieze_min * 60_000).toISOString();
   const rez = await env.DB.prepare(
-    `INSERT INTO odswiezenia (kod_id, czas, wynik)
+    `INSERT INTO odswiezenia (osoba_id, czas, wynik)
      SELECT ?, ?, 'uruchamiam' WHERE NOT EXISTS (
        SELECT 1 FROM odswiezenia WHERE wynik IN ('uruchamiam', 'uruchomiono') AND czas > ?)
      RETURNING id`,
@@ -90,13 +93,18 @@ export async function odswiez(env: Env, z: Zaleznosci, ktos: Ktos): Promise<Wyni
     .bind(ktos.id, teraz.toISOString(), progOd)
     .first<{ id: number }>();
   if (!rez) {
-    return { wynik: "w_toku", zuzyto_limit: false, komunikat: "Ktoś właśnie uruchomił odświeżenie. Limit nie zużyty.", stan: await stan(env, z, ktos) };
+    return {
+      wynik: "w_toku",
+      zuzyto_limit: false,
+      komunikat: "Aktualizacja danych została już uruchomiona. Limit nie został wykorzystany.",
+      stan: await stan(env, z, ktos),
+    };
   }
 
   // 2. Limit.
   if (!(await zuzyj(env.DB, ktos, "odswiezenie", u, teraz))) {
     await env.DB.prepare("DELETE FROM odswiezenia WHERE id = ?").bind(rez.id).run();
-    throw new BladHttp(429, "limit_odswiezen", `Wykorzystałeś dzisiejszy limit odświeżeń (${u.limit_odswiezen}). Reset o północy.`, {
+    throw new BladHttp(429, "limit_odswiezen", `Dzienny limit odświeżeń (${ktos.limit_odswiezen ?? u.limit_odswiezen}) został wykorzystany. Limit odnawia się o północy.`, {
       podpowiedz: s.podpowiedz,
     });
   }
@@ -106,13 +114,16 @@ export async function odswiez(env: Env, z: Zaleznosci, ktos: Ktos): Promise<Wyni
   if (!g.ok) {
     await env.DB.prepare("UPDATE odswiezenia SET wynik = 'blad', szczegol = ? WHERE id = ?").bind(g.komunikat, rez.id).run();
     await oddaj(env.DB, ktos, "odswiezenie", teraz);
-    throw new BladHttp(502, "github", `Nie udało się uruchomić odświeżenia: ${g.komunikat}. Limit nie zużyty.`);
+    throw new BladHttp(502, "github", "Nie udało się uruchomić aktualizacji danych. Limit nie został wykorzystany. Spróbuj ponownie później.");
   }
-  await env.DB.prepare("UPDATE odswiezenia SET wynik = 'uruchomiono' WHERE id = ?").bind(rez.id).run();
+  await env.DB.batch([
+    env.DB.prepare("UPDATE odswiezenia SET wynik = 'uruchomiono' WHERE id = ?").bind(rez.id),
+    ...wpisy(env.DB, ktos.id, "odswiezenie", null, teraz),
+  ]);
   return {
     wynik: "uruchomiono",
     zuzyto_limit: ktos.rola !== "admin",
-    komunikat: "Odświeżanie ruszyło. Nowe dane będą za około 5–10 minut.",
+    komunikat: "Aktualizacja danych uruchomiona. Nowe dane pojawią się w ciągu 5–10 minut.",
     stan: await stan(env, z, ktos),
   };
 }

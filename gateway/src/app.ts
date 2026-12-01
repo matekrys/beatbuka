@@ -2,7 +2,27 @@ import { dzienPL } from "./czas";
 import { listaZlecen, uruchomNalezneZlecenia, usunZlecenie, utworzZlecenie, zapiszKuponyApki, zapiszZuzycieApi, zmienZlecenie, zuzycieApi } from "./apka";
 import { testSofascore } from "./diag";
 import { BladHttp, blad, cialo, dodajNaglowki, json } from "./http";
-import { ktoPyta, listaKodow, przelaczKod, rowneSekrety, utworzKod, wymagajActions, wymagajAdmina, wymagajKodu, wymienKod } from "./kody";
+import { czytajDziennik, sprzataj, wpisz } from "./dziennik";
+import {
+  akceptujProsbe,
+  ktoPyta,
+  listaOsob,
+  listaProsb,
+  logowanieGoogle,
+  nowyKodOsoby,
+  odrzucProsbe,
+  resetDostepu,
+  rowneSekrety,
+  usunKod,
+  usunProsbe,
+  utworzOsobe,
+  wyloguj,
+  wymagajActions,
+  wymagajAdmina,
+  wymagajKodu,
+  zablokuj,
+  zmienOsobe,
+} from "./osoby";
 import { stanLimitow } from "./limity";
 import { filtrSql, poprawKupon, wczytajKupony, zakres, zapiszKuponKodu, type TrybPodatku } from "./kupony";
 import { odswiez, stan } from "./odswiez";
@@ -11,7 +31,7 @@ import { bilansKuponu, policzStatystyki } from "./statystyki";
 import type { Env } from "./typy";
 import { czytajUstawienia, DOMYSLNE, zapiszUstawienia } from "./ustawienia";
 
-export const WERSJA = "1.0.0";
+export const WERSJA = "1.1.0";
 
 export interface Zaleznosci {
   teraz: () => Date;
@@ -30,24 +50,44 @@ function trasa(metoda: string, wzor: string, f: Obsluga) {
 
 function idZ(s: string | undefined): number {
   const n = Number(s);
-  if (!Number.isInteger(n) || n < 1) throw new BladHttp(400, "zle_id", "Złe id.");
+  if (!Number.isInteger(n) || n < 1) throw new BladHttp(400, "zle_id", "Nieprawidłowy identyfikator.");
   return n;
 }
 
 function tryb(v: string | null): TrybPodatku {
   const t = v ?? "jak";
   if (t === "jak" || t === "12" || t === "0") return t;
-  throw new BladHttp(400, "zly_podatek", "podatek: jak, 12 albo 0.");
+  throw new BladHttp(400, "zly_podatek", "Podatek: jak, 12 albo 0.");
 }
 
-// ---------- Publiczne i dla kodów ----------
+// ---------- Publiczne, logowanie i zalogowani ----------
 
 trasa("GET", "/zdrowie", async () => json({ ok: true, wersja: WERSJA }));
 
-trasa("POST", "/kod/sprawdz", async ({ req, env, z }) => {
+async function ja({ req, env, z }: Kontekst): Promise<Response> {
   const teraz = z.teraz();
   const k = await wymagajKodu(env, req, teraz);
-  return json({ ok: true, nazwa: k.nazwa, rola: k.rola, limity: await stanLimitow(env.DB, k, await czytajUstawienia(env.DB), teraz) });
+  return json({ ok: true, osoba: k, nazwa: k.nazwa, rola: k.rola, limity: await stanLimitow(env.DB, k, await czytajUstawienia(env.DB), teraz) });
+}
+trasa("GET", "/auth/ja", ja);
+trasa("POST", "/kod/sprawdz", async (k) => {
+  const r = await ja(k);
+  const kto = await ktoPyta(k.env, k.req, k.z.teraz());
+  await wpisz(k.env.DB, kto!.id, "logowanie", "kod", k.z.teraz());
+  return r;
+});
+
+trasa("POST", "/auth/google", async ({ req, env, z }) => {
+  const teraz = z.teraz();
+  const d = await cialo<{ credential?: unknown }>(req);
+  const w = await logowanieGoogle(env, req, d.credential, z.fetch, z.pamiec, teraz);
+  return json({ ok: true, token: w.token, wygasa: w.wygasa, osoba: w.osoba, limity: await stanLimitow(env.DB, w.osoba, await czytajUstawienia(env.DB), teraz) });
+});
+
+trasa("POST", "/auth/wyloguj", async ({ req, env, z }) => {
+  const teraz = z.teraz();
+  const k = await wymagajKodu(env, req, teraz);
+  return json({ ok: true, sesja_usunieta: await wyloguj(env, req, k, teraz) });
 });
 
 trasa("GET", "/stan", async ({ req, env, z }) => {
@@ -81,13 +121,13 @@ trasa("GET", "/kupony", async ({ req, env, z, url }) => {
   const teraz = z.teraz();
   const k = await wymagajKodu(env, req, teraz);
   const zak = zakres(k, url.searchParams.get("zakres"));
-  if (zak.anonimowy) throw new BladHttp(403, "tylko_zbiorczo", "Kupony innych kodów widać tylko zbiorczo w statystykach.");
+  if (zak.anonimowy) throw new BladHttp(403, "tylko_zbiorczo", "Kupony innych użytkowników są dostępne wyłącznie w statystykach zbiorczych.");
   const t = tryb(url.searchParams.get("podatek"));
   const limit = Math.min(Math.max(Number(url.searchParams.get("limit") ?? 50) || 50, 1), 200);
   const przed = url.searchParams.get("przed") ? idZ(url.searchParams.get("przed")!) : null;
   const filtr = filtrSql(url.searchParams.get("filtr"), "wszystkie");
   const kupony = await wczytajKupony(env.DB, zak, filtr, teraz, { limit: limit + 1, przed, status: url.searchParams.get("status") });
-  const strona = kupony.slice(0, limit).map((c) => ({ ...c, edytowalny: c.edytowalny && c.kod_id === k.id, bilans: bilansKuponu(c, t) }));
+  const strona = kupony.slice(0, limit).map((c) => ({ ...c, edytowalny: c.edytowalny && c.osoba_id === k.id, bilans: bilansKuponu(c, t) }));
   return json({ kupony: strona, podatek: t, dalej: kupony.length > limit ? strona[strona.length - 1]!.id : null });
 });
 
@@ -99,7 +139,7 @@ trasa("GET", "/statystyki", async ({ req, env, z, url }) => {
   const domyslnyFiltr = zakresTekst === "apka" || zakresTekst.startsWith("zlecenie:") ? "wszystkie" : "zagrane";
   const kupony = await wczytajKupony(env.DB, zak, filtrSql(url.searchParams.get("filtr"), domyslnyFiltr), teraz);
   const s = policzStatystyki(kupony, tryb(url.searchParams.get("podatek")));
-  return json({ zakres: zakresTekst, filtr: url.searchParams.get("filtr") ?? domyslnyFiltr, ...s, ...(zak.anonimowy ? { kody: new Set(kupony.map((c) => c.kod_id)).size } : {}) });
+  return json({ zakres: zakresTekst, filtr: url.searchParams.get("filtr") ?? domyslnyFiltr, ...s, ...(zak.anonimowy ? { osoby: new Set(kupony.map((c) => c.osoba_id)).size } : {}) });
 });
 
 // ---------- GitHub Actions (sekret X-Actions-Sekret) ----------
@@ -138,19 +178,21 @@ trasa("GET", "/admin/przeglad", async ({ req, env, z }) => {
   const teraz = z.teraz();
   await wymagajAdmina(env, req, teraz);
   const db = env.DB;
-  const [kody, kupony, reczne, odsw, blad_, api] = await db.batch([
-    db.prepare("SELECT COUNT(*) AS aktywne, (SELECT COUNT(*) FROM kody WHERE rola = 'kod') AS wszystkie FROM kody WHERE rola = 'kod' AND aktywny = 1"),
+  const [osoby, kupony, reczne, odsw, blad_, api, prosby] = await db.batch([
+    db.prepare("SELECT SUM(aktywny = 1) AS aktywne, COUNT(*) AS wszystkie, SUM(email IS NOT NULL) AS z_google, SUM(kod_hash IS NOT NULL) AS z_kodem FROM osoby WHERE znacznik IS NULL"),
     db.prepare("SELECT COUNT(*) AS wszystkie, SUM(status = 'otwarty') AS otwarte, SUM(utworzono >= ?) AS ostatnie_24h FROM kupony").bind(new Date(teraz.getTime() - 86_400_000).toISOString()),
     db.prepare("SELECT COUNT(DISTINCT klucz) AS zdarzenia, COUNT(DISTINCT kupon_id) AS kupony FROM zdarzenia WHERE wynik = 'reczne'"),
-    db.prepare("SELECT o.czas, o.wynik, o.szczegol, k.nazwa FROM odswiezenia o JOIN kody k ON k.id = o.kod_id ORDER BY o.czas DESC LIMIT 10"),
+    db.prepare("SELECT o.czas, o.wynik, o.szczegol, k.ksywka FROM odswiezenia o JOIN osoby k ON k.id = o.osoba_id ORDER BY o.czas DESC LIMIT 10"),
     db.prepare("SELECT czas, szczegol FROM odswiezenia WHERE wynik = 'blad' ORDER BY czas DESC LIMIT 1"),
     db.prepare("SELECT zrodlo, dzien, zapytania, limit_dzienny, miesiac, limit_miesieczny FROM api_zuzycie WHERE dzien = ?").bind(dzienPL(teraz)),
+    db.prepare("SELECT COUNT(*) AS czeka FROM prosby WHERE status = 'czeka'"),
   ]);
   return json({
     wersja: WERSJA,
-    sekrety: { kod_admina: !!env.ADMIN_KOD, token_github: !!env.GH_TOKEN, sekret_actions: !!env.ACTIONS_SEKRET },
+    sekrety: { kod_admina: !!env.ADMIN_KOD, token_github: !!env.GH_TOKEN, sekret_actions: !!env.ACTIONS_SEKRET, google_client_id: !!env.GOOGLE_CLIENT_ID },
     konfiguracja: { repo: env.GH_REPO, workflow_danych: env.WORKFLOW_DANYCH, workflow_kuponow_apki: env.WORKFLOW_KUPONOW_APKI || null, dane_url: env.DANE_URL },
-    kody: kody!.results[0],
+    osoby: osoby!.results[0],
+    prosby_czekajace: (prosby!.results[0] as { czeka: number }).czeka,
     kupony: kupony!.results[0],
     reczne_zalegle: reczne!.results[0],
     ostatnie_odswiezenia: odsw!.results,
@@ -159,37 +201,109 @@ trasa("GET", "/admin/przeglad", async ({ req, env, z }) => {
   });
 });
 
-trasa("GET", "/admin/kody", async ({ req, env, z }) => {
+trasa("GET", "/admin/osoby", async ({ req, env, z }) => {
   await wymagajAdmina(env, req, z.teraz());
-  return json({ kody: await listaKodow(env) });
+  return json({ osoby: await listaOsob(env) });
 });
 
-trasa("POST", "/admin/kody", async ({ req, env, z }) => {
+trasa("POST", "/admin/osoby", async ({ req, env, z }) => {
   const teraz = z.teraz();
-  await wymagajAdmina(env, req, teraz);
-  const d = await cialo<{ nazwa?: unknown }>(req);
-  const k = await utworzKod(env, d.nazwa, teraz);
-  return json({ ...k, uwaga: "Zapisz albo wyślij ten kod teraz. Później zobaczysz tylko końcówkę." }, 201);
+  const a = await wymagajAdmina(env, req, teraz);
+  const o = await utworzOsobe(env, a, await cialo(req), teraz);
+  return json({ ...o, ...(o.kod ? { uwaga: "Kod jest widoczny tylko teraz. Później dostępna jest wyłącznie jego końcówka." } : {}) }, 201);
 });
 
-trasa("POST", "/admin/kody/:id/wylacz", async ({ req, env, z, p }) => {
+trasa("GET", "/admin/osoby/:id", async ({ req, env, z, p, url }) => {
   const teraz = z.teraz();
   await wymagajAdmina(env, req, teraz);
-  await przelaczKod(env, idZ(p[0]), false, teraz);
+  const id = idZ(p[0]);
+  const osoba = (await listaOsob(env)).find((o) => o.id === id);
+  if (!osoba) throw new BladHttp(404, "nie_ma_osoby", "Nie znaleziono osoby.");
+  const ktos = { id, nazwa: osoba.ksywka, rola: osoba.rola as "gracz", limit_odswiezen: osoba.limit_odswiezen as number | null, limit_kuponow: osoba.limit_kuponow as number | null };
+  const kupony = await wczytajKupony(env.DB, { sql: "c.osoba_id = ?", parametry: [id], anonimowy: false }, filtrSql(url.searchParams.get("filtr"), "zagrane"), teraz);
+  return json({
+    osoba,
+    limity: await stanLimitow(env.DB, ktos, await czytajUstawienia(env.DB), teraz),
+    statystyki: policzStatystyki(kupony, tryb(url.searchParams.get("podatek"))),
+    dziennik: (await czytajDziennik(env.DB, { osoba: id, limit: 50 })).wpisy,
+  });
+});
+
+trasa("PUT", "/admin/osoby/:id", async ({ req, env, z, p }) => {
+  const teraz = z.teraz();
+  const a = await wymagajAdmina(env, req, teraz);
+  await zmienOsobe(env, a, idZ(p[0]), await cialo(req), teraz);
   return json({ ok: true });
 });
 
-trasa("POST", "/admin/kody/:id/wlacz", async ({ req, env, z, p }) => {
+trasa("POST", "/admin/osoby/:id/zablokuj", async ({ req, env, z, p }) => {
   const teraz = z.teraz();
-  await wymagajAdmina(env, req, teraz);
-  await przelaczKod(env, idZ(p[0]), true, teraz);
+  const a = await wymagajAdmina(env, req, teraz);
+  await zablokuj(env, a, idZ(p[0]), true, teraz);
   return json({ ok: true });
 });
 
-trasa("POST", "/admin/kody/:id/nowy-kod", async ({ req, env, z, p }) => {
+trasa("POST", "/admin/osoby/:id/odblokuj", async ({ req, env, z, p }) => {
   const teraz = z.teraz();
-  await wymagajAdmina(env, req, teraz);
-  return json({ ...(await wymienKod(env, idZ(p[0]), teraz)), uwaga: "Stary kod przestał działać. Historia kuponów została." });
+  const a = await wymagajAdmina(env, req, teraz);
+  await zablokuj(env, a, idZ(p[0]), false, teraz);
+  return json({ ok: true });
+});
+
+trasa("POST", "/admin/osoby/:id/reset", async ({ req, env, z, p }) => {
+  const teraz = z.teraz();
+  const a = await wymagajAdmina(env, req, teraz);
+  return json({ ok: true, ...(await resetDostepu(env, a, idZ(p[0]), teraz)) });
+});
+
+trasa("POST", "/admin/osoby/:id/kod", async ({ req, env, z, p }) => {
+  const teraz = z.teraz();
+  const a = await wymagajAdmina(env, req, teraz);
+  return json({ ok: true, kod: await nowyKodOsoby(env, a, idZ(p[0]), teraz), uwaga: "Poprzedni kod przestał działać. Historia kuponów została zachowana." });
+});
+
+trasa("DELETE", "/admin/osoby/:id/kod", async ({ req, env, z, p }) => {
+  const teraz = z.teraz();
+  const a = await wymagajAdmina(env, req, teraz);
+  await usunKod(env, a, idZ(p[0]), teraz);
+  return json({ ok: true });
+});
+
+trasa("GET", "/admin/prosby", async ({ req, env, z }) => {
+  await wymagajAdmina(env, req, z.teraz());
+  return json({ prosby: await listaProsb(env) });
+});
+
+trasa("POST", "/admin/prosby/:id/akceptuj", async ({ req, env, z, p }) => {
+  const teraz = z.teraz();
+  const a = await wymagajAdmina(env, req, teraz);
+  return json(await akceptujProsbe(env, a, idZ(p[0]), await cialo(req), teraz), 201);
+});
+
+trasa("POST", "/admin/prosby/:id/odrzuc", async ({ req, env, z, p }) => {
+  const teraz = z.teraz();
+  const a = await wymagajAdmina(env, req, teraz);
+  await odrzucProsbe(env, a, idZ(p[0]), teraz);
+  return json({ ok: true });
+});
+
+trasa("DELETE", "/admin/prosby/:id", async ({ req, env, z, p }) => {
+  await wymagajAdmina(env, req, z.teraz());
+  await usunProsbe(env, idZ(p[0]));
+  return json({ ok: true });
+});
+
+trasa("GET", "/admin/dziennik", async ({ req, env, z, url }) => {
+  await wymagajAdmina(env, req, z.teraz());
+  const q = url.searchParams;
+  return json(
+    await czytajDziennik(env.DB, {
+      osoba: q.get("osoba") ? idZ(q.get("osoba")!) : null,
+      akcja: q.get("akcja"),
+      limit: Number(q.get("limit") ?? 100) || 100,
+      przed: q.get("przed") ? idZ(q.get("przed")!) : null,
+    }),
+  );
 });
 
 trasa("GET", "/admin/ustawienia", async ({ req, env, z }) => {
@@ -218,7 +332,7 @@ trasa("DELETE", "/admin/kupony/:id", async ({ req, env, z, p }) => {
   await wymagajAdmina(env, req, z.teraz());
   const id = idZ(p[0]);
   const r = await env.DB.batch([env.DB.prepare("DELETE FROM zdarzenia WHERE kupon_id = ?").bind(id), env.DB.prepare("DELETE FROM kupony WHERE id = ?").bind(id)]);
-  if (!r[1]!.meta.changes) throw new BladHttp(404, "nie_ma_kuponu", "Nie ma takiego kuponu.");
+  if (!r[1]!.meta.changes) throw new BladHttp(404, "nie_ma_kuponu", "Nie znaleziono kuponu.");
   return json({ ok: true });
 });
 
@@ -262,7 +376,7 @@ trasa("GET", "/admin/zuzycie-api", async ({ req, env, z, url }) => {
 trasa("GET", "/admin/odswiezenia", async ({ req, env, z }) => {
   await wymagajAdmina(env, req, z.teraz());
   const { results } = await env.DB.prepare(
-    "SELECT o.id, o.czas, o.wynik, o.szczegol, k.nazwa FROM odswiezenia o JOIN kody k ON k.id = o.kod_id ORDER BY o.czas DESC LIMIT 100",
+    "SELECT o.id, o.czas, o.wynik, o.szczegol, k.ksywka FROM odswiezenia o JOIN osoby k ON k.id = o.osoba_id ORDER BY o.czas DESC LIMIT 100",
   ).all();
   return json({ odswiezenia: results });
 });
@@ -296,17 +410,17 @@ export async function obsluz(req: Request, env: Env, z: Zaleznosci): Promise<Res
         break;
       }
       if (znaleziona) res = await znaleziona.f({ req, env, z, url, p: znaleziona.p });
-      else if (zlaMetoda) res = blad(405, "zla_metoda", "Ta ścieżka nie obsługuje tej metody.");
-      else res = blad(404, "nie_znaleziono", "Nie ma takiej ścieżki w bramce.");
+      else if (zlaMetoda) res = blad(405, "zla_metoda", "Metoda niedozwolona dla tego adresu.");
+      else res = blad(404, "nie_znaleziono", "Nie znaleziono zasobu.");
     }
   } catch (e) {
     if (e instanceof BladHttp) res = blad(e.status, e.kod, e.message, e.dodatki);
     else {
       console.error("Błąd bramki:", e instanceof Error ? e.message : "nieznany");
-      res = blad(500, "blad_bramki", "Coś poszło nie tak po stronie bramki. Spróbuj ponownie za chwilę.");
+      res = blad(500, "blad_bramki", "Wystąpił błąd serwera. Spróbuj ponownie za chwilę.");
     }
   }
   return dodajNaglowki(res, origin, env.DOZWOLONE_ORIGINY);
 }
 
-export { uruchomNalezneZlecenia };
+export { sprzataj, uruchomNalezneZlecenia };

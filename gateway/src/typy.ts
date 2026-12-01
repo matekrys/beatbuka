@@ -5,6 +5,8 @@ export interface Env {
   GH_TOKEN?: string;
   ACTIONS_SEKRET?: string;
   DIAG_TOKEN?: string;
+  /** Client ID OAuth Google (jawny, ten sam co na stronie). Pusty = logowanie Google wyłączone. */
+  GOOGLE_CLIENT_ID?: string;
   /** Zmienne z wrangler.toml. */
   GH_REPO: string;
   GH_REF: string;
@@ -14,10 +16,13 @@ export interface Env {
   DOZWOLONE_ORIGINY: string;
 }
 
-export type Rola = "kod" | "admin" | "apka";
+export type Rola = "gracz" | "admin" | "apka";
 
 export interface Ktos {
   id: number;
   nazwa: string;
   rola: Rola;
+  /** Własne limity osoby; null = wartość z ustawień. */
+  limit_odswiezen: number | null;
+  limit_kuponow: number | null;
 }

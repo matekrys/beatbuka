@@ -51,7 +51,7 @@ describe("stan i odświeżanie", () => {
     // Widać, który kod odświeżył (nazwa, nie kod).
     const s = await wywolaj(z, "GET", "/stan", { kod });
     expect(s.json.ostatnie_odswiezenie).toMatchObject({ kto: "Stary", minut_temu: 0 });
-    expect((await wywolaj(z, "GET", "/stan")).json.ostatnie_odswiezenie.kto).toBe("ktoś z kodem");
+    expect((await wywolaj(z, "GET", "/stan")).json.ostatnie_odswiezenie.kto).toBe("użytkownik");
   });
 
   it("drugi kod tuż po pierwszym nie odpala drugiego przebiegu", async () => {
@@ -96,8 +96,7 @@ describe("stan i odświeżanie", () => {
     const { kod } = await nowyKod(z, "Pech");
     const r = await wywolaj(z, "POST", "/odswiez", { kod });
     expect(r.status).toBe(502);
-    expect(r.json.komunikat).toContain("token GitHuba jest nieważny");
-    expect(r.json.komunikat).not.toContain("gh-token-testowy");
+    expect(r.json.komunikat).toBe("Nie udało się uruchomić aktualizacji danych. Limit nie został wykorzystany. Spróbuj ponownie później.");
     const s = await wywolaj(z, "GET", "/stan", { kod });
     expect(s.json.limity.odswiezenie.zuzyte).toBe(0);
     const p = await wywolaj(z, "GET", "/admin/przeglad", { kod: ADMIN });
@@ -126,5 +125,21 @@ describe("stan i odświeżanie", () => {
     expect(r.status).toBe(200);
     expect(r.json.dane.zrodlo).toBe("brak");
     expect(r.json.podpowiedz.ocena).toBe("warto");
+  });
+});
+
+describe("kilka źródeł danych", () => {
+  it("wygrywa najświeższy swiezosc.json (Pages albo gałąź dane)", async () => {
+    const { stanDanych } = await import("../src/swiezosc");
+    const z = zaleznosci("2026-12-01T18:00:00Z", {
+      "https://pages.test/swiezosc.json": () => Response.json({ dane_utc: "2026-12-01T17:00:00Z" }),
+      "https://raw.test/swiezosc.json": () => Response.json({ dane_utc: "2026-12-01T17:30:00Z", mecze: [] }),
+    });
+    const s = await stanDanych(z.fetch, "https://pages.test/, https://raw.test", z.pamiec, z.teraz());
+    expect(s.dane_utc).toBe("2026-12-01T17:30:00.000Z");
+    // Drugie wywołanie w ciągu 60 s idzie z pamięci.
+    const n = z.wywolania.length;
+    await stanDanych(z.fetch, "https://pages.test/, https://raw.test", z.pamiec, z.teraz());
+    expect(z.wywolania.length).toBe(n);
   });
 });

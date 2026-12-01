@@ -112,7 +112,7 @@ describe("zużycie API i przegląd admina", () => {
     expect(a.json.najnowsze.oddspapi.szczegoly).toEqual({ status: "zrobiona" });
     expect((await wywolaj(z, "POST", "/actions/zuzycie-api", { naglowki: akcje, body: { wpisy: [{ zrodlo: "ZŁE ŹRÓDŁO" }] } })).status).toBe(400);
     const p = await wywolaj(z, "GET", "/admin/przeglad", { kod: ADMIN });
-    expect(p.json.sekrety).toEqual({ kod_admina: true, token_github: true, sekret_actions: true });
+    expect(p.json.sekrety).toEqual({ kod_admina: true, token_github: true, sekret_actions: true, google_client_id: true });
     expect(p.json.zuzycie_api_dzis.length).toBe(2);
     expect(JSON.stringify(p.json)).not.toContain("gh-token-testowy");
   });
@@ -138,5 +138,21 @@ describe("test SofaScore z Cloudflare", () => {
   it("405 dla złej metody", async () => {
     const res = await obsluz(new Request("https://b/zdrowie", { method: "DELETE" }), env, zaleznosci());
     expect(res.status).toBe(405);
+  });
+});
+
+describe("sprzątanie (cron)", () => {
+  it("usuwa wygasłe sesje i stary dziennik, zostawia świeże", async () => {
+    const { sprzataj } = await import("../src/dziennik");
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO sesje VALUES ('stara', 1, '2026-10-01T00:00:00Z', '2026-10-31T00:00:00Z', 'google')"),
+      env.DB.prepare("INSERT INTO sesje VALUES ('swieza', 1, '2026-11-30T00:00:00Z', '2026-12-30T00:00:00Z', 'google')"),
+      env.DB.prepare("INSERT INTO dziennik (osoba_id, czas, akcja) VALUES (1, '2026-01-01T00:00:00Z', 'kupon'), (1, '2026-11-30T00:00:00Z', 'kupon')"),
+    ]);
+    await sprzataj(env.DB, new Date("2026-12-01T12:00:00Z"));
+    const s = await env.DB.prepare("SELECT token_hash FROM sesje WHERE token_hash IN ('stara', 'swieza')").all();
+    expect(s.results.map((r: any) => r.token_hash)).toEqual(["swieza"]);
+    const d = await env.DB.prepare("SELECT COUNT(*) AS n FROM dziennik WHERE czas < '2026-06-01'").first<{ n: number }>();
+    expect(d!.n).toBe(0);
   });
 });

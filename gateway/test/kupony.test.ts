@@ -61,7 +61,7 @@ describe("zapis kuponu", () => {
     z.ustawCzas("2026-12-05T18:11:00.000Z");
     const r = await wywolaj(z, "POST", "/kupony", { kod, body: kupon() });
     expect(r.status).toBe(400);
-    expect(r.json.blad).toBe("mecz_trwa");
+    expect(r.json.blad).toBe("mecz_rozpoczety");
   });
 
   it("limit 30 zapisów dziennie", async () => {
@@ -104,7 +104,7 @@ describe("kto co widzi", () => {
     expect((await wywolaj(z, "GET", "/kupony?zakres=wszyscy", { kod: a.kod })).status).toBe(403);
     expect((await wywolaj(z, "GET", "/kupony?zakres=wszystkie", { kod: a.kod })).status).toBe(403);
     expect((await wywolaj(z, "GET", "/kupony?zakres=apka", { kod: a.kod })).status).toBe(200);
-    const adm = await wywolaj(z, "GET", `/kupony?zakres=kod:${b.id}`, { kod: ADMIN });
+    const adm = await wywolaj(z, "GET", `/kupony?zakres=osoba:${b.id}`, { kod: ADMIN });
     expect(adm.json.kupony[0].kto).toBe("WidziB");
     expect(adm.json.kupony[0].edytowalny).toBe(false); // admin nie edytuje cudzych
   });

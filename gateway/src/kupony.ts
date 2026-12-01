@@ -1,4 +1,5 @@
 import { BladHttp } from "./http";
+import { wpisy } from "./dziennik";
 import { zuzyj } from "./limity";
 import type { Env, Ktos } from "./typy";
 import { czytajUstawienia } from "./ustawienia";
@@ -71,7 +72,7 @@ export function czytajKupon(d: Record<string, unknown>, teraz: Date): KuponWejsc
     const start = new Date(String(o.start_utc));
     if (Number.isNaN(start.getTime())) zly(`zdarzenia[${i}].start_utc`, "data ISO");
     if (start.getTime() < teraz.getTime() - TOLERANCJA_STARTU_MIN * 60_000) {
-      throw new BladHttp(400, "mecz_trwa", `Mecz ${String(o.mecz ?? "")} już trwa albo się skończył. Kupon zapisuje się przed meczem.`);
+      throw new BladHttp(400, "mecz_rozpoczety", `Mecz ${String(o.mecz ?? "")} już się rozpoczął. Kupon można zapisać tylko przed meczem.`);
     }
     const kat = (o.kategoria ?? "inne") as Kategoria;
     if (!KATEGORIE.includes(kat)) zly(`zdarzenia[${i}].kategoria`, KATEGORIE.join(", "));
@@ -117,7 +118,7 @@ export async function zapiszKupon(
   const wyliczony = zaokr(k.zdarzenia.reduce((a, z) => a * z.kurs, 1));
   const r = await db
     .prepare(
-      `INSERT INTO kupony (kod_id, zlecenie_id, przedzial, utworzono, pierwszy_start, kurs, kurs_wyliczony, stawka_j, podatek, zagrany, idem)
+      `INSERT INTO kupony (osoba_id, zlecenie_id, przedzial, utworzono, pierwszy_start, kurs, kurs_wyliczony, stawka_j, podatek, zagrany, idem)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (idem) DO NOTHING RETURNING id`,
     )
     .bind(wlasciciel.id, extra.zlecenie_id ?? null, k.przedzial, teraz.toISOString(), pierwszy, k.kurs, wyliczony, k.stawka_j, k.podatek, k.zagrany ? 1 : 0, extra.idem ?? null)
@@ -140,27 +141,30 @@ export async function zapiszKuponKodu(env: Env, ktos: Ktos, d: Record<string, un
   const k = czytajKupon(d, teraz);
   const u = await czytajUstawienia(env.DB);
   if (!(await zuzyj(env.DB, ktos, "kupon", u, teraz))) {
-    throw new BladHttp(429, "limit_kuponow", `Wykorzystałeś dzisiejszy limit zapisów kuponów (${u.limit_kuponow}). Reset o północy.`);
+    throw new BladHttp(429, "limit_kuponow", `Dzienny limit zapisów kuponów (${ktos.limit_kuponow ?? u.limit_kuponow}) został wykorzystany. Limit odnawia się o północy.`);
   }
-  return (await zapiszKupon(env.DB, ktos, k, teraz))!;
+  const id = (await zapiszKupon(env.DB, ktos, k, teraz))!;
+  await env.DB.batch(wpisy(env.DB, ktos.id, "kupon", `#${id}, kurs ${k.kurs}, ${k.zdarzenia.length} zd., ${k.zagrany ? "zagrany" : "zapisany"}`, teraz));
+  return id;
 }
 
 /** Poprawka kursu, stawki, podatku lub flagi „zagrałem” — tylko właściciel i tylko przed pierwszym meczem. */
 export async function poprawKupon(env: Env, ktos: Ktos, id: number, d: Record<string, unknown>, teraz: Date): Promise<void> {
-  const k = await env.DB.prepare("SELECT kod_id, pierwszy_start FROM kupony WHERE id = ?").bind(id).first<{ kod_id: number; pierwszy_start: string }>();
-  if (!k || k.kod_id !== ktos.id) throw new BladHttp(404, "nie_ma_kuponu", "Nie ma takiego kuponu na Twoim kodzie.");
+  const k = await env.DB.prepare("SELECT osoba_id, pierwszy_start FROM kupony WHERE id = ?").bind(id).first<{ osoba_id: number; pierwszy_start: string }>();
+  if (!k || k.osoba_id !== ktos.id) throw new BladHttp(404, "nie_ma_kuponu", "Nie znaleziono kuponu.");
   if (new Date(k.pierwszy_start) <= teraz) {
-    throw new BladHttp(409, "po_starcie", "Pierwszy mecz już się zaczął. Kupon jest zamknięty do zmian, żeby bilans był uczciwy.");
+    throw new BladHttp(409, "po_starcie", "Pierwszy mecz kuponu już się rozpoczął. Kuponu nie można zmienić.");
   }
   const zmiany: [string, unknown][] = [];
   if (d.kurs !== undefined) zmiany.push(["kurs", liczba(d.kurs, "kurs", 1.01, 1_000_000)]);
   if (d.stawka_j !== undefined) zmiany.push(["stawka_j", liczba(d.stawka_j, "stawka_j", 0.01, 1000)]);
   if (d.podatek !== undefined) zmiany.push(["podatek", czytajPodatek(d.podatek)]);
   if (d.zagrany !== undefined) zmiany.push(["zagrany", d.zagrany === true ? 1 : 0]);
-  if (!zmiany.length) throw new BladHttp(400, "brak_zmian", "Podaj kurs, stawka_j, podatek albo zagrany.");
+  if (!zmiany.length) throw new BladHttp(400, "brak_zmian", "Brak zmian. Dostępne pola: kurs, stawka_j, podatek, zagrany.");
   await env.DB.prepare(`UPDATE kupony SET ${zmiany.map(([k]) => `${k} = ?`).join(", ")} WHERE id = ?`)
     .bind(...zmiany.map(([, v]) => v), id)
     .run();
+  await env.DB.batch(wpisy(env.DB, ktos.id, "poprawka_kuponu", `#${id}: ${zmiany.map(([k, v]) => `${k}=${v}`).join(", ")}`, teraz));
 }
 
 // ---------- Odczyt ----------
@@ -188,7 +192,7 @@ export interface ZdarzenieWyjscie {
 
 export interface KuponWyjscie {
   id: number;
-  kod_id: number;
+  osoba_id: number;
   kto: string;
   zlecenie_id: number | null;
   przedzial: string | null;
@@ -207,7 +211,7 @@ export interface KuponWyjscie {
 }
 
 export interface Zakres {
-  sql: string; // warunek WHERE na tabeli kupony (alias c) i kody (alias k)
+  sql: string; // warunek WHERE na tabeli kupony (alias c) i osoby (alias k)
   parametry: unknown[];
   anonimowy: boolean;
 }
@@ -215,17 +219,17 @@ export interface Zakres {
 /** Zakres danych z parametru `zakres` z kontrolą, kto co widzi. */
 export function zakres(ktos: Ktos, z: string | null, domyslny = "moje"): Zakres {
   const wartosc = z ?? domyslny;
-  if (wartosc === "moje") return { sql: "c.kod_id = ?", parametry: [ktos.id], anonimowy: false };
+  if (wartosc === "moje") return { sql: "c.osoba_id = ?", parametry: [ktos.id], anonimowy: false };
   if (wartosc === "apka") return { sql: "k.rola = 'apka'", parametry: [], anonimowy: false };
-  if (wartosc === "wszyscy") return { sql: "k.rola IN ('kod', 'admin')", parametry: [], anonimowy: true };
+  if (wartosc === "wszyscy") return { sql: "k.rola IN ('gracz', 'admin')", parametry: [], anonimowy: true };
   let m = /^zlecenie:(\d+)$/.exec(wartosc);
   if (m) return { sql: "k.rola = 'apka' AND c.zlecenie_id = ?", parametry: [Number(m[1])], anonimowy: false };
   if (ktos.rola === "admin") {
     if (wartosc === "wszystkie") return { sql: "1 = 1", parametry: [], anonimowy: false };
-    m = /^kod:(\d+)$/.exec(wartosc);
-    if (m) return { sql: "c.kod_id = ?", parametry: [Number(m[1])], anonimowy: false };
+    m = /^(?:osoba|kod):(\d+)$/.exec(wartosc);
+    if (m) return { sql: "c.osoba_id = ?", parametry: [Number(m[1])], anonimowy: false };
   }
-  throw new BladHttp(ktos.rola === "admin" ? 400 : 403, "zly_zakres", "Dostępne zakresy: moje, wszyscy (zbiorczo), apka, zlecenie:ID; admin także wszystkie i kod:ID.");
+  throw new BladHttp(ktos.rola === "admin" ? 400 : 403, "zly_zakres", "Dostępne zakresy: moje, wszyscy (zbiorczo), apka, zlecenie:ID; administrator także wszystkie i osoba:ID.");
 }
 
 export function filtrSql(f: string | null, domyslny: Filtr = "zagrane"): string {
@@ -233,7 +237,7 @@ export function filtrSql(f: string | null, domyslny: Filtr = "zagrane"): string 
   if (w === "zagrane") return "c.zagrany = 1";
   if (w === "zapisane") return "c.zagrany = 0";
   if (w === "wszystkie") return "1 = 1";
-  throw new BladHttp(400, "zly_filtr", "filtr: zagrane, zapisane albo wszystkie.");
+  throw new BladHttp(400, "zly_filtr", "Filtr: zagrane, zapisane albo wszystkie.");
 }
 
 export async function wczytajKupony(
@@ -256,7 +260,7 @@ export async function wczytajKupony(
   const limit = opcje.limit ?? 100_000;
   const { results: kupony } = await db
     .prepare(
-      `SELECT c.*, k.nazwa AS kto FROM kupony c JOIN kody k ON k.id = c.kod_id
+      `SELECT c.*, k.ksywka AS kto FROM kupony c JOIN osoby k ON k.id = c.osoba_id
        WHERE ${warunki.join(" AND ")} ORDER BY c.id DESC LIMIT ?`,
     )
     .bind(...parametry, limit)
@@ -297,7 +301,7 @@ export async function wczytajKupony(
   }
   return kupony.map((c) => ({
     id: c.id as number,
-    kod_id: c.kod_id as number,
+    osoba_id: c.osoba_id as number,
     kto: c.kto as string,
     zlecenie_id: (c.zlecenie_id as number | null) ?? null,
     przedzial: (c.przedzial as string | null) ?? null,

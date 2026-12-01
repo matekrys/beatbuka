@@ -5,7 +5,7 @@ import { ACTIONS, ADMIN, nowyKod, wywolaj, zaleznosci } from "./pomoc";
 
 function k(id: number, nad: Partial<KuponWyjscie>): KuponWyjscie {
   return {
-    id, kod_id: 1, kto: "x", zlecenie_id: null, przedzial: null, utworzono: "2026-12-01T10:00:00Z", pierwszy_start: "2026-12-01T18:00:00Z",
+    id, osoba_id: 1, kto: "x", zlecenie_id: null, przedzial: null, utworzono: "2026-12-01T10:00:00Z", pierwszy_start: "2026-12-01T18:00:00Z",
     kurs: 3, kurs_wyliczony: 3, kurs_efektywny: 3, stawka_j: 1, podatek: 0.12, zagrany: true, status: "otwarty", rozliczono: null, edytowalny: false, zdarzenia: [], ...nad,
   };
 }
@@ -94,7 +94,7 @@ describe("statystyki przez API", () => {
     expect(zapisane.json.kupony).toMatchObject({ kupony: 1, bilans: 3 });
     const wszyscy = await wywolaj(z, "GET", "/statystyki?zakres=wszyscy", { kod: a.kod });
     expect(wszyscy.json.kupony.kupony).toBeGreaterThanOrEqual(2);
-    expect(wszyscy.json.kody).toBeGreaterThanOrEqual(2);
+    expect(wszyscy.json.osoby).toBeGreaterThanOrEqual(2);
     expect(JSON.stringify(wszyscy.json)).not.toContain("StatB");
     expect((await wywolaj(z, "GET", `/statystyki?zakres=kod:${b.id}`, { kod: a.kod })).status).toBe(403);
     const admin = await wywolaj(z, "GET", `/statystyki?zakres=kod:${b.id}`, { kod: ADMIN });

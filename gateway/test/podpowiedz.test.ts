@@ -26,80 +26,86 @@ describe("czas polski", () => {
 });
 
 describe("podpowiedź czy warto", () => {
+  const mecz = (pl: string, nazwa = "Lech – Legia") => ({ id: "1", nazwa, start_utc: T(pl).toISOString() });
+
   it("nie warto, gdy dane mają mniej niż 30 min", () => {
     const p = podpowiedz(baza({ dane_utc: T("13:45").toISOString() }));
     expect(p.ocena).toBe("nie_warto");
     expect(p.wiek_min).toBe(15);
-    expect(p.tekst).toContain("bez zużycia limitu");
+    expect(p.tekst).toBe("Dane aktualne (15 min). Odświeżenie nie wykorzysta limitu.");
   });
 
   it("nie warto i w toku, gdy przebieg uruchomiono przed chwilą", () => {
     const p = podpowiedz(baza({ ostatnie_uruchomienie: T("13:55").toISOString() }));
     expect(p.ocena).toBe("nie_warto");
     expect(p.w_toku).toBe(true);
+    expect(p.tekst).toContain("Aktualizacja w toku");
   });
 
   it("warto po ponad 3 h", () => {
     const p = podpowiedz(baza({ dane_utc: T("10:30").toISOString() }));
     expect(p.ocena).toBe("warto");
-    expect(p.powody[0]).toContain("3 h 30 min");
+    expect(p.powody).toEqual(["ostatnia aktualizacja 3 h 30 min temu"]);
+    expect(p.tekst).toBe("Zalecane odświeżenie: ostatnia aktualizacja 3 h 30 min temu.");
   });
 
-  it("warto, gdy mecz startuje w 90 min, a składów nie ma", () => {
-    const p = podpowiedz(baza({ mecze: [{ id: "1", nazwa: "Lech – Legia", start_utc: T("15:20").toISOString(), sklady: false }] }));
+  it("warto, gdy mecz z typów startuje w 90 min, a dane mają ponad 60 min", () => {
+    expect(podpowiedz(baza({ mecze: [mecz("15:20")] })).ocena).toBe("mozna"); // równo 60 min to jeszcze nie „starsze niż”
+    const p = podpowiedz(baza({ dane_utc: T("12:50").toISOString(), mecze: [mecz("15:20")] }));
     expect(p.ocena).toBe("warto");
-    expect(p.tekst).toContain("składy na Lech – Legia");
+    expect(p.powody).toEqual(["aktualne kursy przed meczem Lech – Legia (15:20)"]);
   });
 
-  it("składy już pobrane nie są powodem", () => {
-    const p = podpowiedz(baza({ mecze: [{ id: "1", nazwa: "Lech – Legia", start_utc: T("15:20").toISOString(), sklady: true }] }));
+  it("mecz za 90 min, ale dane młodsze niż 60 min: nie jest powodem", () => {
+    const p = podpowiedz(baza({ dane_utc: T("13:10").toISOString(), mecze: [mecz("15:20")] }));
     expect(p.ocena).toBe("mozna");
+    expect(p.warto_po_godzina).toBe("14:10"); // 13:10 + 60 min
+    expect(p.tekst).toBe("Odświeżenie możliwe. Zalecane po 14:10 (aktualne kursy przed meczem Lech – Legia).");
+  });
+
+  it("mecz, który już się zaczął, nie jest powodem", () => {
+    expect(podpowiedz(baza({ mecze: [mecz("13:50")] })).ocena).toBe("mozna");
   });
 
   it("warto po północy, gdy dane są z poprzedniego dnia", () => {
     const p = podpowiedz(baza({ teraz: chwilaPL("2026-12-02", "00:40"), dane_utc: T("23:50").toISOString(), migawka_dzien: "2026-12-01" }));
     expect(p.ocena).toBe("warto");
-    expect(p.powody).toContain("dane są z poprzedniego dnia");
-    expect(p.powody.join()).not.toContain("migawki"); // przed 5:00 migawki nie ma się czego spodziewać
+    expect(p.powody).toEqual(["dane z poprzedniego dnia"]); // przed 5:00 migawki nie ma się czego spodziewać
   });
 
   it("warto, gdy po 5:00 brak dzisiejszej migawki", () => {
     const p = podpowiedz(baza({ teraz: chwilaPL("2026-12-02", "07:00"), dane_utc: chwilaPL("2026-12-02", "06:00").toISOString(), migawka_dzien: "2026-12-01" }));
     expect(p.ocena).toBe("warto");
-    expect(p.powody).toEqual(["nie ma jeszcze dzisiejszej porannej migawki kursów"]);
+    expect(p.powody).toEqual(["brak dzisiejszych kursów porównawczych"]);
   });
 
-  it("można, z najbliższym dobrym momentem (składy)", () => {
-    const p = podpowiedz(baza({ mecze: [{ id: "1", nazwa: "Lech – Legia", start_utc: T("20:30").toISOString(), sklady: false }] }));
+  it("można: najbliższy dobry moment to 90 min przed meczem", () => {
+    const p = podpowiedz(baza({ mecze: [mecz("16:15")] }));
     expect(p.ocena).toBe("mozna");
-    expect(p.warto_po_godzina).toBe("16:00"); // 13:00 + 3 h wcześniej niż 19:30
-    const p2 = podpowiedz(baza({ dane_utc: T("13:00").toISOString(), mecze: [{ id: "1", nazwa: "Lech – Legia", start_utc: T("15:45").toISOString(), sklady: false }] }));
-    expect(p2.ocena).toBe("mozna");
-    expect(p2.tekst).toBe("Można, ale warto po 14:45 (składy na Lech – Legia).");
+    expect(p.warto_po_godzina).toBe("14:45"); // wcześniej niż 16:00 (3 h od 13:00)
   });
 
   it("można wieczorem: kolejny moment jutro", () => {
     const p = podpowiedz(baza({ teraz: T("22:00"), dane_utc: T("21:30").toISOString() }));
     expect(p.ocena).toBe("mozna");
     expect(p.warto_po_godzina).toBe("00:00");
-    expect(p.tekst).toContain("jutro");
+    expect(p.tekst).toBe("Odświeżenie możliwe. Zalecane jutro po 00:00 (nowy dzień).");
   });
 
   it("brak danych = warto", () => {
-    const p = podpowiedz(baza({ dane_utc: null, migawka_dzien: null, mecze: null }));
-    expect(p.ocena).toBe("warto");
+    expect(podpowiedz(baza({ dane_utc: null, migawka_dzien: null, mecze: null })).ocena).toBe("warto");
   });
 
   it("progi z ustawień admina", () => {
-    const p = podpowiedz(baza({ dane_utc: T("13:15").toISOString(), u: { ...DOMYSLNE, prog_swieze_min: 60 } }));
-    expect(p.ocena).toBe("nie_warto");
+    expect(podpowiedz(baza({ dane_utc: T("13:15").toISOString(), u: { ...DOMYSLNE, prog_swieze_min: 60 } })).ocena).toBe("nie_warto");
+    expect(podpowiedz(baza({ dane_utc: T("13:15").toISOString(), mecze: [mecz("15:20")], u: { ...DOMYSLNE, prog_dane_przed_meczem_min: 30 } })).ocena).toBe("warto");
   });
 });
 
 describe("czytanie plików danych", () => {
   it("swiezosc.json", () => {
     const s = czytajSwiezosc({ format: 1, dane_utc: "2026-12-01T17:42:26Z", migawka_dzien: "2026-12-01", mecze: [{ id: 5, nazwa: "A – B", start_utc: "2026-12-01T19:00:00Z", sklady: false }, { zly: 1 }] });
-    expect(s).toEqual({ dane_utc: "2026-12-01T17:42:26.000Z", migawka_dzien: "2026-12-01", mecze: [{ id: "5", nazwa: "A – B", start_utc: "2026-12-01T19:00:00.000Z", sklady: false }], zrodlo: "swiezosc.json" });
+    expect(s).toEqual({ dane_utc: "2026-12-01T17:42:26.000Z", migawka_dzien: "2026-12-01", mecze: [{ id: "5", nazwa: "A – B", start_utc: "2026-12-01T19:00:00.000Z" }], zrodlo: "swiezosc.json" });
     expect(czytajSwiezosc({ dane_utc: "nie data" })).toBeNull();
   });
 

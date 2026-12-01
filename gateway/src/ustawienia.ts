@@ -6,8 +6,8 @@ export const DOMYSLNE = {
   limit_kuponow: 30, // zapisów na kod dziennie
   prog_swieze_min: 30, // dane młodsze = „nie warto”, przycisk nie zużywa limitu
   prog_warto_h: 3, // ponad tyle godzin od odświeżenia = „warto”
-  prog_sklady_min: 90, // mecz z listy typów startuje w tym czasie, a składów brak = „warto”
-  sklady_przed_min: 60, // składy publikowane tyle minut przed meczem (do „warto po HH:MM”)
+  prog_mecz_min: 90, // mecz z listy typów startuje w tym czasie…
+  prog_dane_przed_meczem_min: 60, // …a dane są starsze niż tyle minut = „warto”
   w_toku_min: 20, // tak długo po uruchomieniu przebieg uznajemy za trwający
 } as const;
 
@@ -18,8 +18,8 @@ const ZAKRESY: Record<keyof Ustawienia, [number, number]> = {
   limit_kuponow: [0, 500],
   prog_swieze_min: [1, 600],
   prog_warto_h: [1, 48],
-  prog_sklady_min: [10, 360],
-  sklady_przed_min: [0, 240],
+  prog_mecz_min: [10, 360],
+  prog_dane_przed_meczem_min: [10, 360],
   w_toku_min: [5, 120],
 };
 

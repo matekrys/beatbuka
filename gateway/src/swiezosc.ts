@@ -6,7 +6,6 @@ export interface MeczSwiezosci {
   id: string;
   nazwa: string;
   start_utc: string;
-  sklady: boolean;
 }
 
 /** Co bramka wie o danych z ostatniego przebiegu (interfejs z Etapem 2, opis w gateway/README.md). */
@@ -43,7 +42,7 @@ export function czytajSwiezosc(d: unknown): StanDanych | null {
       const mm = m as Record<string, unknown>;
       const start = isoLubNull(mm.start_utc);
       if (!start) continue;
-      mecze.push({ id: String(mm.id ?? ""), nazwa: String(mm.nazwa ?? "mecz"), start_utc: start, sklady: mm.sklady === true });
+      mecze.push({ id: String(mm.id ?? ""), nazwa: String(mm.nazwa ?? "mecz"), start_utc: start });
     }
   }
   return { dane_utc, migawka_dzien: dzienLubNull(o.migawka_dzien), mecze: Array.isArray(o.mecze) ? mecze : null, zrodlo: "swiezosc.json" };
@@ -69,14 +68,28 @@ async function pobierzJson(f: Fetch, url: string): Promise<unknown | null> {
   }
 }
 
-/** Stan danych z publicznych plików Etapu 2, z pamięcią podręczną na 60 s. */
+/**
+ * Stan danych z publicznych plików, z pamięcią podręczną na 60 s.
+ * `daneUrl` = adresy oddzielone przecinkami; wygrywa najświeższy `swiezosc.json`, a gdy go nie ma, `przebieg.json`.
+ */
 export async function stanDanych(f: Fetch, daneUrl: string, pamiec: Map<string, unknown>, teraz: Date): Promise<StanDanych> {
   const wpis = pamiec.get("stan-danych") as { do: number; stan: StanDanych } | undefined;
   if (wpis && wpis.do > teraz.getTime()) return wpis.stan;
-  const baza = daneUrl.endsWith("/") ? daneUrl : `${daneUrl}/`;
+  const bazy = daneUrl
+    .split(",")
+    .map((b) => b.trim())
+    .filter(Boolean)
+    .map((b) => (b.endsWith("/") ? b : `${b}/`));
+  const najswiezszy = (lista: (StanDanych | null)[]) =>
+    lista.filter((x): x is StanDanych => !!x).sort((a, b) => (b.dane_utc ?? "").localeCompare(a.dane_utc ?? ""))[0] ?? null;
   const stan =
-    czytajSwiezosc(await pobierzJson(f, `${baza}swiezosc.json`)) ??
-    czytajPrzebieg(await pobierzJson(f, `${baza}przebieg.json`)) ?? { dane_utc: null, migawka_dzien: null, mecze: null, zrodlo: "brak" as const };
+    najswiezszy(await Promise.all(bazy.map(async (b) => czytajSwiezosc(await pobierzJson(f, `${b}swiezosc.json`))))) ??
+    najswiezszy(await Promise.all(bazy.map(async (b) => czytajPrzebieg(await pobierzJson(f, `${b}przebieg.json`))))) ?? {
+      dane_utc: null,
+      migawka_dzien: null,
+      mecze: null,
+      zrodlo: "brak" as const,
+    };
   pamiec.set("stan-danych", { do: teraz.getTime() + PAMIEC_MS, stan });
   return stan;
 }
@@ -116,6 +129,12 @@ function minut(n: number): string {
   return m ? `${h} h ${m} min` : `${h} h`;
 }
 
+/**
+ * Reguły z dokumentu projektu („Czy warto odświeżyć”, rev. 41):
+ * warto: > 3 h od odświeżenia; mecz z listy typów w ciągu 90 min, a dane starsze niż 60 min;
+ * po północy dane z poprzedniego dnia; brak dzisiejszej porannej migawki OddsPapi (po 5:00).
+ * nie warto: dane młodsze niż 30 min (przycisk wczytuje je bez limitu). W pozostałych: można + najbliższy dobry moment.
+ */
 export function podpowiedz(w: WejsciePodpowiedzi): Podpowiedz {
   const { teraz, u } = w;
   const dane = w.dane_utc ? new Date(w.dane_utc) : null;
@@ -127,47 +146,47 @@ export function podpowiedz(w: WejsciePodpowiedzi): Podpowiedz {
 
   if (wiek !== null && wiek < u.prog_swieze_min) {
     const tekst = w_toku
-      ? `Przebieg ruszył ${minut(wiek)} temu i jeszcze trwa. Przycisk wczyta nowe dane bez zużycia limitu.`
-      : `Dane mają ${minut(wiek)}. Przycisk wczyta je bez zużycia limitu.`;
+      ? `Aktualizacja w toku (uruchomiona ${minut(wiek)} temu). Odświeżenie nie wykorzysta limitu.`
+      : `Dane aktualne (${minut(wiek)}). Odświeżenie nie wykorzysta limitu.`;
     return { ocena: "nie_warto", tekst, powody: [tekst], ...baza };
   }
 
   const dzis = dzienPL(teraz);
   const powody: string[] = [];
-  if (!swiezosc) powody.push("brak informacji o danych");
-  else if (wiek! > u.prog_warto_h * 60) powody.push(`od ostatniego odświeżenia minęło ${minut(wiek!)}`);
-  if (dane && dzienPL(dane) < dzis) powody.push("dane są z poprzedniego dnia");
-  if (w.migawka_dzien !== null && w.migawka_dzien < dzis && godzinaPL(teraz) >= "05:00") {
-    powody.push("nie ma jeszcze dzisiejszej porannej migawki kursów");
-  }
-  const bezSkladow = (w.mecze ?? []).filter((m) => !m.sklady);
-  for (const m of bezSkladow) {
-    const doStartu = minutMiedzy(teraz, new Date(m.start_utc));
-    if (doStartu > 0 && doStartu <= u.prog_sklady_min) powody.push(`składy na ${m.nazwa} (start ${godzinaPL(new Date(m.start_utc))})`);
+  if (!swiezosc) powody.push("brak informacji o aktualności danych");
+  else if (wiek! > u.prog_warto_h * 60) powody.push(`ostatnia aktualizacja ${minut(wiek!)} temu`);
+  if (dane && dzienPL(dane) < dzis) powody.push("dane z poprzedniego dnia");
+  if (w.migawka_dzien !== null && w.migawka_dzien < dzis && godzinaPL(teraz) >= "05:00") powody.push("brak dzisiejszych kursów porównawczych");
+  const mecze = (w.mecze ?? []).filter((m) => new Date(m.start_utc) > teraz).sort((a, b) => a.start_utc.localeCompare(b.start_utc));
+  if (wiek === null || wiek > u.prog_dane_przed_meczem_min) {
+    for (const m of mecze) {
+      if (minutMiedzy(teraz, new Date(m.start_utc)) <= u.prog_mecz_min) powody.push(`aktualne kursy przed meczem ${m.nazwa} (${godzinaPL(new Date(m.start_utc))})`);
+    }
   }
   if (powody.length) {
-    return { ocena: "warto", tekst: `Warto: ${powody.join("; ")}.`, powody, ...baza };
+    return { ocena: "warto", tekst: `Zalecane odświeżenie: ${powody.join("; ")}.`, powody, ...baza };
   }
 
   // „Można”: najbliższy dobry moment.
   const kandydaci: { kiedy: Date; powod: string }[] = [];
-  if (swiezosc) kandydaci.push({ kiedy: new Date(swiezosc.getTime() + u.prog_warto_h * 3_600_000), powod: `minie ${u.prog_warto_h} h od odświeżenia` });
+  if (swiezosc) kandydaci.push({ kiedy: new Date(swiezosc.getTime() + u.prog_warto_h * 3_600_000), powod: `${u.prog_warto_h} h od ostatniej aktualizacji` });
   if (dane) kandydaci.push({ kiedy: polnocPL(dane), powod: "nowy dzień" });
-  if (w.migawka_dzien !== null && w.migawka_dzien < dzis) kandydaci.push({ kiedy: chwilaPL(dzis, "05:00"), powod: "poranna migawka kursów" });
-  for (const m of bezSkladow) {
+  if (w.migawka_dzien !== null && w.migawka_dzien < dzis) kandydaci.push({ kiedy: chwilaPL(dzis, "05:00"), powod: "poranne kursy porównawcze" });
+  for (const m of mecze) {
     const start = new Date(m.start_utc);
-    if (start > teraz) kandydaci.push({ kiedy: new Date(start.getTime() - u.sklady_przed_min * 60_000), powod: `składy na ${m.nazwa}` });
+    const odMeczu = start.getTime() - u.prog_mecz_min * 60_000;
+    const odDanych = swiezosc ? swiezosc.getTime() + u.prog_dane_przed_meczem_min * 60_000 : 0;
+    const kiedy = new Date(Math.max(odMeczu, odDanych));
+    if (kiedy < start) kandydaci.push({ kiedy, powod: `aktualne kursy przed meczem ${m.nazwa}` });
   }
   const przyszli = kandydaci.filter((k) => k.kiedy > teraz).sort((a, b) => a.kiedy.getTime() - b.kiedy.getTime());
   const najblizszy = przyszli[0];
-  if (!najblizszy) {
-    return { ocena: "mozna", tekst: "Można odświeżyć, ale nic pilnego się nie zmieni.", powody: [], ...baza };
-  }
+  if (!najblizszy) return { ocena: "mozna", tekst: "Odświeżenie możliwe. Brak istotnych zmian do pobrania.", powody: [], ...baza };
   const godz = godzinaPL(najblizszy.kiedy);
   const jutro = dzienPL(najblizszy.kiedy) !== dzis ? " jutro" : "";
   return {
     ocena: "mozna",
-    tekst: `Można, ale warto${jutro} po ${godz} (${najblizszy.powod}).`,
+    tekst: `Odświeżenie możliwe. Zalecane${jutro} po ${godz} (${najblizszy.powod}).`,
     powody: [],
     ...baza,
     warto_po: najblizszy.kiedy.toISOString(),

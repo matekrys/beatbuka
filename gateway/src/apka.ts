@@ -166,7 +166,7 @@ export async function usunZlecenie(db: D1Database, id: number, teraz: Date): Pro
 
 /** Kupony apki z przebiegu Actions. `idem` czyni ponowne wysłanie bezpiecznym. */
 export async function zapiszKuponyApki(db: D1Database, d: Record<string, unknown>, teraz: Date): Promise<{ zapisane: number; pominiete: number }> {
-  const apka = await db.prepare("SELECT id FROM kody WHERE rola = 'apka'").first<{ id: number }>();
+  const apka = await db.prepare("SELECT id FROM osoby WHERE znacznik = 'apka'").first<{ id: number }>();
   const kupony = Array.isArray(d.kupony) ? d.kupony : [];
   if (kupony.length > 100) throw new BladHttp(400, "za_duzo", "Najwyżej 100 kuponów naraz.");
   let zapisane = 0;

@@ -8,6 +8,7 @@ declare global {
       GH_TOKEN?: string;
       ACTIONS_SEKRET?: string;
       DIAG_TOKEN?: string;
+      GOOGLE_CLIENT_ID?: string;
       GH_REPO: string;
       GH_REF: string;
       WORKFLOW_DANYCH: string;

@@ -1,4 +1,4 @@
-import { obsluz, uruchomNalezneZlecenia, type Zaleznosci } from "./app";
+import { obsluz, sprzataj, uruchomNalezneZlecenia, type Zaleznosci } from "./app";
 import type { Env } from "./typy";
 
 const zaleznosci: Zaleznosci = {
@@ -13,7 +13,10 @@ export default {
   },
   async scheduled(_c: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     ctx.waitUntil(
-      uruchomNalezneZlecenia(env, zaleznosci.fetch, new Date()).then((w) => console.log(`Zlecenia kuponów apki: ${w}`)),
+      Promise.all([
+        uruchomNalezneZlecenia(env, zaleznosci.fetch, new Date()).then((w) => console.log(`Zlecenia kuponów apki: ${w}`)),
+        sprzataj(env.DB, new Date()),
+      ]),
     );
   },
 } satisfies ExportedHandler<Env>;

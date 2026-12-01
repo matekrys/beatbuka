@@ -3,6 +3,7 @@ name: Bramka — testy i wdrożenie
 # Wdraża bramkę (Cloudflare Worker + D1) po każdej zmianie w gateway/ na main.
 # Sekrety repo: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (wdrożenie)
 # oraz BRAMKA_KOD_ADMINA, BRAMKA_GH_TOKEN, BRAMKA_SEKRET_ACTIONS (przenoszone do sekretów Workera; puste są pomijane).
+# Zmienna repo (nie sekret): GOOGLE_CLIENT_ID — client ID OAuth Google, wspólny ze stroną.
 on:
   push:
     branches: [main]
@@ -91,9 +92,13 @@ jobs:
 
       - name: Wdrożenie Workera
         id: deploy
+        env:
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
         run: |
           set -euo pipefail
-          npx wrangler deploy 2>&1 | tee deploy.log
+          dodatki=()
+          if [ -n "$GOOGLE_CLIENT_ID" ]; then dodatki+=(--var "GOOGLE_CLIENT_ID:$GOOGLE_CLIENT_ID"); fi
+          npx wrangler deploy "${dodatki[@]}" 2>&1 | tee deploy.log
           url="$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -n 1 || true)"
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
@@ -102,6 +107,7 @@ jobs:
           ADMIN_KOD: ${{ secrets.BRAMKA_KOD_ADMINA }}
           GH_TOKEN_BRAMKI: ${{ secrets.BRAMKA_GH_TOKEN }}
           ACTIONS_SEKRET: ${{ secrets.BRAMKA_SEKRET_ACTIONS }}
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
         run: |
           set -euo pipefail
           umask 077
@@ -119,6 +125,7 @@ jobs:
             echo "| BRAMKA_KOD_ADMINA | $([ -n "$ADMIN_KOD" ] && echo tak || echo '**nie** (panel admina wyłączony)') |"
             echo "| BRAMKA_GH_TOKEN | $([ -n "$GH_TOKEN_BRAMKI" ] && echo tak || echo '**nie** (przycisk odświeżania nie zadziała)') |"
             echo "| BRAMKA_SEKRET_ACTIONS | $([ -n "$ACTIONS_SEKRET" ] && echo tak || echo '**nie** (rozliczanie z Actions wyłączone)') |"
+            echo "| zmienna GOOGLE_CLIENT_ID | $([ -n "$GOOGLE_CLIENT_ID" ] && echo tak || echo '**nie** (logowanie Google wyłączone, działają kody)') |"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Sprawdzenie po wdrożeniu (zdrowie i SofaScore z Cloudflare)
