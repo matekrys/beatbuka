@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { filtrujTypy, valueTypu, FILTRY_DOMYSLNE, type Filtry } from './filtry';
+import type { Indeks, TypWIndeksie } from '../typy';
+
+const teraz = new Date('2026-12-01T17:00:00Z'); // 18:00 PL
+const mecz = (id: string, start: string, liga = 'polska-1') => ({
+  id, liga, start_utc: start, gospodarz: 'G' + id, gosc: 'A' + id, kursy_1x2: [2, 3, 4] as [number, number, number],
+  pinnacle: false, historia: { g: 10, a: 10, h2h: 1 }, staty_ligi: 'football-data',
+});
+const typ = (m: string, rynek: number, p: number | null, k: number): TypWIndeksie => ({
+  mecz: m, rynek, wybor: 'pow', linia: 8.5, kurs: k, laczony: false, pewnosc: p, pokrycia: null,
+});
+const ind = {
+  rynki: {
+    1: { stat: 'gole', zakres: 'mecz', podmiot: 'suma', typ: '1x2' },
+    2: { stat: 'rozne', zakres: 'mecz', podmiot: 'suma', typ: 'ou' },
+    3: { stat: 'kartki', zakres: 'mecz', podmiot: 'suma', typ: 'ou' },
+  },
+  mecze: [
+    mecz('a', '2026-12-01T16:30:00Z'), // już trwa
+    mecz('b', '2026-12-01T20:00:00Z'), // dziś 21:00
+    mecz('c', '2026-12-02T12:00:00Z', 'anglia-1'), // jutro, < 24 h
+    mecz('d', '2026-12-03T18:00:00Z'), // > 24 h
+  ],
+  typy: [typ('a', 2, 0.9, 1.3), typ('b', 2, 0.8, 1.5), typ('b', 3, 0.6, 1.9), typ('c', 1, 0.7, 1.6), typ('d', 2, 0.95, 1.2), typ('b', 1, null, 2)],
+} as unknown as Indeks;
+const f = (zm: Partial<Filtry>) => ({ ...FILTRY_DOMYSLNE, ...zm });
+
+describe('filtry typów', () => {
+  it('domyślnie 72 h, bez rozpoczętych i bez typów bez pewności, sort po pewności', () => {
+    const w = filtrujTypy(ind, f({}), 0.12, teraz).map((t) => `${t.mecz}${t.rynek}`);
+    expect(w).toEqual(['d2', 'b2', 'c1', 'b3']);
+  });
+  it('okno czasu: dziś i 24 h', () => {
+    expect(filtrujTypy(ind, f({ okno: 'dzis' }), 0, teraz).map((t) => t.mecz)).toEqual(['b', 'b']);
+    expect(filtrujTypy(ind, f({ okno: '24h' }), 0, teraz).map((t) => t.mecz)).toEqual(['b', 'c', 'b']);
+  });
+  it('ligi, grupy rynków, min. pewność', () => {
+    expect(filtrujTypy(ind, f({ ligi: ['anglia-1'] }), 0, teraz).map((t) => t.mecz)).toEqual(['c']);
+    expect(filtrujTypy(ind, f({ grupy: ['kartki'] }), 0, teraz).map((t) => t.rynek)).toEqual([3]);
+    expect(filtrujTypy(ind, f({ minPewnosc: 0.75 }), 0, teraz).map((t) => t.mecz)).toEqual(['d', 'b']);
+  });
+  it('value z podatkiem i filtr tylko value', () => {
+    expect(valueTypu(0.9, 1.25, 0)).toBeCloseTo(0.125);
+    expect(valueTypu(0.9, 1.25, 0.12)).toBeCloseTo(-0.01);
+    // d2 i b3: × 1,14 → +14% bez podatku, +0,3% z 12%; c1: 1,12 × 0,88 < 1
+    expect(filtrujTypy(ind, f({ tylkoValue: true }), 0, teraz).map((t) => `${t.mecz}${t.rynek}`)).toEqual(['d2', 'b2', 'c1', 'b3']);
+    expect(filtrujTypy(ind, f({ tylkoValue: true }), 0.12, teraz).map((t) => `${t.mecz}${t.rynek}`)).toEqual(['d2', 'b2', 'b3']);
+  });
+  it('sortowanie po value i po starcie', () => {
+    expect(filtrujTypy(ind, f({ sort: 'value' }), 0, teraz).map((t) => `${t.mecz}${t.rynek}`)[0]).toBe('b2');
+    expect(filtrujTypy(ind, f({ sort: 'start' }), 0, teraz).map((t) => t.mecz)).toEqual(['b', 'b', 'c', 'd']);
+  });
+});
