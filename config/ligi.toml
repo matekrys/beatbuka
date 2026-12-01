@@ -1,0 +1,324 @@
+# Lista lig BeatBuki. Edytujesz ją sam: dopisz albo usuń blok [[liga]] i wypchnij zmianę.
+#
+# Pola:
+#   klucz         krótka nazwa techniczna (małe litery, bez spacji), używana w nazwach plików
+#   nazwa         nazwa dla ludzi
+#   superbet      id turniejów Superbetu (z /struct; jedna liga może mieć kilka)
+#   fd            kod pliku football-data.co.uk: główny (np. "E0") albo "new/POL" (tylko wyniki i kursy)
+#   apif          id ligi w API-Football
+#   oddspapi      id turnieju w OddsPapi (kursy Pinnacle do kontroli rynkiem)
+#   statystyki    skąd statystyki meczowe (rożne, kartki, strzały): "football-data", "api-football" albo "brak"
+#   priorytet     1 = najważniejsze (pierwsze w kolejce API-Football), 3 = gdy zostanie budżet
+#
+# Pokrycie sprawdzone w rozpoznaniu 2026-12-01 (data/rozpoznanie/):
+#   football-data główne pliki (E0–E3, SC0–SC3, D1, D2, I1, I2, SP1, SP2, F1, F2, N1, B1, P1, T1, G1):
+#     wynik, połowa, strzały, celne, rożne, faule, kartki, sędzia (w Anglii) — 100% meczów;
+#     kursy zamknięcia: średnia rynku i Bet365 (Pinnacle zniknął w sezonie 2026/27).
+#   football-data „new” (POL, AUT, SWZ, DNK…): tylko wynik i kursy zamknięcia, bez połowy i statystyk.
+#   API-Football (darmowy plan): statystyki z podziałem na połowy, 1 zapytanie na mecz; tylko mecze
+#     z wczoraj/dziś/jutro (starszych nie da się wylistować), sezony po lidze tylko 2022–2024.
+
+# ---------------- top 5 i drugie ligi: statystyki z football-data
+[[liga]]
+klucz = "anglia-1"
+nazwa = "Anglia – Premier League"
+superbet = [106]
+fd = "E0"
+apif = 39
+oddspapi = 17
+statystyki = "football-data"
+priorytet = 1
+
+[[liga]]
+klucz = "anglia-2"
+nazwa = "Anglia – Championship"
+superbet = [27]
+fd = "E1"
+apif = 40
+oddspapi = 18
+statystyki = "football-data"
+priorytet = 2
+
+[[liga]]
+klucz = "anglia-3"
+nazwa = "Anglia – League One"
+superbet = [215]
+fd = "E2"
+apif = 41
+oddspapi = 24
+statystyki = "football-data"
+priorytet = 3
+
+[[liga]]
+klucz = "hiszpania-1"
+nazwa = "Hiszpania – LaLiga"
+superbet = [98]
+fd = "SP1"
+apif = 140
+oddspapi = 8
+statystyki = "football-data"
+priorytet = 1
+
+[[liga]]
+klucz = "hiszpania-2"
+nazwa = "Hiszpania – LaLiga 2"
+superbet = [191]
+fd = "SP2"
+apif = 141
+oddspapi = 54
+statystyki = "football-data"
+priorytet = 2
+
+[[liga]]
+klucz = "niemcy-1"
+nazwa = "Niemcy – Bundesliga"
+superbet = [245]
+fd = "D1"
+apif = 78
+oddspapi = 35
+statystyki = "football-data"
+priorytet = 1
+
+[[liga]]
+klucz = "niemcy-2"
+nazwa = "Niemcy – 2. Bundesliga"
+superbet = [50]
+fd = "D2"
+apif = 79
+oddspapi = 44
+statystyki = "football-data"
+priorytet = 2
+
+[[liga]]
+klucz = "wlochy-1"
+nazwa = "Włochy – Serie A"
+superbet = [104]
+fd = "I1"
+apif = 135
+oddspapi = 23
+statystyki = "football-data"
+priorytet = 1
+
+[[liga]]
+klucz = "wlochy-2"
+nazwa = "Włochy – Serie B"
+superbet = [244]
+fd = "I2"
+apif = 136
+oddspapi = 53
+statystyki = "football-data"
+priorytet = 2
+
+[[liga]]
+klucz = "francja-1"
+nazwa = "Francja – Ligue 1"
+superbet = [100]
+fd = "F1"
+apif = 61
+oddspapi = 34
+statystyki = "football-data"
+priorytet = 1
+
+[[liga]]
+klucz = "francja-2"
+nazwa = "Francja – Ligue 2"
+superbet = [143]
+fd = "F2"
+apif = 62
+oddspapi = 182
+statystyki = "football-data"
+priorytet = 2
+
+# ---------------- Polska
+[[liga]]
+klucz = "polska-1"
+nazwa = "Polska – Ekstraklasa"
+superbet = [644]
+fd = "new/POL"          # wyniki i kursy zamknięcia od 2012; statystyk brak
+apif = 106
+oddspapi = 202
+statystyki = "api-football"
+priorytet = 1
+
+[[liga]]
+klucz = "polska-2"
+nazwa = "Polska – 1. liga"
+superbet = [1057]
+apif = 107              # API-Football nie ma tu statystyk meczowych (coverage: false), tylko wyniki
+oddspapi = 229
+statystyki = "brak"
+priorytet = 2
+
+# ---------------- puchary europejskie: statystyki z API-Football, historia drużyn z ich lig
+[[liga]]
+klucz = "uefa-lm"
+nazwa = "Liga Mistrzów"
+superbet = [80794]
+apif = 2
+oddspapi = 7
+statystyki = "api-football"
+priorytet = 1
+
+[[liga]]
+klucz = "uefa-le"
+nazwa = "Liga Europy"
+superbet = [688]
+apif = 3
+oddspapi = 679
+statystyki = "api-football"
+priorytet = 1
+
+[[liga]]
+klucz = "uefa-lk"
+nazwa = "Liga Konferencji"
+superbet = [80813]
+apif = 848
+oddspapi = 34480
+statystyki = "api-football"
+priorytet = 2
+
+# ---------------- mocne ligi spoza top 5
+[[liga]]
+klucz = "holandia-1"
+nazwa = "Holandia – Eredivisie"
+superbet = [256]
+fd = "N1"
+apif = 88
+oddspapi = 37
+statystyki = "football-data"
+priorytet = 1
+
+[[liga]]
+klucz = "portugalia-1"
+nazwa = "Portugalia – Primeira Liga"
+superbet = [142]
+fd = "P1"
+apif = 94
+oddspapi = 238
+statystyki = "football-data"
+priorytet = 1
+
+[[liga]]
+klucz = "belgia-1"
+nazwa = "Belgia – Pro League"
+superbet = [324]
+fd = "B1"
+apif = 144
+oddspapi = 38
+statystyki = "football-data"
+priorytet = 2
+
+[[liga]]
+klucz = "turcja-1"
+nazwa = "Turcja – Süper Lig"
+superbet = [323]
+fd = "T1"
+apif = 203
+oddspapi = 52
+statystyki = "football-data"
+priorytet = 2
+
+[[liga]]
+klucz = "szkocja-1"
+nazwa = "Szkocja – Premiership"
+superbet = [4]
+fd = "SC0"
+apif = 179
+oddspapi = 36
+statystyki = "football-data"
+priorytet = 2
+
+[[liga]]
+klucz = "grecja-1"
+nazwa = "Grecja – Super League"
+superbet = [168]
+fd = "G1"
+apif = 197
+oddspapi = 185
+statystyki = "football-data"
+priorytet = 3
+
+[[liga]]
+klucz = "austria-1"
+nazwa = "Austria – Bundesliga"
+superbet = [413]
+fd = "new/AUT"
+apif = 218
+oddspapi = 45
+statystyki = "api-football"
+priorytet = 2
+
+[[liga]]
+klucz = "szwajcaria-1"
+nazwa = "Szwajcaria – Super League"
+superbet = [492]
+fd = "new/SWZ"
+apif = 207
+oddspapi = 215
+statystyki = "api-football"
+priorytet = 2
+
+[[liga]]
+klucz = "dania-1"
+nazwa = "Dania – Superliga"
+superbet = [714]
+fd = "new/DNK"
+apif = 119
+oddspapi = 39
+statystyki = "api-football"
+priorytet = 3
+
+[[liga]]
+klucz = "czechy-1"
+nazwa = "Czechy – 1. liga"
+superbet = [1631]
+apif = 345
+oddspapi = 172
+statystyki = "api-football"
+priorytet = 3
+
+# ---------------- krajowe puchary top 5 i Polski: mecze z dużą ofertą Superbetu
+[[liga]]
+klucz = "puchar-wlochy"
+nazwa = "Puchar Włoch"
+superbet = [45]
+apif = 137
+oddspapi = 328
+statystyki = "api-football"
+priorytet = 3
+
+[[liga]]
+klucz = "puchar-niemcy"
+nazwa = "Puchar Niemiec"
+superbet = [681]
+apif = 81
+oddspapi = 217
+statystyki = "api-football"
+priorytet = 3
+
+[[liga]]
+klucz = "puchar-hiszpania"
+nazwa = "Puchar Króla"
+superbet = [26]
+apif = 143
+oddspapi = 329
+statystyki = "api-football"
+priorytet = 3
+
+[[liga]]
+klucz = "puchar-anglia"
+nazwa = "Puchar Anglii (FA Cup)"
+superbet = [107]
+apif = 45
+oddspapi = 19
+statystyki = "api-football"
+priorytet = 3
+
+[[liga]]
+klucz = "puchar-polska"
+nazwa = "Puchar Polski"
+superbet = [1056]
+apif = 108              # bez statystyk w API-Football
+oddspapi = 281
+statystyki = "brak"
+priorytet = 3
