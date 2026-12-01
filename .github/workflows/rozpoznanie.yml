@@ -1,0 +1,37 @@
+name: Rozpoznanie źródeł (Etap 2)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dane
+  cancel-in-progress: false
+
+jobs:
+  rozpoznanie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalacja
+        run: pip install .
+      - name: Rozpoznanie
+        env:
+          ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+          APIFOOTBALL_KEY: ${{ secrets.APIFOOTBALL_KEY }}
+        run: python -m beatbuka rozpoznanie --out data/rozpoznanie
+      - name: Zapis do repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/rozpoznanie/
+          git diff --cached --quiet && exit 0
+          git commit -m "Rozpoznanie źródeł"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
