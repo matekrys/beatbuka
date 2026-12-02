@@ -59,17 +59,22 @@ class Sily:
            grupa_g: str | None = None, grupa_a: str | None = None) -> tuple[float, float]:
         """Oczekiwane wartości gospodarza i gościa. Drużyna spoza historii (None) = przeciętna drużyna grupy.
 
-        Puchar dla statystyki innej niż gole (albo rozgrywki bez jej danych): mecz liczymy jak ligowy w lidze
-        gospodarza (albo gościa), bo średnia wszystkich lig i siły grup z kilku awansów to za mało.
+        Puchar: mecz liczymy jak ligowy w lidze gospodarza (albo gościa, gdy gospodarz jest spoza naszych lig),
+        z poprawką o siłę lig drużyn (tylko gole, patrz STATY_Z_SILA_LIG).
         """
         gr_g = self.grupa_druzyny[g] if g is not None else grupa_g
         gr_a = self.grupa_druzyny[a] if a is not None else grupa_a
-        if liga in self.baza and (self.stat == "gole" or not czy_puchar(liga)):
+        if not czy_puchar(liga) and liga in self.baza:
             bg, ba = self.baza[liga]
-            ref = self._ref(liga)
+            ref = liga
         else:
+            # puchar: jak mecz ligowy w lidze gospodarza (albo gościa), z poprawką o różnicę sił lig;
+            # średnia pucharu (mało meczów, mieszane poziomy) nie jest w tej samej skali co ligi
             ref = next((x for x in (gr_g, gr_a) if x in self.baza and not czy_puchar(x)), None)
-            bg, ba = self.baza[ref] if ref else self.srednia
+            if ref:
+                bg, ba = self.baza[ref]
+            else:
+                bg, ba = self.baza.get(liga, self.srednia)
         rs_a, rs_o = (self.s_atak.get(ref, 1.0), self.s_obr.get(ref, 1.0)) if ref else (1.0, 1.0)
         sa_g, so_g = self.s_atak.get(gr_g, 1.0), self.s_obr.get(gr_g, 1.0)
         sa_a, so_a = self.s_atak.get(gr_a, 1.0), self.s_obr.get(gr_a, 1.0)
@@ -200,16 +205,23 @@ def dopasuj(h: Historia, stat: str, do_dnia: np.datetime64, c0: float | None = N
 
 def udzial_1p(h: Historia, stat: str, liga: str | None = None, do_dnia: np.datetime64 | None = None,
               domyslnie: float = 0.46, min_meczow: int = 150) -> float:
-    """Udział 1. połowy w statystyce: z ligi, gdy ma dość meczów z połowami, inaczej ze wszystkich lig."""
+    """Udział 1. połowy w statystyce, ściągany do wartości domyślnej z wagą `min_meczow` pseudo-meczów.
+
+    Najpierw liga (gdy ma co najmniej `min_meczow` meczów z połowami), inaczej wszystkie ligi razem.
+    """
     v, v1 = h.staty[stat], h.staty[f"{stat}_1p"]
     ok = ~np.isnan(v).any(axis=1) & ~np.isnan(v1).any(axis=1)
     if do_dnia is not None:
         ok &= h.data < do_dnia
-    for maska in ([h.liga == h.ligi.index(liga)] if liga in h.ligi else []) + [None]:
-        m = ok & maska if maska is not None else ok
+    if liga in h.ligi:
+        m = ok & (h.liga == h.ligi.index(liga))
         if m.sum() >= min_meczow:
-            return float(v1[m].sum() / max(v[m].sum(), 1e-9))
-    return domyslnie
+            ok = m
+    n = int(ok.sum())
+    if n == 0:
+        return domyslnie
+    dane = float(v1[ok].sum() / max(v[ok].sum(), 1e-9))
+    return (n * dane + min_meczow * domyslnie) / (n + min_meczow)
 
 
 def rozproszenie(xg: np.ndarray, xa: np.ndarray, mg: np.ndarray, ma: np.ndarray,

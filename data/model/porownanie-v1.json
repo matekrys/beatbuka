@@ -1,0 +1,140 @@
+{
+ "zdarzen": 268174,
+ "logloss": {
+  "model": 0.5954,
+  "v1": 0.7159
+ },
+ "brier": {
+  "model": 0.2051,
+  "v1": 0.2504
+ },
+ "prog70": {
+  "model|gole": {
+   "typow": 36109,
+   "skutecznosc": 0.8015,
+   "pewnosc": 0.7997
+  },
+  "model|rozne": {
+   "typow": 24447,
+   "skutecznosc": 0.7766,
+   "pewnosc": 0.7864
+  },
+  "model|kartki": {
+   "typow": 8194,
+   "skutecznosc": 0.7876,
+   "pewnosc": 0.7836
+  },
+  "model|razem": {
+   "typow": 68750,
+   "skutecznosc": 0.791,
+   "pewnosc": 0.793
+  },
+  "pokrycia_v1|gole": {
+   "typow": 7833,
+   "skutecznosc": 0.8928,
+   "pewnosc": 0.7482
+  },
+  "pokrycia_v1|rozne": {
+   "typow": 2890,
+   "skutecznosc": 0.826,
+   "pewnosc": 0.7253
+  },
+  "pokrycia_v1|kartki": {
+   "typow": 1669,
+   "skutecznosc": 0.8316,
+   "pewnosc": 0.7274
+  },
+  "pokrycia_v1|razem": {
+   "typow": 12392,
+   "skutecznosc": 0.8689,
+   "pewnosc": 0.74
+  },
+  "hybryda: model ≥ 70% i v1 ≥ 60%|gole": {
+   "typow": 11430,
+   "skutecznosc": 0.8692,
+   "pewnosc": 0.8624
+  },
+  "hybryda: model ≥ 70% i v1 ≥ 60%|rozne": {
+   "typow": 5386,
+   "skutecznosc": 0.8231,
+   "pewnosc": 0.8264
+  },
+  "hybryda: model ≥ 70% i v1 ≥ 60%|kartki": {
+   "typow": 2520,
+   "skutecznosc": 0.8302,
+   "pewnosc": 0.8084
+  },
+  "hybryda: model ≥ 70% i v1 ≥ 60%|razem": {
+   "typow": 19336,
+   "skutecznosc": 0.8513,
+   "pewnosc": 0.8454
+  },
+  "oba ≥ 70%|gole": {
+   "typow": 7680,
+   "skutecznosc": 0.8966,
+   "pewnosc": 0.8894
+  },
+  "oba ≥ 70%|rozne": {
+   "typow": 2784,
+   "skutecznosc": 0.8333,
+   "pewnosc": 0.8429
+  },
+  "oba ≥ 70%|kartki": {
+   "typow": 1489,
+   "skutecznosc": 0.8375,
+   "pewnosc": 0.8158
+  },
+  "oba ≥ 70%|razem": {
+   "typow": 11953,
+   "skutecznosc": 0.8745,
+   "pewnosc": 0.8694
+  }
+ },
+ "kupony": {
+  "model|2.5-3.5": {
+   "kuponow": 227,
+   "wygrane": 77,
+   "roi": -0.2413
+  },
+  "model|3.5-5.0": {
+   "kuponow": 225,
+   "wygrane": 69,
+   "roi": -0.1742
+  },
+  "model|5.0-10.0": {
+   "kuponow": 218,
+   "wygrane": 42,
+   "roi": -0.1458
+  },
+  "pokrycia_v1|2.5-3.5": {
+   "kuponow": 46,
+   "wygrane": 18,
+   "roi": -0.0343
+  },
+  "pokrycia_v1|3.5-5.0": {
+   "kuponow": 32,
+   "wygrane": 8,
+   "roi": -0.2217
+  },
+  "pokrycia_v1|5.0-10.0": {
+   "kuponow": 18,
+   "wygrane": 1,
+   "roi": -0.8217
+  },
+  "hybryda (model + v1 ≥ 0,60)|2.5-3.5": {
+   "kuponow": 52,
+   "wygrane": 18,
+   "roi": -0.217
+  },
+  "hybryda (model + v1 ≥ 0,60)|3.5-5.0": {
+   "kuponow": 40,
+   "wygrane": 11,
+   "roi": -0.3479
+  },
+  "hybryda (model + v1 ≥ 0,60)|5.0-10.0": {
+   "kuponow": 32,
+   "wygrane": 7,
+   "roi": -0.1656
+  }
+ }
+}

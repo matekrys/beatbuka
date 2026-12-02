@@ -71,11 +71,11 @@ def raport_md(r: dict, typy_json: dict) -> str:
     naj = []
     for m in typy_json["mecze"]:
         for t in m["typy"]:
-            if t[5] is not None and t[7] is not None and t[7] > 0 and "brak_rynku" not in t[12] and 1.3 <= t[3] <= 3.5:
+            if t[5] is not None and t[7] is not None and t[7] > 0 and "brak_rynku" not in t[12] and "mala_proba" not in t[12] and 1.3 <= t[3] <= 3.5:
                 naj.append((t[7], t[5], t[3], f"{m['gospodarz']} – {m['gosc']}", t[14]))
     naj.sort(reverse=True)
     if naj:
-        l += ["", "Największe value (kurs 1,30–3,50, z kontrolą rynkiem, podatek 0%):", "",
+        l += ["", "Największe value (kurs 1,30–3,50, z kontrolą rynkiem, bez flagi małej próby, podatek 0%):", "",
               "| Mecz | Zdarzenie | Kurs | Pewność | Value |", "| --- | --- | --- | --- | --- |"]
         for v, p, k, mecz, et in naj[:10]:
             l.append(f"| {mecz} | {et} | {k:.2f} | {p:.0%} | {v:+.1%} |")
