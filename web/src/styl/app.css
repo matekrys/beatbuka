@@ -380,12 +380,12 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .wiersz-typu { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px 14px; padding: 11px 14px; border-bottom: 1px solid var(--color-line); }
 .wiersz-typu:last-child { border-bottom: 0; }
 .wiersz-typu .nazwa { font-weight: 650; font-size: 15px; }
-.wiersz-typu .pokrycia { grid-column: 1 / -1; margin-top: -2px; }
+.wiersz-typu .pokrycia, .wiersz-typu .pokrycia-graf { grid-column: 1 / -1; margin-top: -2px; }
 .wiersz-typu .liczby-prawe { display: flex; align-items: center; gap: 14px; }
 .wiersz-typu .uczciwy { font-size: 12.5px; color: var(--color-mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (min-width: 720px) {
   .wiersz-typu { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.6fr) 120px 72px 84px; }
-  .wiersz-typu .pokrycia { grid-column: auto; margin: 0; }
+  .wiersz-typu .pokrycia, .wiersz-typu .pokrycia-graf { grid-column: auto; margin: 0; }
 }
 
 
@@ -507,9 +507,8 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .tabela-typow th:nth-child(3) { width: 132px; }
 .tabela-typow th:nth-child(4) { width: 64px; }
 .tabela-typow th:nth-child(5) { width: 78px; }
-.tabela-typow th:nth-child(6) { width: 90px; }
+.tabela-typow th:nth-child(6) { width: 268px; }
 .tabela-typow .mecz-kom a, .tabela-typow .mecz-kom span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 1279px) { .tabela-typow th:nth-child(5), .tabela-typow td:nth-child(5) { display: none; } }
 
 /* pasek świeżości na telefonie: jeden rząd, przycisk obok opisu */
 @media (max-width: 560px) {
@@ -557,7 +556,7 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
   .porownanie .nazwa-st { min-width: 74px; font-size: 12.5px; }
   .porownanie .rz { gap: 8px; }
 }
-.tabela-typow th:nth-child(5) { width: 112px; }
+.tabela-typow th:nth-child(5) { width: 104px; }
 
 /* wiersz zdarzenia w meczu na telefonie: pewność | value | kurs w jednym rzędzie */
 @media (max-width: 719px) {
@@ -624,7 +623,7 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .kupon-liczby { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
 @media (min-width: 720px) { .kupon.glowny .kupon-liczby { grid-template-columns: 1.15fr 1.15fr 1fr 1fr; } }
 .kl { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.kl small { font-size: 12.5px; color: var(--color-mute); font-weight: 600; }
+.kl small { font-size: 12.5px; color: var(--color-mute); font-weight: 600; display: inline-flex; align-items: center; min-height: 22px; }
 .kl b { font-family: 'Inter Tight Variable', var(--font-numeric); font-variant-numeric: tabular-nums; font-weight: 800; font-size: 24px; letter-spacing: -0.02em; line-height: 1.05; white-space: nowrap; }
 .kl .pod { font-size: 12.5px; color: var(--color-mute); }
 .kl .tor { display: block; height: 6px; border-radius: 3px; background: var(--color-surface2); overflow: hidden; margin-top: 4px; max-width: 160px; }
@@ -709,4 +708,32 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .kropka.przegrana { background: var(--color-loss); }
 .kropka.otwarty { background: transparent; border: 1.5px solid var(--color-mute); }
 .bb-znacznik.maly { height: 18px; font-size: 11px; padding: 0 6px; margin-left: 8px; vertical-align: 1px; }
-.uwaga-kontrola { font-size: 13.5px; color: var(--color-ink); padding: 10px 12px; border-radius: var(--radius-control); border: 1px solid #55555e; background: var(--color-ink-soft); }
+
+/* pokrycia jako grafika: rząd kwadracików na drużynę (ostatnie 10), H2H krótszym rzędem */
+.pokrycia-graf { display: inline-grid; grid-template-columns: 96px auto 3.6ch; gap: 4px 10px; align-items: center; font-size: 12.5px; max-width: 100%; cursor: help; }
+.pk-rzad { display: contents; }
+.pk-kto { color: var(--color-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pk-kratki { display: inline-flex; gap: 3px; }
+.pk-kratki i { position: relative; width: 10px; height: 10px; border-radius: 2px; border: 1px solid #3a3a42; background: transparent; }
+.pk-kratki i.tak { background: var(--color-win); border-color: var(--color-win); }
+.pk-kratki i.rola::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 2px; height: 2px; margin-left: -1px; border-radius: 50%; background: #6a6a74; }
+.pk-wynik { font-family: 'Inter Tight Variable', var(--font-numeric); font-weight: 750; font-size: 12.5px; color: var(--color-ink); text-align: right; min-width: 3.4ch; }
+.karta-typu .pokrycia-graf, .kupon-zdarzenie .pokrycia-graf { row-gap: 6px; }
+.tabela-typow .pokrycia-graf { grid-template-columns: 78px auto 3.6ch; }
+
+/* objaśnienie (i) */
+.objasnienie { position: relative; display: inline-flex; vertical-align: middle; margin-left: 4px; }
+.objasnienie-i { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--color-mute); cursor: help; }
+.objasnienie-i:hover, .objasnienie-i[aria-expanded='true'] { color: var(--color-ink); }
+.objasnienie-i svg { width: 14px; height: 14px; }
+.objasnienie-dymek { display: none; position: absolute; z-index: 30; top: calc(100% + 6px); right: -8px; width: min(280px, 80vw); padding: 10px 12px; border-radius: var(--radius-control); background: var(--color-surface2); border: 1px solid var(--color-line); color: var(--color-ink); font-size: 13px; font-weight: 500; line-height: 1.45; text-transform: none; letter-spacing: 0; text-align: left; white-space: normal; }
+.objasnienie-i[aria-expanded='true'] + .objasnienie-dymek { display: block; }
+.kl .objasnienie-dymek { left: -8px; right: auto; }
+.filtry-kuponow { margin-bottom: 18px; }
+@media (max-width: 640px) {
+  .filtry-kuponow .rzad { gap: 8px; }
+  .filtry-kuponow .rzad:first-child > .segment:first-child { width: 100%; }
+  .filtry-kuponow .rzad:first-child > .segment:first-child button { flex: 1 1 auto; padding: 0 6px; }
+  .filtry-kuponow .pole select { max-width: 172px; }
+  .filtry-kuponow .chipy { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+}

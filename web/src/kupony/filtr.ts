@@ -1,5 +1,5 @@
 // Filtry ekranu Kupony → filtr algorytmu (kupony/kupony.ts).
-import { PRZEDZIALY, oknoCzasu, type Filtr } from '../../../kupony/kupony.ts';
+import { MIN_PEWNOSC, PRZEDZIALY, oknoCzasu, type Filtr } from '../../../kupony/kupony.ts';
 import type { Okno } from '../logika/filtry';
 import type { Grupa } from '../logika/format';
 
@@ -14,14 +14,12 @@ export interface FiltryKuponow {
   maksZdarzen: number | null;
   minPewnosc: number;
   tylkoValue: boolean;
-  tylkoKontrola: boolean;
   betbuilder: boolean;
 }
 export const FILTRY_KUPONOW: FiltryKuponow = {
-  przedzial: '2.5-3.5', wlasnyOd: 2, wlasnyDo: 2.5, okno: '72h', ligi: [], grupy: [], maksZdarzen: null, minPewnosc: 0,
-  tylkoValue: false, tylkoKontrola: true, betbuilder: true,
+  przedzial: '2.5-3.5', wlasnyOd: 2, wlasnyDo: 2.5, okno: '72h', ligi: [], grupy: [], maksZdarzen: null, minPewnosc: MIN_PEWNOSC,
+  tylkoValue: false, betbuilder: true,
 };
-
 
 /** Grupy filtra strony → grupy rynków z kontraktu Etapu 3. */
 const GRUPY_KONTRAKTU: Record<Grupa, string[]> = {
@@ -61,7 +59,8 @@ export function filtrAlgorytmu(f: FiltryKuponow, teraz: Date): Filtr | null {
     maksZdarzen: f.maksZdarzen,
     minPewnosc: f.minPewnosc || null,
     tylkoValue: f.tylkoValue,
-    bezBrakuRynku: f.tylkoKontrola,
+    // kontrola rynkiem zawsze włączona w kuponach (decyzja autora); historia obu drużyn: już w kupony.json
+    bezBrakuRynku: true,
     betbuilder: f.betbuilder,
   };
 }

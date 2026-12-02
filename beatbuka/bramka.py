@@ -46,6 +46,7 @@ PRZEDZIALY_APKI = [  # domyślne kupony apki: raz dziennie, mecze do końca dnia
 GRUPY_KATEGORII = {"wynik": ["wynik"], "gole": ["gole"], "rozne": ["rozne"], "kartki": ["kartki"],
                    "strzaly": ["strzaly", "celne"], "faule": ["faule"], "spalone": ["spalone"], "inne": ["obrony"]}
 WYNIKI = {W: "wygrane", P: "przegrane", Z: "zwrot"}
+MIN_PEWNOSC = 0.7  # domyślna minimalna pewność zdarzenia w kuponach (decyzja autora, jak kupony/kupony.ts)
 
 
 def ostrzez(tekst: str) -> None:
@@ -230,7 +231,7 @@ def zadania_apki(zlecenia: list[dict], teraz: datetime, domyslne: bool) -> list[
             zad.append({"id": f"dzien:{pl.date().isoformat()}:{p['id']}", "przedzial": p["nazwa"], "zlecenie_id": None,
                         "podatek": 12,
                         "filtr": {"od": p["od"], "do": p["do"], "okno": {"od": _iso(teraz), "do": _iso(koniec_dnia_pl(teraz))},
-                                  "bezBrakuRynku": True, "betbuilder": False}})
+                                  "minPewnosc": MIN_PEWNOSC, "bezBrakuRynku": True, "betbuilder": False}})
     for z in zlecenia:
         if not z.get("do_wykonania") or not z.get("aktywne", True):
             continue
@@ -241,11 +242,13 @@ def zadania_apki(zlecenia: list[dict], teraz: datetime, domyslne: bool) -> list[
                     "zlecenie_id": z["id"], "podatek": 0 if z.get("podatek") == 0 else 12,
                     "filtr": {"od": z["kurs_od"], "do": kd, "okno": z["okno_utc"], "ligi": z.get("ligi") or None,
                               "grupy": grupy or None, "maksZdarzen": z.get("maks_zdarzen"),
-                              "minPewnosc": z.get("min_pewnosc"), "bezBrakuRynku": True, "betbuilder": False}})
+                              "minPewnosc": z.get("min_pewnosc") if z.get("min_pewnosc") is not None else MIN_PEWNOSC,
+                              "bezBrakuRynku": True, "betbuilder": False}})
     return zad
 
 
-def uruchom_cli(root: Path, typy: Path, zadania: list[dict], teraz: datetime, bez_korekty: bool = False) -> dict:
+def uruchom_cli(root: Path, typy: Path, zadania: list[dict], teraz: datetime, bez_korekty: bool = False,
+                bez_historii: bool = False) -> dict:
     """Ten sam algorytm co strona: node --experimental-strip-types kupony/cli.ts."""
     node = shutil.which("node")
     if not node:
@@ -255,7 +258,7 @@ def uruchom_cli(root: Path, typy: Path, zadania: list[dict], teraz: datetime, be
         plik.write_text(json.dumps([{"id": z["id"], "przedzial": z["przedzial"], "filtr": z["filtr"]} for z in zadania]),
                         encoding="utf-8")
         r = subprocess.run([node, "--experimental-strip-types", "--no-warnings", str(root / "kupony/cli.ts"),
-                            "--typy", str(typy), "--zadania", str(plik), "--teraz", _iso(teraz)] + (["--bez-korekty"] if bez_korekty else []),
+                            "--typy", str(typy), "--zadania", str(plik), "--teraz", _iso(teraz)] + (["--bez-korekty"] if bez_korekty else []) + (["--bez-historii"] if bez_historii else []),
                            capture_output=True, text=True, timeout=600)
     if r.returncode != 0:
         raise BladBramki(f"kupony/cli.ts: kod {r.returncode}: {r.stderr[-500:]}")

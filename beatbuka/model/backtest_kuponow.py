@@ -145,6 +145,8 @@ def policz(mecze: list[dict], wyniki: dict, root: Path) -> dict:
     dni = sorted({m["start_utc"][:10] for m in mecze})
     zadania = [{"id": f"{d}|{p['id']}", "przedzial": p["nazwa"], "zlecenie_id": None, "podatek": 12,
                 "filtr": {"od": p["od"], "do": p["do"], "okno": {"od": f"{d}T00:00:00Z", "do": f"{d}T23:59:59Z"},
+                          # bez progu pewności 70% (kupony w produkcji go mają): przy 1X2 i golach 2,5 prawie nie ma
+                          # zdarzeń ≥ 70% z value ≥ −5%, backtest z progiem dałby pojedyncze kupony w sezonie
                           "bezBrakuRynku": True, "betbuilder": False}}
                for d in dni for p in br.PRZEDZIALY_APKI]
     typy = {"format": 1, "wygenerowano": None, "kolumny_typu": KOLUMNY, "rynki": RYNKI, "symulator": None, "mecze": mecze}
@@ -152,7 +154,8 @@ def policz(mecze: list[dict], wyniki: dict, root: Path) -> dict:
         plik = Path(kat) / "typy.json"
         plik.write_text(json.dumps(typy), encoding="utf-8")
         t0 = time.monotonic()
-        wynik = br.uruchom_cli(root, plik, zadania, datetime(2000, 1, 1, tzinfo=timezone.utc), bez_korekty=True)
+        wynik = br.uruchom_cli(root, plik, zadania, datetime(2000, 1, 1, tzinfo=timezone.utc), bez_korekty=True,
+                                   bez_historii=True)
         czas = time.monotonic() - t0
     kupony: list[dict] = []
     staty: dict[str, dict] = defaultdict(lambda: {"kupony": 0, "trafione": 0, "szansa": 0.0, "kurs": 0.0, "zdarzen": 0,
@@ -207,7 +210,11 @@ def _sekcja_korekty(plik: Path = Path(__file__).resolve().parents[2] / "kupony/k
          "| --- | ---: | ---: | ---: | ---: | ---: |"]
     for x in k["sprawdzenie"]["przedzialy"]:
         L.append(f"| {x['przedzial']} | {x['kuponow']} | {x['trafione']} | {f(x['surowa'])} | {f(x['po_korekcie'])} | {f(x['po_korekcie_przedzialu'])} |")
-    L += ["", "Suma kwadratów błędów trzech przedziałów (bez 100+) na 2025/26: bez korekty 92, korekta osobna na przedział 88, "
+    L += ["", "**Zastrzeżenie (reguły z 2 grudnia):** kupony w produkcji biorą tylko zdarzenia z pewnością ≥ 70% i z historią obu "
+          "drużyn (bez „mała próba”). Tego nie da się sprawdzić na historii: kursy historyczne są tylko dla 1X2 i goli 2,5, a tam "
+          "zdarzeń ≥ 70% z value ≥ −5% jest kilka w sezonie (1 kupon w 2025/26). Korekta 0,883 pochodzi więc z kuponów "
+          "złożonych bez progu 70% i jest przybliżeniem; właściwą da się dopasować z rozliczonych kuponów apki.",
+          "", "Suma kwadratów błędów trzech przedziałów (bez 100+) na 2025/26: bez korekty 92, korekta osobna na przedział 88, "
           "korekta wspólna 17. Przedział 2,5–3,5 nadal jest lekko zawyżony (37 wobec 33). Współczynnik warto przeliczyć "
           "po sezonie: `python -m beatbuka.model.backtest_kuponow --korekta`, a docelowo z rozliczonych kuponów apki."]
     return L

@@ -3,6 +3,7 @@ import type { AlignedData, Options } from 'uplot';
 import { Ikona } from '../komponenty/Ikona';
 import { Flagi, Pewnosc, Value } from '../komponenty/Liczby';
 import { Pokrycia } from '../komponenty/Pokrycia';
+import { sekwencje, zdarzenieTypu } from '../logika/sekwencja';
 import { Segment } from '../komponenty/Segment';
 import { Blad, Pusty, Szkielet, SzkieletLista } from '../komponenty/Stany';
 import { osie, Wykres } from '../komponenty/Wykres';
@@ -103,7 +104,7 @@ function ZakladkaTypy({ d }: { d: PlikMeczu }) {
                     {etykieta(t, d.rynki, d.mecz)}
                     <Flagi f={t.flagi} />
                   </span>
-                  <Pokrycia p={t.pokrycia} opis={t.opis} />
+                  <Pokrycia p={t.pokrycia} opis={t.opis} gosp={d.mecz.gospodarz} gosc={d.mecz.gosc} sek={sekwencje(zdarzenieTypu(d.rynki, t), d.szczegoly, t.pokrycia)} />
                   <Pewnosc p={t.pewnosc!} />
                   <span class="kurs-box" title={`${T.typy.kolumny.uczciwy}: ${kurs(t.uczciwy ?? 1 / t.pewnosc!)}`}>{kurs(t.kurs)}</span>
                   <span class="value-kol">

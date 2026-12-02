@@ -1,6 +1,6 @@
 // Kupony z wiersza poleceń (skrypty GitHub Actions, backtest). Ten sam kod co w przeglądarce.
 //
-//   node --experimental-strip-types kupony/cli.ts --typy data/wyjscie/typy.json --zadania zadania.json [--teraz ISO] [--bez-korekty]
+//   node --experimental-strip-types kupony/cli.ts --typy data/wyjscie/typy.json --zadania zadania.json [--teraz ISO] [--bez-korekty] [--bez-historii]
 //
 // Szansa i value kuponów są po korekcie z kupony/korekta.json (szansa_surowa obok); --bez-korekty: surowe (backtest).
 //
@@ -63,12 +63,12 @@ const glowny = (() => {
   }
 })();
 if (glowny) {
-  const { values } = parseArgs({ options: { typy: { type: "string" }, wejscie: { type: "string" }, zadania: { type: "string" }, teraz: { type: "string" }, "bez-korekty": { type: "boolean" } } });
+  const { values } = parseArgs({ options: { typy: { type: "string" }, wejscie: { type: "string" }, zadania: { type: "string" }, teraz: { type: "string" }, "bez-korekty": { type: "boolean" }, "bez-historii": { type: "boolean" } } });
   if ((!values.typy && !values.wejscie) || !values.zadania) {
     console.error("Użycie: cli.ts --typy typy.json | --wejscie kupony.json --zadania zadania.json [--teraz ISO]");
     process.exit(2);
   }
-  const we: WejscieK = values.typy ? wejscieZTypow(JSON.parse(readFileSync(values.typy, "utf8"))) : JSON.parse(readFileSync(values.wejscie!, "utf8"));
+  const we: WejscieK = values.typy ? wejscieZTypow(JSON.parse(readFileSync(values.typy, "utf8")), { wymagajHistorii: !values["bez-historii"] }) : JSON.parse(readFileSync(values.wejscie!, "utf8"));
   const z = JSON.parse(readFileSync(values.zadania, "utf8"));
   const bezKorekty = process.argv.includes("--bez-korekty");
   const wynik = uruchom(we, Array.isArray(z) ? z : z.zadania, values.teraz ? new Date(values.teraz) : new Date(), bezKorekty ? null : wczytajKorekte());

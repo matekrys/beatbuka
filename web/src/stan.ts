@@ -36,9 +36,9 @@ export const filtry = signal<Filtry>(czytaj('bb.filtry', FILTRY_DOMYSLNE));
 pamietaj('bb.filtry', filtry);
 
 export { FILTRY_KUPONOW, type FiltryKuponow };
-// v2 (2026-12-02): domyślnie „Tylko z kontrolą rynkiem”; stary klucz bb.kupony nie nadpisuje nowego domyślnego.
-export const filtryKuponow = signal<FiltryKuponow>(czytaj('bb.kupony.v2', FILTRY_KUPONOW));
-pamietaj('bb.kupony.v2', filtryKuponow);
+// v3 (2026-12-02): domyślnie pewność od 70%, bez przełącznika kontroli rynkiem; stare klucze nie nadpisują nowych domyślnych.
+export const filtryKuponow = signal<FiltryKuponow>(czytaj('bb.kupony.v3', FILTRY_KUPONOW));
+pamietaj('bb.kupony.v3', filtryKuponow);
 
 // ---------------------------------------------------------------- trasa (hash)
 

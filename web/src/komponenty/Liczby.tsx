@@ -24,9 +24,12 @@ export function Value({ v }: { v: number }) {
 
 export const Kurs = ({ k }: { k: number }) => <span class="kurs">{kurs(k)}</span>;
 
-/** Ostrzeżenia modelu (flagi). „bez_modelu” pokazuje pasek nad listą, więc tu pomijamy. */
+/** Flagi pokazywane w interfejsie (decyzja autora 2026-12-02): tylko te dwie, reszta zostaje w danych. */
+export const FLAGI_WIDOCZNE = ['mala_proba', 'brak_rynku'];
+
+/** Ostrzeżenia modelu (flagi), tylko FLAGI_WIDOCZNE. */
 export function Flagi({ f, kompakt }: { f: string[]; kompakt?: boolean }) {
-  const widoczne = f.filter((x) => x !== 'bez_modelu');
+  const widoczne = f.filter((x) => FLAGI_WIDOCZNE.includes(x));
   if (!widoczne.length) return null;
   if (kompakt) {
     const opis = widoczne.map((x) => `${T.zdarzenie.flagi[x] ?? x}: ${T.zdarzenie.flagiOpis[x] ?? ''}`).join('\n');
@@ -45,6 +48,20 @@ export function Flagi({ f, kompakt }: { f: string[]; kompakt?: boolean }) {
           {T.zdarzenie.flagi[x] ?? x.replace(/_/g, ' ')}
         </span>
       ))}
+    </span>
+  );
+}
+
+/** Mały przycisk (i) z krótkim objaśnieniem: podpowiedź po najechaniu, dymek po kliknięciu (telefon). */
+export function Objasnienie({ tekst, etykieta }: { tekst: string; etykieta: string }) {
+  return (
+    <span class="objasnienie">
+      <button type="button" class="objasnienie-i" aria-label={etykieta} title={tekst}
+        onClick={(e) => { const b = e.currentTarget; b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true')); }}
+        onBlur={(e) => e.currentTarget.setAttribute('aria-expanded', 'false')}>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.3" /><path d="M8 7.2v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /><circle cx="8" cy="4.9" r=".9" fill="currentColor" /></svg>
+      </button>
+      <span class="objasnienie-dymek" role="tooltip">{tekst}</span>
     </span>
   );
 }

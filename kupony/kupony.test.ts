@@ -172,7 +172,9 @@ test("deterministyczny: ten sam wynik przy ponownym liczeniu i na świeżych pr�
   assert.deepEqual(a.kupony, b.kupony);
 });
 
-test("wejscieZTypow: odrzuca brak pewności, zwrot, podejrzane i brak_statystyk; zostawia brak_rynku", () => {
+test("wejscieZTypow: odrzuca brak pewności, zwrot, podejrzane, brak_statystyk, mala_proba i brak historii", () => {
+  const PK = [3, 5, 6, 10, 3, 5, 4, 5, 7, 10, 3, 5, 1, 2];
+  const PK_MALO = [2, 3, 3, 4, 1, 2, 4, 5, 7, 10, 3, 5, 0, 0];
   const kol = ["rynek", "wybor", "linia", "kurs", "combinable", "pewnosc", "uczciwy", "value", "value_12", "p_model", "p_rynek", "zwrot", "flagi", "pokrycia", "etykieta", "opis"];
   const t = {
     wygenerowano: "x",
@@ -183,11 +185,14 @@ test("wejscieZTypow: odrzuca brak pewności, zwrot, podejrzane i brak_statystyk;
       {
         ...mecz("9", 2),
         typy: [
-          [547, "1", null, 1.7, 1, 0.6, 1.67, 0.02, -0.1, 0.6, null, 0, [], null, "G9: wygrana", ""],
+          [547, "1", null, 1.7, 1, 0.6, 1.67, 0.02, -0.1, 0.6, null, 0, [], PK, "G9: wygrana", ""],
+          [547, "2", null, 4.5, 1, 0.25, 4, 0.12, 0, 0.25, null, 0, ["mala_proba"], PK, "A9: wygrana", ""],
+          [526, "pon", 3.5, 1.4, 1, 0.75, 1.33, 0.05, 0, 0.75, null, 0, [], PK_MALO, "Gole: poniżej 3,5", ""],
+          [526, "pon", 4.5, 1.2, 1, 0.86, 1.16, 0.03, 0, 0.86, null, 0, [], null, "Gole: poniżej 4,5", ""],
           [547, "X", null, 3.5, 1, null, null, null, null, null, null, 0, ["brak_statystyk"], null, "", ""],
           [526, "pow", 2.0, 1.9, 1, 0.55, 1.8, 0.04, -0.1, 0.5, null, 0.2, [], null, "", ""],
           [526, "pow", 2.5, 2.1, 1, 0.5, 2, 0.05, -0.1, 0.5, null, 0, ["podejrzane"], null, "", ""],
-          [704, "pow", 9.5, 1.8, 0, 0.6, 1.7, 0.08, -0.05, 0.6, null, 0, ["brak_rynku"], null, "Rożne: powyżej 9,5", ""],
+          [704, "pow", 9.5, 1.8, 0, 0.6, 1.7, 0.08, -0.05, 0.6, null, 0, ["brak_rynku"], PK, "Rożne: powyżej 9,5", ""],
         ],
       },
       { ...mecz("10", 3), typy: [[547, "1", null, 1.7, 1, null, null, null, null, null, null, 0, [], null, "", ""]] },

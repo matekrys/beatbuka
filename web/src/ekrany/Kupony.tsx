@@ -8,6 +8,7 @@ import { nazwaLigi } from '../logika/etykieta';
 import { GRUPY, procent, type Grupa } from '../logika/format';
 import type { Okno } from '../logika/filtry';
 import { KartaKuponu, kluczPokrycia, type PokrycieZdarzenia } from '../kupony/KartaKuponu';
+import { sekwencje, zdarzenieTypu } from '../logika/sekwencja';
 import { czytajLiczbe, filtrAlgorytmu, jedenNa, przedzialKursu } from '../kupony/filtr';
 import { licz } from '../kupony/klient';
 import { OknoZapisu, type CelZapisu } from '../kupony/OknoZapisu';
@@ -128,19 +129,15 @@ function PrzelacznikPodatku() {
 
 function PanelFiltrow({ dane }: { dane: PlikKuponow }) {
   const f = filtryKuponow.value;
-  const [wiecej, setWiecej] = useState(false);
   const grupy = new Set(f.grupy);
-  const zmienione = (Object.keys(FILTRY_KUPONOW) as (keyof FiltryKuponow)[]).filter(
+  const zmienione = (Object.keys(FILTRY_KUPONOW) as (keyof FiltryKuponow)[]).some(
     (k) => !['przedzial', 'wlasnyOd', 'wlasnyDo'].includes(k) && JSON.stringify(f[k]) !== JSON.stringify(FILTRY_KUPONOW[k]),
-  ).length;
+  );
   const zlyWlasny = f.przedzial === 'wlasny' && !przedzialKursu(f);
   return (
     <div class="filtry filtry-kuponow">
       <div class="rzad">
         <Segment etykieta={K.przedzial} wartosc={f.przedzial} opcje={PRZ} onZmiana={(przedzial) => zmien({ przedzial })} />
-        <span class="rozpycha">
-          <PrzelacznikPodatku />
-        </span>
         {f.przedzial === 'wlasny' && (
           <span class="wlasny-przedzial">
             <PoleKursu id="k-od" etykieta={K.wlasnyOd} wartosc={f.wlasnyOd} onZmiana={(v) => zmien({ wlasnyOd: v ?? NaN })} />
@@ -148,6 +145,9 @@ function PanelFiltrow({ dane }: { dane: PlikKuponow }) {
             <PoleKursu id="k-do" etykieta={K.wlasnyDo} wartosc={f.wlasnyDo} pusty={K.wlasnyBezGranicy} onZmiana={(v) => zmien({ wlasnyDo: v })} />
           </span>
         )}
+        <span class="rozpycha">
+          <PrzelacznikPodatku />
+        </span>
       </div>
       {zlyWlasny && <p class="komunikat-bledu">{K.wlasnyBlad}</p>}
       <div class="rzad">
@@ -161,63 +161,46 @@ function PanelFiltrow({ dane }: { dane: PlikKuponow }) {
             ))}
           </select>
         </span>
+        <span class="pole">
+          <label class="sr-only" for="k-maks">{K.maksZdarzen}</label>
+          <select id="k-maks" value={String(f.maksZdarzen ?? '')} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; zmien({ maksZdarzen: v ? Number(v) : null }); }}>
+            {MAKS.map((n) => (
+              <option key={String(n)} value={String(n ?? '')}>{n == null ? K.maksDowolna : K.maksOd(n)}</option>
+            ))}
+          </select>
+        </span>
         <button class="przelacznik" aria-pressed={f.tylkoValue} onClick={() => zmien({ tylkoValue: !f.tylkoValue })}>
           <span class="gw" aria-hidden="true">★</span> {K.tylkoValue}
         </button>
-        <button class="chip rozpycha" aria-expanded={wiecej} aria-controls="k-wiecej" onClick={() => setWiecej(!wiecej)}>
-          <Ikona n="filtr" /> {wiecej ? K.mniejFiltrow : K.wiecejFiltrow}
-          {!wiecej && zmienione > 0 && <span class="licznik-filtrow num">{zmienione}</span>}
+        <button class="przelacznik" aria-pressed={f.betbuilder} title={K.betbuilderOpis} onClick={() => zmien({ betbuilder: !f.betbuilder })}>
+          {K.betbuilder}
         </button>
       </div>
-      {wiecej && (
-        <div id="k-wiecej" class="wiecej-filtrow">
-          <div class="rzad">
-            <span class="pole">
-              <label class="sr-only" for="k-maks">{K.maksZdarzen}</label>
-              <select id="k-maks" value={String(f.maksZdarzen ?? '')} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; zmien({ maksZdarzen: v ? Number(v) : null }); }}>
-                {MAKS.map((n) => (
-                  <option key={String(n)} value={String(n ?? '')}>{n == null ? K.maksDowolna : K.maksOd(n)}</option>
-                ))}
-              </select>
-            </span>
-            <Segment
-              etykieta={K.kontrola}
-              wartosc={f.tylkoKontrola ? 'tak' : 'nie'}
-              opcje={[{ id: 'tak', nazwa: K.kontrolaTylko }, { id: 'nie', nazwa: K.kontrolaWszystkie }]}
-              onZmiana={(v) => zmien({ tylkoKontrola: v === 'tak' })}
-            />
-            <button class="przelacznik" aria-pressed={f.betbuilder} title={K.betbuilderOpis} onClick={() => zmien({ betbuilder: !f.betbuilder })}>
-              {K.betbuilder}
+      <div class="rzad">
+        <div class="chipy" role="group" aria-label={K.rynki}>
+          <button class="chip" aria-pressed={grupy.size === 0} onClick={() => zmien({ grupy: [] })}>{K.wszystkieRynki}</button>
+          {GRUPY.map((g) => (
+            <button
+              key={g.id}
+              class="chip"
+              aria-pressed={grupy.has(g.id)}
+              onClick={() => {
+                const s = new Set<Grupa>(grupy);
+                if (s.has(g.id)) s.delete(g.id);
+                else s.add(g.id);
+                zmien({ grupy: [...s] });
+              }}
+            >
+              {g.nazwa}
             </button>
-          </div>
-          <div class="rzad">
-            <div class="chipy" role="group" aria-label={K.rynki}>
-              <button class="chip" aria-pressed={grupy.size === 0} onClick={() => zmien({ grupy: [] })}>{K.wszystkieRynki}</button>
-              {GRUPY.map((g) => (
-                <button
-                  key={g.id}
-                  class="chip"
-                  aria-pressed={grupy.has(g.id)}
-                  onClick={() => {
-                    const s = new Set<Grupa>(grupy);
-                    if (s.has(g.id)) s.delete(g.id);
-                    else s.add(g.id);
-                    zmien({ grupy: [...s] });
-                  }}
-                >
-                  {g.nazwa}
-                </button>
-              ))}
-              {zmienione > 0 && (
-                <button class="chip" style={{ borderStyle: 'dashed' }} onClick={() => (filtryKuponow.value = { ...FILTRY_KUPONOW, przedzial: f.przedzial, wlasnyOd: f.wlasnyOd, wlasnyDo: f.wlasnyDo })}>
-                  <Ikona n="zamknij" /> {K.wyczysc}
-                </button>
-              )}
-            </div>
-          </div>
-          <p class="opis-filtra">{K.kontrolaOpis}</p>
+          ))}
+          {zmienione && (
+            <button class="chip" style={{ borderStyle: 'dashed' }} onClick={() => (filtryKuponow.value = { ...FILTRY_KUPONOW, przedzial: f.przedzial, wlasnyOd: f.wlasnyOd, wlasnyDo: f.wlasnyDo })}>
+              <Ikona n="zamknij" /> {K.wyczysc}
+            </button>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }
@@ -226,22 +209,27 @@ function PanelFiltrow({ dane }: { dane: PlikKuponow }) {
 function usePokrycia(lista: Kupon[]): Map<string, PokrycieZdarzenia> {
   const [mapa, setMapa] = useState(new Map<string, PokrycieZdarzenia>());
   const ids = [...new Set(lista.flatMap((k) => k.mecze.map((m) => m.id)))].sort().join(',');
+  const klucze = lista.flatMap((k) => k.mecze.flatMap((m) => m.zdarzenia.map((z) => kluczPokrycia(z.mecz, z.rynek, z.wybor, z.linia)))).sort().join(';');
   useEffect(() => {
     if (!ids) return;
     let aktualne = true;
+    const wybrane = new Set(klucze.split(';'));
     void Promise.all(ids.split(',').map((id) => wczytajMecz(id).catch(() => null))).then((pliki) => {
       if (!aktualne) return;
       const m = new Map<string, PokrycieZdarzenia>();
       for (const p of pliki) {
         if (!p) continue;
-        for (const t of p.typy) m.set(kluczPokrycia(p.mecz.id, t.rynek, t.wybor, t.linia), { pokrycia: t.pokrycia, opis: t.opis });
+        for (const t of p.typy) {
+          const k = kluczPokrycia(p.mecz.id, t.rynek, t.wybor, t.linia);
+          if (wybrane.has(k)) m.set(k, { pokrycia: t.pokrycia, opis: t.opis, uczciwy: t.uczciwy, sek: sekwencje(zdarzenieTypu(p.rynki, t), p.szczegoly, t.pokrycia) });
+        }
       }
       setMapa(m);
     });
     return () => {
       aktualne = false;
     };
-  }, [ids]);
+  }, [ids, klucze]);
   return mapa;
 }
 
@@ -266,7 +254,6 @@ function SzkieletKuponu() {
   );
 }
 
-const fmtCzas = (ms: number) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toLocaleString('pl-PL', { maximumFractionDigits: 1 })} s`);
 
 export function EkranKupony() {
   const w = kupony.value;
@@ -329,12 +316,7 @@ export function EkranKupony() {
       {dane && dane.zrodlo_typow === 'model' && dane.mecze.length > 0 && (
         <>
           <PanelFiltrow dane={dane} />
-          <div class="podsumowanie" aria-live="polite">
-            <span class="num">
-              {wynik.stan === 'ok' ? K.przeszukano(wynik.w.zdarzen, wynik.w.meczow, fmtCzas(wynik.w.czas_ms)) : wynik.stan === 'liczenie' ? K.liczenie : ''}
-            </span>
-            <span>{K.podatekWzor(pod ? '12%' : '0%')}</span>
-          </div>
+          <div class="sr-only" aria-live="polite">{wynik.stan === 'liczenie' ? K.liczenie : ''}</div>
           {wynik.stan === 'liczenie' && <SzkieletKuponu />}
           {wynik.stan === 'blad' && <Blad opis={wynik.opis} />}
           {wynik.stan === 'ok' && lista.length === 0 && <Pusty tytul={K.brak} opis={K.brakOpis} ikona="filtr" />}
@@ -353,7 +335,6 @@ export function EkranKupony() {
               )}
             </div>
           )}
-          <p class="mute przypis">{K.przelacznikOpis}</p>
         </>
       )}
       <OknoZapisu cel={cel} podatekDomyslny={pod} onZamknij={() => setCel(null)} />

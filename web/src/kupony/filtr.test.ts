@@ -4,10 +4,11 @@ import { FILTRY_KUPONOW, czytajLiczbe, filtrAlgorytmu, jedenNa, przedzialKursu }
 const TERAZ = new Date('2026-12-05T10:00:00Z');
 
 describe('filtr kuponów', () => {
-  it('domyślnie tylko zdarzenia z kontrolą rynkiem (decyzja autora 2026-12-02)', () => {
-    expect(FILTRY_KUPONOW.tylkoKontrola).toBe(true);
+  it('domyślnie pewność od 70%, kontrola rynkiem zawsze (decyzje autora 2026-12-02)', () => {
+    expect(FILTRY_KUPONOW.minPewnosc).toBe(0.7);
+    expect(filtrAlgorytmu(FILTRY_KUPONOW, TERAZ)!.minPewnosc).toBe(0.7);
     expect(filtrAlgorytmu(FILTRY_KUPONOW, TERAZ)!.bezBrakuRynku).toBe(true);
-    expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, tylkoKontrola: false }, TERAZ)!.bezBrakuRynku).toBe(false);
+    expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, minPewnosc: 0 }, TERAZ)!.bezBrakuRynku).toBe(true);
   });
 
   it('przedziały stałe i własny', () => {
@@ -19,7 +20,7 @@ describe('filtr kuponów', () => {
   });
 
   it('filtr algorytmu: grupy strony na grupy kontraktu, kontrola rynkiem, okno', () => {
-    const f = filtrAlgorytmu({ ...FILTRY_KUPONOW, grupy: ['strzaly', 'inne'], tylkoKontrola: true, okno: '24h', minPewnosc: 0.6 }, TERAZ)!;
+    const f = filtrAlgorytmu({ ...FILTRY_KUPONOW, grupy: ['strzaly', 'inne'], okno: '24h', minPewnosc: 0.6 }, TERAZ)!;
     expect(f.grupy).toEqual(['strzaly', 'celne', 'faule', 'spalone', 'obrony']);
     expect(f.bezBrakuRynku).toBe(true);
     expect(f.minPewnosc).toBe(0.6);

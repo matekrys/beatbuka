@@ -38,19 +38,30 @@ export interface WejscieK {
   zdarzenia: WierszK[];
 }
 
-/** Flagi, przy których zdarzenie nigdy nie trafia do kuponu (decyzja autora, 2026-12-02). */
-export const FLAGI_WYKLUCZONE = ["podejrzane", "brak_statystyk"];
+/** Flagi, przy których zdarzenie nigdy nie trafia do kuponu (decyzje autora, 2026-12-02). */
+export const FLAGI_WYKLUCZONE = ["podejrzane", "brak_statystyk", "mala_proba"];
+/** Kupony tylko ze zdarzeń z rzeczywistą historią: co najmniej tyle meczów z ostatnich 10 każdej drużyny. */
+export const MIN_HISTORII = 5;
+/** Domyślna minimalna pewność zdarzenia w kuponie (decyzja autora, 2026-12-02). */
+export const MIN_PEWNOSC = 0.7;
+
+/** Czy pokrycia (kontrakt Etapu 3, int[14]) mają historię obu drużyn: n z ostatnich 10 ≥ MIN_HISTORII. */
+export function maHistorie(pokrycia: unknown): boolean {
+  return Array.isArray(pokrycia) && pokrycia.length >= 14 && pokrycia[3] >= MIN_HISTORII && pokrycia[9] >= MIN_HISTORII;
+}
 
 /**
  * typy.json (kontrakt Etapu 3) → odchudzone wejście algorytmu. Zostają zdarzenia, które w ogóle mogą
  * trafić do kuponu: z pewnością, bez zwrotu (linie x,5), bez flag wykluczających, z kursem > 1,01
- * i z value (bez podatku) co najmniej −5%.
+ * z value (bez podatku) co najmniej −5% i z historią obu drużyn (pokrycia: n ≥ 5 z ostatnich 10 każdej drużyny,
+ * czyli bez „Brak historii”, np. rynków połowy szacowanych z całego meczu). Backtest: wymagajHistorii = false.
  */
-export function wejscieZTypow(t: any, opcje: { minValue?: number } = {}): WejscieK {
+export function wejscieZTypow(t: any, opcje: { minValue?: number; wymagajHistorii?: boolean } = {}): WejscieK {
   const minValue = opcje.minValue ?? MIN_VALUE;
+  const wymagajHistorii = opcje.wymagajHistorii ?? true;
   const kol: string[] = t.kolumny_typu;
   const i = (n: string) => kol.indexOf(n);
-  const [iR, iW, iL, iK, iC, iP, iV, iZ, iF, iE] = ["rynek", "wybor", "linia", "kurs", "combinable", "pewnosc", "value", "zwrot", "flagi", "etykieta"].map(i);
+  const [iR, iW, iL, iK, iC, iP, iV, iZ, iF, iE, iPk] = ["rynek", "wybor", "linia", "kurs", "combinable", "pewnosc", "value", "zwrot", "flagi", "etykieta", "pokrycia"].map(i);
   const rynki: Record<string, RynekK> = {};
   const mecze: MeczK[] = [];
   const zdarzenia: WierszK[] = [];
@@ -62,6 +73,7 @@ export function wejscieZTypow(t: any, opcje: { minValue?: number } = {}): Wejsci
       if (p == null || !r || !(x[iK] > 1.01) || (x[iZ] ?? 0) > 1e-6) continue;
       const flagi: string[] = Array.isArray(x[iF]) ? x[iF] : [];
       if (flagi.some((f) => FLAGI_WYKLUCZONE.includes(f))) continue;
+      if (wymagajHistorii && !maHistorie(x[iPk])) continue;
       const value = x[iV] ?? p * x[iK] - 1;
       if (value < minValue - 1e-9) continue;
       rynki[String(x[iR])] ??= { stat: r.stat, zakres: r.zakres, podmiot: r.podmiot, typ: r.typ, grupa: r.grupa, nazwa: r.nazwa };

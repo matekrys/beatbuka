@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Ikona } from '../komponenty/Ikona';
-import { Flagi, Kurs, Pewnosc, Value } from '../komponenty/Liczby';
+import { Flagi, Kurs, Objasnienie, Pewnosc, Value } from '../komponenty/Liczby';
 import { PasekSwiezosci } from '../komponenty/PasekSwiezosci';
 import { Pokrycia } from '../komponenty/Pokrycia';
 import { Segment } from '../komponenty/Segment';
@@ -136,7 +136,6 @@ const KOLUMNY: { id: Sort | null; nazwa: string; prawo?: boolean }[] = [
   { id: null, nazwa: KK.zdarzenie },
   { id: 'pewnosc', nazwa: KK.pewnosc },
   { id: 'kurs', nazwa: KK.kurs, prawo: true },
-  { id: null, nazwa: KK.uczciwy, prawo: true },
   { id: 'value', nazwa: KK.value, prawo: true },
   { id: null, nazwa: KK.historia },
 ];
@@ -151,6 +150,7 @@ function Tabela({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
           {KOLUMNY.map((k) => (
             <th key={k.nazwa} class={k.prawo ? 'prawo' : undefined} aria-sort={k.id && f.sort === k.id ? (k.id === 'start' ? 'ascending' : 'descending') : undefined} scope="col">
               {k.id ? <button onClick={() => zmien({ sort: k.id! })}>{k.nazwa}{f.sort === k.id && <span aria-hidden="true">{k.id === 'start' ? ' ↑' : ' ↓'}</span>}</button> : k.nazwa}
+              {k.id === 'value' && <Objasnienie tekst={T.kupony.valueObjasnienie} etykieta={T.kupony.valueObjasnienieEtykieta} />}
             </th>
           ))}
         </tr>
@@ -171,10 +171,9 @@ function Tabela({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
                 <Flagi f={t.flagi} />
               </td>
               <td><Pewnosc p={t.pewnosc!} /></td>
-              <td class="prawo"><Kurs k={t.kurs} /></td>
-              <td class="prawo num mute">{kurs(t.uczciwy ?? 1 / t.pewnosc!)}</td>
+              <td class="prawo" title={`${KK.uczciwy}: ${kurs(t.uczciwy ?? 1 / t.pewnosc!)}`}><Kurs k={t.kurs} /></td>
               <td class="prawo"><Value v={t.value} /></td>
-              <td><Pokrycia p={t.pokrycia} opis={t.opis} /></td>
+              <td><Pokrycia p={t.pokrycia} opis={t.opis} gosp={t.m.gospodarz} gosc={t.m.gosc} /></td>
             </tr>
           );
         })}
@@ -197,12 +196,11 @@ function Karty({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
             <Pewnosc p={t.pewnosc!} />
           </div>
           <div class="liczby num">
-            <span>{TT.kurs} <Kurs k={t.kurs} /></span>
-            <span>{TT.uczciwy} {kurs(t.uczciwy ?? 1 / t.pewnosc!)}</span>
+            <span title={`${KK.uczciwy}: ${kurs(t.uczciwy ?? 1 / t.pewnosc!)}`}>{TT.kurs} <Kurs k={t.kurs} /></span>
             <Value v={t.value} />
             <Flagi f={t.flagi} />
           </div>
-          <Pokrycia p={t.pokrycia} opis={t.opis} />
+          <Pokrycia p={t.pokrycia} opis={t.opis} gosp={t.m.gospodarz} gosc={t.m.gosc} />
         </a>
       ))}
     </div>
