@@ -527,13 +527,7 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 
 /* pasek świeżości na telefonie: jeden rząd, przycisk obok opisu */
 @media (max-width: 560px) {
-  .swiezosc { flex-wrap: nowrap; padding: 10px 10px 10px 14px; gap: 12px; }
-  .swiezosc .opis { flex: 1 1 0; }
   .swiezosc .opis strong { font-size: 14.5px; }
-  .swiezosc .akcje { margin-left: 0; }
-  .swiezosc .przycisk { padding: 0 12px; }
-  .swiezosc .etykieta-odsw { display: none; }
-  .swiezosc .przycisk:not(:has(.licznik)) .etykieta-odsw { display: inline; }
   .info-podsum > span:last-child { display: none; }
 }
 
@@ -572,9 +566,6 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 @media (max-width: 560px) {
   .dlugi { display: none; }
   .krotki { display: inline; }
-  .swiezosc .opis strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .swiezosc .przycisk .etykieta-odsw.krotki { display: inline; }
-  .swiezosc .przycisk:has(.licznik) .etykieta-odsw { display: none; }
   .kontrolki .segment { width: 100%; }
   .kontrolki .segment button { flex: 1 1 auto; padding: 0 10px; }
   .porownanie .nazwa-st { min-width: 74px; font-size: 12.5px; }
@@ -595,3 +586,23 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 /* flagi w rankingu: czytelna etykieta pod nazwą zdarzenia */
 .tabela-typow .zdarzenie .flagi, .karta-typu .flagi { display: flex; margin: 6px 0 0; }
 .flaga[title*='nietypowo'] { color: var(--color-ink); border-color: #55555e; }
+
+/* pasek aktualności na telefonie: tekst w całości, przycisk pod nim na całą szerokość */
+@media (max-width: 560px) {
+  .swiezosc { flex-wrap: wrap; padding: 12px 12px 12px 14px; gap: 10px 12px; }
+  .swiezosc .opis { flex: 1 1 calc(100% - 24px); }
+  .swiezosc .opis span { white-space: normal; overflow: visible; }
+  .swiezosc .akcje { flex: 1 1 100%; margin-left: 0; }
+  .swiezosc .akcje .przycisk { width: 100%; }
+  .swiezosc .przycisk .etykieta-odsw.dlugi { display: inline; }
+  .swiezosc .przycisk .etykieta-odsw.krotki { display: none; }
+}
+/* forma na telefonie: przełącznik na całą szerokość, trzy kolumny statystyk tylko na szerszych ekranach */
+@media (max-width: 560px) {
+  .panel > header .segment { width: 100%; }
+  .panel > header .segment button { flex: 1 1 0; }
+}
+@media (max-width: 440px) {
+  .tabela-formy th:nth-child(6), .tabela-formy td:nth-child(6) { display: none; }
+  .tabela-formy .rywal { min-width: 0; }
+}

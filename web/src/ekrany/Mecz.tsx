@@ -161,7 +161,7 @@ function PanelFormy({ nazwa, wiersze, strona }: { nazwa: string; wiersze: Wiersz
             ))}
           </div>
           <div class="przewijana">
-            <table class="tabela">
+            <table class="tabela tabela-formy">
               <thead>
                 <tr>
                   <th scope="col">{F.kolumny.data}</th>
