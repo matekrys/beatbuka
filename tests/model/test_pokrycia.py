@@ -76,6 +76,6 @@ def test_etykiety():
     assert etykieta(Z("gole", "mecz", "suma", "multi", "1-4"), "Lech", "Legia") == "Gole: 1–4"
     assert etykieta(Z("gole", "mecz", "g", "ou", "pon", 2.5), "GKS Tychy", "X") == "GKS Tychy: gole poniżej 2,5"
     assert etykieta(Z("rozne", "mecz", "a", "ou", "pon", 4.5), "Ceuta", "Cadiz") == "Cadiz: rożne poniżej 4,5"
-    assert etykieta(Z("gole", "2p", "suma", "ou", "pon", 2.5), "A", "B") == "2. połowa: Gole poniżej 2,5"
+    assert etykieta(Z("gole", "2p", "suma", "ou", "pon", 2.5), "A", "B") == "2. połowa: gole poniżej 2,5"
     assert etykieta(Z("kartki", "mecz", "suma", "podwojna", "X2"), "Lech", "Legia") == "Remis lub Legia"
     assert liczba(10.8) == "10,8" and liczba(3.0) == "3"

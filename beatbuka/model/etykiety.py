@@ -49,7 +49,7 @@ def etykieta(z: Zdarzenie, gospodarz: str, gosc: str) -> str:
         kier = "powyżej" if w == "pow" else "poniżej"
         if podm:
             return pre + f"{podm}: {stat.lower()} {kier} {linia(z.linia)}"
-        return pre + (f"{stat} {kier} {linia(z.linia)}" if pre else f"{stat}: {kier} {linia(z.linia)}")
+        return pre + (f"{stat.lower()} {kier} {linia(z.linia)}" if pre else f"{stat}: {kier} {linia(z.linia)}")
     if t == "handicap_azj":
         nazwa = "Handicap" if z.statystyka == "gole" else f"{stat} – handicap"
         return pre + f"{nazwa}: {druz[w]} ({handicap(z.linia)})"
