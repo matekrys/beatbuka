@@ -126,7 +126,15 @@ Próg liczy strona z `value` albo `value_12`, zależnie od przełącznika podatk
 | `rozbieznosc` | model i rynek mocno się różnią (ponad 10 pp. na głównej linii); pewność jest bliżej rynku, ale typ wymaga ostrożności |
 | `brak_statystyk` | liga lub drużyna bez statystyk tej kategorii: `pewnosc = null` albo pewność oparta wyłącznie na rynku |
 | `mala_proba` | mało danych: mniej niż 8 meczów jednej z drużyn w ostatnim roku (pewność mocno ściągnięta do średniej ligi) albo rynek połowy statystyki, dla której nie mamy danych z połów ani kursów rynku na połowę |
+| `podejrzane` | value (podatek 0%) powyżej +25%, którego nie potwierdza szansa Pinnacle (brak jej albo jej value < +10%): typ do sprawdzenia, nie trafia do kuponów apki |
 | `kurs_spadl` | rezerwa na przyszłość (zmiana kursu między przebiegami) |
+
+**Bezpieczniki pewności** (anty-cel projektu: fałszywa pewność). Bez kontroli rynkiem (`brak_rynku`) pewność
+jest obcięta do 0,85. Przy `rozbieznosc` pewność nie przekracza `p_rynek` + 0,05 (bez kursu Pinnacle tego
+zdarzenia: 0,85). Pole `p_model` zostaje bez obcięcia, żeby było widać, co mówił sam model.
+
+**Kupony apki** (decyzja z 2026-12-02): biorą wyłącznie zdarzenia z kontrolą rynkiem, czyli bez flag
+`brak_rynku`, `brak_statystyk` i `podejrzane`.
 
 **Pokrycia** (`int[14]` albo `null`, gdy brak statystyki w historii):
 

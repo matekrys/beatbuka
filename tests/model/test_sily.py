@@ -76,3 +76,19 @@ def test_sila_lig_z_pucharu(W):
     # mecz ligowy dwóch przeciętnych drużyn tej samej ligi ≈ baza ligi
     mu = s.mu("anglia-2", h.druzyna("anglia-2", "S1"), h.druzyna("anglia-2", "S2"))
     assert mu[0] == pytest.approx(s.baza["anglia-2"][0], rel=0.25)
+
+
+def test_puchar_dwoch_druzyn_z_ligi_to_mecz_ligowy(W):
+    """Regresja 2026-12-02: Como–Cremonese w Pucharze Włoch dostawało 1,6 gola (średnia pucharu i siła lig)."""
+    rng = np.random.default_rng(4)
+    dr = [f"I{i}" for i in range(6)]
+    w = _liga(W, rng, "wlochy-1", dr, np.ones(6), np.ones(6), "2024-08-01")
+    w += [W(f"2025-0{1 + k % 9}-2{k % 8}", "puchar-wlochy", dr[k % 6], f"C{k}", 3, 0, rozne_g=9, rozne_a=1)
+          for k in range(12)]
+    h = H.zbuduj(sorted(w, key=lambda r: r["data"]))
+    for stat in ("gole", "rozne"):
+        s = S.dopasuj(h, stat, np.datetime64("2026-01-01")) if stat == "gole" else None
+        if s is None:
+            continue
+        g, a = h.druzyna("wlochy-1", "I0"), h.druzyna("wlochy-1", "I1")
+        assert s.mu("puchar-wlochy", g, a) == pytest.approx(s.mu("wlochy-1", g, a))

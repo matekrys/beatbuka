@@ -77,7 +77,7 @@ def test_typy_zgodne_ze_schematem_i_spojne(W, tmp_path):
     assert x[7] == pytest.approx(x[5] * 2.1 - 1, abs=1e-3) and x[8] == pytest.approx(x[5] * 2.1 * 0.88 - 1, abs=1e-3)
     assert x[10] == pytest.approx((1 / 2.0) / (1 / 2.0 + 1 / 3.5 + 1 / 4.0), abs=1e-3)
     assert "brak_rynku" not in x[12] and "brak_rynku" in t[(704, "pow", 9.5)][12]
-    assert t[(704, "pow", 9.5)][13] is not None and t[(704, "pow", 9.5)][15].startswith("G ")
+    assert t[(704, "pow", 9.5)][13] is not None and t[(704, "pow", 9.5)][15].startswith("Gospodarz ")
     assert "mala_proba" in t[(878, "pow", 4.5)][12]          # rożne w 1. połowie: brak danych o połowach
     assert t[(200714, "pow", 3.5)][5] is None and t[(200714, "pow", 3.5)][12] == ["brak_statystyk"]
     assert t[(200736, "1", -0.25)][11] > 0                     # ćwiartka: część zwrotu
@@ -88,3 +88,21 @@ def test_typy_zgodne_ze_schematem_i_spojne(W, tmp_path):
     assert t2[(547, "1", None)][5] is not None and t2[(704, "pow", 9.5)][5] is None
     assert typy["ligi"]["polska-2"]["statystyki"] is False
     assert rap["migawki"] == 2 and (tmp_path / "oczek/1.json").exists()
+
+
+def test_bezpieczniki_regresja_puchary():
+    """Zgłoszenie z 2026-12-02: pewność ~1,0 przy kursie 1,75–2,62 w pucharach (Ceuta–Cadiz, Como–Cremonese)."""
+    # Ceuta–Cadiz „Rożne: poniżej 9,5”: kurs 1,75, model 0,99, bez kursu Pinnacle (brak_rynku)
+    pew, fl = T.bezpieczniki(0.99, 1.75, None, ["brak_rynku"])
+    assert pew == T.MAX_BEZ_RYNKU and "podejrzane" in fl          # 0,85 × 1,75 − 1 = +49% bez rynku
+    # Como–Cremonese „Celne: poniżej 8,5”: kurs 2,62, model 1,00, rozbieżność z rynkiem, Pinnacle 0,40
+    pew, fl = T.bezpieczniki(1.0, 2.62, 0.40, ["rozbieznosc"])
+    assert pew == pytest.approx(0.45) and "podejrzane" not in fl   # 0,45 × 2,62 − 1 = +18%
+    # rozbieżność bez kursu Pinnacle tego zdarzenia
+    pew, fl = T.bezpieczniki(0.97, 2.0, None, ["rozbieznosc"])
+    assert pew == T.MAX_BEZ_RYNKU and "podejrzane" in fl
+    # duże value potwierdzone rynkiem nie jest podejrzane
+    pew, fl = T.bezpieczniki(0.50, 2.8, 0.42, [])
+    assert pew == 0.5 and "podejrzane" not in fl
+    # zwykły typ bez zmian
+    assert T.bezpieczniki(0.62, 1.7, 0.6, []) == (0.62, [])

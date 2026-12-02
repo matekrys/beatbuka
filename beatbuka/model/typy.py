@@ -35,6 +35,10 @@ STATY = ("gole", "rozne", "kartki", "strzaly", "celne", "faule", "czerwone", "sp
 MIN_MECZOW_STAT = 5          # tyle meczów ze statystyką musi mieć każda drużyna, żeby liczyć jej rynki
 MALA_PROBA = 8               # mniej meczów w ostatnim roku = flaga mala_proba
 DOMYSLNE_RHO = -0.06
+MAX_BEZ_RYNKU = 0.85         # bez kontroli rynkiem model nie deklaruje więcej
+MARGINES_ROZBIEZNOSCI = 0.05 # przy rozbieżności z rynkiem pewność ≤ p_rynek + margines
+PROG_PODEJRZANE = 0.25       # value powyżej progu bez potwierdzenia rynkiem = „podejrzane”
+POTWIERDZENIE_RYNKU = 0.10   # potwierdzenie: value z samej szansy Pinnacle co najmniej tyle
 KOLUMNY_TYPU = ["rynek", "wybor", "linia", "kurs", "combinable", "pewnosc", "uczciwy", "value", "value_12",
                 "p_model", "p_rynek", "zwrot", "flagi", "pokrycia", "etykieta", "opis"]
 
@@ -64,6 +68,24 @@ class Parametry:
             p.waga_rynku.update(d.get("waga_rynku", {}))
             p.zrodlo = d.get("zrodlo", str(path))
         return p
+
+
+def bezpieczniki(pew: float, kurs: float, p_ryn: float | None, flagi: list[str]) -> tuple[float, list[str]]:
+    """Ochrona przed fałszywą pewnością (anty-cel projektu: „obiecuje 85%, wchodzi 60%”).
+
+    - brak kontroli rynkiem: pewność najwyżej MAX_BEZ_RYNKU,
+    - rozbieżność model–rynek: pewność najwyżej p_rynek + margines (bez kursu Pinnacle zdarzenia: MAX_BEZ_RYNKU),
+    - value (przy 0% podatku) powyżej PROG_PODEJRZANE, którego nie potwierdza szansa Pinnacle: flaga „podejrzane”.
+    """
+    flagi = list(flagi)
+    if "brak_rynku" in flagi:
+        pew = min(pew, MAX_BEZ_RYNKU)
+    if "rozbieznosc" in flagi:
+        pew = min(pew, p_ryn + MARGINES_ROZBIEZNOSCI if p_ryn is not None else MAX_BEZ_RYNKU)
+    potwierdzone = p_ryn is not None and p_ryn * kurs - 1 >= POTWIERDZENIE_RYNKU
+    if pew * kurs - 1 > PROG_PODEJRZANE and not potwierdzone:
+        flagi.append("podejrzane")
+    return pew, flagi
 
 
 class Model:
@@ -258,6 +280,9 @@ def policz(root: Path, oferta: dict, migawka: dict | None, h: Historia, teraz: d
                 if z.statystyka in mala or (z.zakres != "mecz" and z.statystyka in polowy_bez):
                     flagi.append("mala_proba")
             p_ryn = pin.get(z)
+            if pew is not None:
+                pew, flagi = bezpieczniki(pew, kurs, p_ryn, flagi)
+                raport["podejrzane"] = raport.get("podejrzane", 0) + ("podejrzane" in flagi)
             pkr = pk.pokrycia(z, kont)
             sr = _srednia_zdarzenia(z, mac_f)
             wiersz = [int(rid), wybor, linia, kurs, int(comb), _r(pew, 4),

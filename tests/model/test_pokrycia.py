@@ -42,14 +42,14 @@ def test_perspektywa_pokryc(W):
     p3 = PK.pokrycia(Z("gole", "mecz", "suma", "1x2", "1"), k)
     assert p3[0:2] == [1, 3]
     opis = PK.opis(p2, Z("rozne", "mecz", "a", "ou", "pow", 4.5), 4.34)
-    assert opis == "G 1/3 (dom 1/1) · A 1/3 (wyj. 0/1) · H2H 0/1 · śr. 4,3"
+    assert opis == "Gospodarz 1/3 (u siebie 1/1) · Gość 1/3 (na wyjeździe 0/1) · H2H 0/1 · średnio 4,3"
 
 
 def test_brak_statystyki_to_none(W):
     h = H.zbuduj([W("2025-08-01", "polska-2", "A", "B", 1, 0)])
     k = PK.konteksty(h, h.druzyna("polska-2", "A"), h.druzyna("polska-2", "B"), np.datetime64("2025-09-01"))
     assert PK.pokrycia(Z("rozne", "mecz", "suma", "ou", "pow", 8.5), k) is None
-    assert PK.opis(None, Z("rozne", "mecz", "suma", "ou", "pow", 8.5), None) == "brak statystyk w historii"
+    assert PK.opis(None, Z("rozne", "mecz", "suma", "ou", "pow", 8.5), None) == "Brak statystyk w historii"
 
 
 def test_forma_h2h_i_srednie(W):
@@ -69,9 +69,13 @@ def test_forma_h2h_i_srednie(W):
 def test_etykiety():
     assert etykieta(Z("gole", "mecz", "suma", "1x2", "2"), "Lech", "Legia") == "Legia: wygrana"
     assert etykieta(Z("rozne", "mecz", "suma", "ou", "pow", 8.5), "Lech", "Legia") == "Rożne: powyżej 8,5"
-    assert etykieta(Z("gole", "1p", "g", "ou", "pon", 0.5), "Lech", "Legia") == "1. połowa – Lech: goli poniżej 0,5"
+    assert etykieta(Z("gole", "1p", "g", "ou", "pon", 0.5), "Lech", "Legia") == "1. połowa: Lech: gole poniżej 0,5"
     assert etykieta(Z("gole", "mecz", "suma", "handicap_azj", "1", -1.25), "Lech", "Legia") == "Handicap: Lech (−1,25)"
     assert etykieta(Z("gole", "mecz", "suma", "handicap_eur", "X", -1.0), "Lech", "Legia") == "Handicap 1X2 (0:1): remis"
-    assert etykieta(Z("gole", "mecz", "suma", "multi", "3+"), "Lech", "Legia") == "Gole 3 i więcej"
+    assert etykieta(Z("gole", "mecz", "suma", "multi", "3+"), "Lech", "Legia") == "Gole: 3 i więcej"
+    assert etykieta(Z("gole", "mecz", "suma", "multi", "1-4"), "Lech", "Legia") == "Gole: 1–4"
+    assert etykieta(Z("gole", "mecz", "g", "ou", "pon", 2.5), "GKS Tychy", "X") == "GKS Tychy: gole poniżej 2,5"
+    assert etykieta(Z("rozne", "mecz", "a", "ou", "pon", 4.5), "Ceuta", "Cadiz") == "Cadiz: rożne poniżej 4,5"
+    assert etykieta(Z("gole", "2p", "suma", "ou", "pon", 2.5), "A", "B") == "2. połowa: Gole poniżej 2,5"
     assert etykieta(Z("kartki", "mecz", "suma", "podwojna", "X2"), "Lech", "Legia") == "Remis lub Legia"
     assert liczba(10.8) == "10,8" and liczba(3.0) == "3"

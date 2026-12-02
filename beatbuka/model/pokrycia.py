@@ -79,18 +79,18 @@ def pokrycia(z: Zdarzenie, k: Konteksty) -> list[int] | None:
 
 def opis(pk: list[int] | None, z: Zdarzenie, srednia: float | None) -> str:
     if pk is None:
-        return "brak statystyk w historii"
+        return "Brak statystyk w historii"
     czesci = []
     if pk[3]:
-        czesci.append(f"G {pk[2]}/{pk[3]}" + (f" (dom {pk[4]}/{pk[5]})" if pk[5] else ""))
+        czesci.append(f"Gospodarz {pk[2]}/{pk[3]}" + (f" (u siebie {pk[4]}/{pk[5]})" if pk[5] else ""))
     if pk[9]:
-        czesci.append(f"A {pk[8]}/{pk[9]}" + (f" (wyj. {pk[10]}/{pk[11]})" if pk[11] else ""))
+        czesci.append(f"Gość {pk[8]}/{pk[9]}" + (f" (na wyjeździe {pk[10]}/{pk[11]})" if pk[11] else ""))
     if pk[13]:
         czesci.append(f"H2H {pk[12]}/{pk[13]}")
     if srednia is not None and z.typ in ("ou", "multi", "parzyste", "kazda_pow", "handicap_azj") \
             and z.statystyka in DOPELNIACZ:
-        czesci.append(f"śr. {liczba(srednia)}")
-    return " · ".join(czesci) if czesci else "brak statystyk w historii"
+        czesci.append(f"średnio {liczba(srednia)}")
+    return " · ".join(czesci) if czesci else "Brak statystyk w historii"
 
 
 def _para(w: dict, stat: str) -> list[float] | None:

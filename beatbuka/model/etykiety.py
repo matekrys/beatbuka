@@ -31,7 +31,7 @@ def handicap(x: float) -> str:
 
 
 def etykieta(z: Zdarzenie, gospodarz: str, gosc: str) -> str:
-    pre = {"1p": "1. połowa – ", "2p": "2. połowa – "}.get(z.zakres, "")
+    pre = {"1p": "1. połowa: ", "2p": "2. połowa: "}.get(z.zakres, "")
     stat = NAZWY_STAT.get(z.statystyka, z.statystyka)
     dop = DOPELNIACZ.get(z.statystyka, z.statystyka)
     druz = {"1": gospodarz, "2": gosc}
@@ -48,8 +48,8 @@ def etykieta(z: Zdarzenie, gospodarz: str, gosc: str) -> str:
     if t == "ou":
         kier = "powyżej" if w == "pow" else "poniżej"
         if podm:
-            return pre + f"{podm}: {dop} {kier} {linia(z.linia)}"
-        return pre + f"{stat}: {kier} {linia(z.linia)}"
+            return pre + f"{podm}: {stat.lower()} {kier} {linia(z.linia)}"
+        return pre + (f"{stat} {kier} {linia(z.linia)}" if pre else f"{stat}: {kier} {linia(z.linia)}")
     if t == "handicap_azj":
         nazwa = "Handicap" if z.statystyka == "gole" else f"{stat} – handicap"
         return pre + f"{nazwa}: {druz[w]} ({handicap(z.linia)})"
@@ -63,18 +63,18 @@ def etykieta(z: Zdarzenie, gospodarz: str, gosc: str) -> str:
     if t == "dokladny":
         return pre + f"Dokładny wynik {w}"
     if t == "parzyste":
-        kto = f"{podm}: {dop}" if podm else stat
-        return pre + f"{kto} – {'parzysta' if w == 'parz' else 'nieparzysta'} liczba"
+        kto = f"{podm}: {stat.lower()}" if podm else f"{stat}:"
+        return pre + f"{kto} {'parzysta' if w == 'parz' else 'nieparzysta'} liczba"
     if t == "multi":
         zakres_w = f"{w[:-1]} i więcej" if w.endswith("+") else (
             w.split("-")[0] if w.split("-")[0] == w.split("-")[1] else w.replace("-", "–"))
-        kto = f"{podm}: {dop}" if podm else stat
+        kto = f"{podm}: {stat.lower()}" if podm else f"{stat}:"
         return pre + f"{kto} {zakres_w}"
     if t == "polowa_mecz":
         return f"Połowa/mecz: {w}"
     if t == "ktora_polowa":
         kto = f"{podm}: więcej goli" if podm else "Więcej goli"
-        return f"{kto} – " + {"1p": "1. połowa", "2p": "2. połowa", "X": "po równo"}[w]
+        return f"{kto}: " + {"1p": "1. połowa", "2p": "2. połowa", "X": "po równo"}[w]
     if t == "kazda_pow":
         return pre + f"Każda drużyna powyżej {linia(z.linia)} {dop}: {'tak' if w == 'tak' else 'nie'}"
     return pre + f"{stat}: {w}"
