@@ -1,7 +1,27 @@
 // Filtry ekranu Kupony → filtr algorytmu (kupony/kupony.ts).
 import { PRZEDZIALY, oknoCzasu, type Filtr } from '../../../kupony/kupony.ts';
+import type { Okno } from '../logika/filtry';
 import type { Grupa } from '../logika/format';
-import type { FiltryKuponow } from '../stan';
+
+/** Filtry ekranu Kupony (osobne od Typów: inne domyślne, inne pola). */
+export interface FiltryKuponow {
+  przedzial: '2.5-3.5' | '3.5-5' | '5-10' | '100+' | 'wlasny';
+  wlasnyOd: number;
+  wlasnyDo: number | null;
+  okno: Okno;
+  ligi: string[];
+  grupy: Grupa[];
+  maksZdarzen: number | null;
+  minPewnosc: number;
+  tylkoValue: boolean;
+  tylkoKontrola: boolean;
+  betbuilder: boolean;
+}
+export const FILTRY_KUPONOW: FiltryKuponow = {
+  przedzial: '2.5-3.5', wlasnyOd: 2, wlasnyDo: 2.5, okno: '72h', ligi: [], grupy: [], maksZdarzen: null, minPewnosc: 0,
+  tylkoValue: false, tylkoKontrola: false, betbuilder: true,
+};
+
 
 /** Grupy filtra strony → grupy rynków z kontraktu Etapu 3. */
 const GRUPY_KONTRAKTU: Record<Grupa, string[]> = {
