@@ -106,3 +106,36 @@ def test_bezpieczniki_regresja_puchary():
     assert pew == 0.5 and "podejrzane" not in fl
     # zwykły typ bez zmian
     assert T.bezpieczniki(0.62, 1.7, 0.6, []) == (0.62, [])
+
+
+def test_zrodla_druzyn_w_pucharze(W):
+    """Puchar z drużynami z różnych lig: liga liczenia = liga gospodarza, korekta siły lig, ligi źródłowe."""
+    rng = np.random.default_rng(5)
+    w = []
+    d0 = np.datetime64("2025-08-01", "D")
+    for liga, dr in (("niemcy-1", ["Freiburg", "Mainz", "Koln"]), ("niemcy-2", ["Kaiserslautern", "Paderborn", "Kiel"])):
+        for k in range(8):
+            for i, g in enumerate(dr):
+                for j, a in enumerate(dr):
+                    if i != j:
+                        w.append(W(str(d0 + np.timedelta64(k * 30 + i * 3 + j, "D")), liga, g, a, rng.poisson(1.5),
+                                   rng.poisson(1.1), rozne_g=5, rozne_a=4))
+    w.append(W("2025-10-28", "puchar-niemcy", "Kaiserslautern", "Freiburg", 1, 2, apif_gid=1, apif_aid=2))
+    h = H.zbuduj(sorted(w, key=lambda r: r["data"]))
+    from beatbuka import konfig
+    pk = konfig.wczytaj(ROOT / "config/ligi.toml").po_kluczu()
+    model = T.Model(h, np.datetime64("2026-12-01"), T.Parametry())
+    z = T.zrodla(h, model, "puchar-niemcy", h.druzyna("niemcy-2", "Kaiserslautern"), h.druzyna("niemcy-1", "Freiburg"),
+                 "puchar-niemcy", datetime(2026, 12, 2, 19, tzinfo=timezone.utc), pk)
+    assert z["liczony_jak"]["id"] == "niemcy-2" and z["korekta_sily_lig"] is True
+    assert z["opis"].startswith("Mecz liczony jak ligowy:") and z["opis"].endswith("tak")
+    assert z["g"]["grupa"]["id"] == "niemcy-2" and z["a"]["grupa"]["id"] == "niemcy-1"
+    ligi = {x["id"]: x for x in z["a"]["zrodla"]}
+    assert ligi["niemcy-1"]["mecze_ze_statystykami"] == ligi["niemcy-1"]["mecze"] > 0
+    assert ligi["puchar-niemcy"] == {"id": "puchar-niemcy", "nazwa": pk["puchar-niemcy"].nazwa, "mecze": 1,
+                                     "mecze_ze_statystykami": 0}
+    # drużyna spoza historii
+    z2 = T.zrodla(h, model, "puchar-niemcy", None, h.druzyna("niemcy-1", "Freiburg"), "puchar-niemcy",
+                  datetime(2026, 12, 2, 19, tzinfo=timezone.utc), pk)
+    assert z2["g"]["w_historii"] is False and z2["g"]["zrodla"] == [] and z2["liczony_jak"]["id"] == "niemcy-1"
+    assert z2["g"]["grupa"]["nazwa"].startswith("Drużyny spoza naszych lig")

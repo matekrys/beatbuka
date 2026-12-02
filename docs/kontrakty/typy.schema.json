@@ -340,7 +340,8 @@
         "dane",
         "oczekiwane",
         "symulator",
-        "typy"
+        "typy",
+        "druzyny"
       ],
       "properties": {
         "id": {
@@ -417,6 +418,9 @@
           "items": {
             "$ref": "#/$defs/typ"
           }
+        },
+        "druzyny": {
+          "$ref": "#/$defs/druzyny"
         }
       }
     },
@@ -512,6 +516,99 @@
           "type": "string"
         }
       ]
+    },
+    "liga_ref": {
+      "type": "object",
+      "required": [
+        "id",
+        "nazwa"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "nazwa": {
+          "type": "string"
+        }
+      }
+    },
+    "druzyna_zrodla": {
+      "type": "object",
+      "required": [
+        "w_historii",
+        "grupa",
+        "zrodla"
+      ],
+      "properties": {
+        "w_historii": {
+          "type": "boolean"
+        },
+        "grupa": {
+          "$ref": "#/$defs/liga_ref"
+        },
+        "zrodla": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "nazwa",
+              "mecze",
+              "mecze_ze_statystykami"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "nazwa": {
+                "type": "string"
+              },
+              "mecze": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "mecze_ze_statystykami": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "druzyny": {
+      "type": "object",
+      "required": [
+        "g",
+        "a",
+        "liczony_jak",
+        "korekta_sily_lig",
+        "opis"
+      ],
+      "properties": {
+        "g": {
+          "$ref": "#/$defs/druzyna_zrodla"
+        },
+        "a": {
+          "$ref": "#/$defs/druzyna_zrodla"
+        },
+        "liczony_jak": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/liga_ref"
+            }
+          ]
+        },
+        "korekta_sily_lig": {
+          "type": "boolean"
+        },
+        "opis": {
+          "type": "string"
+        }
+      }
     }
   }
 }

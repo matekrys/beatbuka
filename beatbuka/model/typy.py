@@ -322,8 +322,10 @@ def policz(root: Path, oferta: dict, migawka: dict | None, h: Historia, teraz: d
                      "mecze_g": int(model.sily["gole"].n_mecze[dg]) if dg is not None and "gole" in model.sily else 0,
                      "mecze_a": int(model.sily["gole"].n_mecze[da]) if da is not None and "gole" in model.sily else 0,
                      "uwagi": uwagi},
+            "druzyny": (zrodla_meczu := zrodla(h, model, liga, dg, da, grupa_nieznanej, start, po_kluczu)),
             "oczekiwane": ocz, "symulator": symp, "typy": typy})
         szczegoly[int(m["sb_id"])] = _szczegoly(h, m, dg, da, start, roz_model, roz_rynek, roz_final)
+        szczegoly[int(m["sb_id"])]["druzyny"] = zrodla_meczu
         raport["mecze"] += 1
         raport["z_rynkiem_mecze"] = raport.get("z_rynkiem_mecze", 0) + bool(pin)
         if migawki_kalibracji is not None:
@@ -347,6 +349,66 @@ def policz(root: Path, oferta: dict, migawka: dict | None, h: Historia, teraz: d
     }
     raport["czas_s"] = round(time.monotonic() - t0, 1)
     return typy_json, szczegoly, raport
+
+
+def _nazwa_ligi(klucz: str | None, po_kluczu: dict) -> str | None:
+    if klucz is None:
+        return None
+    if klucz in po_kluczu:
+        return po_kluczu[klucz].nazwa
+    if klucz == "uefa":
+        return "Drużyny spoza naszych lig (rozgrywki UEFA)"
+    return klucz
+
+
+def _nazwa_grupy(klucz: str, po_kluczu: dict) -> str:
+    """Grupa „puchar-<kraj>” albo „uefa” = drużyna, która nie gra w żadnej z naszych lig."""
+    if klucz == "uefa" or klucz.startswith("puchar-"):
+        return f"Drużyny spoza naszych lig ({_nazwa_ligi(klucz, po_kluczu)})"
+    return _nazwa_ligi(klucz, po_kluczu)
+
+
+def zrodla(h: Historia, model: "Model", liga: str, dg: int | None, da: int | None, grupa_nieznanej: str,
+           start: datetime, po_kluczu: dict) -> dict:
+    """Z jakich lig pochodzą statystyki drużyn i w jakiej lidze liczony jest mecz (kontrakt: pole „druzyny”)."""
+    f = model.sily.get("gole")
+    przed = np.datetime64(start.date().isoformat(), "D")
+    od = przed - np.timedelta64(sl.MAX_WIEK_DNI, "D")
+    rozne = h.staty["rozne"]
+
+    def druzyna(d: int | None) -> dict:
+        if d is None:
+            gr = grupa_nieznanej
+            return {"w_historii": False, "grupa": {"id": gr, "nazwa": _nazwa_grupy(gr, po_kluczu)}, "zrodla": []}
+        gr = f.grupa_druzyny[d] if f is not None else h.grupa[d]
+        licz: dict[str, list[int]] = {}
+        for i in h.mecze_druzyny(d, przed):
+            if h.data[i] < od:
+                continue
+            l = h.ligi[h.liga[i]]
+            x = licz.setdefault(l, [0, 0])
+            x[0] += 1
+            x[1] += int(not np.isnan(rozne[i]).any())
+        lista = [{"id": l, "nazwa": _nazwa_ligi(l, po_kluczu), "mecze": n, "mecze_ze_statystykami": ns}
+                 for l, (n, ns) in sorted(licz.items(), key=lambda kv: -kv[1][0])]
+        return {"w_historii": True, "grupa": {"id": gr, "nazwa": _nazwa_grupy(gr, po_kluczu)}, "zrodla": lista}
+
+    g, a = druzyna(dg), druzyna(da)
+    if czy_puchar(liga):
+        ref = next((x["grupa"]["id"] for x in (g, a) if not czy_puchar(x["grupa"]["id"]) and x["grupa"]["id"] != "uefa"),
+                   None)
+    else:
+        ref = liga
+    korekta = ref is not None and any(x["grupa"]["id"] != ref for x in (g, a))
+    if ref is None:
+        opis = "Mecz liczony ze średniej rozgrywek (obie drużyny spoza naszych lig)"
+    elif ref == liga:
+        opis = f"Mecz ligowy: {_nazwa_ligi(ref, po_kluczu)}"
+    else:
+        opis = f"Mecz liczony jak ligowy: {_nazwa_ligi(ref, po_kluczu)}"
+    opis += "; korekta siły lig dla goli: " + ("tak" if korekta else "nie")
+    return {"g": g, "a": a, "liczony_jak": None if ref is None else {"id": ref, "nazwa": _nazwa_ligi(ref, po_kluczu)},
+            "korekta_sily_lig": korekta, "opis": opis}
 
 
 def _nazwa_w_lidze(h: Historia, d: int | None, liga: str) -> str | None:

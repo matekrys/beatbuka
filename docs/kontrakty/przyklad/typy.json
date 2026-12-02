@@ -331,6 +331,62 @@
     "mecze_a": 40,
     "uwagi": []
    },
+   "druzyny": {
+    "g": {
+     "w_historii": true,
+     "grupa": {
+      "id": "anglia-1",
+      "nazwa": "Anglia – Premier League"
+     },
+     "zrodla": [
+      {
+       "id": "anglia-1",
+       "nazwa": "Anglia – Premier League",
+       "mecze": 114,
+       "mecze_ze_statystykami": 114
+      },
+      {
+       "id": "uefa-lm",
+       "nazwa": "Liga Mistrzów",
+       "mecze": 13,
+       "mecze_ze_statystykami": 0
+      },
+      {
+       "id": "puchar-anglia",
+       "nazwa": "Anglia – Puchar Anglii",
+       "mecze": 4,
+       "mecze_ze_statystykami": 0
+      }
+     ]
+    },
+    "a": {
+     "w_historii": true,
+     "grupa": {
+      "id": "anglia-1",
+      "nazwa": "Anglia – Premier League"
+     },
+     "zrodla": [
+      {
+       "id": "anglia-2",
+       "nazwa": "Anglia – Championship",
+       "mecze": 92,
+       "mecze_ze_statystykami": 92
+      },
+      {
+       "id": "anglia-1",
+       "nazwa": "Anglia – Premier League",
+       "mecze": 13,
+       "mecze_ze_statystykami": 13
+      }
+     ]
+    },
+    "liczony_jak": {
+     "id": "anglia-1",
+     "nazwa": "Anglia – Premier League"
+    },
+    "korekta_sily_lig": false,
+    "opis": "Mecz ligowy: Anglia – Premier League; korekta siły lig dla goli: nie"
+   },
    "oczekiwane": {
     "gole": [
      2.12,

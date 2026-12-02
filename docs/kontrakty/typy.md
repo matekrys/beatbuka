@@ -87,6 +87,32 @@ Czerwone kartki mają grupę `kartki`.
 }
 ```
 
+`druzyny` (to samo pole jest też w `mecze/<id>.json`) mówi, skąd są statystyki drużyn i jak liczony jest mecz.
+Najważniejsze w pucharach krajowych i europejskich, gdzie drużyny są z różnych lig:
+
+```jsonc
+"druzyny": {
+  "g": {"w_historii": true, "grupa": {"id": "niemcy-2", "nazwa": "Niemcy – 2. Bundesliga"},
+        "zrodla": [{"id": "niemcy-2", "nazwa": "Niemcy – 2. Bundesliga", "mecze": 98, "mecze_ze_statystykami": 98},
+                   {"id": "puchar-niemcy", "nazwa": "Niemcy – Puchar Niemiec", "mecze": 5, "mecze_ze_statystykami": 0}]},
+  "a": {"w_historii": true, "grupa": {"id": "niemcy-1", "nazwa": "Niemcy – Bundesliga"}, "zrodla": [...]},
+  "liczony_jak": {"id": "niemcy-2", "nazwa": "Niemcy – 2. Bundesliga"},
+  "korekta_sily_lig": true,
+  "opis": "Mecz liczony jak ligowy: Niemcy – 2. Bundesliga; korekta siły lig dla goli: tak"
+}
+```
+
+- `grupa`: liga bazowa drużyny, czyli liga jej ostatniego meczu ligowego. Drużyna spoza naszych lig ma
+  grupę `puchar-<kraj>` albo `uefa` (nazwa „Drużyny spoza naszych lig (…)”).
+- `zrodla`: rozgrywki, z których model wziął mecze drużyny (ostatnie 3 lata, z wagą malejącą z wiekiem), od
+  najliczniejszych. `mecze_ze_statystykami` to mecze z rożnymi, kartkami i strzałami; puchary ich zwykle nie mają,
+  więc statystyki inne niż gole pochodzą z ligi.
+- `w_historii: false`: drużyny nie ma w historii; siła = przeciętna drużyna grupy, `zrodla` puste.
+- `liczony_jak`: liga, w której liczony jest mecz (puchar: liga gospodarza, a gdy gospodarz jest spoza naszych lig,
+  liga gościa; `null`, gdy obie drużyny są spoza naszych lig).
+- `korekta_sily_lig`: czy gole są poprawione o różnicę siły lig (drużyny z różnych lig). Rożne, kartki i reszta
+  statystyk są zawsze liczone względem własnej ligi drużyny, bez tej korekty.
+
 `oczekiwane` zawiera tylko statystyki, które model liczy dla tego meczu. Mecze są posortowane po `start_utc`.
 
 ### Zdarzenie (`typy[]`, kolejność pól wg `kolumny_typu`)
@@ -243,6 +269,7 @@ Zdarzenie z `pewnosc = null` nie może wejść do kuponu.
   "format": 1, "id": 16090663, "liga": "puchar-hiszpania", "start_utc": "...",
   "gospodarz": "Antequera", "gosc": "Levante",
   "historia": {"g": "Antequera", "a": "Levante"},        // nazwy drużyn w historii (football-data / API-Football)
+  "druzyny": {...},                                       // jak w typy.json: ligi źródłowe drużyn, liga liczenia meczu
   "forma": {
     "g": [ {"data": "2026-11-28", "liga": "hiszpania-3", "dom": true, "rywal": "Ceuta", "wynik": "W",
             "gole": [2, 1], "gole_1p": [1, 0], "rozne": [6, 3], "kartki": [2, 3], "strzaly": [14, 8],
