@@ -59,5 +59,7 @@ export function filtrujTypy(ind: Indeks, f: Filtry, podatek: number, teraz: Date
     kurs: (a, b) => b.kurs - a.kurs || p(b) - p(a),
     start: (a, b) => a.m.start_utc.localeCompare(b.m.start_utc) || p(b) - p(a),
   };
-  return out.sort(por[f.sort]);
+  // Zdarzenia z flagą „podejrzane” (Etap 3) zawsze na końcu, w obrębie grup zwykły porządek.
+  const podejrzane = (x: TypZMeczem) => (x.flagi?.includes('podejrzane') ? 1 : 0);
+  return out.sort((a, b) => podejrzane(a) - podejrzane(b) || por[f.sort](a, b));
 }

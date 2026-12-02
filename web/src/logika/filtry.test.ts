@@ -54,6 +54,11 @@ describe('filtry typów', () => {
     expect(filtrujTypy(ind, f({ tylkoValue: true }), 0, teraz).map((t) => `${t.mecz}${t.rynek}`)).toEqual(['d2', 'b2', 'c1', 'b3']);
     expect(filtrujTypy(ind, f({ tylkoValue: true }), 0.12, teraz).map((t) => `${t.mecz}${t.rynek}`)).toEqual(['d2', 'b2', 'b3']);
   });
+  it('zdarzenia z flagą „podejrzane” na końcu rankingu, ale widoczne', () => {
+    const z = { ...ind, typy: [{ ...typ('b', 2, 0.99, 2.6), flagi: ['podejrzane'] }, typ('b', 3, 0.6, 1.9)] } as unknown as Indeks;
+    expect(filtrujTypy(z, f({}), 0, teraz).map((t) => t.pewnosc)).toEqual([0.6, 0.99]);
+    expect(filtrujTypy(z, f({ sort: 'value' }), 0, teraz).map((t) => t.pewnosc)).toEqual([0.6, 0.99]);
+  });
   it('sortowanie po value i po starcie', () => {
     expect(filtrujTypy(ind, f({ sort: 'value' }), 0, teraz).map((t) => `${t.mecz}${t.rynek}`)[0]).toBe('b2');
     expect(filtrujTypy(ind, f({ sort: 'start' }), 0, teraz).map((t) => t.mecz)).toEqual(['b', 'b', 'c', 'd']);

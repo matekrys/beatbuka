@@ -168,7 +168,7 @@ function Tabela({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
               </td>
               <td class="zdarzenie">
                 {etykieta(t, ind.rynki, t.m)}
-                <Flagi f={t.flagi} kompakt />
+                <Flagi f={t.flagi} />
               </td>
               <td><Pewnosc p={t.pewnosc!} /></td>
               <td class="prawo"><Kurs k={t.kurs} /></td>
@@ -200,7 +200,7 @@ function Karty({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
             <span>{TT.kurs} <Kurs k={t.kurs} /></span>
             <span>{TT.uczciwy} {kurs(t.uczciwy ?? 1 / t.pewnosc!)}</span>
             <Value v={t.value} />
-            <Flagi f={t.flagi} kompakt />
+            <Flagi f={t.flagi} />
           </div>
           <Pokrycia p={t.pokrycia} opis={t.opis} />
         </a>

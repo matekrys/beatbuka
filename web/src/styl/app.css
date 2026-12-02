@@ -592,3 +592,6 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 }
 .flaga-ikona { display: inline-flex; vertical-align: -2px; margin-left: 6px; color: var(--color-mute); cursor: help; }
 .flaga-ikona svg { width: 15px; height: 15px; }
+/* flagi w rankingu: czytelna etykieta pod nazwą zdarzenia */
+.tabela-typow .zdarzenie .flagi, .karta-typu .flagi { display: flex; margin: 6px 0 0; }
+.flaga[title*='nietypowo'] { color: var(--color-ink); border-color: #55555e; }
