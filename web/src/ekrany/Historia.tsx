@@ -1,3 +1,4 @@
+import { WERSJA_TESTOWA } from '../bramka/testowa';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { AlignedData, Options } from 'uplot';
 import { bramka, type FiltrZagrane, type KuponZapisany, type Statystyki, type ZakresHistorii } from '../bramka';
@@ -219,7 +220,7 @@ export function EkranHistoria() {
                         {H.szczegoly(kurs(k.stawka).replace(/,00$/, ''), k.kursWyliczony ? kurs(k.kursWyliczony) : null)}
                       </div>
                       {k.edytowalny && (
-                        <button class="przycisk maly" onClick={() => setCel({ rodzaj: 'poprawka', kupon: k })}>{T.kupony.zapis.tytulPoprawa}</button>
+                        <button class="przycisk maly" onClick={() => setCel({ rodzaj: 'poprawka', kupon: k })} disabled={WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}>{T.kupony.zapis.tytulPoprawa}</button>
                       )}
                     </div>
                   )}

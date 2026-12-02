@@ -1,3 +1,4 @@
+import { GALAZ_TESTOWA, ISTNIEJE_TEST, WERSJA_TESTOWA } from '../bramka/testowa';
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { bramka } from '../bramka';
@@ -48,6 +49,31 @@ function KartaUzytkownika() {
   );
 }
 
+const BAZA = import.meta.env.BASE_URL as string;
+/** Adres wersji głównej z wersji testowej (/beatbuka/test/ → /beatbuka/) i odwrotnie. */
+const ADRES_GLOWNEJ = BAZA.replace(/test\/$/, '');
+
+function PasekTestowy() {
+  return (
+    <div class="pasek-testowy" role="note">
+      <b>{T.test.pasek}</b>
+      {GALAZ_TESTOWA && <span class="num">{T.test.galaz(GALAZ_TESTOWA)}</span>}
+      <span class="mute-t">{import.meta.env.VITE_DANE_TESTOWE === '1' ? T.test.daneTestowe : T.test.daneGlowne}</span>
+      <a href={`${ADRES_GLOWNEJ}${location.hash}`}>{T.test.wersjaGlowna}</a>
+    </div>
+  );
+}
+
+/** Link do wersji testowej na wersji głównej, tylko gdy taka wersja istnieje. */
+export function LinkDoTestu() {
+  if (WERSJA_TESTOWA || !ISTNIEJE_TEST) return null;
+  return (
+    <a class="link-test" href={`${BAZA}test/${location.hash}`}>
+      {T.test.linkDoTestu(ISTNIEJE_TEST)}
+    </a>
+  );
+}
+
 export function Uklad({ children }: { children: ComponentChildren }) {
   const [wiecej, setWiecej] = useState(false);
   const u = uzytkownik.value;
@@ -59,7 +85,8 @@ export function Uklad({ children }: { children: ComponentChildren }) {
   const admin = u?.rola === 'admin';
 
   return (
-    <div class="app">
+    <div class={`app${WERSJA_TESTOWA ? ' z-testem' : ''}`}>
+      {WERSJA_TESTOWA && <PasekTestowy />}
       <a class="skip" href="#tresc">{T.aplikacja.przejdzDoTresci}</a>
       <aside class="sidebar">
         <Logo />
@@ -81,6 +108,7 @@ export function Uklad({ children }: { children: ComponentChildren }) {
           )}
         </nav>
         <div class="stopka">
+          <LinkDoTestu />
           {bramka.rodzaj === 'atrapa' && (
             <span class="znacznik atrapa-znak" title={T.aplikacja.demoOpis}>
               <Ikona n="sygnal" /> {T.aplikacja.demo}
@@ -141,6 +169,7 @@ export function Uklad({ children }: { children: ComponentChildren }) {
               <Ikona n="admin" /> {N.admin}
             </a>
           )}
+          {ISTNIEJE_TEST && !WERSJA_TESTOWA && <LinkDoTestu />}
           <a href="https://github.com/matekrys/beatbuka#readme" target="_blank" rel="noopener">
             <Ikona n="ksiazka" /> {T.aplikacja.instrukcja}
           </a>

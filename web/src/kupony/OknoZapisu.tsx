@@ -1,3 +1,4 @@
+import { WERSJA_TESTOWA } from '../bramka/testowa';
 import { useEffect, useState } from 'preact/hooks';
 import { bramka, type KuponZapisany, type NowyKupon } from '../bramka';
 import { Ikona } from '../komponenty/Ikona';
@@ -120,7 +121,7 @@ export function OknoZapisu(p: { cel: CelZapisu | null; podatekDomyslny: number; 
       stopka={
         <>
           <button class="przycisk duch" onClick={p.onZamknij}>{Z.anuluj}</button>
-          <button class="przycisk zloty" disabled={!kursOk || !stawkaOk || stan.t === 'zapis' || poLimicie} onClick={() => void zapisz()}>
+          <button class="przycisk zloty" disabled={WERSJA_TESTOWA || !kursOk || !stawkaOk || stan.t === 'zapis' || poLimicie} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined} onClick={() => void zapisz()}>
             {stan.t === 'zapis' ? Z.zapisywanie : cel.rodzaj === 'nowy' ? Z.zapisz : Z.zapiszPoprawke}
           </button>
         </>

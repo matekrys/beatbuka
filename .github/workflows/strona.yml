@@ -3,6 +3,8 @@ name: Strona
 # Build strony (web/) z danymi z gałęzi `dane` i publikacja na GitHub Pages:
 # https://matekrys.github.io/beatbuka/
 # Rusza po zmianie strony, po każdym zakończonym przebiegu „Pobierz dane” i z przycisku.
+# Wersja testowa: najświeższa gałąź test/* buduje się obok pod /beatbuka/test/ (docs/wersje-testowe.md).
+# Push na test/** i usunięcie gałęzi uruchamia ten workflow przez strona-test.yml (deploy zawsze z main).
 on:
   push:
     branches: [main]
@@ -42,6 +44,20 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
+      - name: Gałąź testowa
+        id: test
+        working-directory: .
+        run: |
+          git fetch --no-tags --depth=1 origin '+refs/heads/test/*:refs/remotes/origin/test/*' || true
+          G=$(git for-each-ref --sort=-committerdate --format='%(refname:lstrip=3)' 'refs/remotes/origin/test/*' | head -1)
+          if [ -n "$G" ]; then
+            echo "galaz=$G" >> "$GITHUB_OUTPUT"
+            echo "commit=$(git rev-parse "refs/remotes/origin/$G")" >> "$GITHUB_OUTPUT"
+            git worktree add --detach _test "refs/remotes/origin/$G"
+            echo "Wersja testowa: $G" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Brak gałęzi test/*: /test/ nie powstaje." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - run: npm ci
       - name: Testy
         run: npm test
@@ -52,6 +68,37 @@ jobs:
         env:
           VITE_BRAMKA_URL: ${{ vars.BRAMKA_URL || 'https://beatbuka-bramka.matekrys.workers.dev' }}
           VITE_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          VITE_TEST_ISTNIEJE: ${{ steps.test.outputs.galaz }}
+      # ---- wersja testowa: błąd nie blokuje wdrożenia wersji głównej
+      - name: Wersja testowa — zależności i testy
+        if: steps.test.outputs.galaz != ''
+        id: test_ok
+        continue-on-error: true
+        working-directory: _test/web
+        run: npm ci && npm test
+      - name: Wersja testowa — dane i build
+        if: steps.test.outputs.galaz != '' && steps.test_ok.outcome == 'success'
+        id: test_build
+        continue-on-error: true
+        working-directory: _test/web
+        run: |
+          R=$(node ../../web/scripts/dane-testowe.mjs --dane ../../_dane/data --galaz "${{ steps.test.outputs.galaz }}" --commit "${{ steps.test.outputs.commit }}" --wyjscie ../../_dane_test)
+          echo "Dane wersji testowej: $R" >> "$GITHUB_STEP_SUMMARY"
+          node --experimental-strip-types --no-warnings scripts/przygotuj-dane.mjs --wejscie ../../_dane_test --wyjscie public/dane
+          VITE_DANE_TESTOWE=$([ "$R" = testowe ] && echo 1 || echo 0) npm run build
+          rm -rf ../../web/dist/test && cp -r dist ../../web/dist/test
+        env:
+          VITE_BASE: /beatbuka/test/
+          VITE_WERSJA_TESTOWA: '1'
+          VITE_GALAZ_TESTOWA: ${{ steps.test.outputs.galaz }}
+          VITE_BRAMKA_URL: ${{ vars.BRAMKA_URL || 'https://beatbuka-bramka.matekrys.workers.dev' }}
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+      - name: Wersja testowa — wynik
+        if: steps.test.outputs.galaz != ''
+        working-directory: .
+        run: |
+          if [ -f web/dist/test/index.html ]; then echo "/test/ opublikowane: ${{ steps.test.outputs.galaz }}" >> "$GITHUB_STEP_SUMMARY";
+          else echo "::warning::Wersja testowa ${{ steps.test.outputs.galaz }} nie zbudowała się (testy albo build). Wersja główna wdraża się bez /test/." ; fi
       - uses: actions/configure-pages@v5
         with:
           enablement: true

@@ -1,0 +1,24 @@
+name: Strona – podgląd testowy
+
+# Push na gałąź test/** albo jej usunięcie przebudowuje stronę z main (workflow „Strona”),
+# który składa / z main i /test/ z najświeższej gałęzi test/*. Wdrożenie Pages zawsze idzie z main,
+# bo środowisko github-pages przyjmuje deploy tylko z gałęzi domyślnej. Opis: docs/wersje-testowe.md.
+on:
+  push:
+    branches: ["test/**"]
+  delete:
+
+permissions:
+  actions: write
+
+jobs:
+  przebuduj:
+    if: github.event_name == 'push' || (github.event.ref_type == 'branch' && startsWith(github.event.ref, 'test/'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Uruchom workflow Strona na main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run strona.yml --repo "${{ github.repository }}" --ref main
+          echo "Przebudowa strony po: ${{ github.event_name }} ${{ github.ref_name || github.event.ref }}" >> "$GITHUB_STEP_SUMMARY"

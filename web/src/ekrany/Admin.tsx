@@ -1,3 +1,4 @@
+import { WERSJA_TESTOWA } from '../bramka/testowa';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { bramka } from '../bramka';
@@ -57,7 +58,7 @@ function Osoby() {
               <td class="mute">{x.ostatnio ? ileTemu(x.ostatnio) : O.nigdy}</td>
               <td class="prawo num">{x.kupony}</td>
               <td class={`prawo num ${klasaBilansu(x.bilans)}`}>{jednostki(x.bilans)}</td>
-              <td class="prawo"><button class="przycisk maly" onClick={demo}>{x.aktywna ? O.zablokuj : O.odblokuj}</button></td>
+              <td class="prawo"><button class="przycisk maly" onClick={demo} disabled={WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}>{x.aktywna ? O.zablokuj : O.odblokuj}</button></td>
             </tr>
           ))}
         </tbody>
@@ -78,8 +79,8 @@ function Prosby() {
               <td>{x.email}</td>
               <td class="mute">{ileTemu(x.kiedy)}</td>
               <td class="prawo akcje-wiersza">
-                <button class="przycisk zloty maly" onClick={demo}>{P.akceptuj}</button>
-                <button class="przycisk maly" onClick={demo}>{P.odrzuc}</button>
+                <button class="przycisk zloty maly" onClick={demo} disabled={WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}>{P.akceptuj}</button>
+                <button class="przycisk maly" onClick={demo} disabled={WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}>{P.odrzuc}</button>
               </td>
             </tr>
           ))}
@@ -107,7 +108,7 @@ function Limity() {
       <thead><tr><th>{L.kolumny.ustawienie}</th><th>{L.kolumny.wartosc}</th><th>{L.kolumny.opis}</th><th><span class="sr-only">{A.akcje}</span></th></tr></thead>
       <tbody>
         {wiersze.map(([n, w, p]) => (
-          <tr key={n}><td><b>{n}</b></td><td class="num">{w}</td><td class="mute">{p}</td><td class="prawo"><button class="przycisk maly" onClick={demo}>{L.zmien}</button></td></tr>
+          <tr key={n}><td><b>{n}</b></td><td class="num">{w}</td><td class="mute">{p}</td><td class="prawo"><button class="przycisk maly" onClick={demo} disabled={WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}>{L.zmien}</button></td></tr>
         ))}
       </tbody>
     </Tabela>
@@ -147,9 +148,9 @@ function Reczne() {
             <tr key={x.klucz}>
               <td><b>{x.mecz}</b></td><td>{x.zdarzenie}</td><td class="prawo num">{x.kupony}</td><td class="mute">{x.powod}</td>
               <td class="prawo akcje-wiersza">
-                <button class="przycisk maly" onClick={demo}>{R.wygrany}</button>
-                <button class="przycisk maly" onClick={demo}>{R.przegrany}</button>
-                <button class="przycisk maly" onClick={demo}>{R.zwrot}</button>
+                <button class="przycisk maly" onClick={demo} disabled={WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}>{R.wygrany}</button>
+                <button class="przycisk maly" onClick={demo} disabled={WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}>{R.przegrany}</button>
+                <button class="przycisk maly" onClick={demo} disabled={WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}>{R.zwrot}</button>
               </td>
             </tr>
           ))}
@@ -177,7 +178,7 @@ function Zlecenia() {
             ))}
           </tbody>
         </Tabela>
-        <button class="przycisk" style={{ marginTop: 12 }} onClick={demo}><Ikona n="kupony" /> {Z.nowe}</button>
+        <button class="przycisk" style={{ marginTop: 12 }} onClick={demo} disabled={WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}><Ikona n="kupony" /> {Z.nowe}</button>
       </>
     )} />
   );

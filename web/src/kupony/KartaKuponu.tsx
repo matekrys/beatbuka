@@ -1,3 +1,4 @@
+import { WERSJA_TESTOWA } from '../bramka/testowa';
 import type { Kupon, MeczKuponu } from '../../../kupony/kupony.ts';
 import { Flagi, Objasnienie, Pewnosc } from '../komponenty/Liczby';
 import { Pokrycia, PokryciaKompakt } from '../komponenty/Pokrycia';
@@ -114,7 +115,7 @@ export function KartaKuponu(p: {
         ))}
       </ol>
       <footer class="kupon-stopka">
-        <button class={`przycisk${kompakt ? '' : ' zloty'}`} onClick={p.onZapisz}>{K.zapisz}</button>
+        <button class={`przycisk${kompakt ? '' : ' zloty'}`} onClick={p.onZapisz} disabled={WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}>{K.zapisz}</button>
       </footer>
     </article>
   );

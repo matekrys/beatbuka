@@ -1,3 +1,4 @@
+import { WERSJA_TESTOWA } from '../bramka/testowa';
 import { useEffect, useState } from 'preact/hooks';
 import { bramka } from '../bramka';
 import { pokaz } from '../komunikat';
@@ -123,12 +124,12 @@ export function PasekSwiezosci() {
               <button class="przycisk" onClick={zamknijIWczytaj}>{S.przyciskWczytaj}</button>
             </>
           ) : !p.zuzyjeLimit ? (
-            <button class="przycisk bialy" disabled={czeka} onClick={odswiez}>
+            <button class="przycisk bialy" disabled={czeka || WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined} onClick={odswiez}>
               <Ikona n="odswiez" /> {czeka ? S.trwaWczytywanie : S.przyciskWczytajBezLimitu}
             </button>
           ) : (
             <>
-              <button class="przycisk zloty" disabled={czeka || zostalo === 0} onClick={odswiez}>
+              <button class="przycisk zloty" disabled={czeka || zostalo === 0 || WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined} onClick={odswiez}>
                 <Ikona n="odswiez" />
                 {czeka ? S.trwaUruchamianie : S.przyciskOdswiez(zostalo)}
               </button>

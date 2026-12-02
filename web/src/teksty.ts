@@ -11,6 +11,15 @@ const liczbaMnoga = (n: number, jeden: string, kilka: string, wiele: string): st
 export const odmiana = liczbaMnoga;
 
 export const T = {
+  test: {
+    pasek: 'Wersja testowa',
+    galaz: (g: string) => `gałąź ${g}`,
+    wersjaGlowna: 'Wersja główna',
+    linkDoTestu: (g: string) => `Wersja testowa (${g})`,
+    zapisWylaczony: 'W wersji testowej zapis jest wyłączony.',
+    daneTestowe: 'dane modelu z gałęzi testowej',
+    daneGlowne: 'dane jak w wersji głównej',
+  },
   aplikacja: {
     nazwa: 'BeatBuka',
     przejdzDoTresci: 'Przejdź do treści',

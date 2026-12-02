@@ -105,6 +105,8 @@ Cloudflare Worker + D1 pod adresem https://beatbuka-bramka.matekrys.workers.dev:
 3. `node scripts/przygotuj-dane.mjs --wejscie ../_dane/data/wyjscie`, potem `npm run dev`.
 4. Otwórz w przeglądarce adres z okna (`http://localhost:5173/beatbuka/`). Widzisz ekran Typy z dzisiejszą ofertą i znacznik „Tryb demonstracyjny” w menu. Żeby lokalnie użyć prawdziwej bramki, przed `npm run dev` wpisz `set VITE_BRAMKA_URL=https://beatbuka-bramka.matekrys.workers.dev`.
 
+**Wersje testowe.** Zmiany wyglądu najpierw trafiają na gałąź `test/*` i są widoczne pod https://matekrys.github.io/beatbuka/test/ obok wersji głównej, z wyłączonymi zapisami. Opis: [`docs/wersje-testowe.md`](docs/wersje-testowe.md).
+
 Testy: `npm test` (formatowanie liczb i czasu, filtry, „czy warto”, statystyki, przygotowanie danych, adapter bramki). Zrzuty: `npm run build`, potem `node scripts/zrzuty.mjs`.
 
 ## Etap 2: dane
