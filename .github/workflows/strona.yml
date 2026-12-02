@@ -46,7 +46,7 @@ jobs:
       - name: Testy
         run: npm test
       - name: Przygotowanie danych
-        run: node scripts/przygotuj-dane.mjs --wejscie ../_dane/data/wyjscie --historia ../data/historia --ligi ../config/ligi.toml --wyjscie public/dane
+        run: node scripts/przygotuj-dane.mjs --wejscie ../_dane/data/wyjscie --wyjscie public/dane
       - name: Build
         run: npm run build
         env:
