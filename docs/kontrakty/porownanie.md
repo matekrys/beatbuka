@@ -19,12 +19,17 @@ data/wyjscie-test/backtest.md      opcjonalnie: backtest stara vs nowa (z report
 ## galaz.json
 
 ```jsonc
-{"galaz": "test/model-demo", "commit": "a0e29eb…", "czas_commita": "2026-12-02T20:02:53+00:00",
+{"format": 1, "galaz": "test/model-demo", "commit": "<pełny sha>", "czas_commita": "2026-12-02T20:02:53+00:00",
+ "wygenerowano": "2026-12-02T20:05:12+00:00", "z_przebiegu": "<czas_utc z data/wyjscie/przebieg.json>",
  "zmienione_pliki": ["data/model/parametry.json"],
  "uruchomiono": "2026-12-02T20:05:10+00:00",
  "wejscie": {"main": "73d9784…", "oferta_z": "2026-12-02T19:42:56+00:00", "typy_glowne_z": "2026-12-02T19:45:43+00:00"},
  "backtest": "backtest.md"}          // tylko gdy jest raport backtestu
 ```
+
+Pliki wejścia (oferta.json, przebieg.json, migawka-kursow.json) nie są kopiowane: są te same co w data/wyjscie/.
+Strona bierze wyjście testowe, gdy `galaz` = budowana gałąź test/* i `commit` = jej HEAD. Workflow „Model testowy”
+po publikacji uruchamia workflow „Strona”; po „Pobierz dane” Strona rusza sama.
 
 ## porownanie.json (format 1)
 

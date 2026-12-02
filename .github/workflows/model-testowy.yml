@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: dane
@@ -52,6 +53,7 @@ jobs:
         run: python -m beatbuka model --wersja-testowa
 
       - name: Publikacja data/wyjscie-test na gałąź dane
+        id: publikacja
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -65,8 +67,14 @@ jobs:
             git add -A data
             if git diff --cached --quiet; then echo "Bez zmian na gałęzi dane."; exit 0; fi
             git commit -q -m "Wersja testowa modelu $(TZ=Europe/Warsaw date '+%Y-%m-%d %H:%M')"
-            if git push -q origin HEAD:dane; then exit 0; fi
+            if git push -q origin HEAD:dane; then echo "zmiana=tak" >> "$GITHUB_OUTPUT"; exit 0; fi
             cd "$GITHUB_WORKSPACE" && git worktree remove --force "$RUNNER_TEMP/dane"
             sleep $((i * 5))
           done
           exit 1
+
+      - name: Przebudowa strony (podgląd /test/)
+        if: steps.publikacja.outputs.zmiana == 'tak'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run strona.yml --ref main --repo "${{ github.repository }}"

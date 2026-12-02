@@ -112,7 +112,11 @@ def uruchom(root: str | Path = ".", teraz: datetime | None = None, pobierz: bool
             if (run / "data/wyjscie/mecze").exists():
                 shutil.copytree(run / "data/wyjscie/mecze", wyj / "mecze")
             oferta = json.loads((root / "data/wyjscie/oferta.json").read_text(encoding="utf-8"))
-            galaz = {**{k: g[k] for k in ("galaz", "commit", "czas_commita", "zmienione_pliki")},
+            przebieg = json.loads((root / "data/wyjscie/przebieg.json").read_text(encoding="utf-8")) \
+                if (root / "data/wyjscie/przebieg.json").exists() else {}
+            galaz = {"format": 1, **{k: g[k] for k in ("galaz", "commit", "czas_commita", "zmienione_pliki")},
+                     "wygenerowano": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                     "z_przebiegu": przebieg.get("czas_utc"),
                      "uruchomiono": teraz.astimezone(timezone.utc).isoformat(timespec="seconds"),
                      "wejscie": {"main": _git(root, "rev-parse", "HEAD", check=False),
                                  "oferta_z": oferta.get("wygenerowano"),
