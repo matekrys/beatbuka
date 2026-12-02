@@ -15,9 +15,11 @@ export function Pewnosc({ p }: { p: number }) {
 }
 
 /** Value: złota gwiazdka tylko przy dodatnim, jedyny złoty element w wierszu. */
-export function Value({ v }: { v: number }) {
+/** Value bez podatku (porównanie kursu z uczciwym); value po podatku 12% w podpowiedzi. */
+export function Value({ v, v12 }: { v: number; v12?: number | null }) {
+  const opis = v > 0 ? T.zdarzenie.valuePlus : T.zdarzenie.valueMinus;
   return (
-    <span class={`value${v > 0 ? ' plus' : ''}`} title={v > 0 ? T.zdarzenie.valuePlus : T.zdarzenie.valueMinus}>
+    <span class={`value${v > 0 ? ' plus' : ''}`} title={v12 != null ? `${opis}. ${T.zdarzenie.valuePo12(fmtValue(v12))}` : opis}>
       {fmtValue(v)}
     </span>
   );

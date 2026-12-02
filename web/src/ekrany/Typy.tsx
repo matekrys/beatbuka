@@ -172,7 +172,7 @@ function Tabela({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
               </td>
               <td><Pewnosc p={t.pewnosc!} /></td>
               <td class="prawo" title={`${KK.uczciwy}: ${kurs(t.uczciwy ?? 1 / t.pewnosc!)}`}><Kurs k={t.kurs} /></td>
-              <td class="prawo"><Value v={t.value} /></td>
+              <td class="prawo"><Value v={t.value} v12={t.value_12} /></td>
               <td><Pokrycia p={t.pokrycia} opis={t.opis} gosp={t.m.gospodarz} gosc={t.m.gosc} /></td>
             </tr>
           );
@@ -197,7 +197,7 @@ function Karty({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
           </div>
           <div class="liczby num">
             <span title={`${KK.uczciwy}: ${kurs(t.uczciwy ?? 1 / t.pewnosc!)}`}>{TT.kurs} <Kurs k={t.kurs} /></span>
-            <Value v={t.value} />
+            <Value v={t.value} v12={t.value_12} />
             <Flagi f={t.flagi} />
           </div>
           <Pokrycia p={t.pokrycia} opis={t.opis} gosp={t.m.gospodarz} gosc={t.m.gosc} />
@@ -213,7 +213,8 @@ export function EkranTypy() {
   const f = filtry.value;
   const podatek = ustawienia.value.podatek;
   const ind = w.stan === 'ok' ? w.dane : null;
-  const typy = useMemo(() => (ind ? filtrujTypy(ind, f, podatek) : []), [ind, f, podatek]);
+  // Value zawsze bez podatku (decyzja autora); podatek zmienia tylko możliwą wygraną.
+  const typy = useMemo(() => (ind ? filtrujTypy(ind, f, 0) : []), [ind, f]);
   useEffect(() => setIle(NA_STRONE), [f]);
 
   return (
@@ -251,7 +252,7 @@ export function EkranTypy() {
             ind.mecze.length === 0 ? (
               <Pusty tytul={TT.pustaOferta} opis={TT.pustaOfertaOpis} ikona="pilka" />
             ) : (
-              <Pusty tytul={TT.pustyFiltr} opis={f.tylkoValue && podatek > 0 ? TT.pustyValueOpis : TT.pustyFiltrOpis} ikona="filtr">
+              <Pusty tytul={TT.pustyFiltr} opis={f.tylkoValue ? TT.pustyValueOpis : TT.pustyFiltrOpis} ikona="filtr">
                 <button class="przycisk" onClick={() => (filtry.value = FILTRY_DOMYSLNE)}>{TT.wyczysc}</button>
               </Pusty>
             )

@@ -72,7 +72,7 @@ function ZakladkaTypy({ d }: { d: PlikMeczu }) {
       if (!r || t.pewnosc == null || (!niskie && t.kurs < KURS_MIN)) continue;
       const g = grupaRynku(r);
       if (!mapa.has(g)) mapa.set(g, []);
-      mapa.get(g)!.push({ ...t, v: valueZTypu(t, podatek)! });
+      mapa.get(g)!.push({ ...t, v: valueZTypu(t, 0)! });
     }
     for (const l of mapa.values()) l.sort((a, b) => b.pewnosc! - a.pewnosc!);
     return GRUPY.filter((g) => mapa.has(g.id)).map((g) => ({ ...g, typy: mapa.get(g.id)! }));
@@ -116,7 +116,7 @@ function ZakladkaTypy({ d }: { d: PlikMeczu }) {
                   <span class="kurs-box" title={`${T.typy.kolumny.uczciwy}: ${kurs(t.uczciwy ?? 1 / t.pewnosc!)}`}>{kurs(t.kurs)}</span>
                   <span class="value-kol">
                     <small class="et-tel">{T.zdarzenie.naglowki.value}</small>
-                    <Value v={t.v} />
+                    <Value v={t.v} v12={t.value_12} />
                   </span>
                 </div>
               ))}
