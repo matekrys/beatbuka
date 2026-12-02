@@ -5,8 +5,9 @@ import { dzienPL } from '../logika/format';
 import { policzStatystyki } from '../logika/statystyki';
 import { T } from '../teksty';
 import type { Swiezosc } from '../typy';
-import type {
-  Bramka, KuponZapisany, StanBramki, StatusKuponu, Uzytkownik, WynikLogowania, ZakresHistorii,
+import {
+  BladBramki,
+  type Bramka, type KuponZapisany, type StanBramki, type StatusKuponu, type Uzytkownik, type WynikLogowania, type ZakresHistorii,
 } from './typy';
 
 const KLUCZ = 'bb.atrapa';
@@ -16,6 +17,8 @@ const LIMIT_ZAPIS = 30;
 interface Pamiec {
   sesja: { ksywka: string; rola: Uzytkownik['rola']; metoda: Uzytkownik['metoda'] } | null;
   odswiezenia: { czas_utc: string; kto: string; zuzyl: boolean }[];
+  /** Kupony zapisane w trybie demonstracyjnym (tylko ta przeglądarka). */
+  zapisane?: KuponZapisany[];
 }
 
 function czytaj(): Pamiec {
@@ -119,7 +122,7 @@ export function utworzAtrape(swiezosc: () => Promise<Swiezosc | null>): Bramka {
       ...s,
       limity: {
         odswiez: { uzyte: uzyteDzis(), limit: admin ? null : LIMIT_ODSWIEZ },
-        zapis: { uzyte: 0, limit: admin ? null : LIMIT_ZAPIS },
+        zapis: { uzyte: (pamiec.zapisane ?? []).filter((k) => dzienPL(k.utworzono) === dzis()).length, limit: admin ? null : LIMIT_ZAPIS },
       },
     };
   };
@@ -202,7 +205,50 @@ export function utworzAtrape(swiezosc: () => Promise<Swiezosc | null>): Bramka {
     async kupony(zakres) {
       await siec();
       if (!pamiec.sesja) return [];
-      return [...KUPONY[zakres]].sort((a, b) => b.utworzono.localeCompare(a.utworzono));
+      const teraz = new Date().toISOString();
+      const wlasne = (pamiec.zapisane ?? []).map((k) => ({ ...k, edytowalny: k.zdarzenia.every((z) => !z.start || z.start > teraz) }));
+      const lista = zakres === 'apka' ? KUPONY.apka : [...wlasne, ...KUPONY[zakres]];
+      return [...lista].sort((a, b) => b.utworzono.localeCompare(a.utworzono));
+    },
+    async zapiszKupon(k) {
+      await siec();
+      const u = uzytkownik();
+      if (!u) throw new BladBramki(T.kupony.zapis.zaloguj, 401);
+      const { limit, uzyte } = u.limity.zapis;
+      if (limit != null && uzyte >= limit) throw new BladBramki(T.kupony.zapis.limit(limit), 429);
+      const teraz = new Date().toISOString();
+      if (k.zdarzenia.some((z) => z.start_utc < new Date(Date.now() - 10 * 60_000).toISOString())) throw new BladBramki(T.kupony.zapis.rozpoczety, 400);
+      const nowy: KuponZapisany = {
+        id: `demo-${Date.now()}`,
+        utworzono: teraz,
+        kto: u.ksywka,
+        przedzial: k.przedzial,
+        kurs: k.kurs,
+        stawka: k.stawka_j,
+        podatek: k.podatek / 100,
+        zagrany: k.zagrany,
+        status: 'otwarty',
+        wyplata: null,
+        kursWyliczony: Math.round(k.zdarzenia.reduce((a, z) => a * z.kurs, 1) * 10000) / 10000,
+        zdarzenia: k.zdarzenia.map((z) => ({ mecz: z.mecz, nazwa: z.rynek, kurs: z.kurs, pewnosc: z.pewnosc, status: 'otwarty', start: z.start_utc, betbuilder: z.betbuilder })),
+        edytowalny: true,
+      };
+      pamiec.zapisane = [nowy, ...(pamiec.zapisane ?? [])].slice(0, 200);
+      zapisz();
+      return nowy;
+    },
+    async poprawKupon(id, z) {
+      await siec();
+      const k = (pamiec.zapisane ?? []).find((x) => x.id === id);
+      if (!k) throw new BladBramki(T.kupony.zapis.brakKuponu, 404);
+      const teraz = new Date().toISOString();
+      if (k.zdarzenia.some((x) => x.start && x.start <= teraz)) throw new BladBramki(T.kupony.zapis.poStarcie, 400);
+      if (z.kurs != null) k.kurs = z.kurs;
+      if (z.stawka_j != null) k.stawka = z.stawka_j;
+      if (z.podatek != null) k.podatek = z.podatek / 100;
+      if (z.zagrany != null) k.zagrany = z.zagrany;
+      zapisz();
+      return { ...k, edytowalny: true };
     },
     async statystyki(zakres, podatek, filtr) {
       await siec();

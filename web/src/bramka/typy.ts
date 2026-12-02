@@ -39,6 +39,8 @@ export interface ZdarzenieKuponu {
   kurs: number;
   pewnosc: number;
   status: StatusKuponu;
+  start?: string;
+  betbuilder?: boolean;
 }
 export interface KuponZapisany {
   id: string;
@@ -52,6 +54,39 @@ export interface KuponZapisany {
   status: StatusKuponu;
   wyplata: number | null;
   zdarzenia: ZdarzenieKuponu[];
+  /** Iloczyn kursów zdarzeń (bramka zapisuje go obok kursu wpisanego przez użytkownika). */
+  kursWyliczony?: number | null;
+  /** Poprawki możliwe do startu pierwszego meczu (tylko właściciel). */
+  edytowalny?: boolean;
+}
+
+/** Zdarzenie do zapisu (POST /kupony), format z kupony/kupony.ts: zdarzeniaDoBramki. */
+export interface ZdarzenieDoZapisu {
+  mecz_id: string;
+  mecz: string;
+  liga: string;
+  start_utc: string;
+  rynek: string;
+  typ: string;
+  linia: number | null;
+  kategoria: string;
+  kurs: number;
+  pewnosc: number;
+  betbuilder: boolean;
+}
+export interface NowyKupon {
+  kurs: number;
+  stawka_j: number;
+  podatek: 12 | 0;
+  zagrany: boolean;
+  przedzial: string;
+  zdarzenia: ZdarzenieDoZapisu[];
+}
+export interface PoprawkaKuponu {
+  kurs?: number;
+  stawka_j?: number;
+  podatek?: 12 | 0;
+  zagrany?: boolean;
 }
 
 export type ZakresHistorii = 'moje' | 'apka' | 'wszyscy';
@@ -135,6 +170,8 @@ export interface Bramka {
   stan(): Promise<StanBramki>;
   odswiez(): Promise<WynikOdswiezenia>;
   kupony(zakres: ZakresHistorii): Promise<KuponZapisany[]>;
+  zapiszKupon(k: NowyKupon): Promise<KuponZapisany>;
+  poprawKupon(id: string, z: PoprawkaKuponu): Promise<KuponZapisany>;
   statystyki(zakres: ZakresHistorii, podatek: TrybPodatku, filtr: FiltrZagrane): Promise<Statystyki>;
   admin: {
     osoby(): Promise<Osoba[]>;

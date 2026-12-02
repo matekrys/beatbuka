@@ -4,8 +4,9 @@ import { bramka, type FiltrZagrane, type KuponZapisany, type Statystyki, type Za
 import { Segment } from '../komponenty/Segment';
 import { Blad, Pusty, Szkielet } from '../komponenty/Stany';
 import { osie, Wykres } from '../komponenty/Wykres';
-import { dataKrotka, dzienPL, jednostki, kurs, liczba, procent, value } from '../logika/format';
+import { dataKrotka, dzienPL, jednostki, kiedy, kurs, liczba, procent, value } from '../logika/format';
 import { wyplata } from '../logika/statystyki';
+import { OknoZapisu, type CelZapisu } from '../kupony/OknoZapisu';
 import { oknoLogowania, uzytkownik, ustawienia } from '../stan';
 import { T } from '../teksty';
 
@@ -63,6 +64,8 @@ export function EkranHistoria() {
   const [dane, setDane] = useState<{ s: Statystyki; k: KuponZapisany[] } | null>(null);
   const [blad, setBlad] = useState<string | null>(null);
   const [proba, setProba] = useState(0);
+  const [otwarty, setOtwarty] = useState<string | null>(null);
+  const [cel, setCel] = useState<CelZapisu | null>(null);
 
   useEffect(() => {
     if (!u) return;
@@ -185,16 +188,41 @@ export function EkranHistoria() {
               const w = wyplata(k, tryb);
               const b = w == null ? null : w - k.stawka;
               return (
-                <div class="kupon-wiersz" key={k.id}>
-                  <span class={`status ${KLASA[k.status]}`}>{H.status[k.status]}</span>
-                  <div style={{ minWidth: 0 }}>
-                    <div class="tytul">{k.zdarzenia.map((z) => z.mecz).slice(0, 2).join(', ')}{k.zdarzenia.length > 2 ? ` +${k.zdarzenia.length - 2}` : ''}</div>
-                    <div class="pod">{dataKrotka(dzienPL(k.utworzono))} · {k.przedzial} · {H.zdarzen(k.zdarzenia.length)} · {k.zagrany ? H.zagrany : H.zapisany} · {H.podatekKuponu(k.podatek ? '12%' : '0%')}{zakres === 'wszyscy' ? ` · ${k.kto}` : ''}</div>
-                  </div>
-                  <div class="kw">
-                    <div class="kurs">{kurs(k.kurs)}</div>
-                    <div class={`pod ${b != null && b > 0 ? 'plusowy' : b != null && b < 0 ? 'minusowy' : ''}`}>{b == null ? T.aplikacja.brakDanych : jednostki(b)}</div>
-                  </div>
+                <div class={`kupon-wpis${otwarty === k.id ? ' otwarty' : ''}`} key={k.id}>
+                  <button class="kupon-wiersz" aria-expanded={otwarty === k.id} onClick={() => setOtwarty(otwarty === k.id ? null : k.id)}>
+                    <span class={`status ${KLASA[k.status]}`}>{H.status[k.status]}</span>
+                    <div style={{ minWidth: 0 }}>
+                      <div class="tytul">{k.zdarzenia.map((z) => z.mecz).slice(0, 2).join(', ')}{k.zdarzenia.length > 2 ? ` +${k.zdarzenia.length - 2}` : ''}</div>
+                      <div class="pod">{dataKrotka(dzienPL(k.utworzono))} · {k.przedzial} · {H.zdarzen(k.zdarzenia.length)} · {k.zagrany ? H.zagrany : H.zapisany} · {H.podatekKuponu(k.podatek ? '12%' : '0%')}{zakres === 'wszyscy' ? ` · ${k.kto}` : ''}</div>
+                    </div>
+                    <div class="kw">
+                      <div class="kurs">{kurs(k.kurs)}</div>
+                      <div class={`pod ${b != null && b > 0 ? 'plusowy' : b != null && b < 0 ? 'minusowy' : ''}`}>{b == null ? T.aplikacja.brakDanych : jednostki(b)}</div>
+                    </div>
+                  </button>
+                  {otwarty === k.id && (
+                    <div class="kupon-szczegoly">
+                      <ul>
+                        {k.zdarzenia.map((z, i) => (
+                          <li key={i}>
+                            <span class={`kropka ${KLASA[z.status]}`} title={H.status[z.status]} />
+                            <div style={{ minWidth: 0 }}>
+                              <div>{z.nazwa}{z.betbuilder && <span class="znacznik bb-znacznik maly">{T.kupony.bbZnacznik}</span>}</div>
+                              <div class="pod">{z.mecz}{z.start ? ` · ${kiedy(z.start)}` : ''}</div>
+                            </div>
+                            <span class="num mute">{procent(z.pewnosc)}</span>
+                            <span class="kurs">{kurs(z.kurs)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <div class="pod num">
+                        {H.szczegoly(kurs(k.stawka).replace(/,00$/, ''), k.kursWyliczony ? kurs(k.kursWyliczony) : null)}
+                      </div>
+                      {k.edytowalny && (
+                        <button class="przycisk maly" onClick={() => setCel({ rodzaj: 'poprawka', kupon: k })}>{T.kupony.zapis.tytulPoprawa}</button>
+                      )}
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -202,6 +230,7 @@ export function EkranHistoria() {
         </>
       )}
       {bramka.rodzaj === 'atrapa' && <p class="mute" style={{ fontSize: 12.5, marginTop: 14 }}>{H.demo}</p>}
+      <OknoZapisu cel={cel} podatekDomyslny={ustawienia.value.podatek} onZamknij={() => setCel(null)} onZapisano={() => setProba((x) => x + 1)} />
     </>
   );
 }

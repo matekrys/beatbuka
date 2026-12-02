@@ -99,7 +99,11 @@ function kuponZ(k: J): KuponZapisany {
     zagrany: Boolean(k.zagrany),
     status,
     wyplata: status === 'wygrany' ? stawka * (1 - pod) * (k.kurs_efektywny ?? k.kurs) : status === 'zwrot' ? stawka : status === 'przegrany' ? 0 : null,
-    zdarzenia: (k.zdarzenia ?? []).map((z: J) => ({ mecz: z.mecz, nazwa: z.rynek, kurs: z.kurs, pewnosc: z.pewnosc ?? 0, status: WYNIK[z.wynik] ?? 'otwarty' })),
+    zdarzenia: (k.zdarzenia ?? []).map((z: J) => ({
+      mecz: z.mecz, nazwa: z.rynek, kurs: z.kurs, pewnosc: z.pewnosc ?? 0, status: WYNIK[z.wynik] ?? 'otwarty', start: z.start_utc, betbuilder: Boolean(z.betbuilder),
+    })),
+    kursWyliczony: k.kurs_wyliczony ?? null,
+    edytowalny: Boolean(k.edytowalny),
   };
 }
 
@@ -211,6 +215,12 @@ export function utworzHttp(adres: string, googleClientId: string | undefined): B
       const z = zakres === 'wszyscy' ? 'wszystkie' : zakres;
       const j = await api('GET', `/kupony?zakres=${z}&filtr=wszystkie&limit=200`);
       return (j.kupony ?? []).map(kuponZ);
+    },
+    async zapiszKupon(k) {
+      return kuponZ((await api('POST', '/kupony', k)).kupon);
+    },
+    async poprawKupon(id, z) {
+      return kuponZ((await api('PATCH', `/kupony/${encodeURIComponent(id)}`, z)).kupon);
     },
     async statystyki(zakres, podatek, filtr) {
       return statystykiZ(await api('GET', `/statystyki?zakres=${zakres}&podatek=${podatek}&filtr=${filtr}`));

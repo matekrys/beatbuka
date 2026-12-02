@@ -1,9 +1,10 @@
 // Stan aplikacji na sygnałach Preacta: trasa, dane, sesja, ustawienia (pamiętane w przeglądarce).
 import { signal, effect, computed } from '@preact/signals';
 import { bramka, type StanBramki, type Uzytkownik } from './bramka';
-import { wczytajIndeks, wczytajSwiezosc, wyczyscMecze } from './dane';
-import { FILTRY_DOMYSLNE, type Filtry } from './logika/filtry';
-import type { Indeks } from './typy';
+import { wczytajIndeks, wczytajKupony, wczytajSwiezosc, wyczyscMecze } from './dane';
+import { FILTRY_DOMYSLNE, type Filtry, type Okno } from './logika/filtry';
+import type { Grupa } from './logika/format';
+import type { Indeks, PlikKuponow } from './typy';
 
 // ---------------------------------------------------------------- pamięć przeglądarki
 
@@ -33,6 +34,27 @@ export const ustawienia = signal<Ustawienia>(czytaj('bb.ustawienia', { podatek: 
 pamietaj('bb.ustawienia', ustawienia);
 export const filtry = signal<Filtry>(czytaj('bb.filtry', FILTRY_DOMYSLNE));
 pamietaj('bb.filtry', filtry);
+
+/** Filtry ekranu Kupony (osobne od Typów: inne domyślne, inne pola). */
+export interface FiltryKuponow {
+  przedzial: '2.5-3.5' | '3.5-5' | '5-10' | '100+' | 'wlasny';
+  wlasnyOd: number;
+  wlasnyDo: number | null;
+  okno: Okno;
+  ligi: string[];
+  grupy: Grupa[];
+  maksZdarzen: number | null;
+  minPewnosc: number;
+  tylkoValue: boolean;
+  tylkoKontrola: boolean;
+  betbuilder: boolean;
+}
+export const FILTRY_KUPONOW: FiltryKuponow = {
+  przedzial: '2.5-3.5', wlasnyOd: 2, wlasnyDo: 2.5, okno: '72h', ligi: [], grupy: [], maksZdarzen: null, minPewnosc: 0,
+  tylkoValue: false, tylkoKontrola: false, betbuilder: true,
+};
+export const filtryKuponow = signal<FiltryKuponow>(czytaj('bb.kupony', FILTRY_KUPONOW));
+pamietaj('bb.kupony', filtryKuponow);
 
 // ---------------------------------------------------------------- trasa (hash)
 
@@ -85,6 +107,7 @@ export async function zaladujIndeks(swiezo = false): Promise<void> {
     if (swiezo) {
       wyczyscMecze();
       void wczytajSwiezosc(true);
+      if (kupony.value.stan !== 'ladowanie') void zaladujKupony(true);
     }
     indeks.value = { stan: 'ok', dane };
   } catch (e) {
@@ -92,6 +115,19 @@ export async function zaladujIndeks(swiezo = false): Promise<void> {
     else throw e;
   }
 }
+export const kupony = signal<Wczytanie<PlikKuponow>>({ stan: 'ladowanie' });
+let kuponyStart = false;
+export async function zaladujKupony(swiezo = false): Promise<void> {
+  if (kuponyStart && !swiezo && kupony.value.stan !== 'blad') return;
+  kuponyStart = true;
+  if (kupony.value.stan !== 'ok') kupony.value = { stan: 'ladowanie' };
+  try {
+    kupony.value = { stan: 'ok', dane: await wczytajKupony(swiezo) };
+  } catch (e) {
+    if (kupony.value.stan !== 'ok') kupony.value = { stan: 'blad', blad: (e as Error).message };
+  }
+}
+
 export const daneIndeksu = computed(() => (indeks.value.stan === 'ok' ? indeks.value.dane : null));
 
 // ---------------------------------------------------------------- sesja i bramka

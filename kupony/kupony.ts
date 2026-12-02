@@ -155,7 +155,7 @@ export interface Kupon {
 }
 export interface WynikK {
   kupony: Kupon[];
-  /** Ile zdarzeń przeszło filtry, ilu kandydatów weszło do przeszukiwania. */
+  /** Ile zdarzeń (z ilu meczów) przeszło filtry, ilu kandydatów weszło do przeszukiwania. */
   zdarzen: number;
   kandydatow: number;
   meczow: number;
@@ -409,7 +409,7 @@ export function zlozKupony(we: WejscieK, f: Filtr, teraz: Date, opcje: Opcje = {
   const zdarzen = filtrujZdarzenia(we, f, teraz);
   const kand = kandydaci(we, zdarzen, o);
   const rodz = kand.map((i) => rodzina(we.rynki[String(we.zdarzenia[i]![1])]!));
-  const meczeK = new Set(kand.map((i) => we.zdarzenia[i]![0]));
+  const meczeK = new Set(zdarzen.map((i) => we.zdarzenia[i]![0]));
 
   const pula = new Map<string, { idx: number[]; lnP: number; value: number }>();
   const dodajDoPuli = (nieposortowane: number[], lnK: number, lnP: number) => {

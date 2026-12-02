@@ -6,5 +6,8 @@ export default defineConfig({
   base: '/beatbuka/',
   plugins: [preact()],
   build: { target: 'es2020', sourcemap: false },
+  // Algorytm kuponów i symulator leżą poza web/ (wspólne z Node: kupony/, symulator/).
+  server: { fs: { allow: ['..'] } },
+  worker: { format: 'es' },
   test: { environment: 'node', include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs'] },
 } as never);

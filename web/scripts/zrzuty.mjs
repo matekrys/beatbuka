@@ -29,7 +29,7 @@ async function ekran(nazwa, hash, { szer, wys, zalogowany = false, pelny = false
   const s = await ctx.newPage();
   await s.goto(`${BAZA}${hash}`);
   await s.waitForLoadState('networkidle');
-  await s.waitForTimeout(900);
+  await s.waitForTimeout(hash.includes('kupony') ? 2500 : 900);
   if (akcja) await akcja(s);
   await s.evaluate(() => document.fonts.ready);
   await s.screenshot({ path: join(WY, `${nazwa}.png`), fullPage: pelny });
@@ -55,7 +55,10 @@ await ekran('odswiez-390', '#/', { ...TEL, zalogowany: true, akcja: (s) => s.get
 await ekran('odswiez-1440', '#/', { ...PC, zalogowany: true, akcja: (s) => s.getByRole('button', { name: /Odśwież dane/ }).first().click().then(() => s.waitForTimeout(400)) });
 await ekran('logowanie-390', '#/', { ...TEL, akcja: (s) => s.getByRole('button', { name: 'Zaloguj', exact: true }).first().click().then(() => s.waitForTimeout(400)) });
 await ekran('kupony-390', '#/kupony', { ...TEL, pelny: true });
-await ekran('kupony-1440', '#/kupony', { ...PC });
+await ekran('kupony-1440', '#/kupony', { ...PC, pelny: true });
+const zapis = (s) => s.getByRole('button', { name: 'Zagraj / zapisz' }).first().click().then(() => s.waitForTimeout(500));
+await ekran('kupony-zapis-390', '#/kupony', { ...TEL, zalogowany: true, akcja: zapis });
+await ekran('kupony-zapis-1440', '#/kupony', { ...PC, zalogowany: true, akcja: zapis });
 await ekran('historia-390', '#/historia', { ...TEL, zalogowany: true, pelny: true });
 await ekran('historia-1440', '#/historia', { ...PC, zalogowany: true, pelny: true });
 await ekran('admin-1440', '#/admin/api', { ...PC, zalogowany: true });

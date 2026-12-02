@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import { FILTRY_KUPONOW } from '../stan';
+import { czytajLiczbe, filtrAlgorytmu, jedenNa, przedzialKursu } from './filtr';
+
+const TERAZ = new Date('2026-12-05T10:00:00Z');
+
+describe('filtr kuponów', () => {
+  it('przedziały stałe i własny', () => {
+    expect(przedzialKursu({ ...FILTRY_KUPONOW, przedzial: '100+' })).toEqual({ od: 100, do: null, nazwa: '100+' });
+    expect(przedzialKursu({ ...FILTRY_KUPONOW, przedzial: 'wlasny', wlasnyOd: 1.8, wlasnyDo: 2.2 })).toEqual({ od: 1.8, do: 2.2, nazwa: '1,8–2,2' });
+    expect(przedzialKursu({ ...FILTRY_KUPONOW, przedzial: 'wlasny', wlasnyOd: 20, wlasnyDo: null })?.nazwa).toBe('20+');
+    expect(przedzialKursu({ ...FILTRY_KUPONOW, przedzial: 'wlasny', wlasnyOd: 3, wlasnyDo: 2 })).toBeNull();
+    expect(przedzialKursu({ ...FILTRY_KUPONOW, przedzial: 'wlasny', wlasnyOd: 1.0, wlasnyDo: 2 })).toBeNull();
+  });
+
+  it('filtr algorytmu: grupy strony na grupy kontraktu, kontrola rynkiem, okno', () => {
+    const f = filtrAlgorytmu({ ...FILTRY_KUPONOW, grupy: ['strzaly', 'inne'], tylkoKontrola: true, okno: '24h', minPewnosc: 0.6 }, TERAZ)!;
+    expect(f.grupy).toEqual(['strzaly', 'celne', 'faule', 'spalone', 'obrony']);
+    expect(f.bezBrakuRynku).toBe(true);
+    expect(f.minPewnosc).toBe(0.6);
+    expect(f.okno).toEqual({ od: '2026-12-05T10:00:00.000Z', do: '2026-12-06T10:00:00.000Z' });
+    expect(filtrAlgorytmu(FILTRY_KUPONOW, TERAZ)!.grupy).toBeNull();
+  });
+
+  it('liczby po polsku i „1 na N”', () => {
+    expect(czytajLiczbe('2,45')).toBe(2.45);
+    expect(czytajLiczbe(' 3.1 ')).toBe(3.1);
+    expect(czytajLiczbe('abc')).toBeNaN();
+    expect(jedenNa(0.014)).toBe('71');
+    expect(jedenNa(0.0042)).toBe('240');
+    expect(jedenNa(0.45)).toBeNull();
+  });
+});

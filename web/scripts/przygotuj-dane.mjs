@@ -170,7 +170,7 @@ export function przygotuj({ wejscie, wyjscie, teraz = new Date() }) {
   // Kupony (Etap 5): tylko zdarzenia, które mogą wejść do kuponu, i parametry symulatora betbuildera.
   // Bez modelu (zapas z kursów bez marży) kuponów nie składamy: pewność = kurs rynku, value zawsze ujemne.
   const kupony = typyPlik?.model ? wejscieZTypow(typyPlik) : { format: 1, wygenerowano: t.wygenerowano ?? null, rynki: {}, symulator: null, mecze: [], zdarzenia: [] };
-  writeFileSync(join(wyjscie, 'kupony.json'), JSON.stringify({ ...kupony, dane_utc: daneUtc, zrodlo_typow: indeks.zrodlo_typow }));
+  writeFileSync(join(wyjscie, 'kupony.json'), JSON.stringify({ ...kupony, ligi: t.ligi ?? {}, dane_utc: daneUtc, zrodlo_typow: indeks.zrodlo_typow }));
 
   const za24 = teraz.getTime() + 24 * 3_600_000;
   writeFileSync(

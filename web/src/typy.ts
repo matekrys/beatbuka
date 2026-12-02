@@ -1,5 +1,6 @@
 // Kształt plików z web/public/dane/ (scripts/przygotuj-dane.mjs), zgodny z kontraktem
 // Etapu 3: docs/kontrakty/typy.md. Pola, których strona nie zna, są ignorowane.
+import type { WejscieK } from '../../kupony/kupony.ts';
 import type { Rynek } from './logika/format';
 
 export type Para = [number, number];
@@ -117,4 +118,11 @@ export interface Swiezosc {
   dane_utc: string;
   migawka_dzien: string | null;
   mecze: { id: string; nazwa: string; start_utc: string; sklady: boolean }[];
+}
+
+/** kupony.json (Etap 5): wejście algorytmu kuponów z kupony/kupony.ts. */
+export interface PlikKuponow extends WejscieK {
+  dane_utc: string | null;
+  zrodlo_typow: 'model' | 'rynek';
+  ligi?: Record<string, { nazwa: string; statystyki: boolean }>;
 }

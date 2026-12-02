@@ -459,6 +459,7 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 
 .kontrolki { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .siatka-2 { display: grid; gap: 16px; }
+.siatka-2 > * { min-width: 0; }
 @media (min-width: 1000px) { .siatka-2 { grid-template-columns: 1.4fr 1fr; } }
 
 .kupon-wiersz { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--color-line); }
@@ -467,21 +468,6 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .kupon-wiersz .pod { font-size: 12.5px; color: var(--color-mute); font-variant-numeric: tabular-nums; }
 .kupon-wiersz .kw { text-align: right; }
 
-.etap5 { position: relative; overflow: hidden; padding: 24px; display: grid; gap: 22px; }
-.etap5::before { content: ''; position: absolute; inset: 0; background: var(--effects-glow); pointer-events: none; }
-@media (min-width: 900px) { .etap5 { grid-template-columns: 1.1fr 1fr; padding: 32px; } }
-.etap5 h2 { font-size: 26px; }
-.etap5 p { color: var(--color-mute); margin-top: 8px; max-width: 52ch; }
-.etap5 ul { margin: 16px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
-.etap5 li { display: flex; gap: 10px; font-size: 14.5px; }
-.etap5 li svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--color-mute); }
-.makieta { position: relative; padding: 18px; border-radius: 14px; background: var(--color-bg); border: 1px solid var(--color-line); display: flex; flex-direction: column; gap: 12px; }
-.makieta .naglowek-kuponu { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
-.makieta .duzy { font-family: 'Inter Tight Variable', var(--font-numeric); font-variant-numeric: tabular-nums; font-size: var(--font-size-3xl); font-weight: 800; letter-spacing: -0.03em; line-height: .95; }
-.makieta .szary-pasek { height: 12px; border-radius: 6px; background: var(--color-surface2); }
-.makieta .rz { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--color-line); }
-.wzor { font-size: 14px; color: var(--color-mute); }
-.wzor b { color: var(--color-ink); font-family: 'Inter Tight Variable', var(--font-numeric); font-variant-numeric: tabular-nums; }
 
 .adm-zakladki { margin-top: 8px; }
 .tabela-adm { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -606,3 +592,120 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
   .tabela-formy th:nth-child(6), .tabela-formy td:nth-child(6) { display: none; }
   .tabela-formy .rywal { min-width: 0; }
 }
+
+/* ---------------------------------------------------------------- Kupony (Etap 5) */
+.filtry-kuponow .wlasny-przedzial { display: inline-flex; align-items: flex-end; gap: 8px; }
+.filtry-kuponow .wlasny-przedzial > span[aria-hidden] { color: var(--color-mute); padding-bottom: 10px; }
+.pole-kursu { display: inline-flex; flex-direction: column; gap: 4px; }
+.pole-kursu label { font-size: 12px; font-weight: 600; color: var(--color-mute); }
+.pole-kursu input { width: 112px; min-height: 40px; padding: 0 12px; border-radius: var(--radius-control); border: 1px solid var(--color-line); background: var(--color-surface); font-family: 'Inter Tight Variable', var(--font-numeric); font-weight: 700; font-size: 16px; }
+.pole-kursu input::placeholder { color: #6a6a74; font-weight: 500; font-size: 13px; font-family: 'Inter Variable', var(--font-body); }
+.licznik-filtrow { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--radius-pill); background: var(--color-selected); color: var(--color-selected-ink); font-size: 12px; font-weight: 800; }
+.wiecej-filtrow { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-surface); }
+.opis-filtra { font-size: 13px; color: var(--color-mute); max-width: 80ch; }
+.komunikat-bledu { color: var(--color-ink); font-size: 14px; padding: 10px 12px; border-radius: var(--radius-control); border: 1px solid rgba(255, 77, 94, .45); background: rgba(255, 77, 94, .08); }
+
+.kupony-wynik { display: flex; flex-direction: column; gap: 16px; }
+.alternatywy { display: grid; gap: 16px; }
+@media (min-width: 1100px) { .alternatywy { grid-template-columns: 1fr 1fr; align-items: start; } }
+.uwaga-100 { font-size: 14px; padding: 12px 14px; border-radius: var(--radius-card); border: 1px solid var(--color-line); background: var(--color-surface); color: var(--color-ink); }
+.przypis { font-size: 13px; margin-top: 18px; max-width: 90ch; }
+
+.kupon { position: relative; overflow: hidden; padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 16px; }
+.kupon.glowny { padding: 22px 18px 18px; }
+.kupon.glowny::before { content: ''; position: absolute; inset: 0; background: var(--effects-glow); pointer-events: none; }
+@media (min-width: 720px) { .kupon.glowny { padding: 26px 28px 24px; } .kupon.kompakt { padding: 20px 20px 18px; } }
+.kupon > * { position: relative; }
+.kupon-glowa { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.kupon-glowa h2 { font-size: 12px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; color: var(--color-mute); font-family: 'Inter Variable', var(--font-body); }
+.kupon.glowny .kupon-glowa h2 { color: var(--color-accent); }
+.kupon-glowa > span { font-size: 13px; }
+
+.kupon-liczby { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+@media (min-width: 720px) { .kupon.glowny .kupon-liczby { grid-template-columns: 1.15fr 1.15fr 1fr 1fr; } }
+.kl { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.kl small { font-size: 12.5px; color: var(--color-mute); font-weight: 600; }
+.kl b { font-family: 'Inter Tight Variable', var(--font-numeric); font-variant-numeric: tabular-nums; font-weight: 800; font-size: 24px; letter-spacing: -0.02em; line-height: 1.05; white-space: nowrap; }
+.kl .pod { font-size: 12.5px; color: var(--color-mute); }
+.kl .tor { display: block; height: 6px; border-radius: 3px; background: var(--color-surface2); overflow: hidden; margin-top: 4px; max-width: 160px; }
+.kl .tor i { display: block; height: 100%; background: var(--color-ink); border-radius: 3px; }
+.kl b.value { color: var(--color-mute); }
+.kl b.value.plus { color: var(--color-accent); }
+.kupon.glowny .kl.kurs-laczny b, .kupon.glowny .kl.szansa b { font-size: 40px; letter-spacing: -0.03em; }
+@media (min-width: 720px) { .kupon.glowny .kl.kurs-laczny b, .kupon.glowny .kl.szansa b { font-size: var(--font-size-3xl); } .kupon.glowny .kl b { font-size: 28px; } }
+.kupon.glowny .kl.kurs-laczny b { color: var(--color-selected); }
+.bb-pod { color: var(--color-ink) !important; }
+
+.kupon-mecze { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.kupon-mecz { border-top: 1px solid var(--color-line); padding: 12px 0; }
+.kupon-mecz:last-child { padding-bottom: 2px; }
+.kupon-mecz.bb { border-left: 2px solid var(--color-selected); padding-left: 12px; margin-left: -2px; }
+@media (min-width: 720px) { .kupon-mecz.bb { margin-left: -14px; padding-left: 12px; } }
+.kupon-mecz-glowa { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
+.kupon-mecz-glowa .druzyny { font-weight: 700; font-size: 15px; color: var(--color-ink); text-decoration: none; }
+.kupon-mecz-glowa .druzyny:hover { text-decoration: underline; text-underline-offset: 3px; }
+.kupon-mecz-glowa .kiedy { font-size: 13px; color: var(--color-mute); }
+.bb-znacznik { height: 22px; color: var(--color-selected-ink); background: var(--color-selected); border-color: var(--color-selected); font-weight: 750; }
+.kupon-zdarzenia { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.kupon-zdarzenie { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'opis kurs' 'pew pew' 'pokr pokr'; gap: 6px 12px; align-items: center; }
+.kupon-zdarzenie .opis { grid-area: opis; display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; min-width: 0; }
+.kupon-zdarzenie .nazwa { font-size: 15px; font-weight: 600; }
+.kupon-zdarzenie .pewnosc { grid-area: pew; }
+.kupon-zdarzenie .kurs-zd { grid-area: kurs; display: inline-flex; align-items: baseline; gap: 10px; justify-self: end; }
+.kupon-zdarzenie .kurs-zd .kurs { font-size: 18px; color: var(--color-ink); }
+.kupon-zdarzenie .kurs-zd .value { font-size: 13px; }
+.kupon-zdarzenie .pokr { grid-area: pokr; font-size: 13px; }
+@media (min-width: 720px) {
+  .kupon-zdarzenie { grid-template-columns: minmax(0, 1fr) 150px 120px; grid-template-areas: 'opis pew kurs' 'pokr pokr pokr'; }
+  .kupon.kompakt .kupon-zdarzenie { grid-template-columns: minmax(0, 1fr) 118px 72px; }
+  .kupon.kompakt .kupon-zdarzenie .kurs-zd .value { display: none; }
+}
+.kupon.kompakt .kupon-zdarzenie { grid-template-areas: 'opis kurs' 'pew pew'; }
+@media (min-width: 720px) { .kupon.kompakt .kupon-zdarzenie { grid-template-areas: 'opis pew kurs'; } }
+.kupon.kompakt .kupon-zdarzenie .nazwa { font-size: 14px; }
+.kupon.kompakt .pewnosc .tor { width: 52px; }
+.flaga.bez-kontroli { color: var(--color-ink); border-color: #55555e; background: var(--color-ink-soft); cursor: help; }
+.bb-stopka { display: flex; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--color-line); font-size: 13px; }
+.bb-kurs { color: var(--color-ink); cursor: help; }
+.bb-kurs b { font-family: 'Inter Tight Variable', var(--font-numeric); font-weight: 800; }
+.kupon-stopka { display: flex; justify-content: flex-end; padding-top: 4px; }
+.kupon-stopka .przycisk { min-width: 200px; }
+@media (max-width: 560px) { .kupon-stopka .przycisk { width: 100%; } }
+
+/* okno zapisu kuponu */
+.formularz-zapisu { display: flex; flex-direction: column; gap: 16px; }
+.pole-zapisu { display: flex; flex-direction: column; gap: 6px; }
+.pole-zapisu label, .etykieta-pola { font-size: 13px; font-weight: 600; color: var(--color-mute); }
+.pole-zapisu input { min-height: 48px; padding: 0 14px; border-radius: var(--radius-control); border: 1px solid var(--color-line); background: var(--color-bg); font-family: 'Inter Tight Variable', var(--font-numeric); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 18px; width: 100%; }
+.pole-zapisu input.duze { font-size: 28px; font-weight: 800; min-height: 60px; letter-spacing: -0.02em; }
+.pole-zapisu input[aria-invalid='true'] { border-color: var(--color-loss); }
+.z-jednostka { display: flex; align-items: center; gap: 10px; }
+.z-jednostka input { max-width: 160px; }
+.z-jednostka span { color: var(--color-mute); font-weight: 700; }
+.opis-pola { font-size: 13px; color: var(--color-mute); }
+.opis-pola.uwaga-bb { color: var(--color-ink); }
+.blad-pola { color: var(--color-ink); }
+.podsumowanie-zapisu { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: var(--radius-card); background: var(--color-bg); border: 1px solid var(--color-line); }
+.podsumowanie-zapisu span { color: var(--color-mute); font-size: 14px; font-weight: 600; }
+.podsumowanie-zapisu b { font-family: 'Inter Tight Variable', var(--font-numeric); font-weight: 800; font-size: 26px; }
+.zapis-ok { display: flex; gap: 14px; align-items: flex-start; }
+.zapis-ok .ikona-ok { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(47, 214, 123, .14); color: var(--color-win); }
+.zapis-ok .ikona-ok svg { width: 22px; height: 22px; }
+.zapis-ok p + p { margin-top: 6px; font-size: 14px; }
+.zapis-ok b { font-family: 'Inter Tight Variable', var(--font-numeric); font-weight: 800; font-size: 20px; }
+.skrot-kuponu { font-size: 14px; color: var(--color-mute); }
+.skrot-kuponu b { color: var(--color-ink); }
+/* historia: rozwijany kupon */
+.kupon-wpis + .kupon-wpis { border-top: 1px solid var(--color-line); }
+.kupon-wpis > .kupon-wiersz { width: 100%; text-align: left; background: none; border: 0; cursor: pointer; border-top: 0 !important; }
+.kupon-wpis > .kupon-wiersz:hover { background: var(--color-ink-soft); }
+.kupon-szczegoly { padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.kupon-szczegoly ul { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.kupon-szczegoly li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; font-size: 14px; }
+.kupon-szczegoly .pod { font-size: 12.5px; color: var(--color-mute); }
+.kupon-szczegoly .kurs { min-width: 3.4ch; text-align: right; }
+.kropka { width: 8px; height: 8px; border-radius: 50%; background: var(--color-mute); }
+.kropka.wygrana { background: var(--color-win); }
+.kropka.przegrana { background: var(--color-loss); }
+.kropka.otwarty { background: transparent; border: 1.5px solid var(--color-mute); }
+.bb-znacznik.maly { height: 18px; font-size: 11px; padding: 0 6px; margin-left: 8px; vertical-align: 1px; }

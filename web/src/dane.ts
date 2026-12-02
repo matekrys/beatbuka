@@ -1,6 +1,6 @@
 // Odczyt plików danych publikowanych razem ze stroną (web/public/dane/ → /beatbuka/dane/).
 import { T } from './teksty';
-import type { Indeks, PlikMeczu, Swiezosc } from './typy';
+import type { Indeks, PlikKuponow, PlikMeczu, Swiezosc } from './typy';
 
 const BAZA = `${import.meta.env.BASE_URL}dane/`;
 
@@ -35,3 +35,6 @@ export function wczytajSwiezosc(swiezo = false): Promise<Swiezosc | null> {
   if (swiezo || !sw) sw = pobierz<Swiezosc>('swiezosc.json', swiezo).catch(() => null);
   return sw;
 }
+
+/** Wejście algorytmu kuponów (Etap 5): zdarzenia dopuszczalne do kuponu i parametry symulatora. */
+export const wczytajKupony = (swiezo = false) => pobierz<PlikKuponow>('kupony.json', swiezo);
