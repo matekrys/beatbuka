@@ -5071,26 +5071,6 @@
    "w_magazynie_v": "FT|None",
    "wstecz": true
   },
-  "1203166": {
-   "a": "Motor Lublin",
-   "aid": 14562,
-   "data": "2025-03-15",
-   "g": "Gornik Zabrze",
-   "gid": 340,
-   "gole": [
-    4,
-    0
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-03-15T16:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
   "1203169": {
    "a": "Cracovia Krakow",
    "aid": 350,
@@ -5128,68 +5108,6 @@
    ],
    "liga": "polska-1",
    "start": "2025-03-14T17:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203172": {
-   "a": "Legia Warszawa",
-   "aid": 339,
-   "data": "2025-03-16",
-   "g": "Raków Częstochowa",
-   "gid": 3491,
-   "gole": [
-    3,
-    2
-   ],
-   "gole_1p": [
-    2,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-03-16T16:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203173": {
-   "a": "Slask Wroclaw",
-   "aid": 337,
-   "data": "2025-03-15",
-   "g": "Stal Mielec",
-   "gid": 3493,
-   "gole": [
-    1,
-    4
-   ],
-   "gole_1p": [
-    1,
-    1
-   ],
-   "liga": "polska-1",
-   "start": "2025-03-15T13:45:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203174": {
-   "a": "GKS Katowice",
-   "aid": 3484,
-   "data": "2025-03-15",
-   "g": "Widzew Łódź",
-   "gid": 6962,
-   "gole": [
-    1,
-    0
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2025-03-15T19:15:00+00:00",
    "status": "FT",
    "w_magazynie_v": "FT|None",
    "wstecz": true
