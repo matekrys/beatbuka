@@ -29,6 +29,10 @@ C_GRUPA = 15.0         # pseudo-mecze dla siły grupy
 C_BAZA = 30.0          # pseudo-mecze dla średniej rozgrywek (puchary mają mało meczów)
 MAX_WIEK_DNI = 3 * 365
 ITERACJE = 25
+# Siłę lig (mnożniki grup) liczymy tylko dla goli: meczów między ligami z golami są tysiące (puchary, UEFA),
+# a z rożnymi czy kartkami garstka, więc mnożniki wychodziły skrajne (np. 0,39). Statystyki „stylu gry”
+# (rożne, kartki, faule) liczymy względem własnej ligi drużyny, a mecz pucharowy jak ligowy u gospodarza.
+STATY_Z_SILA_LIG = {"gole"}
 
 
 @dataclass
@@ -55,12 +59,12 @@ class Sily:
            grupa_g: str | None = None, grupa_a: str | None = None) -> tuple[float, float]:
         """Oczekiwane wartości gospodarza i gościa. Drużyna spoza historii (None) = przeciętna drużyna grupy.
 
-        Rozgrywki bez danych tej statystyki (np. rożne w pucharach): mecz liczymy jak ligowy w lidze
+        Puchar dla statystyki innej niż gole (albo rozgrywki bez jej danych): mecz liczymy jak ligowy w lidze
         gospodarza (albo gościa), bo średnia wszystkich lig i siły grup z kilku awansów to za mało.
         """
         gr_g = self.grupa_druzyny[g] if g is not None else grupa_g
         gr_a = self.grupa_druzyny[a] if a is not None else grupa_a
-        if liga in self.baza:
+        if liga in self.baza and (self.stat == "gole" or not czy_puchar(liga)):
             bg, ba = self.baza[liga]
             ref = self._ref(liga)
         else:
@@ -168,7 +172,7 @@ def dopasuj(h: Historia, stat: str, do_dnia: np.datetime64, c0: float | None = N
             la = np.bincount(grupa_d[jest], waga_d[jest] * np.log(arr[jest]), n_g)
             mi = np.bincount(grupa_d[jest], waga_d[jest], n_g)
             arr[jest] /= np.exp(la / np.maximum(mi, 1e-9))[grupa_d[jest]]
-        if kg.any():
+        if kg.any() and stat in STATY_Z_SILA_LIG:
             # siła grup tylko z meczów między grupami
             muh, mua = pred()
             lic = np.bincount(grG[kg & krzyz_g], (w * xg)[kg & krzyz_g], n_g) + \

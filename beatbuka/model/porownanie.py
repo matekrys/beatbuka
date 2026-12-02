@@ -249,9 +249,9 @@ def raport(rek: list[dict]) -> tuple[str, dict]:
     g = np.array([r["grupa"] for r in rek if r["wynik"] != "Z"])
     wyn: dict = {"zdarzen": int(len(y))}
     l = ["# Model kontra pokrycia_v1 (sezon 2025/26)", "",
-         f"Te same mecze (ligi z football-data), te same {len(y):,} zdarzenia (gole, rożne, kartki), ta sama reguła "
-         "rozliczenia. Model: prognoza z sił drużyn z meczów sprzed tygodnia, bez rynku i bez korekty kalibracji. "
-         "pokrycia_v1: minimum wygładzonych okien (f5, f10, dom/wyjazd 5 i 10, H2H przy n ≥ 3).".replace(",", " ", 1), "",
+         f"Te same mecze (ligi z football-data), te same {bt._tys(len(y))} zdarzeń (gole, rożne, kartki), ta sama "
+         "reguła rozliczenia. Model: prognoza z sił drużyn z meczów sprzed tygodnia, bez rynku i bez korekty "
+         "kalibracji. pokrycia_v1: minimum wygładzonych okien (f5, f10, dom/wyjazd 5 i 10, H2H przy n ≥ 3).", "",
          "## Kalibracja", "", "| Przedział | Model: typów | Model: śr. pewność | Model: skuteczność | v1: typów | v1: śr. pewność | v1: skuteczność |",
          "| --- | --- | --- | --- | --- | --- | --- |"]
     km, kv = {x[0]: x for x in _kal(p, y)}, {x[0]: x for x in _kal(v, y)}
