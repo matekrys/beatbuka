@@ -781,3 +781,4 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 @media (max-width: 560px) { .zrodla-wiersz { grid-template-columns: 1fr; } }
 .skrot-lig { font-size: 12px; color: var(--color-mute); font-weight: 600; letter-spacing: .02em; }
 .karta-typu .skrot-lig { margin-top: 2px; }
+.zrodla-wiersz > span > span { white-space: nowrap; }

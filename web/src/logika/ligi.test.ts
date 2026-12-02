@@ -14,13 +14,13 @@ describe('skróty lig', () => {
     expect(skrotLigi('polska-1')).toBe('Ekstraklasa');
   });
   it('drużyna spoza naszych lig i bez historii', () => {
-    expect(skrotLigi('puchar-hiszpania')).toBe('spoza lig');
-    expect(skrotLigi('uefa')).toBe('spoza lig');
+    expect(skrotLigi('puchar-hiszpania')).toBe('brak danych');
+    expect(skrotLigi('uefa')).toBe('brak danych');
   });
   it('dopisek tylko w pucharach i UEFA', () => {
     expect(skrotMeczu('puchar-niemcy', d('niemcy-2', 'niemcy-1'))).toBe('2. BL vs BL');
     expect(skrotMeczu('uefa-lm', d('anglia-1', 'hiszpania-1'))).toBe('PL vs LaLiga');
-    expect(skrotMeczu('puchar-hiszpania', d('puchar-hiszpania', 'hiszpania-1', false))).toBe('brak historii vs LaLiga');
+    expect(skrotMeczu('puchar-hiszpania', d('puchar-hiszpania', 'hiszpania-1', false))).toBe('brak danych vs LaLiga');
     expect(skrotMeczu('niemcy-1', d('niemcy-1', 'niemcy-1'))).toBeNull();
     expect(skrotMeczu('puchar-niemcy', null)).toBeNull();
   });

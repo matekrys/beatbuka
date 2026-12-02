@@ -16,13 +16,13 @@ const SKROTY: Record<string, string> = {
 const pucharowa = (id: string) => id.startsWith('puchar-') || id.startsWith('uefa');
 
 export function skrotLigi(id: string): string {
-  if (pucharowa(id)) return 'spoza lig';
+  if (pucharowa(id)) return 'brak danych';
   return SKROTY[id] ?? id;
 }
 
 /** Dopisek pod meczem w rankingu: tylko puchary krajowe i europejskie. */
 export function skrotMeczu(liga: string, d: Druzyny | null | undefined): string | null {
   if (!d || !pucharowa(liga)) return null;
-  const s = (x: Druzyny['g']) => (x.w_historii ? skrotLigi(x.grupa.id) : 'brak historii');
+  const s = (x: Druzyny['g']) => (x.w_historii ? skrotLigi(x.grupa.id) : 'brak danych');
   return `${s(d.g)} vs ${s(d.a)}`;
 }

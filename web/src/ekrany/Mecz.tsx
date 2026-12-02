@@ -29,25 +29,27 @@ function ZrodlaStatystyk({ d }: { d: PlikMeczu }) {
   const z = d.mecz.druzyny;
   if (!z) return null;
   const Z = M.zrodla;
-  const wiersz = (nazwa: string, x: typeof z.g) => (
-    <div class="zrodla-wiersz">
-      <b>{nazwa}</b>
-      {!x.w_historii ? (
-        <span class="mute">{Z.brakHistorii}</span>
-      ) : x.zrodla.length === 0 ? (
-        <span class="mute">{Z.brakZrodel}</span>
-      ) : (
-        <span>
-          {x.zrodla.map((s, i) => (
-            <span key={s.id}>
-              {i > 0 && ' · '}
-              {s.nazwa} <span class="mute num">({Z.mecze(s.mecze, s.mecze_ze_statystykami)})</span>
-            </span>
-          ))}
-        </span>
-      )}
-    </div>
-  );
+  // Tylko rozgrywki, które dają statystyki meczowe; puchary bez statystyk to szum.
+  const wiersz = (nazwa: string, x: typeof z.g) => {
+    const zr = x.w_historii ? x.zrodla.filter((s) => s.mecze_ze_statystykami > 0) : [];
+    return (
+      <div class="zrodla-wiersz">
+        <b>{nazwa}</b>
+        {zr.length === 0 ? (
+          <span class="mute">{Z.brakDanych}</span>
+        ) : (
+          <span>
+            {zr.map((s, i) => (
+              <span key={s.id}>
+                {i > 0 && ' · '}
+                {s.nazwa} <span class="mute num">({Z.mecze(s.mecze_ze_statystykami)})</span>
+              </span>
+            ))}
+          </span>
+        )}
+      </div>
+    );
+  };
   return (
     <section class="karta zrodla" aria-label={Z.tytul}>
       <h2>{Z.tytul}</h2>
