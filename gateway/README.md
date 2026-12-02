@@ -187,7 +187,8 @@ Własne limity osoby (`limit_odswiezen`, `limit_kuponow` w `PUT /admin/osoby/:id
 - `podatek`: `12` albo `0` (też `0.12`), zapisany w kuponie i tak rozliczany. `zagrany`: `true` = „zagrałem”, `false` = „tylko zapisuję”.
 - `kategoria`: `wynik`, `gole`, `rozne`, `kartki`, `strzaly`, `faule`, `spalone`, `inne` (do statystyk rynków).
 - Mecz, który zaczął się ponad 10 min temu, nie wejdzie (żeby nie dało się zapisać kuponu ze znanym wynikiem). Kuponu nie da się usunąć z konta gracza; poprawki tylko do startu pierwszego meczu.
-- Klucz zdarzenia do rozliczenia: `mecz_id|rynek|typ|linia` (np. `16090663|Gole powyżej/poniżej|powyżej|2.5`). Strona musi podawać `rynek` i `typ` tak, jak skrypt rozliczający je rozpozna (tabela mapowania rynków Etapu 2).
+- Klucz zdarzenia do rozliczenia: `mecz_id|rynek|typ|linia`. Format strony i kuponów apki (Etap 5): `rynek` = etykieta zdarzenia z modelu (np. `Rożne: powyżej 8,5`, to widzi Historia i admin), `typ` = `<marketId>:<wybór>` z kontraktu Etapu 3 (np. `704:pow`), `linia` = linia z kontraktu (`8.5`, `null` bez linii). Skrypt rozliczający (`python -m beatbuka bramka rozlicz`) bierze z `typ` rynek i wybór, a regułę z `config/rynki.toml`. Zdarzenie z innym `typ` trafia do ręcznego rozliczenia.
+- `kurs_orientacyjny: true` przy zdarzeniu oznacza betbuilder z kursem wyliczonym przez stronę; kupony apki go nie mają.
 
 ### Rozliczanie
 
@@ -211,7 +212,7 @@ Bramka czyta publiczne pliki spod adresów z `DANE_URL` (`wrangler.toml`): najpi
 
 Przycisk uruchamia `WORKFLOW_DANYCH` (`pobierz-dane.yml`) na `main` z `inputs.migawka = auto`.
 
-**Zlecenia kuponów apki:** bramka co godzinę (cron Workera, minuta 7) sprawdza zlecenia do wykonania i uruchamia workflow z `WORKFLOW_KUPONOW_APKI` z wejściem `zlecenia: "1,2"`. Dopóki zmienna jest pusta (Etap 5 jeszcze nie ma tego workflow), nic się nie uruchamia, a skrypt może pobierać `GET /actions/zlecenia` sam. Ten sam cron sprząta wygasłe sesje i dziennik starszy niż 180 dni.
+**Zlecenia kuponów apki:** bramka co godzinę (cron Workera, minuta 7) sprawdza zlecenia do wykonania i uruchamia workflow z `WORKFLOW_KUPONOW_APKI` (`kupony-apki.yml`, Etap 5) z wejściem `zlecenia: "1,2"`. Ten workflow bierze `typy.json` z gałęzi `dane` i składa kupony tym samym algorytmem co strona. Dodatkowo każdy przebieg „Pobierz dane” sam pyta `GET /actions/zlecenia` i wykonuje zaległe zlecenia, a po 5:00 zapisuje kupony dzienne apki (2,5–3,5 / 3,5–5 / 5–10 / 100+, `idem` = `dzien:RRRR-MM-DD:<przedział>`). Ten sam cron sprząta wygasłe sesje i dziennik starszy niż 180 dni.
 
 **Z Actions do bramki** (Python, sekret jako zmienna środowiskowa `BRAMKA_SEKRET_ACTIONS`):
 

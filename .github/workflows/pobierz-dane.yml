@@ -59,6 +59,20 @@ jobs:
         continue-on-error: true
         run: python -m beatbuka model
 
+      - uses: actions/setup-node@v4
+        if: always()
+        with:
+          node-version: 22
+
+      # Etap 5: kroki bramki. Bez sekretu BRAMKA_SEKRET_ACTIONS pomijają się z ostrzeżeniem (kod 0),
+      # błąd bramki też jest tylko ostrzeżeniem: przebieg danych zawsze zostaje opublikowany.
+      - name: Bramka (Etap 5) — rozliczanie kuponów, kupony apki, zużycie API
+        if: always()
+        continue-on-error: true
+        env:
+          BRAMKA_SEKRET_ACTIONS: ${{ secrets.BRAMKA_SEKRET_ACTIONS }}
+        run: python -m beatbuka bramka wszystko
+
       - name: Zapis historii, stanu i raportu na main
         if: always()
         run: |

@@ -88,7 +88,7 @@ describe("zlecenia kuponów apki", () => {
       "https://api.github.com/": () => new Response(null, { status: 204 }),
     });
     const id = (await wywolaj(z, "POST", "/admin/zlecenia", { kod: ADMIN, body: { ...weekend, nazwa: "Cron" } })).json.id;
-    expect(await uruchomNalezneZlecenia(env, z.fetch, z.teraz())).toContain("wyłączone");
+    expect(await uruchomNalezneZlecenia({ ...env, WORKFLOW_KUPONOW_APKI: "" }, z.fetch, z.teraz())).toContain("wyłączone");
     const env2 = { ...env, WORKFLOW_KUPONOW_APKI: "kupony-apki.yml" };
     const w = await uruchomNalezneZlecenia(env2, z.fetch, z.teraz());
     expect(w).toMatch(/^uruchomiono/);

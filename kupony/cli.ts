@@ -6,7 +6,8 @@
 // Wejście może być też odchudzonym plikiem strony: --wejscie web/public/dane/kupony.json.
 // Wynik na stdout: {"wersja", "teraz", "wyniki": [{"id", "przedzial", "zdarzen", "kandydatow", "czas_ms",
 //                   "kupony": [{"kurs", "szansa", "value", "betbuilder", "zdarzenia": [format POST /kupony]}]}]}
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { Probki, WERSJA, wejscieZTypow, zdarzeniaDoBramki, zlozKupony, type Filtr, type WejscieK } from "./kupony.ts";
 
@@ -42,7 +43,14 @@ export function uruchom(we: WejscieK, zadania: Zadanie[], teraz: Date) {
   };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+const glowny = (() => {
+  try {
+    return realpathSync(process.argv[1] ?? "") === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+})();
+if (glowny) {
   const { values } = parseArgs({ options: { typy: { type: "string" }, wejscie: { type: "string" }, zadania: { type: "string" }, teraz: { type: "string" } } });
   if ((!values.typy && !values.wejscie) || !values.zadania) {
     console.error("Użycie: cli.ts --typy typy.json | --wejscie kupony.json --zadania zadania.json [--teraz ISO]");

@@ -1,4 +1,4 @@
-"""CLI: python -m beatbuka pobierz | model | rozpoznanie"""
+"""CLI: python -m beatbuka pobierz | model | bramka | rozpoznanie"""
 from __future__ import annotations
 
 import argparse
@@ -19,7 +19,14 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--root", default=".")
     m.add_argument("--backtest", action="store_true", help="backtest na historii i dobór parametrów (ręcznie)")
     m.add_argument("--porownanie", action="store_true", help="porównanie z wariantem pokrycia_v1 (ręcznie)")
+    b = sub.add_parser("bramka", help="Etap 5: rozliczanie kuponów, kupony apki, zużycie API (sekret BRAMKA_SEKRET_ACTIONS)")
+    b.add_argument("polecenie", choices=["rozlicz", "kupony-apki", "zuzycie", "wszystko"])
+    b.add_argument("--zlecenia", default=None, help="tylko te zlecenia kuponów apki (np. 1,2); bez kuponów dziennych")
+    b.add_argument("--root", default=".")
     a = p.parse_args(argv)
+    if a.cmd == "bramka":
+        from beatbuka import bramka
+        return bramka.uruchom(a.polecenie, a.root, a.zlecenia)
     if a.cmd == "model":
         if a.porownanie:
             from beatbuka.model import porownanie

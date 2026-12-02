@@ -1,0 +1,49 @@
+name: Kupony apki
+
+# Zlecenia kuponów apki od administratora (Etap 5). Uruchamia go bramka (cron Workera co godzinę,
+# zmienna WORKFLOW_KUPONOW_APKI w gateway/wrangler.toml) z listą zleceń do wykonania. Kupony dzienne
+# (2,5–3,5 / 3,5–5 / 5–10 / 100+) powstają w przebiegu „Pobierz dane” po 5:00, nie tutaj.
+on:
+  workflow_dispatch:
+    inputs:
+      zlecenia:
+        description: "Numery zleceń kuponów apki, po przecinku (np. 1,2)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kupony-apki
+  cancel-in-progress: false
+
+jobs:
+  kupony:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalacja
+        run: pip install .
+
+      - name: Typy z ostatniego przebiegu (gałąź dane)
+        run: |
+          mkdir -p data/wyjscie
+          git fetch --depth 1 origin dane
+          git show origin/dane:data/wyjscie/typy.json > data/wyjscie/typy.json
+
+      - name: Kupony apki dla zleceń ${{ inputs.zlecenia }}
+        env:
+          BRAMKA_SEKRET_ACTIONS: ${{ secrets.BRAMKA_SEKRET_ACTIONS }}
+          ZLECENIA: ${{ inputs.zlecenia }}
+        run: python -m beatbuka bramka kupony-apki --zlecenia "$ZLECENIA"
