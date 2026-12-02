@@ -98,8 +98,10 @@ def bez_marzy(kursy: Iterable[Mapping]) -> dict[Zdarzenie, float]:
         if len(lista) < 2:
             continue
         s = sum(1 / k for _, k in lista)
+        # podwójna szansa: 1X, 12 i X2 pokrywają każdy wynik dwa razy, więc ich szanse sumują się do 2, nie do 1
+        suma = 2.0 if all(z.typ == "podwojna" for z, _ in lista) and len(lista) == 3 else 1.0
         for z, k in lista:
-            out[z] = (1 / k) / s
+            out[z] = suma * (1 / k) / s
     return out
 
 

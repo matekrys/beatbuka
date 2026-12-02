@@ -71,3 +71,12 @@ def test_parametry_rozne_i_laczenie():
     assert RY.polacz(start, None, 0.7) == start
     assert RY.rozbieznosc("rozne", start, r) > 0.05
     assert RY.dopasuj_parametry("kartki", start, RY.bez_marzy(kursy)) is None
+
+
+def test_podwojna_szansa_sumuje_sie_do_dwoch():
+    """Regresja 2026-12-02: „Sporting lub remis” @1,02 miało p_rynek 0,47 (normalizacja do 1 zamiast 2)."""
+    k = [{"typ": "doublechance", "okres": "mecz", "linia": 0, "wynik": w, "kurs": x}
+         for w, x in (("1X", 1.02), ("12", 1.08), ("2X", 4.5))]
+    p = RY.bez_marzy(k)
+    assert sum(p.values()) == pytest.approx(2)
+    assert p[Z("gole", "mecz", "suma", "podwojna", "1X")] == pytest.approx(0.94, abs=0.02)
