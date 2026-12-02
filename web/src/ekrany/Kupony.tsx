@@ -183,7 +183,7 @@ function PanelFiltrow({ dane }: { dane: PlikKuponow }) {
             <Segment
               etykieta={K.kontrola}
               wartosc={f.tylkoKontrola ? 'tak' : 'nie'}
-              opcje={[{ id: 'nie', nazwa: K.kontrolaWszystkie }, { id: 'tak', nazwa: K.kontrolaTylko }]}
+              opcje={[{ id: 'tak', nazwa: K.kontrolaTylko }, { id: 'nie', nazwa: K.kontrolaWszystkie }]}
               onZmiana={(v) => zmien({ tylkoKontrola: v === 'tak' })}
             />
             <button class="przelacznik" aria-pressed={f.betbuilder} title={K.betbuilderOpis} onClick={() => zmien({ betbuilder: !f.betbuilder })}>

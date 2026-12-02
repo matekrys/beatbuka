@@ -709,3 +709,4 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .kropka.przegrana { background: var(--color-loss); }
 .kropka.otwarty { background: transparent; border: 1.5px solid var(--color-mute); }
 .bb-znacznik.maly { height: 18px; font-size: 11px; padding: 0 6px; margin-left: 8px; vertical-align: 1px; }
+.uwaga-kontrola { font-size: 13.5px; color: var(--color-ink); padding: 10px 12px; border-radius: var(--radius-control); border: 1px solid #55555e; background: var(--color-ink-soft); }

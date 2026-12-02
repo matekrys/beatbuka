@@ -298,6 +298,7 @@ export const T = {
     bbOpis: (ilo: string, wsp: string) => `Iloczyn kursów ${ilo}. Zdarzenia są powiązane (współczynnik ${wsp}), dlatego Superbet poda inny kurs niż iloczyn.`,
     bbSzansa: 'Łączna szansa z symulacji meczu',
     bezKontroli: 'Bez kontroli rynkiem',
+    bezKontroliKupon: 'Kupon zawiera zdarzenia bez porównania z rynkiem. Szansa wynika wyłącznie z modelu.',
     wMeczu: 'Mecz',
     zapisz: 'Zagraj / zapisz',
     pokazMecz: 'Szczegóły meczu',

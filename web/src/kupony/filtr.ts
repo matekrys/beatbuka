@@ -19,7 +19,7 @@ export interface FiltryKuponow {
 }
 export const FILTRY_KUPONOW: FiltryKuponow = {
   przedzial: '2.5-3.5', wlasnyOd: 2, wlasnyDo: 2.5, okno: '72h', ligi: [], grupy: [], maksZdarzen: null, minPewnosc: 0,
-  tylkoValue: false, tylkoKontrola: false, betbuilder: true,
+  tylkoValue: false, tylkoKontrola: true, betbuilder: true,
 };
 
 

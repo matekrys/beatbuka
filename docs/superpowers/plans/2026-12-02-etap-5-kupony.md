@@ -59,3 +59,4 @@
 - Backtest kuponów: `reports/model/kupony-2025-26.md`. Najważniejszy wniosek: bez kontroli rynkiem szansa kuponu jest zawyżona (klątwa zwycięzcy), z kontrolą w miarę uczciwa; bilans ujemny.
 - Zmiana poza planem: `rozneOdSiebie` dla kuponów jednozdarzeniowych wymaga tylko, żeby były różne (zamiana jedynego zdarzenia to inny kupon).
 - Poprawka przy okazji (Etap 4): Historia na 390 px wystawała w poziomie (tabela w siatce bez `min-width: 0`).
+- Decyzja autora po raporcie: domyślnie „Tylko z kontrolą rynkiem” (klucz w przeglądarce `bb.kupony.v2`, żeby stary zapis nie nadpisał nowej wartości), przy „Wszystkie zdarzenia” informacja na karcie kuponu. Kurs betbuildera z poprawką na zależność i zdarzenia ze zwrotem poza kuponami zatwierdzone.

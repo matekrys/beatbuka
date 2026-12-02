@@ -56,6 +56,9 @@ function Mecz({ m, ligi, pokrycia, kompakt }: { m: MeczKuponu; ligi: Record<stri
   );
 }
 
+/** Czy kupon ma zdarzenia bez kontroli rynkiem (wtedy karta pokazuje informację). */
+export const maBezKontroli = (k: Kupon) => k.mecze.some((m) => m.zdarzenia.some((z) => z.flagi.includes('brak_rynku')));
+
 export function KartaKuponu(p: {
   kupon: Kupon;
   tytul: string;
@@ -99,6 +102,9 @@ export function KartaKuponu(p: {
           <span class="pod num">{K.wygranaWzor(p.podatek ? '0,88' : '1,00', kurs(k.kurs))}</span>
         </div>
       </div>
+      {maBezKontroli(k) && (
+        <p class="uwaga-kontrola" role="note">{K.bezKontroliKupon}</p>
+      )}
       <ol class="kupon-mecze">
         {k.mecze.map((m) => (
           <Mecz key={m.id} m={m} ligi={p.ligi} pokrycia={p.pokrycia} kompakt={kompakt} />

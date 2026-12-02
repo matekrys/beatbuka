@@ -4,6 +4,12 @@ import { FILTRY_KUPONOW, czytajLiczbe, filtrAlgorytmu, jedenNa, przedzialKursu }
 const TERAZ = new Date('2026-12-05T10:00:00Z');
 
 describe('filtr kuponów', () => {
+  it('domyślnie tylko zdarzenia z kontrolą rynkiem (decyzja autora 2026-12-02)', () => {
+    expect(FILTRY_KUPONOW.tylkoKontrola).toBe(true);
+    expect(filtrAlgorytmu(FILTRY_KUPONOW, TERAZ)!.bezBrakuRynku).toBe(true);
+    expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, tylkoKontrola: false }, TERAZ)!.bezBrakuRynku).toBe(false);
+  });
+
   it('przedziały stałe i własny', () => {
     expect(przedzialKursu({ ...FILTRY_KUPONOW, przedzial: '100+' })).toEqual({ od: 100, do: null, nazwa: '100+' });
     expect(przedzialKursu({ ...FILTRY_KUPONOW, przedzial: 'wlasny', wlasnyOd: 1.8, wlasnyDo: 2.2 })).toEqual({ od: 1.8, do: 2.2, nazwa: '1,8–2,2' });
