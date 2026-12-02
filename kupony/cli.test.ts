@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { uruchom, type Zadanie } from "./cli.ts";
+import { uruchom, wczytajKorekte, type Zadanie } from "./cli.ts";
 import { PRZEDZIALY, oknoCzasu, wejscieZTypow, zlozKupony, type WejscieK } from "./kupony.ts";
 
 const PLIK = new URL("./test/typy-probka.json", import.meta.url).pathname;
@@ -25,7 +25,8 @@ test("CLI (Node, osobny proces) = funkcja przeglądarki na kupony.json", () => {
   );
   // przeglądarka dostaje odchudzony plik po serializacji (web/public/dane/kupony.json)
   const weStrony: WejscieK = JSON.parse(JSON.stringify(wejscieZTypow(JSON.parse(readFileSync(PLIK, "utf8")))));
-  const strona = uruchom(weStrony, zadania, TERAZ);
+  // strona dostaje korektę w kupony.json (ten sam plik kupony/korekta.json)
+  const strona = uruchom(weStrony, zadania, TERAZ, JSON.parse(JSON.stringify(wczytajKorekte())));
   assert.deepEqual(bezCzasu(cli), bezCzasu(strona));
   // i to są prawdziwe kupony
   const ile = cli.wyniki.filter((w: any) => w.kupony.length).length;

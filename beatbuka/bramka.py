@@ -245,7 +245,7 @@ def zadania_apki(zlecenia: list[dict], teraz: datetime, domyslne: bool) -> list[
     return zad
 
 
-def uruchom_cli(root: Path, typy: Path, zadania: list[dict], teraz: datetime) -> dict:
+def uruchom_cli(root: Path, typy: Path, zadania: list[dict], teraz: datetime, bez_korekty: bool = False) -> dict:
     """Ten sam algorytm co strona: node --experimental-strip-types kupony/cli.ts."""
     node = shutil.which("node")
     if not node:
@@ -255,7 +255,7 @@ def uruchom_cli(root: Path, typy: Path, zadania: list[dict], teraz: datetime) ->
         plik.write_text(json.dumps([{"id": z["id"], "przedzial": z["przedzial"], "filtr": z["filtr"]} for z in zadania]),
                         encoding="utf-8")
         r = subprocess.run([node, "--experimental-strip-types", "--no-warnings", str(root / "kupony/cli.ts"),
-                            "--typy", str(typy), "--zadania", str(plik), "--teraz", _iso(teraz)],
+                            "--typy", str(typy), "--zadania", str(plik), "--teraz", _iso(teraz)] + (["--bez-korekty"] if bez_korekty else []),
                            capture_output=True, text=True, timeout=600)
     if r.returncode != 0:
         raise BladBramki(f"kupony/cli.ts: kod {r.returncode}: {r.stderr[-500:]}")
@@ -288,7 +288,7 @@ def kupony_apki(root: Path, bramka: Bramka, teraz: datetime, tylko_zlecenia: set
         k = w["kupony"][0]  # apka zapisuje najlepszy kupon
         kupony.append({"kurs": k["kurs"], "podatek": z["podatek"], "przedzial": z["przedzial"], "zdarzenia": k["zdarzenia"],
                        "zlecenie_id": z["zlecenie_id"], "idem": z["id"]})
-        print(f"Kupony apki {w['id']}: kurs {k['kurs']:.2f}, szansa {k['szansa']:.1%}, value {k['value']:+.1%}, "
+        print(f"Kupony apki {w['id']}: kurs {k['kurs']:.2f}, szansa {k['szansa']:.1%} (przed korektą {k.get('szansa_surowa', k['szansa']):.1%}), value {k['value']:+.1%}, "
               f"{len(k['zdarzenia'])} zdarzeń, {w.get('czas_ms', 0)} ms.")
     if kupony or wykonane:
         odp = bramka.post("/actions/kupony-apki", {"kupony": kupony, "wykonane_zlecenia": sorted(wykonane)})

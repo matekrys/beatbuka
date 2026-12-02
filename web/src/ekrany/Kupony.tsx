@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { PRZEDZIALY, zdarzeniaDoBramki, type Kupon, type WynikK } from '../../../kupony/kupony.ts';
+import { PRZEDZIALY, zKorekta, zdarzeniaDoBramki, type Kupon, type WynikK } from '../../../kupony/kupony.ts';
 import { Ikona } from '../komponenty/Ikona';
 import { Segment } from '../komponenty/Segment';
 import { Blad, Pusty, Szkielet } from '../komponenty/Stany';
@@ -291,7 +291,7 @@ export function EkranKupony() {
     return () => clearTimeout(t);
   }, [dane, f]);
 
-  const lista = wynik.stan === 'ok' ? wynik.w.kupony : [];
+  const lista = useMemo(() => (wynik.stan === 'ok' ? wynik.w.kupony.map((k) => zKorekta(k, dane?.korekta)) : []), [wynik, dane]);
   const pokrycia = usePokrycia(lista);
   const ligi = useMemo(() => (dane ? ligiZDanych(dane) : {}), [dane]);
   const p = przedzialKursu(f);

@@ -67,7 +67,7 @@ Ekran **Kupony** składa w przeglądarce kupon o **najwyższej łącznej szansie
 | 5–10 | 111 / 18,0% / 19,4% | 12,0% / 27,9% |
 | 100+ | 97 / 0% / 1,1% | 0% / 2,9% |
 
-Z kontrolą rynkiem szansa kuponu jest w miarę uczciwa (2,5–3,5 nieco zawyżona), bez niej wyraźnie zawyżona: przy stałym kursie łącznym najwyższa szansa = najwyższe value, więc algorytm wybiera zdarzenia, w których model najbardziej odbiega od rynku. Bilans jest ujemny w każdym przedziale (ROI od −18% do −31% przy podatku 12%): kupony mierzą szansę trafienia, nie gwarantują zysku. Szczegóły i zastrzeżenia: raport wyżej.
+**Korekta szansy kuponu:** strona i kupony apki pokazują szansę × 0,883 (surowa w podpowiedzi). Jeden wspólny współczynnik ze ściągnięciem do 1, dopasowany na 2024/25 i sprawdzony na 2025/26, plik `kupony/korekta.json` z datą, przeliczenie: `python -m beatbuka.model.backtest_kuponow --korekta`. Na 2025/26 suma kwadratów błędów spadła z 92 do 17, a współczynniki osobne na przedział dały 88, czyli za mało danych na przedział. Z kontrolą rynkiem szansa kuponu jest w miarę uczciwa (2,5–3,5 nieco zawyżona), bez niej wyraźnie zawyżona: przy stałym kursie łącznym najwyższa szansa = najwyższe value, więc algorytm wybiera zdarzenia, w których model najbardziej odbiega od rynku. Bilans jest ujemny w każdym przedziale (ROI od −18% do −31% przy podatku 12%): kupony mierzą szansę trafienia, nie gwarantują zysku. Szczegóły i zastrzeżenia: raport wyżej.
 
 **Testy:** `node --experimental-strip-types --test kupony/*.test.ts` (algorytm, zgodność CLI z przeglądarką), `cd web && npm test`, `python -m pytest tests/dane/test_bramka.py`.
 

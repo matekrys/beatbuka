@@ -285,6 +285,8 @@ export const T = {
     kursLaczny: 'Kurs łączny',
     szansa: 'Szansa trafienia',
     jedenNa: (n: string) => `1 na ${n}`,
+    szansaPrzedKorekta: (p: string) => `przed korektą ${p}`,
+    szansaKorektaOpis: (p: string) => `Szansa po korekcie kalibracyjnej kuponu. Przed korektą: ${p}. Najlepszy kupon z wielu kandydatów ma zawyżoną szansę surową; korekta jest dopasowana na sezonie 2024/25 i sprawdzona na 2025/26.`,
     value: 'Value kuponu',
     valueOpis: 'Szansa × kurs łączny − 1, bez podatku. Dodatnie value oznacza kurs wyższy od uczciwego.',
     wygrana: 'Możliwa wygrana za 1 j',

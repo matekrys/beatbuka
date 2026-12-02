@@ -60,3 +60,4 @@
 - Zmiana poza planem: `rozneOdSiebie` dla kuponów jednozdarzeniowych wymaga tylko, żeby były różne (zamiana jedynego zdarzenia to inny kupon).
 - Poprawka przy okazji (Etap 4): Historia na 390 px wystawała w poziomie (tabela w siatce bez `min-width: 0`).
 - Decyzja autora po raporcie: domyślnie „Tylko z kontrolą rynkiem” (klucz w przeglądarce `bb.kupony.v2`, żeby stary zapis nie nadpisał nowej wartości), przy „Wszystkie zdarzenia” informacja na karcie kuponu. Kurs betbuildera z poprawką na zależność i zdarzenia ze zwrotem poza kuponami zatwierdzone.
+- Korekta szansy kuponu (zlecenie kierownika): wspólny współczynnik 0,883 (dopasowany na 2024/25, sprawdzony na 2025/26), `kupony/korekta.json`; karta pokazuje szansę po korekcie, surową w podpowiedzi i pod paskiem; ranking bez zmian. Korekta osobna na przedział odrzucona: na 2025/26 suma kwadratów błędów 88 wobec 17 przy wspólnej.

@@ -1,6 +1,6 @@
 // Kształt plików z web/public/dane/ (scripts/przygotuj-dane.mjs), zgodny z kontraktem
 // Etapu 3: docs/kontrakty/typy.md. Pola, których strona nie zna, są ignorowane.
-import type { WejscieK } from '../../kupony/kupony.ts';
+import type { Korekta, WejscieK } from '../../kupony/kupony.ts';
 import type { Rynek } from './logika/format';
 
 export type Para = [number, number];
@@ -125,4 +125,6 @@ export interface PlikKuponow extends WejscieK {
   dane_utc: string | null;
   zrodlo_typow: 'model' | 'rynek';
   ligi?: Record<string, { nazwa: string; statystyki: boolean }>;
+  /** Korekta szansy kuponu (kupony/korekta.json); null = bez korekty. */
+  korekta?: Korekta | null;
 }

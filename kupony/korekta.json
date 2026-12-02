@@ -1,0 +1,90 @@
+{
+ "wersja": 1,
+ "data": "2026-12-02",
+ "opis": "Korekta szansy kuponu (klątwa zwycięzcy przy wyborze maksimum): szansa_po = szansa × współczynnik. Jeden wspólny współczynnik dla wszystkich przedziałów, dopasowany na 2024/25 i sprawdzony na 2025/26 (backtest_kuponow --korekta, kontrola rynkiem). Ściągnięcie do 1: c = (Σ trafień + 20) / (Σ szans + 20), najwyżej 1. Współczynniki osobne na przedział (wlasny_przedzialu) są tylko diagnostyką: na 2025/26 sprawdzały się gorzej niż wspólny (za mało kuponów na przedział).",
+ "wspolczynnik": 0.883,
+ "dopasowanie": {
+  "sezon": "2024/25",
+  "dni": 253,
+  "meczow": 6894
+ },
+ "przedzialy": [
+  {
+   "od": 2.5,
+   "do": 3.5,
+   "przedzial": "2,5–3,5",
+   "wspolczynnik": 0.883,
+   "kuponow": 239,
+   "trafione": 89,
+   "oczekiwane": 89.5,
+   "wlasny_przedzialu": 0.995
+  },
+  {
+   "od": 3.5,
+   "do": 5,
+   "przedzial": "3,5–5",
+   "wspolczynnik": 0.883,
+   "kuponow": 239,
+   "trafione": 58,
+   "oczekiwane": 66.2,
+   "wlasny_przedzialu": 0.905
+  },
+  {
+   "od": 5,
+   "do": 10,
+   "przedzial": "5–10",
+   "wspolczynnik": 0.883,
+   "kuponow": 236,
+   "trafione": 31,
+   "oczekiwane": 46.4,
+   "wlasny_przedzialu": 0.769
+  },
+  {
+   "od": 100,
+   "do": null,
+   "przedzial": "100+",
+   "wspolczynnik": 0.883,
+   "kuponow": 209,
+   "trafione": 0,
+   "oczekiwane": 2.2,
+   "wlasny_przedzialu": 0.899
+  }
+ ],
+ "sprawdzenie": {
+  "sezon": "2025/26",
+  "przedzialy": [
+   {
+    "przedzial": "2,5–3,5",
+    "kuponow": 112,
+    "trafione": 33,
+    "surowa": 41.9,
+    "po_korekcie": 37.0,
+    "po_korekcie_przedzialu": 41.7
+   },
+   {
+    "przedzial": "3,5–5",
+    "kuponow": 111,
+    "trafione": 27,
+    "surowa": 30.3,
+    "po_korekcie": 26.7,
+    "po_korekcie_przedzialu": 27.4
+   },
+   {
+    "przedzial": "5–10",
+    "kuponow": 111,
+    "trafione": 20,
+    "surowa": 21.5,
+    "po_korekcie": 19.0,
+    "po_korekcie_przedzialu": 16.5
+   },
+   {
+    "przedzial": "100+",
+    "kuponow": 97,
+    "trafione": 0,
+    "surowa": 1.0,
+    "po_korekcie": 0.9,
+    "po_korekcie_przedzialu": 0.9
+   }
+  ]
+ }
+}

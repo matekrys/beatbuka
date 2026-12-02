@@ -545,3 +545,38 @@ export function zdarzeniaDoBramki(we: Pick<WejscieK, "rynki">, k: Kupon) {
     })),
   );
 }
+
+// ------------------------------------------------------------------ korekta szansy kuponu (kupony/korekta.json)
+
+export interface Korekta {
+  wersja: number;
+  data: string;
+  przedzialy: { od: number; do: number | null; wspolczynnik: number }[];
+}
+
+/**
+ * Współczynnik korekty dla kursu łącznego: przedział, w który wpada kurs; między przedziałami interpolacja
+ * w skali logarytmu kursu (np. 10–100), poniżej pierwszego i powyżej ostatniego: skrajny współczynnik.
+ */
+export function wspolczynnikKorekty(kurs: number, korekta: Korekta | null | undefined): number {
+  const p = [...(korekta?.przedzialy ?? [])].sort((a, b) => a.od - b.od);
+  if (!p.length) return 1;
+  for (const x of p) if (kurs >= x.od - 1e-9 && (x.do == null || kurs <= x.do + 1e-9)) return x.wspolczynnik;
+  if (kurs < p[0]!.od) return p[0]!.wspolczynnik;
+  for (let i = 0; i + 1 < p.length; i++) {
+    const a = p[i]!;
+    const b = p[i + 1]!;
+    if (a.do != null && kurs > a.do && kurs < b.od) {
+      const t = (Math.log(kurs) - Math.log(a.do)) / (Math.log(b.od) - Math.log(a.do));
+      return a.wspolczynnik + t * (b.wspolczynnik - a.wspolczynnik);
+    }
+  }
+  return p[p.length - 1]!.wspolczynnik;
+}
+
+/** Kupon z szansą po korekcie (szansa, value) i surową obok (szansaSurowa). Ranking kuponów się nie zmienia. */
+export function zKorekta<T extends Kupon>(k: T, korekta: Korekta | null | undefined): T & { szansaSurowa: number; wspolczynnikKorekty: number } {
+  const c = wspolczynnikKorekty(k.kurs, korekta);
+  const szansa = k.szansa * c;
+  return { ...k, szansa, value: szansa * k.kurs - 1, szansaSurowa: k.szansa, wspolczynnikKorekty: c };
+}

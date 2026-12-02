@@ -203,3 +203,16 @@ test("okno „dziś” kończy się o 23:59:59 czasu polskiego", () => {
   assert.equal(koniecDniaPL(new Date("2026-12-05T10:00:00Z")).toISOString(), "2026-12-05T22:59:59.000Z");
   assert.equal(koniecDniaPL(new Date("2026-07-05T10:00:00Z")).toISOString(), "2026-07-05T21:59:59.000Z");
 });
+
+test("korekta szansy kuponu: przedział, interpolacja 10–100, skraje, value po korekcie", async () => {
+  const { wspolczynnikKorekty, zKorekta } = await import("./kupony.ts");
+  const kor = { wersja: 1, data: "2026-12-02", przedzialy: [
+    { od: 2.5, do: 3.5, wspolczynnik: 0.8 }, { od: 3.5, do: 5, wspolczynnik: 0.9 }, { od: 5, do: 10, wspolczynnik: 0.95 }, { od: 100, do: null, wspolczynnik: 0.75 }] };
+  assert.equal(wspolczynnikKorekty(3, kor), 0.8);
+  assert.equal(wspolczynnikKorekty(1.8, kor), 0.8);
+  assert.equal(wspolczynnikKorekty(250, kor), 0.75);
+  assert.ok(Math.abs(wspolczynnikKorekty(Math.sqrt(1000), kor) - 0.85) < 1e-9); // połowa drogi 10→100 w log
+  assert.equal(wspolczynnikKorekty(3, null), 1);
+  const k = zKorekta({ kurs: 3, szansa: 0.4, value: 0.2, zdarzen: 1, betbuilder: false, mecze: [], klucz: "1" }, kor);
+  assert.ok(Math.abs(k.szansa - 0.32) < 1e-12 && k.szansaSurowa === 0.4 && Math.abs(k.value - (0.32 * 3 - 1)) < 1e-12);
+});

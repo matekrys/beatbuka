@@ -1,6 +1,8 @@
 // Kupony z wiersza poleceń (skrypty GitHub Actions, backtest). Ten sam kod co w przeglądarce.
 //
-//   node --experimental-strip-types kupony/cli.ts --typy data/wyjscie/typy.json --zadania zadania.json [--teraz ISO]
+//   node --experimental-strip-types kupony/cli.ts --typy data/wyjscie/typy.json --zadania zadania.json [--teraz ISO] [--bez-korekty]
+//
+// Szansa i value kuponów są po korekcie z kupony/korekta.json (szansa_surowa obok); --bez-korekty: surowe (backtest).
 //
 // zadania.json: [{"id": "...", "filtr": {Filtr}, "przedzial": "2,5–3,5"}]  (albo {"zadania": [...]})
 // Wejście może być też odchudzonym plikiem strony: --wejscie web/public/dane/kupony.json.
@@ -9,7 +11,16 @@
 import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { Probki, WERSJA, wejscieZTypow, zdarzeniaDoBramki, zlozKupony, type Filtr, type WejscieK } from "./kupony.ts";
+import { Probki, WERSJA, wejscieZTypow, zKorekta, zdarzeniaDoBramki, zlozKupony, type Filtr, type Korekta, type WejscieK } from "./kupony.ts";
+
+/** Korekta szansy kuponu (kupony/korekta.json); brak pliku = bez korekty. */
+export function wczytajKorekte(): Korekta | null {
+  try {
+    return JSON.parse(readFileSync(new URL("./korekta.json", import.meta.url), "utf8"));
+  } catch {
+    return null;
+  }
+}
 
 export interface Zadanie {
   id: string;
@@ -17,7 +28,7 @@ export interface Zadanie {
   przedzial?: string;
 }
 
-export function uruchom(we: WejscieK, zadania: Zadanie[], teraz: Date) {
+export function uruchom(we: WejscieK, zadania: Zadanie[], teraz: Date, korekta: Korekta | null = null) {
   const probki = new Probki(we);
   return {
     wersja: WERSJA,
@@ -30,9 +41,10 @@ export function uruchom(we: WejscieK, zadania: Zadanie[], teraz: Date) {
         zdarzen: w.zdarzen,
         kandydatow: w.kandydatow,
         czas_ms: w.czas_ms,
-        kupony: w.kupony.map((k) => ({
+        kupony: w.kupony.map((x) => zKorekta(x, korekta)).map((k) => ({
           kurs: Math.round(k.kurs * 100) / 100,
           szansa: Math.round(k.szansa * 10000) / 10000,
+          szansa_surowa: Math.round(k.szansaSurowa * 10000) / 10000,
           value: Math.round(k.value * 1000) / 1000,
           betbuilder: k.betbuilder,
           klucz: k.klucz,
@@ -51,13 +63,14 @@ const glowny = (() => {
   }
 })();
 if (glowny) {
-  const { values } = parseArgs({ options: { typy: { type: "string" }, wejscie: { type: "string" }, zadania: { type: "string" }, teraz: { type: "string" } } });
+  const { values } = parseArgs({ options: { typy: { type: "string" }, wejscie: { type: "string" }, zadania: { type: "string" }, teraz: { type: "string" }, "bez-korekty": { type: "boolean" } } });
   if ((!values.typy && !values.wejscie) || !values.zadania) {
     console.error("Użycie: cli.ts --typy typy.json | --wejscie kupony.json --zadania zadania.json [--teraz ISO]");
     process.exit(2);
   }
   const we: WejscieK = values.typy ? wejscieZTypow(JSON.parse(readFileSync(values.typy, "utf8"))) : JSON.parse(readFileSync(values.wejscie!, "utf8"));
   const z = JSON.parse(readFileSync(values.zadania, "utf8"));
-  const wynik = uruchom(we, Array.isArray(z) ? z : z.zadania, values.teraz ? new Date(values.teraz) : new Date());
+  const bezKorekty = process.argv.includes("--bez-korekty");
+  const wynik = uruchom(we, Array.isArray(z) ? z : z.zadania, values.teraz ? new Date(values.teraz) : new Date(), bezKorekty ? null : wczytajKorekte());
   process.stdout.write(JSON.stringify(wynik) + "\n");
 }

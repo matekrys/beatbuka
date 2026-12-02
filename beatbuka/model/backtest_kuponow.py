@@ -61,7 +61,7 @@ def _bez_marzy(kursy: list[float | None]) -> list[float] | None:
     return [x / sum(odw) for x in odw]
 
 
-def zbierz_mecze(root: Path, z_rynkiem: bool = False) -> tuple[list[dict], dict[str, dict[str, bool]]]:
+def zbierz_mecze(root: Path, z_rynkiem: bool = False, od: date = OD, do: date = DO) -> tuple[list[dict], dict[str, dict[str, bool]]]:
     """Mecze 2025/26 z kursami: zdarzenia w formacie typy.json i wyniki zdarzeń (klucz → trafione).
 
     z_rynkiem: kontrola rynkiem jak w produkcji (typy.py): parametry dopasowane do szans rynku, połączone z modelem
@@ -72,9 +72,10 @@ def zbierz_mecze(root: Path, z_rynkiem: bool = False) -> tuple[list[dict], dict[
     h = hist.wczytaj(root)
     par = ty.Parametry.wczytaj(root / "data/model/parametry.json")
     mecze, wyniki = [], {}
-    for pon in poniedzialki(OD, DO):
+    for pon in poniedzialki(od, do):
         d0 = np.datetime64(pon.isoformat(), "D")
-        idx = np.nonzero((h.data >= d0) & (h.data < d0 + np.timedelta64(7, "D")) & (h.data <= np.datetime64(DO.isoformat(), "D")))[0]
+        idx = np.nonzero((h.data >= d0) & (h.data < d0 + np.timedelta64(7, "D")) & (h.data >= np.datetime64(od.isoformat(), "D"))
+                         & (h.data <= np.datetime64(do.isoformat(), "D")))[0]
         if len(idx) == 0:
             continue
         model = _model_tygodnia(h, d0, par, ["gole"])
@@ -151,8 +152,9 @@ def policz(mecze: list[dict], wyniki: dict, root: Path) -> dict:
         plik = Path(kat) / "typy.json"
         plik.write_text(json.dumps(typy), encoding="utf-8")
         t0 = time.monotonic()
-        wynik = br.uruchom_cli(root, plik, zadania, datetime(2025, 7, 1, tzinfo=timezone.utc))
+        wynik = br.uruchom_cli(root, plik, zadania, datetime(2000, 1, 1, tzinfo=timezone.utc), bez_korekty=True)
         czas = time.monotonic() - t0
+    kupony: list[dict] = []
     staty: dict[str, dict] = defaultdict(lambda: {"kupony": 0, "trafione": 0, "szansa": 0.0, "kurs": 0.0, "zdarzen": 0,
                                                   "bilans12": 0.0, "bilans0": 0.0, "dni_bez": 0})
     for w in wynik["wyniki"]:
@@ -169,7 +171,8 @@ def policz(mecze: list[dict], wyniki: dict, root: Path) -> dict:
         s["zdarzen"] += len(k["zdarzenia"])
         s["bilans12"] += (0.88 * k["kurs"] if trafiony else 0) - 1
         s["bilans0"] += (k["kurs"] if trafiony else 0) - 1
-    return {"dni": len(dni), "meczow": len(mecze), "czas_s": round(czas, 1), "przedzialy": dict(staty)}
+        kupony.append({"przedzial": w["przedzial"], "kurs": k["kurs"], "szansa": k["szansa"], "trafiony": bool(trafiony)})
+    return {"dni": len(dni), "meczow": len(mecze), "czas_s": round(czas, 1), "przedzialy": dict(staty), "kupony": kupony}
 
 
 def _tabela(w: dict) -> list[str]:
@@ -186,6 +189,27 @@ def _tabela(w: dict) -> list[str]:
         n = s["kupony"]
         L.append(f"| {p['nazwa']} | {n} | {s['trafione']} | {pr(s['trafione'] / n)} | {pr(s['szansa'] / n)} | {f(s['kurs'] / n, 2)} | "
                  f"{f(s['zdarzen'] / n)} | {f(s['bilans12'], 2)} j | {pr(s['bilans12'] / n)} | {f(s['bilans0'], 2)} j | {s['dni_bez']} |")
+    return L
+
+
+def _sekcja_korekty(plik: Path = Path(__file__).resolve().parents[2] / "kupony/korekta.json") -> list[str]:
+    if not plik.exists():
+        return []
+    k = json.loads(plik.read_text(encoding="utf-8"))
+    f = lambda x: f"{x:.1f}".replace(".", ",")
+    L = ["", "## Korekta szansy kuponu", "",
+         f"Strona i kupony apki pokazują szansę kuponu pomnożoną przez **{str(k['wspolczynnik']).replace('.', ',')}** "
+         f"(`kupony/korekta.json`, {k['data']}). Współczynnik dopasowany na sezonie {k['dopasowanie']['sezon']} "
+         f"({k['dopasowanie']['dni']} dni), sprawdzony na {k['sprawdzenie']['sezon']} (wariant A). Jeden dla wszystkich "
+         "przedziałów, ściągnięty do 1 (20 pseudotrafień): współczynniki osobne na przedział sprawdziły się gorzej, "
+         "bo na przedział przypada za mało kuponów. Ranking kuponów się nie zmienia, zmienia się tylko pokazana szansa i value.", "",
+         "| Przedział (2025/26) | Kupony | Trafione | Oczekiwane bez korekty | Po korekcie wspólnej | Po korekcie osobnej na przedział |",
+         "| --- | ---: | ---: | ---: | ---: | ---: |"]
+    for x in k["sprawdzenie"]["przedzialy"]:
+        L.append(f"| {x['przedzial']} | {x['kuponow']} | {x['trafione']} | {f(x['surowa'])} | {f(x['po_korekcie'])} | {f(x['po_korekcie_przedzialu'])} |")
+    L += ["", "Suma kwadratów błędów trzech przedziałów (bez 100+) na 2025/26: bez korekty 92, korekta osobna na przedział 88, "
+          "korekta wspólna 17. Przedział 2,5–3,5 nadal jest lekko zawyżony (37 wobec 33). Współczynnik warto przeliczyć "
+          "po sezonie: `python -m beatbuka.model.backtest_kuponow --korekta`, a docelowo z rozliczonych kuponów apki."]
     return L
 
 
@@ -208,7 +232,7 @@ def raport(wr: dict, wm: dict) -> str:
          "Ten sam algorytm, pewność z samego modelu. Pokazuje, co dzieje się z kuponami złożonymi ze zdarzeń bez kontroli "
          "rynkiem (na stronie: oznaczenie „Bez kontroli rynkiem”).", ""] + _tabela(wm) + [
          "", "## Wnioski (przebieg z 2 grudnia 2026)", "", *WNIOSKI, "",
-         f"Czas algorytmu: {wr['czas_s'] + wm['czas_s']:.1f} s na wszystkie dni i przedziały obu wariantów.".replace(".", ",", 1)]
+         f"Czas algorytmu: {wr['czas_s'] + wm['czas_s']:.1f} s na wszystkie dni i przedziały obu wariantów.".replace(".", ",", 1)] + _sekcja_korekty()
     return "\n".join(L) + "\n"
 
 
@@ -228,5 +252,69 @@ def uruchom(root: str | Path = ".") -> int:
     return 0
 
 
+# ---------------------------------------------------------------- korekta szansy kuponu
+
+PSEUDO = 20.0  # ściągnięcie do 1: tyle „oczekiwanych trafień” dokładamy po obu stronach ilorazu
+
+
+def dopasuj_korekte(kupony: list[dict], pseudo: float = PSEUDO) -> tuple[float, list[dict]]:
+    """Jeden wspólny współczynnik dla wszystkich przedziałów: c = (Σ trafień + m) / (Σ szans + m), najwyżej 1.
+
+    Współczynniki osobno na przedział (te same wzory, w diagnostyce) nie przenoszą się między sezonami: przy
+    ~110–240 kuponach na przedział szum jest większy niż różnice między przedziałami. Wspólny współczynnik
+    ze ściągnięciem do 1 to ostrożna, prosta korekta, którą da się sprawdzić na kolejnym sezonie.
+    """
+    traf = sum(x["trafiony"] for x in kupony)
+    ocz = sum(x["szansa"] for x in kupony)
+    c = round(min(1.0, (traf + pseudo) / (ocz + pseudo)), 3) if kupony else 1.0
+    diag = []
+    for p in br.PRZEDZIALY_APKI:
+        k = [x for x in kupony if x["przedzial"] == p["nazwa"]]
+        t, o = sum(x["trafiony"] for x in k), sum(x["szansa"] for x in k)
+        diag.append({"od": p["od"], "do": p["do"], "przedzial": p["nazwa"], "wspolczynnik": c, "kuponow": len(k), "trafione": t,
+                     "oczekiwane": round(o, 1), "wlasny_przedzialu": round(min(1.0, (t + pseudo) / (o + pseudo)), 3) if k else 1.0})
+    return c, diag
+
+
+def sprawdz(kupony: list[dict], korekta: list[dict]) -> list[dict]:
+    out = []
+    for kk in korekta:
+        k = [x for x in kupony if x["przedzial"] == kk["przedzial"]]
+        if not k:
+            continue
+        out.append({"przedzial": kk["przedzial"], "kuponow": len(k), "trafione": sum(x["trafiony"] for x in k),
+                    "surowa": sum(x["szansa"] for x in k), "po_korekcie": sum(x["szansa"] * kk["wspolczynnik"] for x in k),
+                    "po_korekcie_przedzialu": sum(x["szansa"] * kk["wlasny_przedzialu"] for x in k)})
+    return out
+
+
+def uruchom_korekte(root: str | Path = ".") -> int:
+    """Dopasowanie na 2024/25, sprawdzenie na 2025/26 (wariant z kontrolą rynkiem, jak kupony w produkcji)."""
+    r = Path(root)
+    mecze, wyniki = zbierz_mecze(r, True, date(2024, 8, 1), date(2025, 5, 31))
+    uczacy = policz(mecze, wyniki, r)
+    c, korekta = dopasuj_korekte(uczacy["kupony"])
+    mecze, wyniki = zbierz_mecze(r, True)
+    test = policz(mecze, wyniki, r)
+    spr = sprawdz(test["kupony"], korekta)
+    plik = {"wersja": 1, "data": date.today().isoformat(),
+            "opis": "Korekta szansy kuponu (klątwa zwycięzcy przy wyborze maksimum): szansa_po = szansa × współczynnik. "
+                    "Jeden wspólny współczynnik dla wszystkich przedziałów, dopasowany na 2024/25 i sprawdzony na 2025/26 "
+                    f"(backtest_kuponow --korekta, kontrola rynkiem). Ściągnięcie do 1: c = (Σ trafień + {PSEUDO:g}) / "
+                    f"(Σ szans + {PSEUDO:g}), najwyżej 1. Współczynniki osobne na przedział (wlasny_przedzialu) są tylko diagnostyką: "
+                    "na 2025/26 sprawdzały się gorzej niż wspólny (za mało kuponów na przedział).",
+            "wspolczynnik": c,
+            "dopasowanie": {"sezon": "2024/25", "dni": uczacy["dni"], "meczow": uczacy["meczow"]},
+            "przedzialy": korekta,
+            "sprawdzenie": {"sezon": "2025/26", "przedzialy": [{**x, "surowa": round(x["surowa"], 1), "po_korekcie": round(x["po_korekcie"], 1),
+                                                                 "po_korekcie_przedzialu": round(x["po_korekcie_przedzialu"], 1)} for x in spr]}}
+    (r / "kupony/korekta.json").write_text(json.dumps(plik, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(plik, ensure_ascii=False, indent=1))
+    return 0
+
+
 if __name__ == "__main__":
+    import sys
+    if "--korekta" in sys.argv:
+        raise SystemExit(uruchom_korekte())
     raise SystemExit(uruchom())

@@ -72,6 +72,7 @@ export function KartaKuponu(p: {
   const kompakt = Boolean(p.kompakt);
   const wygrana = (1 - p.podatek) * k.kurs;
   const naN = jedenNa(k.szansa);
+  const surowa = (k as Kupon & { szansaSurowa?: number }).szansaSurowa ?? null;
   return (
     <article class={`karta kupon${kompakt ? ' kompakt' : ' glowny'}`} aria-label={p.tytul}>
       <header class="kupon-glowa">
@@ -86,11 +87,12 @@ export function KartaKuponu(p: {
           <b class="num">{kurs(k.kurs)}</b>
           {k.betbuilder && <span class="pod bb-pod">{K.bbZnacznik}: kurs orientacyjny</span>}
         </div>
-        <div class="kl szansa">
+        <div class="kl szansa" title={surowa != null && Math.abs(surowa - k.szansa) > 1e-9 ? K.szansaKorektaOpis(procent(surowa, surowa < 0.1 ? 1 : 0)) : undefined}>
           <small>{K.szansa}</small>
           <b class="num">{procent(k.szansa, k.szansa < 0.1 ? 1 : 0)}</b>
           <span class="tor" aria-hidden="true"><i style={{ width: `${Math.max(1, Math.round(k.szansa * 100))}%` }} /></span>
           {naN && <span class="pod num">{K.jedenNa(naN)}</span>}
+          {surowa != null && Math.abs(surowa - k.szansa) > 1e-9 && <span class="pod num">{K.szansaPrzedKorekta(procent(surowa, surowa < 0.1 ? 1 : 0))}</span>}
         </div>
         <div class="kl" title={K.valueOpis}>
           <small>{K.value}</small>
