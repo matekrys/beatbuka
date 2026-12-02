@@ -171,7 +171,7 @@ export const T = {
       kurs_spadl: 'Kurs spadł',
       bez_modelu: 'Pewność z kursu bukmachera',
     } as Record<string, string>,
-    naglowki: { zdarzenie: 'Zdarzenie', pokrycia: 'Pokrycia (ostatnie 10)', pewnosc: 'Pewność', kurs: 'Kurs', value: 'Value', kursValue: 'Kurs · value' },
+    naglowki: { zdarzenie: 'Zdarzenie', zdarzeniePokrycia: 'Zdarzenie · pokrycia (ostatnie 10)', pokrycia: 'Pokrycia (ostatnie 10)', pewnosc: 'Pewność', kurs: 'Kurs', value: 'Value', kursValue: 'Kurs · value' },
     legendaPewnosci: 'Kolory: zielony od 80%, pomarańczowy 70–79%, szary poniżej 70%.',
     flagiOpis: {
       brak_rynku: 'Pinnacle nie wycenia tej statystyki w meczu. Pewność wyłącznie z modelu.',

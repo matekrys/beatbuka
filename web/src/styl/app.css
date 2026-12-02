@@ -767,3 +767,8 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
   .kupon-zdarzenie .pew-zd { grid-area: pew; }
   .naglowek-zdarzen.mecz-kol { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.6fr) 120px 72px 84px; gap: 6px 14px; padding: 10px 14px 8px; }
 }
+.pokrycia-kompakt { font-size: 12.5px; color: var(--color-mute); white-space: nowrap; cursor: help; }
+.pokrycia-kompakt b { font-family: 'Inter Tight Variable', var(--font-numeric); font-weight: 750; color: var(--color-ink); }
+.pokrycia-kompakt b.dobry { color: var(--color-win); }
+.pokrycia-kompakt b.sredni { color: var(--color-mid); }
+.pokrycia-kompakt b.slaby { color: var(--color-loss); }

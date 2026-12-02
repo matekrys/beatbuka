@@ -1,6 +1,6 @@
 import type { Kupon, MeczKuponu } from '../../../kupony/kupony.ts';
 import { Flagi, Objasnienie, Pewnosc } from '../komponenty/Liczby';
-import { Pokrycia } from '../komponenty/Pokrycia';
+import { Pokrycia, PokryciaKompakt } from '../komponenty/Pokrycia';
 import { nazwaLigi } from '../logika/etykieta';
 import { kiedy, kurs, procent, value as fmtValue } from '../logika/format';
 import type { Sekwencje } from '../logika/sekwencja';
@@ -34,6 +34,7 @@ function Mecz({ m, ligi, pokrycia, kompakt }: { m: MeczKuponu; ligi: Record<stri
               <div class="opis">
                 <span class="nazwa">{z.etykieta}</span>
                 {!kompakt && <Flagi f={z.flagi} />}
+                {kompakt && p && <PokryciaKompakt p={p.pokrycia} gosp={m.gospodarz} gosc={m.gosc} />}
               </div>
               <span class="pew-zd"><small class="et-tel">{N.pewnosc}</small><Pewnosc p={z.pewnosc} /></span>
               <span class="kurs-zd" title={`${T.typy.kolumny.uczciwy}: ${kurs(p?.uczciwy ?? 1 / z.pewnosc)}`}>
@@ -102,7 +103,7 @@ export function KartaKuponu(p: {
         </div>
       </div>
       <div class={`naglowek-zdarzen${kompakt ? ' kompakt' : ''}`} aria-hidden="true">
-        <span>{N.zdarzenie}</span>
+        <span>{kompakt ? N.zdarzeniePokrycia : N.zdarzenie}</span>
         {!kompakt && <span>{N.pokrycia}</span>}
         <span>{N.pewnosc}</span>
         <span class="prawo">{kompakt ? N.kurs : N.kursValue}</span>

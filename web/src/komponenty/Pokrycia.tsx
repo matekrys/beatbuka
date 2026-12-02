@@ -52,3 +52,18 @@ export function Pokrycia({ p, opis, gosp, gosc, sek }: { p: number[] | null; opi
     </div>
   );
 }
+
+/** Pokrycia w wersji kompaktowej (alternatywy kuponu): wyniki gospodarza i gościa z ostatnich 10 w kolorach progów. */
+export function PokryciaKompakt({ p, gosp, gosc }: { p: number[] | null; gosp?: string; gosc?: string }) {
+  if (!p || !(p[3] > 0 || p[9] > 0)) return null;
+  const nG = gosp ?? H.gospodarz;
+  const nA = gosc ?? H.goscPelny;
+  const opis = [H.ariaDruzyna(nG, p[2], p[3], p[4], p[5], H.uSiebie), H.ariaDruzyna(nA, p[8], p[9], p[10], p[11], H.naWyjezdzie), H.legenda].join(' ');
+  return (
+    <span class="pokrycia-kompakt num" title={opis} aria-label={opis} role="img">
+      {p[3] > 0 && <b class={poziomPokryc(p[2], p[3]) ?? ''}>{p[2]}/{p[3]}</b>}
+      {p[3] > 0 && p[9] > 0 && <span aria-hidden="true"> · </span>}
+      {p[9] > 0 && <b class={poziomPokryc(p[8], p[9]) ?? ''}>{p[8]}/{p[9]}</b>}
+    </span>
+  );
+}
