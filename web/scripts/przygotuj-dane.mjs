@@ -12,6 +12,8 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { bezMarzy, kluczGrupy, pelnaGrupa } from './lib/zdarzenia.mjs';
+// Wejście algorytmu kuponów (Etap 5). Plik .ts: uruchamiaj z `node --experimental-strip-types` (npm run dane robi to sam).
+import { wejscieZTypow } from '../../kupony/kupony.ts';
 
 const KURS_MIN = 1.15;
 const KURS_MAX = 15;
@@ -165,6 +167,11 @@ export function przygotuj({ wejscie, wyjscie, teraz = new Date() }) {
   };
   writeFileSync(join(wyjscie, 'indeks.json'), JSON.stringify(indeks));
 
+  // Kupony (Etap 5): tylko zdarzenia, które mogą wejść do kuponu, i parametry symulatora betbuildera.
+  // Bez modelu (zapas z kursów bez marży) kuponów nie składamy: pewność = kurs rynku, value zawsze ujemne.
+  const kupony = typyPlik?.model ? wejscieZTypow(typyPlik) : { format: 1, wygenerowano: t.wygenerowano ?? null, rynki: {}, symulator: null, mecze: [], zdarzenia: [] };
+  writeFileSync(join(wyjscie, 'kupony.json'), JSON.stringify({ ...kupony, dane_utc: daneUtc, zrodlo_typow: indeks.zrodlo_typow }));
+
   const za24 = teraz.getTime() + 24 * 3_600_000;
   writeFileSync(
     join(wyjscie, 'swiezosc.json'),
@@ -177,7 +184,7 @@ export function przygotuj({ wejscie, wyjscie, teraz = new Date() }) {
         .map((m) => ({ id: m.id, nazwa: `${m.gospodarz} – ${m.gosc}`, start_utc: m.start_utc, sklady: false })),
     }),
   );
-  return { mecze: indeksMecze.length, typy: indeksTypy.length, szczegolow, zrodlo: indeks.zrodlo_typow };
+  return { mecze: indeksMecze.length, typy: indeksTypy.length, szczegolow, zrodlo: indeks.zrodlo_typow, kupony: kupony.zdarzenia.length };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -190,5 +197,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const w = resolve(values.wyjscie);
   mkdirSync(w, { recursive: true });
   const x = przygotuj({ wejscie: resolve(values.wejscie), wyjscie: w });
-  console.log(`Gotowe: ${x.mecze} meczów, ${x.typy} typów w rankingu, szczegóły ${x.szczegolow} meczów, typy: ${x.zrodlo === 'model' ? 'model (Etap 3)' : 'kurs bez marży (zapas)'}.`);
+  console.log(`Gotowe: ${x.mecze} meczów, ${x.typy} typów w rankingu, szczegóły ${x.szczegolow} meczów, typy: ${x.zrodlo === 'model' ? 'model (Etap 3)' : 'kurs bez marży (zapas)'}, do kuponów: ${x.kupony} zdarzeń.`);
 }

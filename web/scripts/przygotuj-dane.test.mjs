@@ -33,6 +33,13 @@ describe('przygotuj-dane (kontrakt Etapu 3)', () => {
     expect(m.typy.find((t) => t.pewnosc == null).flagi).toContain('brak_statystyk');
     const sw = czytaj(join(wy, 'swiezosc.json'));
     expect(sw.mecze[0]).toMatchObject({ id: '14828560', nazwa: 'Liverpool – Sunderland', sklady: false });
+    const k = czytaj(join(wy, 'kupony.json'));
+    expect(k).toMatchObject({ format: 1, zrodlo_typow: 'model' });
+    expect(k.mecze[0]).toMatchObject({ id: '14828560' });
+    expect(k.symulator.zmienne.length).toBeGreaterThan(0);
+    // tylko zdarzenia dopuszczalne do kuponu: z pewnością, value ≥ −5%, bez podejrzane/brak_statystyk
+    expect(k.zdarzenia.length).toBeGreaterThan(0);
+    expect(k.zdarzenia.every((z) => z[6] != null && z[7] >= -0.05 && !z[8].includes('podejrzane') && !z[8].includes('brak_statystyk'))).toBe(true);
   });
 
   it('zapas bez typy.json: pewność z kursu bez marży, bez szczegółów', () => {
@@ -47,6 +54,7 @@ describe('przygotuj-dane (kontrakt Etapu 3)', () => {
     const wy = join(kat, 'wy');
     mkdirSync(wy);
     expect(przygotuj({ wejscie: we, wyjscie: wy }).zrodlo).toBe('rynek');
+    expect(czytaj(join(wy, 'kupony.json')).zdarzenia).toEqual([]);
     const m = czytaj(join(wy, 'mecz', '1.json'));
     expect(m.typy.reduce((a, t) => a + t.pewnosc, 0)).toBeCloseTo(1, 3);
     expect(m.typy[0].flagi).toEqual(['bez_modelu']);

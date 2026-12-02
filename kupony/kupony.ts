@@ -43,9 +43,11 @@ export const FLAGI_WYKLUCZONE = ["podejrzane", "brak_statystyk"];
 
 /**
  * typy.json (kontrakt Etapu 3) → odchudzone wejście algorytmu. Zostają zdarzenia, które w ogóle mogą
- * trafić do kuponu: z pewnością, bez zwrotu (linie x,5), bez flag wykluczających, z kursem > 1,01.
+ * trafić do kuponu: z pewnością, bez zwrotu (linie x,5), bez flag wykluczających, z kursem > 1,01
+ * i z value (bez podatku) co najmniej −5%.
  */
-export function wejscieZTypow(t: any): WejscieK {
+export function wejscieZTypow(t: any, opcje: { minValue?: number } = {}): WejscieK {
+  const minValue = opcje.minValue ?? MIN_VALUE;
   const kol: string[] = t.kolumny_typu;
   const i = (n: string) => kol.indexOf(n);
   const [iR, iW, iL, iK, iC, iP, iV, iZ, iF, iE] = ["rynek", "wybor", "linia", "kurs", "combinable", "pewnosc", "value", "zwrot", "flagi", "etykieta"].map(i);
@@ -61,6 +63,7 @@ export function wejscieZTypow(t: any): WejscieK {
       const flagi: string[] = Array.isArray(x[iF]) ? x[iF] : [];
       if (flagi.some((f) => FLAGI_WYKLUCZONE.includes(f))) continue;
       const value = x[iV] ?? p * x[iK] - 1;
+      if (value < minValue - 1e-9) continue;
       rynki[String(x[iR])] ??= { stat: r.stat, zakres: r.zakres, podmiot: r.podmiot, typ: r.typ, grupa: r.grupa, nazwa: r.nazwa };
       zdarzenia.push([mecze.length, x[iR], x[iW], x[iL] ?? null, x[iK], x[iC] ? 1 : 0, p, Math.round(value * 1000) / 1000, flagi, x[iE] ?? ""]);
       dodane++;

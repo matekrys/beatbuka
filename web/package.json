@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "dane": "node scripts/przygotuj-dane.mjs",
+    "dane": "node --experimental-strip-types --no-warnings scripts/przygotuj-dane.mjs",
     "zrzuty": "node scripts/zrzuty.mjs"
   },
   "dependencies": {
