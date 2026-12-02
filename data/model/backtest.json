@@ -1,0 +1,184 @@
+{
+ "od": "2025-08-01",
+ "do": "2026-05-31",
+ "trening": [
+  "2024-08-01",
+  "2025-05-31"
+ ],
+ "miary": {
+  "celne": {
+   "typow": 41195,
+   "logloss": 0.5855,
+   "brier": 0.2003,
+   "srednia_pewnosc": 0.5373,
+   "skutecznosc": 0.5392,
+   "logloss_srednia_ligi": 0.6081,
+   "brier_srednia_ligi": 0.2097,
+   "logloss_po_korekcie": 0.5855
+  },
+  "faule": {
+   "typow": 17655,
+   "logloss": 0.551,
+   "brier": 0.1862,
+   "srednia_pewnosc": 0.5529,
+   "skutecznosc": 0.5497,
+   "logloss_srednia_ligi": 0.5817,
+   "brier_srednia_ligi": 0.1989,
+   "logloss_po_korekcie": 0.5495
+  },
+  "gole": {
+   "typow": 94536,
+   "logloss": 0.543,
+   "brier": 0.1825,
+   "srednia_pewnosc": 0.4819,
+   "skutecznosc": 0.4883,
+   "logloss_srednia_ligi": 0.5527,
+   "brier_srednia_ligi": 0.1863,
+   "logloss_po_korekcie": 0.5429
+  },
+  "kartki": {
+   "typow": 53768,
+   "logloss": 0.5485,
+   "brier": 0.1845,
+   "srednia_pewnosc": 0.5535,
+   "skutecznosc": 0.5076,
+   "logloss_srednia_ligi": 0.5524,
+   "brier_srednia_ligi": 0.186,
+   "logloss_po_korekcie": 0.5413
+  },
+  "rozne": {
+   "typow": 117700,
+   "logloss": 0.5964,
+   "brier": 0.2053,
+   "srednia_pewnosc": 0.4432,
+   "skutecznosc": 0.4435,
+   "logloss_srednia_ligi": 0.6152,
+   "brier_srednia_ligi": 0.2135,
+   "logloss_po_korekcie": 0.5964
+  },
+  "strzaly": {
+   "typow": 58850,
+   "logloss": 0.5567,
+   "brier": 0.1884,
+   "srednia_pewnosc": 0.4759,
+   "skutecznosc": 0.4861,
+   "logloss_srednia_ligi": 0.5979,
+   "brier_srednia_ligi": 0.2053,
+   "logloss_po_korekcie": 0.5564
+  },
+  "wynik": {
+   "typow": 86772,
+   "logloss": 0.5741,
+   "brier": 0.1954,
+   "srednia_pewnosc": 0.4822,
+   "skutecznosc": 0.4822,
+   "logloss_srednia_ligi": 0.6022,
+   "brier_srednia_ligi": 0.2071,
+   "logloss_po_korekcie": 0.574
+  }
+ },
+ "roi": [
+  {
+   "rynek": "1X2",
+   "kursy": "pinnacle",
+   "prog_value": 0.0,
+   "zakladow": 3464,
+   "roi": -0.1113,
+   "wszystkich_okazji": 8163
+  },
+  {
+   "rynek": "1X2",
+   "kursy": "pinnacle",
+   "prog_value": 0.05,
+   "zakladow": 2542,
+   "roi": -0.1278,
+   "wszystkich_okazji": 8163
+  },
+  {
+   "rynek": "1X2",
+   "kursy": "pinnacle",
+   "prog_value": 0.1,
+   "zakladow": 1882,
+   "roi": -0.1547,
+   "wszystkich_okazji": 8163
+  },
+  {
+   "rynek": "1X2",
+   "kursy": "srednia",
+   "prog_value": 0.0,
+   "zakladow": 6710,
+   "roi": -0.1563,
+   "wszystkich_okazji": 20637
+  },
+  {
+   "rynek": "1X2",
+   "kursy": "srednia",
+   "prog_value": 0.05,
+   "zakladow": 4749,
+   "roi": -0.1726,
+   "wszystkich_okazji": 20637
+  },
+  {
+   "rynek": "1X2",
+   "kursy": "srednia",
+   "prog_value": 0.1,
+   "zakladow": 3420,
+   "roi": -0.1693,
+   "wszystkich_okazji": 20637
+  },
+  {
+   "rynek": "AH",
+   "kursy": "srednia",
+   "prog_value": 0.0,
+   "zakladow": 4073,
+   "roi": -0.0627,
+   "wszystkich_okazji": 11982
+  },
+  {
+   "rynek": "AH",
+   "kursy": "srednia",
+   "prog_value": 0.05,
+   "zakladow": 2806,
+   "roi": -0.0569,
+   "wszystkich_okazji": 11982
+  },
+  {
+   "rynek": "AH",
+   "kursy": "srednia",
+   "prog_value": 0.1,
+   "zakladow": 1843,
+   "roi": -0.0412,
+   "wszystkich_okazji": 11982
+  },
+  {
+   "rynek": "O/U 2,5",
+   "kursy": "srednia",
+   "prog_value": 0.0,
+   "zakladow": 3406,
+   "roi": -0.0843,
+   "wszystkich_okazji": 11988
+  },
+  {
+   "rynek": "O/U 2,5",
+   "kursy": "srednia",
+   "prog_value": 0.05,
+   "zakladow": 1908,
+   "roi": -0.088,
+   "wszystkich_okazji": 11988
+  },
+  {
+   "rynek": "O/U 2,5",
+   "kursy": "srednia",
+   "prog_value": 0.1,
+   "zakladow": 1032,
+   "roi": -0.0795,
+   "wszystkich_okazji": 11988
+  }
+ ],
+ "kartki_logloss": {
+  "ujemny dwumianowy": 0.5551120162274993,
+  "Poisson": 0.5590956525272059
+ },
+ "typow": 470476,
+ "czas_s": 642
+}

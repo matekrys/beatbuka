@@ -333,15 +333,18 @@ def uruchom(root: str | Path = ".") -> int:
     return 0
 
 
+def _tys(n: int) -> str:
+    return f"{n:,}".replace(",", " ")
+
+
 NAZWY_GRUP = {"wynik": "wynik (1X2, DC, AH)", "gole": "gole (O/U, BTTS)", "rozne": "rożne", "kartki": "kartki",
               "strzaly": "strzały", "celne": "celne", "faule": "faule"}
 
 
 def raport(bt: dict, par: dict, korekta: kal.Korekta, kosze: dict, log_l: list[str]) -> str:
     l = ["# Backtest modelu: sezon 2025/26", "",
-         f"Prognozy co tydzień z meczów sprzed poniedziałku (bez wycieku przyszłości), ligi z football-data. "
-         f"Parametry dobrane na sezonie 2024/25, ocena na {bt['od']}..{bt['do']}: **{bt['typow']:,} typów**."
-         .replace(",", " "), "",
+         "Prognozy co tydzień z meczów sprzed poniedziałku (bez wycieku przyszłości), ligi z football-data. "
+         f"Parametry dobrane na sezonie 2024/25, ocena na {bt['od']}..{bt['do']}: **{_tys(bt['typow'])} typów**.", "",
          "## Trafność i porównanie ze średnią ligi", "",
          "Log-loss: im mniej, tym lepiej. „Średnia ligi” to ten sam rozkład bez sił drużyn (każdy mecz jak mecz "
          "dwóch przeciętnych drużyn tej ligi). Zysk modelu = o ile log-loss spada względem średniej ligi.", "",

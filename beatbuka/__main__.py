@@ -18,8 +18,12 @@ def main(argv: list[str] | None = None) -> int:
     m = sub.add_parser("model", help="Etap 3: typy z oferty (po pobraniu danych)")
     m.add_argument("--root", default=".")
     m.add_argument("--backtest", action="store_true", help="backtest na historii i dobór parametrów (ręcznie)")
+    m.add_argument("--porownanie", action="store_true", help="porównanie z wariantem pokrycia_v1 (ręcznie)")
     a = p.parse_args(argv)
     if a.cmd == "model":
+        if a.porownanie:
+            from beatbuka.model import porownanie
+            return porownanie.uruchom(a.root)
         if a.backtest:
             from beatbuka.model import backtest
             return backtest.uruchom(a.root)

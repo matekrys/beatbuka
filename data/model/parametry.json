@@ -1,0 +1,47 @@
+{
+ "zrodlo": "backtest: dobór na 2024-08-01..2025-05-31",
+ "c0": {
+  "gole": 6.0,
+  "rozne": 12.0,
+  "kartki": 12.0,
+  "strzaly": 3.0,
+  "celne": 6.0,
+  "faule": 6.0,
+  "czerwone": 30.0,
+  "spalone": 6.0,
+  "obrony": 6.0
+ },
+ "poltrwanie": {
+  "gole": 240.0,
+  "rozne": 240.0,
+  "kartki": 240.0,
+  "strzaly": 120.0,
+  "celne": 240.0,
+  "faule": 120.0,
+  "czerwone": 240.0,
+  "spalone": 240.0,
+  "obrony": 240.0
+ },
+ "k": {
+  "rozne": 71.88632310902847,
+  "kartki": 14.908160915587,
+  "strzaly": 72.03271884886836,
+  "celne": 46.886243492239636,
+  "faule": 110.77132317449278,
+  "czerwone": null
+ },
+ "phi": {
+  "rozne": 12.376674046051493,
+  "kartki": null,
+  "strzaly": 24.704060775502338,
+  "celne": 49.91664049790229,
+  "faule": 427.7268481176348,
+  "czerwone": null
+ },
+ "rho": -0.08,
+ "waga_rynku": {
+  "gole": 0.8,
+  "rozne": 0.7,
+  "kartki": 0.7
+ }
+}
