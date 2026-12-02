@@ -13,7 +13,7 @@ export function Pokrycia({ p, opis }: { p: number[] | null; opis?: string }) {
     [H.wyj, ul(10)],
   ];
   const h2h = ul(12);
-  const sr = opis?.match(/śr\.\s*([\d,]+)/)?.[1];
+  const sr = opis?.match(/(?:śr\.|średnio)\s*([\d,]+)/)?.[1];
   return (
     <span class="pokrycia" title={opis || H.opis}>
       {el
