@@ -51,3 +51,11 @@
 
 - Sekret `BRAMKA_SEKRET_ACTIONS` (instrukcja w `gateway/README.md`, punkt 3). Bez niego kroki bramki w „Pobierz dane” pomijają się z ostrzeżeniem.
 - Wdrożenie bramki po zmianie `WORKFLOW_KUPONOW_APKI` dzieje się samo (workflow bramki po pushu `gateway/`).
+
+## Wynik wykonania (2026-12-02)
+
+- Zadania 1–10 wykonane. Testy: algorytm i zgodność CLI 16 (`node --test kupony/*.test.ts`), strona 52 (vitest), skrypty Actions 9 (pytest, w tym prawdziwe wywołanie Node na próbce oferty), bramka 87.
+- Czasy na pełnej ofercie z 2 grudnia (37 127 zdarzeń → 5 972 dopuszczalnych do kuponów, 72 mecze): 0,1–0,3 s na przedział, 100+ z okresem 72 h 0,7–1,3 s; pierwsza symulacja betbuildera ok. 40 ms na mecz (leniwie, tylko dla meczów, które algorytm sprawdza).
+- Backtest kuponów: `reports/model/kupony-2025-26.md`. Najważniejszy wniosek: bez kontroli rynkiem szansa kuponu jest zawyżona (klątwa zwycięzcy), z kontrolą w miarę uczciwa; bilans ujemny.
+- Zmiana poza planem: `rozneOdSiebie` dla kuponów jednozdarzeniowych wymaga tylko, żeby były różne (zamiana jedynego zdarzenia to inny kupon).
+- Poprawka przy okazji (Etap 4): Historia na 390 px wystawała w poziomie (tabela w siatce bez `min-width: 0`).

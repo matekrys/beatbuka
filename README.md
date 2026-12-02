@@ -19,7 +19,7 @@ Przeglądarkowa apka, która przelicza ofertę piłkarską Superbetu, liczy pewn
 | 2 | pobieranie danych i mapowanie | ✅ |
 | 3 | model: pewność, value, kalibracja, symulator betbuildera | ✅ |
 | 4 | strona: Typy, Mecz, szkielety Kupony, Historia, Admin | ✅ (czeka na włączenie Pages) |
-| 5 | kupony i betbuilder | — |
+| 5 | kupony i betbuilder | ✅ (rozliczanie i kupony apki ruszą po dodaniu sekretu `BRAMKA_SEKRET_ACTIONS`) |
 | 6 | bramka: kody, limity, zapis, rozliczanie, statystyki | ✅ (czeka na sekrety i Google Client ID autora) |
 
 Każdy etap powstaje w osobnej sesji Claude Code.
@@ -46,6 +46,31 @@ Po każdym pobraniu danych krok **Model** w workflow „Pobierz dane” liczy dl
 3. `python -m beatbuka model`. Na końcu zobaczysz raport z liczbą meczów i tabelą największego value, a w `data\wyjscie\` pojawią się `typy.json` i folder `mecze`.
 4. Backtest (ok. 20 minut): `python -m beatbuka model --backtest`; porównanie z wcześniejszą apką: `python -m beatbuka model --porownanie`.
 
+## Etap 5: kupony i betbuilder
+
+Ekran **Kupony** składa w przeglądarce kupon o **najwyższej łącznej szansie trafienia** w wybranym przedziale kursu (2,5–3,5 / 3,5–5 / 5–10 / 100+ / własny) i 2 alternatywy, które różnią się od niego i od siebie co najmniej 2 zdarzeniami. Value (bez podatku) rozstrzyga remisy szansy i daje filtr „Tylko z value”. Podatek 12% / 0% zmienia tylko możliwą wygraną. Liczy Web Worker, więc strona nie zamarza; dane to odchudzony `kupony.json` (ok. 90 kB po kompresji).
+
+- **Algorytm** ([`kupony/kupony.ts`](kupony/kupony.ts), bez zależności): przeszukiwanie z ograniczoną szerokością (200 częściowych kuponów na krok), kandydaci uszeregowani wg „ile szansy kosztuje kurs”. Zdarzenia z różnych meczów: iloczyn pewności. **Betbuilder** (kilka zdarzeń z meczu, tylko z tagiem `Combinable`): pewności poprawione o zależność zmierzoną na wspólnej próbce symulatora Etapu 3 (4096 losowań na mecz), kurs orientacyjny = iloczyn ÷ współczynnik zależności, z dopiskiem „Kurs orientacyjny: sprawdź w Superbecie”. Wykluczenia: jedna linia na rodzinę rynku w meczu (1 i 1X, dwie linie goli), pary pokrywające się albo wykluczające w symulacji.
+- **Do kuponów nie wchodzą:** flagi `podejrzane` i `brak_statystyk`, value poniżej −5%, zdarzenia ze zwrotem (DNB, linie całkowite). `brak_rynku` jest dozwolone w kuponach użytkownika z oznaczeniem „Bez kontroli rynkiem” (filtr „Kontrola rynkiem” w „Więcej filtrów”), w kuponach apki nie.
+- **Czasy** (pełna oferta 2 grudnia: 37 tys. zdarzeń, 6 tys. dopuszczalnych do kuponów): 0,1–0,3 s na przedział, 100+ z okresem 72 h ok. 0,7–1,3 s.
+- **Zapis:** „Zagraj / zapisz” → okno (kurs łączny do poprawienia, stawka w j, podatek 12/0, „Zagrałem / Tylko zapisuję”) → `POST /kupony`. W **Historii** kupon się rozwija; do startu pierwszego meczu jest przycisk „Popraw kupon” (`PATCH /kupony/:id`).
+- **Skrypty Actions** ([`beatbuka/bramka.py`](beatbuka/bramka.py), krok „Bramka (Etap 5)” w „Pobierz dane” po modelu): rozliczanie otwartych zdarzeń ze statystyk Etapu 2 regułami `config/rynki.toml` (brak meczu lub statystyki 72 h po starcie → do ręcznego rozliczenia), kupony apki (codziennie po 5:00 najlepszy kupon w 2,5–3,5 / 3,5–5 / 5–10 / 100+ na mecze do końca dnia, tylko z kontrolą rynkiem, bez betbuilderów; plus zlecenia admina, także przez workflow „Kupony apki”) i zużycie limitów API. Kupony apki liczy ten sam kod co strona, uruchomiony w Node; test zgodności sprawdza, że wynik jest identyczny. Bez sekretu `BRAMKA_SEKRET_ACTIONS` kroki pomijają się z ostrzeżeniem.
+- **Backtest kuponów 2025/26:** [`reports/model/kupony-2025-26.md`](reports/model/kupony-2025-26.md) (wyniki niżej).
+- Plan i decyzje: [`docs/superpowers/plans/2026-12-02-etap-5-kupony.md`](docs/superpowers/plans/2026-12-02-etap-5-kupony.md), zrzuty: `docs/zrzuty/kupony-*.webp`.
+
+**Backtest kuponów 2025/26** (kupon dzienny w każdym przedziale, rynki z kursami historycznymi: 1X2 i gole 2,5, ten sam algorytm):
+
+| Przedział | Z kontrolą rynkiem: kupony / skuteczność / deklarowana | Sam model: skuteczność / deklarowana |
+| --- | --- | --- |
+| 2,5–3,5 | 112 / 29,5% / 37,4% | 30,3% / 44,9% |
+| 3,5–5 | 111 / 24,3% / 27,3% | 22,6% / 35,4% |
+| 5–10 | 111 / 18,0% / 19,4% | 12,0% / 27,9% |
+| 100+ | 97 / 0% / 1,1% | 0% / 2,9% |
+
+Z kontrolą rynkiem szansa kuponu jest w miarę uczciwa (2,5–3,5 nieco zawyżona), bez niej wyraźnie zawyżona: przy stałym kursie łącznym najwyższa szansa = najwyższe value, więc algorytm wybiera zdarzenia, w których model najbardziej odbiega od rynku. Bilans jest ujemny w każdym przedziale (ROI od −18% do −31% przy podatku 12%): kupony mierzą szansę trafienia, nie gwarantują zysku. Szczegóły i zastrzeżenia: raport wyżej.
+
+**Testy:** `node --experimental-strip-types --test kupony/*.test.ts` (algorytm, zgodność CLI z przeglądarką), `cd web && npm test`, `python -m pytest tests/dane/test_bramka.py`.
+
 ## Etap 6: bramka
 
 Cloudflare Worker + D1 pod adresem https://beatbuka-bramka.matekrys.workers.dev: konta na zaproszenie z logowaniem Google (kody jako zapas), kolejka „prosi o dostęp”, dziennik aktywności, limity (3 odświeżenia i 30 zapisów kuponów dziennie na osobę, plus limity własne), przycisk odświeżania uruchamiający „Pobierz dane”, podpowiedź „warto / nie warto / można, warto po HH:MM”, zapis i automatyczne rozliczanie kuponów, statystyki z trybem podatku, panel admina (API), kupony apki i ich zlecenia, zużycie limitów API. Wdrożenie i testy (87) w workflow „Bramka — testy i wdrożenie”.
@@ -64,7 +89,7 @@ Cloudflare Worker + D1 pod adresem https://beatbuka-bramka.matekrys.workers.dev:
 | --- | --- | --- |
 | Typy (start) | pasek aktualności z „Odśwież dane” i oknem „czy warto”, filtry (okres, ligi, rynki, min. pewność, tylko z value), ranking: tabela na komputerze, karty na telefonie | prawdziwe (model Etapu 3) |
 | Mecz | nagłówek z kursami 1X2, zakładki Typy / Forma / Statystyki (średnie na tle ligi, prognoza, wykres) / H2H | prawdziwe (model Etapu 3) |
-| Kupony | przedziały kursu, przełącznik podatku 12% / 0%, podgląd karty kuponu | szkielet, logika w Etapie 5 |
+| Kupony | najlepszy kupon i 2 alternatywy w przedziale kursu, filtry, betbuilder, okno „Zagraj / zapisz” (opis: Etap 5) | prawdziwe (model Etapu 3, algorytm Etapu 5) |
 | Historia | kafelki, bilans w czasie, kalibracja, przedziały, rynki, lista kuponów, tryb podatku | bramka (Etap 6) albo atrapa |
 | Administracja | użytkownicy, prośby o dostęp, limity, zużycie API, rozliczenia ręczne, kupony aplikacji, ligi, dziennik | bramka albo atrapa |
 
