@@ -193,7 +193,7 @@ function Karty({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
           </div>
           <div class="srodek">
             <span class="zdarzenie">{etykieta(t, ind.rynki, t.m)}</span>
-            <Pewnosc p={t.pewnosc!} />
+            <span class="pew-zd"><small class="et-tel">{T.zdarzenie.naglowki.pewnosc}</small><Pewnosc p={t.pewnosc!} /></span>
           </div>
           <div class="liczby num">
             <span title={`${KK.uczciwy}: ${kurs(t.uczciwy ?? 1 / t.pewnosc!)}`}>{TT.kurs} <Kurs k={t.kurs} /></span>

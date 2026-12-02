@@ -144,7 +144,7 @@ export const T = {
     podatek: (p: string) => `Podatek ${p}`,
     zrodloRynek: 'Pewność z kursu bukmachera',
     zrodloRynekOpis: 'Model nie opublikował jeszcze typów. Pewność wyliczono z kursu Superbetu bez marży.',
-    kolumny: { mecz: 'Mecz', zdarzenie: 'Zdarzenie', pewnosc: 'Pewność', kurs: 'Kurs', uczciwy: 'Kurs uczciwy', value: 'Value', historia: 'Historia' },
+    kolumny: { mecz: 'Mecz', zdarzenie: 'Zdarzenie', pewnosc: 'Pewność', kurs: 'Kurs', uczciwy: 'Kurs uczciwy', value: 'Value', historia: 'Pokrycia (ostatnie 10)' },
     sortuj: (k: string) => `Sortuj: ${k}`,
     ranking: 'Ranking zdarzeń',
     kurs: 'kurs',
@@ -171,6 +171,8 @@ export const T = {
       kurs_spadl: 'Kurs spadł',
       bez_modelu: 'Pewność z kursu bukmachera',
     } as Record<string, string>,
+    naglowki: { zdarzenie: 'Zdarzenie', pokrycia: 'Pokrycia (ostatnie 10)', pewnosc: 'Pewność', kurs: 'Kurs', value: 'Value', kursValue: 'Kurs · value' },
+    legendaPewnosci: 'Kolory: zielony od 80%, pomarańczowy 70–79%, szary poniżej 70%.',
     flagiOpis: {
       brak_rynku: 'Pinnacle nie wycenia tej statystyki w meczu. Pewność wyłącznie z modelu.',
       rozbieznosc: 'Model i rynek różnią się o ponad 10 pp. Pewność przesunięta w stronę rynku.',
@@ -195,6 +197,7 @@ export const T = {
       weszlo: 'weszło',
       nieWeszlo: 'nie weszło',
       opisGrafiki: 'Ostatnie mecze drużyn: wypełniony kwadrat oznacza mecz, w którym zdarzenie by weszło.',
+      legenda: 'Kolory: zielony od 80% meczów, pomarańczowy 60–79%, czerwony poniżej 60%.',
       opisKolejnosci: 'Kolejność od najstarszego do najnowszego. Kropka: mecz gospodarza u siebie, gościa na wyjeździe.',
       opisBezKolejnosci: 'Kolejność meczów niedostępna: trafienia pokazane na początku rzędu.',
       ariaDruzyna: (kto: string, t: number, n: number, td: number, nd: number, gdzie: string) =>

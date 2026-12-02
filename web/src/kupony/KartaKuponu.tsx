@@ -8,6 +8,7 @@ import { T } from '../teksty';
 import { jedenNa } from './filtr';
 
 const K = T.kupony;
+const N = T.zdarzenie.naglowki;
 
 export interface PokrycieZdarzenia {
   pokrycia: number[] | null;
@@ -34,8 +35,9 @@ function Mecz({ m, ligi, pokrycia, kompakt }: { m: MeczKuponu; ligi: Record<stri
                 <span class="nazwa">{z.etykieta}</span>
                 {!kompakt && <Flagi f={z.flagi} />}
               </div>
-              <Pewnosc p={z.pewnosc} />
+              <span class="pew-zd"><small class="et-tel">{N.pewnosc}</small><Pewnosc p={z.pewnosc} /></span>
               <span class="kurs-zd" title={`${T.typy.kolumny.uczciwy}: ${kurs(p?.uczciwy ?? 1 / z.pewnosc)}`}>
+                <small class="et-tel">{N.kurs}</small>
                 <span class="kurs">{kurs(z.kurs)}</span>
                 {z.value > 0 && <span class="value plus">{fmtValue(z.value)}</span>}
               </span>
@@ -98,6 +100,12 @@ export function KartaKuponu(p: {
           <small>{K.wygrana}</small>
           <b class="num">{kurs(wygrana)} j</b>
         </div>
+      </div>
+      <div class={`naglowek-zdarzen${kompakt ? ' kompakt' : ''}`} aria-hidden="true">
+        <span>{N.zdarzenie}</span>
+        {!kompakt && <span>{N.pokrycia}</span>}
+        <span>{N.pewnosc}</span>
+        <span class="prawo">{kompakt ? N.kurs : N.kursValue}</span>
       </div>
       <ol class="kupon-mecze">
         {k.mecze.map((m) => (

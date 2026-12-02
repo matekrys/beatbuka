@@ -710,12 +710,18 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .bb-znacznik.maly { height: 18px; font-size: 11px; padding: 0 6px; margin-left: 8px; vertical-align: 1px; }
 
 /* pokrycia jako grafika: rząd kwadracików na drużynę (ostatnie 10), H2H krótszym rzędem */
-.pokrycia-graf { display: inline-grid; grid-template-columns: 96px auto 3.6ch; gap: 4px 10px; align-items: center; font-size: 12.5px; max-width: 100%; cursor: help; }
+.pokrycia-graf { display: inline-grid; justify-self: start; justify-content: start; grid-template-columns: 96px auto 3.6ch; gap: 4px 10px; align-items: center; font-size: 12.5px; max-width: 100%; cursor: help; }
 .pk-rzad { display: contents; }
 .pk-kto { color: var(--color-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pk-kratki { display: inline-flex; gap: 3px; }
 .pk-kratki i { position: relative; width: 10px; height: 10px; border-radius: 2px; border: 1px solid #3a3a42; background: transparent; }
-.pk-kratki i.tak { background: var(--color-win); border-color: var(--color-win); }
+.pk-kratki i.tak { background: var(--color-mute); border-color: var(--color-mute); }
+.pk-rzad.dobry .pk-kratki i.tak { background: var(--color-win); border-color: var(--color-win); }
+.pk-rzad.sredni .pk-kratki i.tak { background: var(--color-mid); border-color: var(--color-mid); }
+.pk-rzad.slaby .pk-kratki i.tak { background: var(--color-loss); border-color: var(--color-loss); }
+.pk-rzad.dobry .pk-wynik { color: var(--color-win); }
+.pk-rzad.sredni .pk-wynik { color: var(--color-mid); }
+.pk-rzad.slaby .pk-wynik { color: var(--color-loss); }
 .pk-kratki i.rola::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 2px; height: 2px; margin-left: -1px; border-radius: 50%; background: #6a6a74; }
 .pk-wynik { font-family: 'Inter Tight Variable', var(--font-numeric); font-weight: 750; font-size: 12.5px; color: var(--color-ink); text-align: right; min-width: 3.4ch; }
 .karta-typu .pokrycia-graf, .kupon-zdarzenie .pokrycia-graf { row-gap: 6px; }
@@ -736,4 +742,28 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
   .filtry-kuponow .rzad:first-child > .segment:first-child button { flex: 1 1 auto; padding: 0 6px; }
   .filtry-kuponow .pole select { max-width: 172px; }
   .filtry-kuponow .chipy { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+}
+.pewnosc.dobry .tor i { background: var(--color-win); }
+.pewnosc.dobry b { color: var(--color-win); }
+.pewnosc.sredni .tor i { background: var(--color-mid); }
+.pewnosc.sredni b { color: var(--color-mid); }
+.pewnosc.slaby .tor i { background: var(--color-draw); }
+.pewnosc.slaby b { color: var(--color-ink); }
+
+/* nagłówek kolumn nad listą zdarzeń (karta kuponu, Mecz); na telefonie etykiety przy wartościach */
+.naglowek-zdarzen { display: none; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--color-mute); padding: 0 0 8px; }
+.naglowek-zdarzen .prawo { text-align: right; }
+.et-tel { display: none; font-size: 11.5px; color: var(--color-mute); font-weight: 600; margin-right: 8px; }
+.pew-zd { display: inline-flex; align-items: center; }
+@media (max-width: 719px) {
+  .et-tel { display: inline; }
+  .kupon-zdarzenie .pew-zd { grid-area: pew; }
+  .wiersz-typu .pew-zd { grid-row: 3; grid-column: 1; }
+}
+@media (min-width: 720px) {
+  .naglowek-zdarzen { display: grid; grid-template-columns: minmax(0, 1fr) 300px 150px 120px; gap: 12px; }
+  .naglowek-zdarzen.kompakt { grid-template-columns: minmax(0, 1fr) 118px 72px; }
+  .kupon.glowny .kupon-zdarzenie { grid-template-columns: minmax(0, 1fr) 300px 150px 120px; grid-template-areas: 'opis pokr pew kurs'; column-gap: 12px; }
+  .kupon-zdarzenie .pew-zd { grid-area: pew; }
+  .naglowek-zdarzen.mecz-kol { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.6fr) 120px 72px 84px; gap: 6px 14px; padding: 10px 14px 8px; }
 }

@@ -1,10 +1,11 @@
 import { kurs, procent, value as fmtValue } from '../logika/format';
+import { poziomPewnosci } from '../logika/progi';
 import { T } from '../teksty';
 import { Ikona } from './Ikona';
 
 export function Pewnosc({ p }: { p: number }) {
   return (
-    <span class="pewnosc" title={T.zdarzenie.pewnosc(procent(p))}>
+    <span class={`pewnosc ${poziomPewnosci(p)}`} title={`${T.zdarzenie.pewnosc(procent(p))}\n${T.zdarzenie.legendaPewnosci}`}>
       <span class="tor" aria-hidden="true">
         <i style={{ width: `${Math.round(p * 100)}%` }} />
       </span>

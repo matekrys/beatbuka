@@ -1,4 +1,5 @@
 import type { Kratka, Sekwencje } from '../logika/sekwencja';
+import { poziomPokryc } from '../logika/progi';
 import { T } from '../teksty';
 
 const H = T.zdarzenie.historia;
@@ -11,7 +12,7 @@ function zLicznikow(traf: number, n: number): Kratka[] {
 function Rzad({ kto, kratki, rola, wiersz }: { kto: string; kratki: Kratka[]; rola: string; wiersz: string }) {
   const traf = kratki.filter((k) => k.traf).length;
   return (
-    <div class="pk-rzad" title={wiersz}>
+    <div class={`pk-rzad ${poziomPokryc(traf, kratki.length) ?? ''}`} title={wiersz}>
       <span class="pk-kto">{kto}</span>
       <span class="pk-kratki" aria-hidden="true">
         {kratki.map((k, i) => (
@@ -42,7 +43,7 @@ export function Pokrycia({ p, opis, gosp, gosc, sek }: { p: number[] | null; opi
     p[13] > 0 ? H.ariaH2h(p[12], p[13]) : null,
     sr ? H.ariaSrednia(sr) : null,
   ].filter(Boolean).join(' ');
-  const podpowiedz = [H.opisGrafiki, sek ? H.opisKolejnosci : H.opisBezKolejnosci, sr ? H.ariaSrednia(sr) : null, opis].filter(Boolean).join('\n');
+  const podpowiedz = [H.opisGrafiki, H.legenda, sek ? H.opisKolejnosci : H.opisBezKolejnosci, sr ? H.ariaSrednia(sr) : null, opis].filter(Boolean).join('\n');
   return (
     <div class="pokrycia-graf" role="img" aria-label={opisAria} title={podpowiedz}>
       {p[3] > 0 && <Rzad kto={nG} kratki={g} rola={H.uSiebie} wiersz={H.ariaDruzyna(nG, p[2], p[3], p[4], p[5], H.uSiebie)} />}

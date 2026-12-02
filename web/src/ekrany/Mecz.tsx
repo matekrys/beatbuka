@@ -98,6 +98,13 @@ function ZakladkaTypy({ d }: { d: PlikMeczu }) {
               {g.nazwa} <span>{g.typy.length}</span>
             </h2>
             <div class="karta lista">
+              <div class="naglowek-zdarzen mecz-kol" aria-hidden="true">
+                <span>{T.zdarzenie.naglowki.zdarzenie}</span>
+                <span>{T.zdarzenie.naglowki.pokrycia}</span>
+                <span>{T.zdarzenie.naglowki.pewnosc}</span>
+                <span class="prawo">{T.zdarzenie.naglowki.kurs}</span>
+                <span class="prawo">{T.zdarzenie.naglowki.value}</span>
+              </div>
               {lista.map((t) => (
                 <div class="wiersz-typu" key={`${t.rynek}-${t.wybor}-${t.linia}`}>
                   <span class="nazwa">
@@ -105,9 +112,10 @@ function ZakladkaTypy({ d }: { d: PlikMeczu }) {
                     <Flagi f={t.flagi} />
                   </span>
                   <Pokrycia p={t.pokrycia} opis={t.opis} gosp={d.mecz.gospodarz} gosc={d.mecz.gosc} sek={sekwencje(zdarzenieTypu(d.rynki, t), d.szczegoly, t.pokrycia)} />
-                  <Pewnosc p={t.pewnosc!} />
+                  <span class="pew-zd"><small class="et-tel">{T.zdarzenie.naglowki.pewnosc}</small><Pewnosc p={t.pewnosc!} /></span>
                   <span class="kurs-box" title={`${T.typy.kolumny.uczciwy}: ${kurs(t.uczciwy ?? 1 / t.pewnosc!)}`}>{kurs(t.kurs)}</span>
                   <span class="value-kol">
+                    <small class="et-tel">{T.zdarzenie.naglowki.value}</small>
                     <Value v={t.v} />
                   </span>
                 </div>
