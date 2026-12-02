@@ -209,6 +209,13 @@ export const T = {
   },
 
   mecz: {
+    zrodla: {
+      tytul: 'Źródła statystyk',
+      ligaBazowa: (n: string) => `liga bazowa: ${n}`,
+      mecze: (n: number, zeStat: number) => `${n} ${liczbaMnoga(n, 'mecz', 'mecze', 'meczów')}${zeStat < n ? `, ${zeStat} ze statystykami` : ''}`,
+      brakHistorii: 'Brak drużyny w historii. Siła przyjęta jak dla przeciętnej drużyny z jej grupy.',
+      brakZrodel: 'Brak meczów w dostępnych źródłach.',
+    },
     wroc: 'Typy',
     zakladki: { typy: 'Typy', forma: 'Forma', statystyki: 'Statystyki', h2h: 'H2H' },
     zakladkiEtykieta: 'Sekcje meczu',

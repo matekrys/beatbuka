@@ -41,6 +41,26 @@ export interface DaneMeczu {
   uwagi: string[];
 }
 
+export interface ZrodloDruzyny {
+  id: string;
+  nazwa: string;
+  mecze: number;
+  mecze_ze_statystykami: number;
+}
+export interface DruzynaZrodla {
+  w_historii: boolean;
+  grupa: { id: string; nazwa: string };
+  zrodla: ZrodloDruzyny[];
+}
+/** Skąd są statystyki drużyn i jak liczony jest mecz (kontrakt Etapu 3, pole `druzyny`). */
+export interface Druzyny {
+  g: DruzynaZrodla;
+  a: DruzynaZrodla;
+  liczony_jak: { id: string; nazwa: string } | null;
+  korekta_sily_lig: boolean;
+  opis: string;
+}
+
 export interface MeczNaglowek {
   id: string;
   liga: string;
@@ -51,6 +71,7 @@ export interface MeczNaglowek {
   pewnosci_1x2: [number | null, number | null, number | null];
   dane: DaneMeczu | null;
   oczekiwane: Record<string, Para>;
+  druzyny?: Druzyny | null;
   typow?: number;
 }
 

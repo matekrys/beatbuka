@@ -25,6 +25,39 @@ const nazwaStat = (s: string) => wielka(STATY[s] ?? s);
 
 // ---------------------------------------------------------------- nagłówek
 
+function ZrodlaStatystyk({ d }: { d: PlikMeczu }) {
+  const z = d.mecz.druzyny;
+  if (!z) return null;
+  const Z = M.zrodla;
+  const wiersz = (nazwa: string, x: typeof z.g) => (
+    <div class="zrodla-wiersz">
+      <b>{nazwa}</b>
+      {!x.w_historii ? (
+        <span class="mute">{Z.brakHistorii}</span>
+      ) : x.zrodla.length === 0 ? (
+        <span class="mute">{Z.brakZrodel}</span>
+      ) : (
+        <span>
+          {x.zrodla.map((s, i) => (
+            <span key={s.id}>
+              {i > 0 && ' · '}
+              {s.nazwa} <span class="mute num">({Z.mecze(s.mecze, s.mecze_ze_statystykami)})</span>
+            </span>
+          ))}
+        </span>
+      )}
+    </div>
+  );
+  return (
+    <section class="karta zrodla" aria-label={Z.tytul}>
+      <h2>{Z.tytul}</h2>
+      {wiersz(d.mecz.gospodarz, z.g)}
+      {wiersz(d.mecz.gosc, z.a)}
+      {z.opis && <p class="mute zrodla-opis">{z.opis}</p>}
+    </section>
+  );
+}
+
 function Naglowek({ d }: { d: PlikMeczu }) {
   const m = d.mecz;
   const uwaga = m.dane ? M.statystykiLigi[m.dane.statystyki] : null;
@@ -446,6 +479,7 @@ export function EkranMecz({ t }: { t: Extract<Trasa, { ekran: 'mecz' }> }) {
       {d && (
         <>
           <Naglowek d={d} />
+          <ZrodlaStatystyk d={d} />
           <div
             class="zakladki"
             role="tablist"

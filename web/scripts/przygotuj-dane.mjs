@@ -129,6 +129,7 @@ export function przygotuj({ wejscie, wyjscie, teraz = new Date() }) {
       pewnosci_1x2: ['1', 'X', '2'].map((w) => k1x2(w)?.pewnosc ?? null),
       dane: m.dane ?? null,
       oczekiwane: m.oczekiwane ?? {},
+      druzyny: m.druzyny ?? null,
     };
     indeksMecze.push({ ...naglowek, typow: ranking.length });
     for (const x of ranking) indeksTypy.push({ mecz: id, ...x });

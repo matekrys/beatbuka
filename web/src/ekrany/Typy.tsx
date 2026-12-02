@@ -1,3 +1,4 @@
+import { skrotMeczu } from '../logika/ligi';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Ikona } from '../komponenty/Ikona';
 import { Flagi, Kurs, Objasnienie, Pewnosc, Value } from '../komponenty/Liczby';
@@ -164,6 +165,7 @@ function Tabela({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
                 <div class="mecz-kom">
                   <a href={href}>{t.m.gospodarz} – {t.m.gosc}</a>
                   <span class="num">{kiedy(t.m.start_utc)} · {nazwaLigi(ind.ligi, t.m.liga)}</span>
+                  {skrotMeczu(t.m.liga, t.m.druzyny) && <span class="skrot-lig">{skrotMeczu(t.m.liga, t.m.druzyny)}</span>}
                 </div>
               </td>
               <td class="zdarzenie">
@@ -191,6 +193,7 @@ function Karty({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
             <b>{t.m.gospodarz} – {t.m.gosc}</b>
             <span class="num">{kiedy(t.m.start_utc)}</span>
           </div>
+          {skrotMeczu(t.m.liga, t.m.druzyny) && <div class="skrot-lig">{skrotMeczu(t.m.liga, t.m.druzyny)}</div>}
           <div class="srodek">
             <span class="zdarzenie">{etykieta(t, ind.rynki, t.m)}</span>
             <span class="pew-zd"><small class="et-tel">{T.zdarzenie.naglowki.pewnosc}</small><Pewnosc p={t.pewnosc!} /></span>
