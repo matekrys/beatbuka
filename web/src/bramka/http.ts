@@ -1,7 +1,11 @@
-// Prawdziwa bramka: Cloudflare Worker z gateway/ (Etap 6). Adres w VITE_BRAMKA_URL.
-// Sesja: token z /auth/google albo kod, w nagłówku Authorization: Bearer.
+// Prawdziwa bramka: Cloudflare Worker z gateway/ (Etap 6), adres w VITE_BRAMKA_URL
+// (https://beatbuka-bramka.matekrys.workers.dev). Adapter tłumaczy odpowiedzi Workera
+// (gateway/README.md) na interfejs strony z bramka/typy.ts.
+// Tożsamość: token sesji Google (bb_s_…) albo kod dostępu, zawsze w nagłówku Authorization: Bearer.
 import { T } from '../teksty';
-import { BladBramki, type Bramka, type Uzytkownik, type WynikLogowania } from './typy';
+import {
+  BladBramki, type Bramka, type KuponZapisany, type Limit, type StatusKuponu, type Statystyki, type Uzytkownik, type WynikLogowania,
+} from './typy';
 
 const KLUCZ_TOKENU = 'bb.token';
 
@@ -17,7 +21,7 @@ function ustawToken(t: string | null): void {
     if (t) localStorage.setItem(KLUCZ_TOKENU, t);
     else localStorage.removeItem(KLUCZ_TOKENU);
   } catch {
-    /* brak storage: sesja tylko do zamknięcia karty */
+    /* brak dostępu do pamięci przeglądarki: sesja do zamknięcia karty */
   }
 }
 
@@ -26,7 +30,7 @@ function ustawToken(t: string | null): void {
 interface Gis {
   accounts: {
     id: {
-      initialize(o: { client_id: string; callback: (r: { credential: string }) => void; ux_mode?: string; use_fedcm_for_prompt?: boolean }): void;
+      initialize(o: { client_id: string; callback: (r: { credential: string }) => void; use_fedcm_for_prompt?: boolean }): void;
       prompt(cb?: (n: { isNotDisplayed(): boolean; isSkippedMoment(): boolean }) => void): void;
     };
   };
@@ -59,80 +63,215 @@ async function tokenGoogle(clientId: string): Promise<string> {
   });
 }
 
+// ---------------------------------------------------------------- tłumaczenie odpowiedzi
+
+// Odpowiedzi Workera są opisane w gateway/README.md; tu czytamy je luźno i bronimy się przed brakami.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type J = any;
+
+const limit = (l: J): Limit => ({ uzyte: l?.zuzyte ?? 0, limit: l?.limit ?? null });
+
+function uzytkownikZ(j: J, metoda: Uzytkownik['metoda']): Uzytkownik {
+  const o = j.osoba ?? {};
+  return {
+    ksywka: o.nazwa ?? o.ksywka ?? j.nazwa ?? '',
+    rola: (o.rola ?? j.rola) === 'admin' ? 'admin' : 'uzytkownik',
+    metoda,
+    limity: { odswiez: limit(j.limity?.odswiezenie), zapis: limit(j.limity?.kupon) },
+  };
+}
+
+const STATUS: Record<string, StatusKuponu> = { otwarty: 'otwarty', wygrany: 'wygrany', przegrany: 'przegrany', zwrot: 'zwrot', reczne: 'reczny' };
+const WYNIK: Record<string, StatusKuponu> = { otwarte: 'otwarty', wygrane: 'wygrany', przegrane: 'przegrany', zwrot: 'zwrot', reczne: 'reczny' };
+
+function kuponZ(k: J): KuponZapisany {
+  const status = STATUS[k.status] ?? 'otwarty';
+  const stawka = k.stawka_j ?? 1;
+  const pod = k.podatek ?? 0.12;
+  return {
+    id: String(k.id),
+    utworzono: k.utworzono,
+    kto: k.kto ?? '',
+    przedzial: k.przedzial ?? '',
+    kurs: k.kurs,
+    stawka,
+    podatek: pod,
+    zagrany: Boolean(k.zagrany),
+    status,
+    wyplata: status === 'wygrany' ? stawka * (1 - pod) * (k.kurs_efektywny ?? k.kurs) : status === 'zwrot' ? stawka : status === 'przegrany' ? 0 : null,
+    zdarzenia: (k.zdarzenia ?? []).map((z: J) => ({ mecz: z.mecz, nazwa: z.rynek, kurs: z.kurs, pewnosc: z.pewnosc ?? 0, status: WYNIK[z.wynik] ?? 'otwarty' })),
+  };
+}
+
+function statystykiZ(s: J): Statystyki {
+  const k = s.kupony ?? {};
+  return {
+    kupony: k.kupony ?? 0,
+    rozliczone: k.rozliczone ?? 0,
+    wygrane: k.wygrane ?? 0,
+    zdarzenia: { trafione: s.zdarzenia?.wygrane ?? 0, rozliczone: (s.zdarzenia?.wygrane ?? 0) + (s.zdarzenia?.przegrane ?? 0) },
+    stawki: k.stawki ?? 0,
+    bilans: k.bilans ?? 0,
+    roi: k.roi ?? 0,
+    serie: { wygranych: s.serie?.najdluzsza_wygranych ?? 0, przegranych: s.serie?.najdluzsza_przegranych ?? 0 },
+    bilansWCzasie: (s.bilans_w_czasie ?? []).map((b: J) => ({ dzien: b.dzien, bilans: b.bilans })),
+    przedzialy: (s.przedzialy ?? []).map((p: J) => ({ nazwa: p.przedzial, kupony: p.kupony, skutecznosc: p.skutecznosc ?? 0, bilans: p.bilans, roi: p.roi ?? 0 })),
+    rynki: (s.rynki ?? []).map((r: J) => ({ nazwa: r.kategoria, zdarzenia: r.zdarzenia, skutecznosc: r.skutecznosc ?? 0 })),
+    kalibracja: (s.kalibracja ?? []).map((c: J) => ({ pewnosc: c.deklarowana, skutecznosc: c.faktyczna, n: c.zdarzenia })),
+  };
+}
+
+const akcjaDziennika = (a: string): 'logowanie' | 'odswiezenie' | 'zapis' | 'admin' =>
+  a.includes('logow') ? 'logowanie' : a.includes('odswiez') ? 'odswiezenie' : a.includes('kupon') ? 'zapis' : 'admin';
+
 // ---------------------------------------------------------------- klient
 
 export function utworzHttp(adres: string, googleClientId: string | undefined): Bramka {
   const baza = adres.replace(/\/$/, '');
+  let metoda: Uzytkownik['metoda'] = token()?.startsWith('bb_s_') ? 'google' : 'kod';
 
-  async function api<T>(metoda: string, sciezka: string, cialo?: unknown): Promise<T> {
-    const t = token();
+  async function api(m: string, sciezka: string, cialo?: unknown, tokenWymuszony?: string): Promise<J> {
+    const t = tokenWymuszony ?? token();
     let r: Response;
     try {
       r = await fetch(`${baza}${sciezka}`, {
-        method: metoda,
+        method: m,
         headers: { ...(t ? { Authorization: `Bearer ${t}` } : {}), ...(cialo ? { 'Content-Type': 'application/json' } : {}) },
         body: cialo ? JSON.stringify(cialo) : undefined,
       });
     } catch {
       throw new BladBramki(T.bledy.bramka);
     }
-    const json = (await r.json().catch(() => ({}))) as { blad?: string } & T;
-    if (!r.ok) throw new BladBramki(json.blad ?? T.bledy.bramkaKod(r.status), r.status);
+    const json: J = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new BladBramki(json.komunikat ?? T.bledy.bramkaKod(r.status), r.status), { dane: json });
     return json;
   }
-
-  const zalogowano = (j: { token?: string; uzytkownik?: Uzytkownik; prosba?: boolean; komunikat?: string }): WynikLogowania => {
-    if (j.prosba) return { status: 'prosba', komunikat: j.komunikat ?? T.konto.prosba };
-    if (j.token && j.uzytkownik) {
-      ustawToken(j.token);
-      return { status: 'ok', uzytkownik: j.uzytkownik };
-    }
-    return { status: 'blad', komunikat: j.komunikat ?? T.konto.nieudane };
-  };
 
   return {
     rodzaj: 'http',
     async ja() {
       if (!token()) return null;
       try {
-        return (await api<{ uzytkownik: Uzytkownik }>('GET', '/ja')).uzytkownik;
+        return uzytkownikZ(await api('GET', '/auth/ja'), metoda);
       } catch (e) {
-        if (e instanceof BladBramki && e.status === 401) ustawToken(null);
+        if (e instanceof BladBramki && (e.status === 401 || e.status === 403)) ustawToken(null);
         return null;
       }
     },
-    async zalogujGoogle() {
+    async zalogujGoogle(): Promise<WynikLogowania> {
       if (!googleClientId) return { status: 'blad', komunikat: T.konto.googleBrakKonfiguracji };
       try {
         const credential = await tokenGoogle(googleClientId);
-        return zalogowano(await api('POST', '/auth/google', { credential }));
+        const j = await api('POST', '/auth/google', { credential });
+        ustawToken(j.token);
+        metoda = 'google';
+        return { status: 'ok', uzytkownik: uzytkownikZ(j, 'google') };
       } catch (e) {
+        const d = (e as { dane?: J }).dane;
+        if (d?.prosba) return { status: 'prosba', komunikat: d.komunikat ?? T.konto.prosba };
         return { status: 'blad', komunikat: (e as Error).message };
       }
     },
     async zalogujKodem(kod) {
+      const k = kod.trim().toUpperCase();
       try {
-        return zalogowano(await api('POST', '/auth/kod', { kod: kod.trim() }));
+        const j = await api('POST', '/kod/sprawdz', undefined, k);
+        ustawToken(k);
+        metoda = 'kod';
+        return { status: 'ok', uzytkownik: uzytkownikZ(j, 'kod') };
       } catch (e) {
-        return { status: 'blad', komunikat: (e as Error).message };
+        return { status: 'blad', komunikat: (e as BladBramki).status === 401 ? T.konto.kodNieznany : (e as Error).message };
       }
     },
     async wyloguj() {
-      await api('POST', '/auth/wyloguj').catch(() => undefined);
+      if (token()?.startsWith('bb_s_')) await api('POST', '/auth/wyloguj').catch(() => undefined);
       ustawToken(null);
     },
-    stan: () => api('GET', '/stan'),
-    odswiez: () => api('POST', '/odswiez'),
-    kupony: (zakres) => api('GET', `/kupony?zakres=${zakres}`),
-    statystyki: (zakres, podatek, filtr) => api('GET', `/statystyki?zakres=${zakres}&podatek=${podatek}&filtr=${filtr}`),
+    async stan() {
+      const s = await api('GET', '/stan');
+      const p = s.podpowiedz ?? {};
+      const ost = s.ostatnie_odswiezenie;
+      return {
+        ostatnie: ost ? { czas_utc: ost.czas, kto: ost.kto === 'automat' ? null : ost.kto } : null,
+        dane_utc: s.dane?.utc ?? ost?.czas ?? new Date(0).toISOString(),
+        w_toku: Boolean(p.w_toku),
+        podpowiedz: {
+          werdykt: p.ocena === 'warto' || p.ocena === 'nie_warto' ? p.ocena : 'mozna',
+          powody: p.powody?.length ? p.powody : p.tekst ? [p.tekst] : [],
+          ...(p.warto_po_godzina ? { kiedy: { godzina: p.warto_po_godzina, powod: p.tekst ?? '' } } : {}),
+          zuzyjeLimit: p.ocena !== 'nie_warto',
+        },
+      };
+    },
+    async odswiez() {
+      const w = await api('POST', '/odswiez');
+      return { uruchomiono: w.wynik === 'uruchomiono', zuzytoLimit: w.wynik === 'uruchomiono', komunikat: w.komunikat ?? '' };
+    },
+    async kupony(zakres) {
+      const z = zakres === 'wszyscy' ? 'wszystkie' : zakres;
+      const j = await api('GET', `/kupony?zakres=${z}&filtr=wszystkie&limit=200`);
+      return (j.kupony ?? []).map(kuponZ);
+    },
+    async statystyki(zakres, podatek, filtr) {
+      return statystykiZ(await api('GET', `/statystyki?zakres=${zakres}&podatek=${podatek}&filtr=${filtr}`));
+    },
     admin: {
-      osoby: () => api('GET', '/admin/osoby'),
-      prosby: () => api('GET', '/admin/prosby'),
-      ustawienia: () => api('GET', '/admin/ustawienia'),
-      zuzycieApi: () => api('GET', '/admin/zuzycie-api'),
-      reczne: () => api('GET', '/admin/reczne'),
-      zlecenia: () => api('GET', '/admin/zlecenia'),
-      dziennik: () => api('GET', '/admin/dziennik'),
+      async osoby() {
+        const [j, u] = await Promise.all([api('GET', '/admin/osoby'), api('GET', '/admin/ustawienia')]);
+        const ust = u.ustawienia ?? {};
+        return (j.osoby ?? [])
+          .filter((o: J) => o.rola !== 'apka')
+          .map((o: J) => ({
+            id: String(o.id),
+            ksywka: o.ksywka,
+            email: o.email ?? (o.kod ? `kod ${o.kod}` : T.aplikacja.brakDanych),
+            rola: o.rola === 'admin' ? 'admin' : 'uzytkownik',
+            metoda: o.email ? 'google' : 'kod',
+            aktywna: Boolean(o.aktywny),
+            limity: { odswiez: o.limit_odswiezen ?? ust.limit_odswiezen ?? 3, zapis: o.limit_kuponow ?? ust.limit_kuponow ?? 30 },
+            ostatnio: o.ostatnio_aktywny ?? null,
+            kupony: o.kupony ?? 0,
+            bilans: 0,
+          }));
+      },
+      async prosby() {
+        const j = await api('GET', '/admin/prosby');
+        return (j.prosby ?? []).filter((p: J) => p.status !== 'odrzucona').map((p: J) => ({ id: String(p.id), email: p.email, kiedy: p.ostatnio ?? p.utworzono }));
+      },
+      async ustawienia() {
+        const u = (await api('GET', '/admin/ustawienia')).ustawienia ?? {};
+        return {
+          limitOdswiez: u.limit_odswiezen,
+          limitZapis: u.limit_kuponow,
+          progi: { stareMin: (u.prog_warto_h ?? 3) * 60, skladyMin: u.prog_mecz_min ?? 90, swiezeMin: u.prog_swieze_min ?? 30 },
+        };
+      },
+      async zuzycieApi() {
+        const j = await api('GET', '/admin/zuzycie-api?dni=31');
+        const lista: J[] = Array.isArray(j.najnowsze) ? j.najnowsze : Object.values(j.najnowsze ?? {});
+        return lista.map((w) => ({ zrodlo: w.zrodlo, dzis: w.zapytania ?? 0, limitDzien: w.limit_dzienny ?? null, miesiac: w.miesiac ?? 0, limitMiesiac: w.limit_miesieczny ?? null }));
+      },
+      async reczne() {
+        const j = await api('GET', '/admin/reczne');
+        return (j.zdarzenia ?? []).map((z: J) => ({ klucz: z.klucz, mecz: z.mecz, zdarzenie: z.rynek, kupony: z.kupony, powod: z.uwagi ?? '' }));
+      },
+      async zlecenia() {
+        const j = await api('GET', '/admin/zlecenia');
+        return (j.zlecenia ?? []).map((z: J) => ({
+          id: String(z.id),
+          nazwa: z.nazwa,
+          przedzial: z.definicja?.przedzial ?? z.przedzial ?? '',
+          okno: z.definicja?.okno ?? z.okno ?? '',
+          kiedy: z.definicja?.kiedy ?? z.kiedy ?? '',
+          aktywne: Boolean(z.aktywne),
+          kupony: z.kupony ?? 0,
+          bilans: z.bilans ?? 0,
+        }));
+      },
+      async dziennik() {
+        const j = await api('GET', '/admin/dziennik?limit=100');
+        return (j.wpisy ?? []).map((w: J) => ({ czas: w.czas, kto: w.ksywka ?? T.aplikacja.brakDanych, akcja: akcjaDziennika(String(w.akcja)), opis: w.szczegol ?? '' }));
+      },
     },
   };
 }

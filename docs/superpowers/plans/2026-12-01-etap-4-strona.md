@@ -42,18 +42,18 @@ Złota Noc to tablica wyników na stadionie nocą: głęboka czerń, jeden złot
 
 ## Zadania
 
-- [ ] 1. Szkielet `web/` (Vite, Preact, TS, vitest, fonty, tokeny), układ: boczne menu ≥ 1024 px, dolny pasek < 1024 px, logo. Workflow `strona.yml` (test → przygotuj dane → build → Pages).
-- [ ] 2. `format.ts` (TDD): kurs `2,10`, procent `86%`, value `+12,5%`, czas względny „12 min temu”, data „dziś 20:30 / jutro 18:00 / pt 21:00”, nazwy rynków po polsku z mapy `rynki` (stat × zakres × podmiot × typ + wybór + linia).
-- [ ] 3. `przygotuj-dane.mjs` (TDD na małych danych): indeks, pliki meczów, forma, średnie, H2H, pokrycia, pewność rynkowa, swiezosc.json.
-- [ ] 4. Warstwa danych i bramki: `dane.ts` (fetch, pamięć, odśwież bez cache), `bramka/` (interfejs, atrapa, http), sygnały sesji i ustawień.
-- [ ] 5. `filtry.ts` (TDD): okno czasu (dziś / 24 h / 72 h), ligi, grupy rynków, min. pewność, tylko value; sortowanie.
-- [ ] 6. `czyWarto.ts` (TDD): wszystkie reguły ze specyfikacji i progi z ustawień.
-- [ ] 7. Pasek świeżości + okno „czy warto” + logowanie (Google atrapa + kod).
-- [ ] 8. Ekran Typy: filtry, tabela (komputer), karty (telefon), stany.
-- [ ] 9. Ekran Mecz: nagłówek z 1X2, zakładki Typy / Forma / Statystyki / H2H, wykres uPlot.
-- [ ] 10. Szkielety: Kupony (przedziały, podatek, karta „Etap 5”), Historia (kafelki, wykres bilansu, kalibracja, lista; atrapa), Admin (osoby, prośby, limity, zużycie API, ręczne, ligi, zlecenia, dziennik; atrapa).
-- [ ] 11. Zrzuty Playwright 390 i 1440 px (`web/scripts/zrzuty.mjs`), poprawki, zapis do `docs/zrzuty/`.
-- [ ] 12. Wdrożenie Pages, README, podsumowanie w Claude Docs, raport do kierownika.
+- [x] 1. Szkielet `web/` (Vite, Preact, TS, vitest, fonty, tokeny), układ: boczne menu ≥ 1024 px, dolny pasek < 1024 px, logo. Workflow `strona.yml` (test → przygotuj dane → build → Pages).
+- [x] 2. `format.ts` (TDD): kurs `2,10`, procent `86%`, value `+12,5%`, czas względny „12 min temu”, data „dziś 20:30 / jutro 18:00 / pt 21:00”, nazwy rynków po polsku z mapy `rynki` (stat × zakres × podmiot × typ + wybór + linia).
+- [x] 3. `przygotuj-dane.mjs` (TDD na małych danych): indeks, pliki meczów, forma, średnie, H2H, pokrycia, pewność rynkowa, swiezosc.json.
+- [x] 4. Warstwa danych i bramki: `dane.ts` (fetch, pamięć, odśwież bez cache), `bramka/` (interfejs, atrapa, http), sygnały sesji i ustawień.
+- [x] 5. `filtry.ts` (TDD): okno czasu (dziś / 24 h / 72 h), ligi, grupy rynków, min. pewność, tylko value; sortowanie.
+- [x] 6. `czyWarto.ts` (TDD): wszystkie reguły ze specyfikacji i progi z ustawień.
+- [x] 7. Pasek świeżości + okno „czy warto” + logowanie (Google atrapa + kod).
+- [x] 8. Ekran Typy: filtry, tabela (komputer), karty (telefon), stany.
+- [x] 9. Ekran Mecz: nagłówek z 1X2, zakładki Typy / Forma / Statystyki / H2H, wykres uPlot.
+- [x] 10. Szkielety: Kupony (przedziały, podatek, karta „Etap 5”), Historia (kafelki, wykres bilansu, kalibracja, lista; atrapa), Admin (osoby, prośby, limity, zużycie API, ręczne, ligi, zlecenia, dziennik; atrapa).
+- [x] 11. Zrzuty Playwright 390 i 1440 px (`web/scripts/zrzuty.mjs`), poprawki, zapis do `docs/zrzuty/`.
+- [x] 12. Wdrożenie Pages, README, podsumowanie w Claude Docs, raport do kierownika.
 
 ## Samoprzegląd
 
@@ -62,3 +62,16 @@ Złota Noc to tablica wyników na stadionie nocą: głęboka czerń, jeden złot
 - Pewność rynkowa nie udaje modelu: znacznik na ekranie i w pliku (`zrodlo_typow: "rynek"`). ✔ To odpowiedź na anty-cel „pewność bez pokrycia”.
 - Ryzyko: Etap 3 opublikuje typy w innym kształcie niż zakładam → cały odczyt typów jest w jednym miejscu skryptu przygotowania, podmiana nie dotyka komponentów.
 - Ryzyko: Pages musi być włączone na „GitHub Actions” w ustawieniach repo; jeśli nie jest, workflow spróbuje włączyć je sam (`actions/configure-pages` z `enablement: true`), a gdy brak uprawnień, instrukcja trafia do README.
+
+## Wynik wykonania (2026-12-02)
+
+Zmiany w trakcie (uzgodnione z kierownikiem):
+
+- **Dane z kontraktu Etapu 3.** Formę, H2H, średnie, pokrycia i pewność liczy Etap 3 (`typy.json`, `mecze/<id>.json`). Skrypt `przygotuj-dane.mjs` tylko odchudza pliki; zapas bez modelu = pewność z kursu bez marży, bez historii. Moje liczenie z `data/historia` zostało tylko w `web/scripts/dev/dane-podgladu.mjs` (podgląd lokalny, nieużywany w workflow).
+- **Język interfejsu oficjalny**: wszystkie teksty w `web/src/teksty.ts`, zasady w `docs/jezyk-interfejsu.md`.
+- **Prawdziwa bramka**: adapter `web/src/bramka/http.ts` do Workera z `gateway/` (testy na kształtach odpowiedzi), w buildzie Pages domyślnie https://beatbuka-bramka.matekrys.workers.dev. Atrapa zostaje do podglądu lokalnego.
+- **Średnia ligi z próby < 20 meczów** (puchary) nie jest pokazywana: to szum.
+- **Flagi modelu** w rankingu jako ikona z opisem (`mala_proba` ma co trzeci typ), na ekranie meczu pełny tekst.
+- Zrzuty w WebP (2,8 MB zamiast 9,6 MB PNG).
+
+Testy: 48 zielonych (`npm test`). Blokada: GitHub Pages nie jest włączone w repo (krok autora w README).

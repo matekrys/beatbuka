@@ -50,7 +50,7 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          VITE_BRAMKA_URL: ${{ vars.BRAMKA_URL }}
+          VITE_BRAMKA_URL: ${{ vars.BRAMKA_URL || 'https://beatbuka-bramka.matekrys.workers.dev' }}
           VITE_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
       - uses: actions/configure-pages@v5
         with:

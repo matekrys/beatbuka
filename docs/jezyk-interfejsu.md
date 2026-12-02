@@ -1,0 +1,55 @@
+# Język interfejsu BeatBuki
+
+Wszystkie teksty strony są w jednym pliku: [`web/src/teksty.ts`](../web/src/teksty.ts). Bramka (Etap 6) i model (Etap 3) używają tych samych zasad w komunikatach i etykietach, które trafiają na ekran.
+
+## Zasady
+
+1. **Ton oficjalny i rzeczowy**, jak w aplikacji bukmachera albo banku. Krótkie etykiety i komunikaty: „Odśwież dane”, „Ostatnia aktualizacja: 14:32”, „Brak meczów w wybranym okresie”, „Zapisz kupon”.
+2. **Bez emoji, wykrzykników i entuzjazmu.** Nie piszemy „Świetnie!”, „Oto Twoje typy”, „Gotowe do akcji”, „Niestety…”. Bez metafor, żartów i opisów „AI”, „inteligentny”.
+3. **Zwrot do użytkownika** bezosobowy albo na „Ty” w trybie rozkazującym: „Wybierz przedział kursu”, „Zaloguj się, aby zobaczyć historię”. Nie „Możesz teraz wybrać…”.
+4. **Komunikat błędu mówi, co się stało i co zrobić**: „Nie udało się pobrać danych. Spróbuj ponownie za kilka minut.”
+5. **Liczby po polsku**: kurs `2,10` (zawsze dwa miejsca), pewność `86%`, value `+12,5%` i `−1,0%` (minus typograficzny), stawka i bilans w jednostkach `1 j`, `+3,42 j`. Czas zawsze polski: „dziś 20:30”, „jutro 18:00”, „czw 19:00”.
+6. **Bez długich myślników jako ozdobnika.** Półpauza (–) tylko między drużynami („Lech – Legia”) i w przedziałach („2,5–3,5”). Separator w wierszu informacji: kropka środkowa „·”.
+7. **Wielka litera** tylko na początku etykiety i w nazwach własnych. Bez kropki na końcu etykiet i przycisków; kropka na końcu pełnych zdań w komunikatach.
+8. **Wartość nieznana** to „—” albo jawny komunikat („Brak statystyk”), nigdy zero.
+
+## Słowniczek
+
+| Termin | Znaczenie | Nie piszemy |
+| --- | --- | --- |
+| zdarzenie | jeden zakład w meczu (np. „Rożne: powyżej 8,5”) | typ (w treści komunikatów), pick |
+| typy | ekran z rankingiem zdarzeń | propozycje AI |
+| kupon | zestaw zdarzeń z kursem łącznym | slip, zakład łączony |
+| betbuilder | kilka zdarzeń z jednego meczu na jednym kuponie | bet builder |
+| kurs | kurs Superbetu bez podatku | cena, mnożnik |
+| kurs uczciwy | 1 / pewność | fair odds |
+| pewność | szansa wejścia zdarzenia, w procentach | prawdopodobieństwo AI |
+| value | pewność × kurs × (1 − podatek) − 1 | przewaga, okazja |
+| stawka | kwota w jednostkach (1 j) przed podatkiem | wkład |
+| możliwa wygrana | stawka × (1 − podatek) × kurs łączny | zysk |
+| rozliczenie | ustalenie wyniku zdarzenia i kuponu | |
+| wygrany / przegrany / zwrot | status zdarzenia i kuponu | trafiony, przewalony |
+| w grze | kupon z nierozliczonymi zdarzeniami | otwarty (w interfejsie) |
+| do rozliczenia | czeka na rozliczenie ręczne przez administratora | do ręcznego |
+| aktualizacja danych | przebieg pobierania oferty, statystyk i kursów | przebieg, odpalenie |
+| kod dostępu | logowanie zapasowe bez konta Google | hasło |
+| tryb demonstracyjny | strona działa na danych przykładowych bramki | atrapa (w interfejsie) |
+
+## Przykłady
+
+| Sytuacja | Tekst |
+| --- | --- |
+| przycisk odświeżania | „Odśwież dane” |
+| pasek świeżości | „Ostatnia aktualizacja: dziś 18:51” · „12 min temu · odświeżył: Tomek” |
+| okno „czy warto” | „Aktualizacja zalecana” / „Aktualizacja możliwa” / „Aktualizacja niepotrzebna” |
+| powód | „Od ostatniej aktualizacji minęło 3 h 30 min (próg: 3 h).” |
+| zalecany termin | „Zalecany termin: po 19:30 (składy: Lech – Legia).” |
+| limit | „Wykorzystano dzienny limit odświeżeń (3). Limit odnowi się o północy.” |
+| pusty filtr | „Brak zdarzeń dla wybranych filtrów” + „Zmień okres, ligi lub minimalną pewność.” |
+| błąd sieci | „Brak połączenia z internetem. Sprawdź połączenie i spróbuj ponownie.” |
+| logowanie | „Zaloguj przez Google” · „Zaloguj kodem” · „Nieprawidłowy format kodu. Kod ma postać NAZWA-XXXXXX.” |
+| prośba o dostęp | „Wysłano prośbę o dostęp. Zaloguj się ponownie po akceptacji administratora.” |
+
+## Etykiety zdarzeń (Etap 3)
+
+Model dostarcza pole `etykieta` w postaci „Kategoria: wybór”, np. „Rożne: powyżej 8,5”, „Liverpool: wygrana”, „Handicap: Liverpool (−1)”, „1. połowa: gole: poniżej 1,5”. Strona używa jej bez zmian; gdy jej brak, buduje etykietę w tym samym stylu (`nazwaZdarzenia` w `web/src/logika/format.ts`). Pokrycia strona pokazuje z liczb (`pokrycia`, 14 pól), a pole `opis` trafia do podpowiedzi.

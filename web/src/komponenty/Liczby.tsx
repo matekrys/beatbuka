@@ -25,9 +25,18 @@ export function Value({ v }: { v: number }) {
 export const Kurs = ({ k }: { k: number }) => <span class="kurs">{kurs(k)}</span>;
 
 /** Ostrzeżenia modelu (flagi). „bez_modelu” pokazuje pasek nad listą, więc tu pomijamy. */
-export function Flagi({ f }: { f: string[] }) {
+export function Flagi({ f, kompakt }: { f: string[]; kompakt?: boolean }) {
   const widoczne = f.filter((x) => x !== 'bez_modelu');
   if (!widoczne.length) return null;
+  if (kompakt) {
+    const opis = widoczne.map((x) => `${T.zdarzenie.flagi[x] ?? x}: ${T.zdarzenie.flagiOpis[x] ?? ''}`).join('\n');
+    return (
+      <span class="flaga-ikona" title={opis}>
+        <Ikona n="uwaga" />
+        <span class="sr-only">{widoczne.map((x) => T.zdarzenie.flagi[x] ?? x).join(', ')}</span>
+      </span>
+    );
+  }
   return (
     <span class="flagi">
       {widoczne.map((x) => (

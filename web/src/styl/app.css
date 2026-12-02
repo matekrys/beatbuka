@@ -590,3 +590,5 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
   .wiersz-typu .kurs-box { grid-row: 3; grid-column: 3; }
   .wiersz-typu .nazwa { grid-column: 1 / -1; }
 }
+.flaga-ikona { display: inline-flex; vertical-align: -2px; margin-left: 6px; color: var(--color-mute); cursor: help; }
+.flaga-ikona svg { width: 15px; height: 15px; }

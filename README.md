@@ -4,7 +4,7 @@
 
 Przeglądarkowa apka, która przelicza ofertę piłkarską Superbetu, liczy pewność trafienia i value każdego zdarzenia, składa kupony w wybranych przedziałach kursu i rozlicza je po meczach.
 
-**Status:** etap 2 — dane zrobione: codziennie o 5:00 i z przycisku pobieramy ofertę Superbetu, historię meczów i poranną migawkę kursów Pinnacle.
+**Status:** etapy 2, 3, 4 i 6 zrobione: dane, model, strona i bramka. Strona: https://matekrys.github.io/beatbuka/ (po włączeniu GitHub Pages).
 
 - Projekt (źródło prawdy): [Claude Docs](https://claude.ai/artifact/2bV1QMVon6khmMWGXwZ4Xz)
 - Kopia projektu w repo: [`docs/superpowers/specs/2026-12-01-beatbuka-design.md`](docs/superpowers/specs/2026-12-01-beatbuka-design.md)
@@ -18,7 +18,7 @@ Przeglądarkowa apka, która przelicza ofertę piłkarską Superbetu, liczy pewn
 | 1 | test źródeł danych z GitHub Actions | ✅ |
 | 2 | pobieranie danych i mapowanie | ✅ |
 | 3 | model: pewność, value, kalibracja | — |
-| 4 | strona: Typy, Mecz | — |
+| 4 | strona: Typy, Mecz, szkielety Kupony, Historia, Admin | ✅ (czeka na włączenie Pages) |
 | 5 | kupony i betbuilder | — |
 | 6 | bramka: kody, limity, zapis, rozliczanie, statystyki | ✅ (czeka na sekrety i Google Client ID autora) |
 
@@ -31,6 +31,33 @@ Cloudflare Worker + D1 pod adresem https://beatbuka-bramka.matekrys.workers.dev:
 - Opis, endpointy i **pierwsze ustawienie krok po kroku pod Windows** (4 sekrety i Google Client ID w GitHubie): [`gateway/README.md`](gateway/README.md)
 - Plan i decyzje: [`docs/superpowers/plans/2026-12-01-etap-6-bramka.md`](docs/superpowers/plans/2026-12-01-etap-6-bramka.md)
 - Test SofaScore z Cloudflare (1 grudnia 2026): 403 na `api.sofascore.com` i `www.sofascore.com`, czyli Cloudflare też jest zablokowany.
+
+## Etap 4: strona
+
+**Adres:** https://matekrys.github.io/beatbuka/ (działa po włączeniu GitHub Pages, instrukcja niżej). Kod: [`web/`](web/), plan: [`docs/superpowers/plans/2026-12-01-etap-4-strona.md`](docs/superpowers/plans/2026-12-01-etap-4-strona.md), zrzuty ekranów: [`docs/zrzuty/`](docs/zrzuty/), język interfejsu: [`docs/jezyk-interfejsu.md`](docs/jezyk-interfejsu.md).
+
+<p><img src="docs/zrzuty/typy-1440.webp" alt="Ekran Typy na komputerze" width="640"> <img src="docs/zrzuty/mecz-typy-390.webp" alt="Ekran Mecz na telefonie" width="180"></p>
+
+| Ekran | Co pokazuje | Dane |
+| --- | --- | --- |
+| Typy (start) | pasek aktualności z „Odśwież dane” i oknem „czy warto”, filtry (okres, ligi, rynki, min. pewność, tylko z value), ranking: tabela na komputerze, karty na telefonie | prawdziwe (model Etapu 3) |
+| Mecz | nagłówek z kursami 1X2, zakładki Typy / Forma / Statystyki (średnie na tle ligi, prognoza, wykres) / H2H | prawdziwe (model Etapu 3) |
+| Kupony | przedziały kursu, przełącznik podatku 12% / 0%, podgląd karty kuponu | szkielet, logika w Etapie 5 |
+| Historia | kafelki, bilans w czasie, kalibracja, przedziały, rynki, lista kuponów, tryb podatku | bramka (Etap 6) albo atrapa |
+| Administracja | użytkownicy, prośby o dostęp, limity, zużycie API, rozliczenia ręczne, kupony aplikacji, ligi, dziennik | bramka albo atrapa |
+
+**Jak to działa.** Workflow **Strona** ([`.github/workflows/strona.yml`](.github/workflows/strona.yml)) rusza po każdym zakończonym przebiegu **Pobierz dane**, po zmianie w `web/` i z przycisku. Pobiera gałąź `dane`, odchudza pliki modelu do `indeks.json` i `mecz/<id>.json` ([`web/scripts/przygotuj-dane.mjs`](web/scripts/przygotuj-dane.mjs)), testuje, buduje i publikuje na Pages. Strona łączy się z bramką https://beatbuka-bramka.matekrys.workers.dev (logowanie Google lub kodem, limity, historia, admin). Bez adresu bramki, czyli lokalnie, działa tryb demonstracyjny z danymi przykładowymi.
+
+**Włączenie Pages (raz, autor):** repo → **Settings** → po lewej **Pages** → **Build and deployment** → **Source: GitHub Actions**. Potem **Actions** → **Strona** → **Run workflow**. Po ok. 2 min przebieg ma zielony znaczek, a pod adresem strony widać ekran Typy. Logowanie Google wymaga zmiennej repo `GOOGLE_CLIENT_ID` (Settings → Secrets and variables → Actions → zakładka **Variables**), tej samej co w bramce.
+
+**Podgląd u siebie (Windows):**
+
+1. Zainstaluj Node.js 22 LTS z [nodejs.org](https://nodejs.org/) (instalator, wszystko domyślnie).
+2. W folderze repo otwórz `cmd` (pasek adresu Eksploratora → `cmd` → Enter) i wpisz: `git worktree add _dane origin/dane`, potem `cd web` i `npm ci`.
+3. `node scripts/przygotuj-dane.mjs --wejscie ../_dane/data/wyjscie`, potem `npm run dev`.
+4. Otwórz w przeglądarce adres z okna (`http://localhost:5173/beatbuka/`). Widzisz ekran Typy z dzisiejszą ofertą i znacznik „Tryb demonstracyjny” w menu. Żeby lokalnie użyć prawdziwej bramki, przed `npm run dev` wpisz `set VITE_BRAMKA_URL=https://beatbuka-bramka.matekrys.workers.dev`.
+
+Testy: `npm test` (formatowanie liczb i czasu, filtry, „czy warto”, statystyki, przygotowanie danych, adapter bramki). Zrzuty: `npm run build`, potem `node scripts/zrzuty.mjs`.
 
 ## Etap 2: dane
 

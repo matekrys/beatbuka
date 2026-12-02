@@ -1,0 +1,84 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { utworzHttp } from './http';
+
+const URL_B = 'https://bramka.test';
+let pamiec: Record<string, string>;
+let odpowiedzi: Record<string, { status?: number; body: unknown }>;
+let wyslane: { url: string; auth: string | null }[];
+
+beforeEach(() => {
+  pamiec = {};
+  wyslane = [];
+  odpowiedzi = {};
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => pamiec[k] ?? null,
+    setItem: (k: string, v: string) => (pamiec[k] = v),
+    removeItem: (k: string) => delete pamiec[k],
+  });
+  vi.stubGlobal('fetch', async (url: string, o: RequestInit) => {
+    const sciezka = url.replace(URL_B, '').split('?')[0];
+    wyslane.push({ url, auth: (o.headers as Record<string, string>).Authorization ?? null });
+    const r = odpowiedzi[`${o.method} ${sciezka}`] ?? { status: 404, body: { blad: 'nie_ma', komunikat: 'Nie znaleziono.' } };
+    return new Response(JSON.stringify(r.body), { status: r.status ?? 200 });
+  });
+});
+
+const LIMITY = { odswiezenie: { limit: 3, zuzyte: 1, zostalo: 2 }, kupon: { limit: 30, zuzyte: 0, zostalo: 30 } };
+
+describe('adapter prawdziwej bramki', () => {
+  it('logowanie kodem: /kod/sprawdz z kodem jako Bearer, kod zapamiętany', async () => {
+    odpowiedzi['POST /kod/sprawdz'] = { body: { ok: true, osoba: { nazwa: 'Tomek', rola: 'gracz' }, limity: LIMITY } };
+    const b = utworzHttp(URL_B, undefined);
+    const w = await b.zalogujKodem(' tomek-7k2q9m ');
+    expect(w).toEqual({ status: 'ok', uzytkownik: { ksywka: 'Tomek', rola: 'uzytkownik', metoda: 'kod', limity: { odswiez: { uzyte: 1, limit: 3 }, zapis: { uzyte: 0, limit: 30 } } } });
+    expect(wyslane[0].auth).toBe('Bearer TOMEK-7K2Q9M');
+    odpowiedzi['GET /auth/ja'] = { body: { ok: true, osoba: { nazwa: 'Tomek', rola: 'gracz' }, limity: LIMITY } };
+    expect((await b.ja())?.ksywka).toBe('Tomek');
+    expect(wyslane[1].auth).toBe('Bearer TOMEK-7K2Q9M');
+  });
+
+  it('zły kod: komunikat o nieprawidłowym kodzie, nic nie zapamiętane', async () => {
+    odpowiedzi['POST /kod/sprawdz'] = { status: 401, body: { blad: 'zly_kod', komunikat: 'Nieprawidłowy kod.' } };
+    const w = await utworzHttp(URL_B, undefined).zalogujKodem('X-AAAA');
+    expect(w.status).toBe('blad');
+    expect(pamiec['bb.token']).toBeUndefined();
+  });
+
+  it('wygasła sesja: /auth/ja 401 czyści token', async () => {
+    pamiec['bb.token'] = 'bb_s_stary';
+    odpowiedzi['GET /auth/ja'] = { status: 401, body: { blad: 'sesja', komunikat: 'Sesja wygasła.' } };
+    expect(await utworzHttp(URL_B, undefined).ja()).toBeNull();
+    expect(pamiec['bb.token']).toBeUndefined();
+  });
+
+  it('/stan: podpowiedź bramki, „automat” jako aktualizacja automatyczna', async () => {
+    odpowiedzi['GET /stan'] = {
+      body: {
+        dane: { utc: '2026-12-02T05:16:00Z', zrodlo: 'swiezosc.json' },
+        ostatnie_odswiezenie: { czas: '2026-12-02T05:16:00Z', godzina: '06:16', minut_temu: 30, kto: 'automat' },
+        podpowiedz: { ocena: 'mozna', kod: 'mozliwe', tekst: 'Zalecany termin: po 19:30.', powody: [], powody_kody: [], warto_po_godzina: '19:30', w_toku: false },
+      },
+    };
+    const s = await utworzHttp(URL_B, undefined).stan();
+    expect(s.ostatnie).toEqual({ czas_utc: '2026-12-02T05:16:00Z', kto: null });
+    expect(s.podpowiedz).toMatchObject({ werdykt: 'mozna', zuzyjeLimit: true, kiedy: { godzina: '19:30' } });
+    expect(s.podpowiedz.powody).toEqual(['Zalecany termin: po 19:30.']);
+  });
+
+  it('/odswiez: komunikat bramki pokazywany wprost', async () => {
+    pamiec['bb.token'] = 'bb_s_abc';
+    odpowiedzi['POST /odswiez'] = { body: { wynik: 'swieze', kod: 'dane_aktualne', komunikat: 'Dane są aktualne.' } };
+    expect(await utworzHttp(URL_B, undefined).odswiez()).toEqual({ uruchomiono: false, zuzytoLimit: false, komunikat: 'Dane są aktualne.' });
+  });
+
+  it('statystyki i kupony tłumaczone na kształt strony', async () => {
+    pamiec['bb.token'] = 'bb_s_abc';
+    odpowiedzi['GET /statystyki'] = { body: { kupony: { kupony: 4, rozliczone: 3, wygrane: 1, stawki: 3, bilans: -0.36, roi: -0.12 }, zdarzenia: { wygrane: 5, przegrane: 3 }, serie: { najdluzsza_wygranych: 1, najdluzsza_przegranych: 2 }, bilans_w_czasie: [{ dzien: '2026-11-20', bilans: 1.64 }], przedzialy: [{ przedzial: '2,5–3,5', kupony: 4, skutecznosc: 0.33, bilans: -0.36, roi: -0.12 }], rynki: [{ kategoria: 'rozne', zdarzenia: 8, skutecznosc: 0.62 }], kalibracja: [{ od: 0.7, do: 0.8, zdarzenia: 8, deklarowana: 0.75, faktyczna: 0.62 }] } };
+    const s = await utworzHttp(URL_B, undefined).statystyki('moje', 'jak', 'zagrane');
+    expect(s).toMatchObject({ kupony: 4, zdarzenia: { trafione: 5, rozliczone: 8 }, serie: { wygranych: 1, przegranych: 2 }, kalibracja: [{ pewnosc: 0.75, skutecznosc: 0.62, n: 8 }] });
+    odpowiedzi['GET /kupony'] = { body: { kupony: [{ id: 7, kto: 'Tomek', przedzial: '2,5–3,5', utworzono: '2026-11-20T10:00:00Z', kurs: 3, stawka_j: 1, podatek: 0.12, zagrany: true, status: 'wygrany', zdarzenia: [{ mecz: 'A – B', rynek: 'Rożne: powyżej 8,5', kurs: 1.7, pewnosc: 0.7, wynik: 'wygrane' }] }] } };
+    const k = await utworzHttp(URL_B, undefined).kupony('moje');
+    expect(k[0]).toMatchObject({ id: '7', status: 'wygrany', zdarzenia: [{ status: 'wygrany', nazwa: 'Rożne: powyżej 8,5' }] });
+    expect(k[0].wyplata).toBeCloseTo(2.64);
+  });
+});

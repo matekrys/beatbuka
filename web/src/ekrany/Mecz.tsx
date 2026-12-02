@@ -211,6 +211,8 @@ function ZakladkaForma({ d, sz }: { d: PlikMeczu; sz: Szczegoly }) {
 
 const STATY_POKAZ = ['gole', 'rozne', 'kartki', 'strzaly', 'celne', 'faule', 'spalone', 'obrony'];
 const S = M.statystyki;
+/** Średnia ligi z mniejszej próby (np. puchar) to szum: nie pokazujemy jej. */
+const MIN_LIGA = 20;
 
 function ZakladkaStatystyki({ d, sz }: { d: PlikMeczu; sz: Szczegoly }) {
   const dostepne = STATY_POKAZ.filter((s) => sz.statystyki[s]?.g || sz.statystyki[s]?.a);
@@ -228,7 +230,8 @@ function ZakladkaStatystyki({ d, sz }: { d: PlikMeczu; sz: Szczegoly }) {
         const p = para(l[i - (n - l.length)]?.[stat]);
         return p ? p[0] + p[1] : null;
       });
-    const lg = sz.statystyki[stat]?.liga;
+    const l0 = sz.statystyki[stat]?.liga;
+    const lg = l0 && l0.n >= MIN_LIGA ? l0 : null;
     const dane: AlignedData = [x, wart(g), wart(a), x.map(() => (lg ? lg.gospodarz + lg.gosc : null))];
     const opcje: Omit<Options, 'width' | 'height'> = {
       scales: { x: { time: false } },
@@ -267,7 +270,7 @@ function ZakladkaStatystyki({ d, sz }: { d: PlikMeczu; sz: Szczegoly }) {
           </div>
           {dostepne.map((s) => {
             const st = sz.statystyki[s]!;
-            const lg = st.liga;
+            const lg = st.liga && st.liga.n >= MIN_LIGA ? st.liga : null;
             const max = Math.max(st.g?.za ?? 0, st.g?.przeciw ?? 0, st.a?.za ?? 0, st.a?.przeciw ?? 0, lg?.gospodarz ?? 0, lg?.gosc ?? 0) * 1.1 || 1;
             const belka = (v: number | null | undefined, przeciw: boolean, lewa: boolean, ligaV: number | undefined) => (
               <span class={`belka${przeciw ? ' przeciw' : ''}`}>
@@ -311,7 +314,7 @@ function ZakladkaStatystyki({ d, sz }: { d: PlikMeczu; sz: Szczegoly }) {
           <div class="legenda">
             <span><i style={{ background: '#4DA3FF' }} /> {d.mecz.gospodarz}</span>
             <span><i style={{ background: 'repeating-linear-gradient(90deg, rgba(77,163,255,.85) 0 5px, transparent 5px 8px)' }} /> {d.mecz.gosc}</span>
-            {sz.statystyki[stat]?.liga && <span><i style={{ background: 'repeating-linear-gradient(90deg, #9B9BA5 0 2px, transparent 2px 5px)' }} /> {S.sredniaLigiMecz}</span>}
+            {(sz.statystyki[stat]?.liga?.n ?? 0) >= MIN_LIGA && <span><i style={{ background: 'repeating-linear-gradient(90deg, #9B9BA5 0 2px, transparent 2px 5px)' }} /> {S.sredniaLigiMecz}</span>}
           </div>
           <Wykres dane={wykres.dane} opcje={wykres.opcje} wysokosc={220} opis={S.wykres(nazwaStat(stat))} />
           <p class="mute" style={{ fontSize: 12.5, marginTop: 6 }}>{S.wykresOpis}</p>
