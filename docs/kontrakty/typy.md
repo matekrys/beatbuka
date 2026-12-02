@@ -212,6 +212,22 @@ czyli pewności z `typy` (skalibrowane, z rynkiem) poprawione o zależność zmi
 `min(pewnosc_i)`. Dla zdarzeń z różnych meczów zależność wynosi 1, więc to zwykły iloczyn.
 Zdarzenie z `pewnosc = null` nie może wejść do kuponu.
 
+**API `symulator/symulator.ts`** (TypeScript, bez zależności; test zgodności z Pythonem:
+`node --experimental-strip-types --test symulator/symulator.test.ts`):
+
+| Funkcja | Co robi |
+| --- | --- |
+| `zdarzenieZTypu(rynki, typ)` | wiersz `typy[]` + słownik `rynki` → `Zdarzenie` (`statystyka`, `zakres`, `podmiot`, `typ`, `wybor`, `linia`) |
+| `szansaLaczna(zdarzenia, mecz.symulator, typy.symulator, {losowania?, ziarno?})` | `zdarzenia`: `[{zdarzenie, pewnosc}]` z jednego meczu → `{szansa, wspolczynnik, pSymRazem, pSymKazde}` |
+| `symuluj(mecz.symulator, typy.symulator, n, ziarno)` | `n` wylosowanych meczów jako obiekty statystyk (`gole_g`, `gole_g_1p`, `rozne_a`, `kartki_sb_g`…) |
+| `rozlicz(zdarzenie, statystyki)` | `W` / `P` / `Z` / `PW` / `PP` / `RECZNIE`, te same reguły co `beatbuka/rozliczenie.py` |
+
+- `wspolczynnik` > 1: zdarzenia się wspierają (np. 1 i powyżej 5,5 rożnego gospodarza), < 1: wykluczają.
+  Kurs orientacyjny betbuildera dla strony: iloczyn kursów × (1 / `wspolczynnik`) z dopiskiem „sprawdź w Superbecie”.
+- Losowanie jest deterministyczne (`ziarno`, domyślnie 1), więc ten sam kupon ma zawsze tę samą szansę.
+- Wydajność: 20 000 losowań to około 100–300 ms. Przy przeszukiwaniu wielu kombinacji jednego meczu losuj próbkę
+  raz (`symuluj`) i rozliczaj na niej (`rozlicz`), zamiast wołać `szansaLaczna` dla każdej kombinacji.
+
 ## mecze/&lt;id&gt;.json (ekran Mecz)
 
 ```jsonc

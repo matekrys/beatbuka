@@ -17,12 +17,34 @@ Przeglądarkowa apka, która przelicza ofertę piłkarską Superbetu, liczy pewn
 | 0 | projekt, nazwa, logo, repo | ✅ |
 | 1 | test źródeł danych z GitHub Actions | ✅ |
 | 2 | pobieranie danych i mapowanie | ✅ |
-| 3 | model: pewność, value, kalibracja | — |
+| 3 | model: pewność, value, kalibracja, symulator betbuildera | ✅ |
 | 4 | strona: Typy, Mecz, szkielety Kupony, Historia, Admin | ✅ (czeka na włączenie Pages) |
 | 5 | kupony i betbuilder | — |
 | 6 | bramka: kody, limity, zapis, rozliczanie, statystyki | ✅ (czeka na sekrety i Google Client ID autora) |
 
 Każdy etap powstaje w osobnej sesji Claude Code.
+
+## Etap 3: model
+
+Po każdym pobraniu danych krok **Model** w workflow „Pobierz dane” liczy dla każdego meczu z oferty, każdego rynku i każdej linii: **pewność** (skalibrowaną, po kontroli rynkiem Pinnacle), **uczciwy kurs**, **value** przy podatku 0% i 12% oraz **pokrycia** (5/10 ostatnich, dom/wyjazd, H2H z 5 lat, średnie). Wynik: `data/wyjscie/typy.json` i `data/wyjscie/mecze/<id>.json` na gałęzi [`dane`](../../tree/dane). Model nie robi żadnych nowych zapytań do API.
+
+- Kontrakt plików (dla strony i kuponów): [`docs/kontrakty/typy.md`](docs/kontrakty/typy.md), schematy JSON obok.
+- Plan, decyzje i wynik wykonania: [`docs/superpowers/plans/2026-12-01-etap-3-model.md`](docs/superpowers/plans/2026-12-01-etap-3-model.md)
+- Backtest sezonu 2025/26: [`reports/model/backtest-2025-26.md`](reports/model/backtest-2025-26.md); porównanie z algorytmem wcześniejszej apki: [`reports/model/porownanie-v1-2025-26.md`](reports/model/porownanie-v1-2025-26.md)
+- Symulator betbuildera (TypeScript, dla Etapu 5): [`symulator/`](symulator/)
+
+**Jak liczy (w skrócie).** Siły drużyn z historii (atak, obrona, z wagą świeżości i ściąganiem do średniej ligi przy małej próbie) → rozkład każdej statystyki w meczu: gole Poisson z poprawką Dixona–Colesa, rożne, kartki, strzały, celne i faule jako „suma + podział” (suma ujemna dwumianowa, podział beta-dwumianowy, bo rożne drużyn są skorelowane ujemnie, a kartki dodatnio) → kontrola rynkiem: parametry z kursów Pinnacle po zdjęciu marży, waga rynku 0,8 dla goli i 0,7 dla rożnych i kartek → kalibracja → pewność. Ligi bez statystyk (1. liga, Puchar Polski) mają tylko gole i wynik, reszta zdarzeń ma `pewnosc = null` i flagę `brak_statystyk`.
+
+**Wyniki backtestu 2025/26 (470 tys. typów, bez wycieku przyszłości):** pewność trzyma się skuteczności w każdym przedziale z dokładnością ~1 pp, poza kartkami (model zawyżał o ~4,6 pp, korekta to poprawia). Uczciwie: sam model bez rynku **nie bije kursów zamknięcia** (ROI od −4% do −16%), więc value w apce bierze się głównie z różnic między Pinnacle a Superbetem.
+
+**Kalibracja na żywo.** Każdy przebieg zapisuje migawkę typów meczów, które jeszcze się nie zaczęły (`data/kalibracja/oczekujace/`). Po meczu typy są rozliczane do `data/kalibracja/rozliczone/<miesiąc>.csv`, a tabela kalibracji (`data/kalibracja/tabela.csv`, otwiera się w Excelu) i korekta skali liczą się od nowa.
+
+**Uruchomienie u siebie (Windows, w folderze repo, w oknie `cmd`):**
+
+1. `pip install .` (raz, dochodzą numpy i scipy).
+2. Pliki z gałęzi `dane` do `data\wyjscie\`: `git fetch origin dane`, potem `git show origin/dane:data/wyjscie/oferta.json > data\wyjscie\oferta.json` i to samo dla `migawka-kursow.json`.
+3. `python -m beatbuka model`. Na końcu zobaczysz raport z liczbą meczów i tabelą największego value, a w `data\wyjscie\` pojawią się `typy.json` i folder `mecze`.
+4. Backtest (ok. 20 minut): `python -m beatbuka model --backtest`; porównanie z wcześniejszą apką: `python -m beatbuka model --porownanie`.
 
 ## Etap 6: bramka
 
