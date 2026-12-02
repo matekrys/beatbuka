@@ -509,3 +509,36 @@ export function oknoCzasu(rodzaj: "dzis" | "24h" | "72h", teraz: Date): { od: st
   const do_ = rodzaj === "dzis" ? koniecDniaPL(teraz) : new Date(teraz.getTime() + (rodzaj === "24h" ? 24 : 72) * 3_600_000);
   return { od: teraz.toISOString(), do: do_.toISOString() };
 }
+
+// ------------------------------------------------------------------ zapis w bramce (POST /kupony)
+
+const KATEGORIA: Record<string, string> = { celne: "strzaly", obrony: "inne" };
+const KATEGORIE = ["wynik", "gole", "rozne", "kartki", "strzaly", "faule", "spalone", "inne"];
+/** Grupa rynku z kontraktu → kategoria bramki (statystyki rynków). */
+export function kategoria(grupa: string | undefined): string {
+  const k = KATEGORIA[grupa ?? ""] ?? grupa ?? "inne";
+  return KATEGORIE.includes(k) ? k : "inne";
+}
+
+/**
+ * Zdarzenia kuponu w formacie bramki. `rynek` = etykieta (widzi ją Historia i admin), `typ` = `<marketId>:<wybór>`
+ * (po nim skrypt rozliczający znajduje regułę w config/rynki.toml), `linia` jak w kontrakcie.
+ */
+export function zdarzeniaDoBramki(we: Pick<WejscieK, "rynki">, k: Kupon) {
+  return k.mecze.flatMap((m) =>
+    m.zdarzenia.map((z) => ({
+      mecz_id: m.id,
+      mecz: `${m.gospodarz} – ${m.gosc}`,
+      liga: m.liga,
+      start_utc: m.start_utc,
+      rynek: z.etykieta || `${we.rynki[String(z.rynek)]?.nazwa ?? z.rynek}: ${z.wybor}`,
+      typ: `${z.rynek}:${z.wybor}`,
+      linia: z.linia,
+      kategoria: kategoria(we.rynki[String(z.rynek)]?.grupa),
+      kurs: z.kurs,
+      pewnosc: Math.round(z.pewnosc * 10000) / 10000,
+      betbuilder: m.betbuilder,
+      ...(m.betbuilder ? { kurs_orientacyjny: true } : {}),
+    })),
+  );
+}
