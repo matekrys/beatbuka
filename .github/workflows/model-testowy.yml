@@ -1,0 +1,72 @@
+name: Model testowy
+
+# Wersja testowa modelu (gałęzie test/*): liczy model z ostatnio zmienionej gałęzi test/* na wejściu z ostatniego
+# przebiegu „Pobierz dane” (oferta i migawka z gałęzi dane, historia z main) i publikuje data/wyjscie-test/ na
+# gałęzi dane razem z porównaniem. Usunięcie gałęzi test/* zdejmuje data/wyjscie-test/. Żadnych zapytań do API,
+# żadnych zapisów kalibracji ani bramki. Ten sam krok działa też w „Pobierz dane” po modelu głównym.
+on:
+  push:
+    branches: ["test/**"]
+    paths: ["beatbuka/model/**", "beatbuka/rozliczenie.py", "beatbuka/rynki.py", "config/rynki.toml",
+            "data/model/**", "data/kalibracja/backtest-kosze.csv", "kupony/**", "symulator/**",
+            "reports/porownania/**"]
+  delete:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dane
+  cancel-in-progress: false
+
+jobs:
+  test:
+    if: github.event_name != 'delete' || startsWith(github.event.ref, 'test/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalacja
+        run: pip install .
+
+      - name: Wejście z ostatniego przebiegu (gałąź dane)
+        run: |
+          git fetch -q --depth 1 origin dane
+          mkdir -p data
+          git archive origin/dane data/wyjscie | tar -x
+          ls data/wyjscie
+
+      - name: Model testowy i porównanie
+        run: python -m beatbuka model --wersja-testowa
+
+      - name: Publikacja data/wyjscie-test na gałąź dane
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -r data/wyjscie-test "$RUNNER_TEMP/wyjscie-test" 2>/dev/null || true
+          for i in 1 2 3 4; do
+            git fetch -q --depth 1 origin dane
+            rm -rf "$RUNNER_TEMP/dane" && git worktree add -q --detach "$RUNNER_TEMP/dane" origin/dane
+            cd "$RUNNER_TEMP/dane"
+            rm -rf data/wyjscie-test
+            if [ -d "$RUNNER_TEMP/wyjscie-test" ]; then cp -r "$RUNNER_TEMP/wyjscie-test" data/wyjscie-test; fi
+            git add -A data
+            if git diff --cached --quiet; then echo "Bez zmian na gałęzi dane."; exit 0; fi
+            git commit -q -m "Wersja testowa modelu $(TZ=Europe/Warsaw date '+%Y-%m-%d %H:%M')"
+            if git push -q origin HEAD:dane; then exit 0; fi
+            cd "$GITHUB_WORKSPACE" && git worktree remove --force "$RUNNER_TEMP/dane"
+            sleep $((i * 5))
+          done
+          exit 1

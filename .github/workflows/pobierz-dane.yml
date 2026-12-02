@@ -73,6 +73,12 @@ jobs:
           BRAMKA_SEKRET_ACTIONS: ${{ secrets.BRAMKA_SEKRET_ACTIONS }}
         run: python -m beatbuka bramka wszystko
 
+      # Wersja testowa modelu: ostatnia gałąź test/* liczona na tym samym wejściu (bez zapisu kalibracji i bez bramki).
+      - name: Model testowy (gałąź test/*, gdy zmienia model)
+        if: always()
+        continue-on-error: true
+        run: python -m beatbuka model --wersja-testowa
+
       - name: Zapis historii, stanu i raportu na main
         if: always()
         run: |
@@ -94,12 +100,15 @@ jobs:
         run: |
           if [ ! -f data/wyjscie/przebieg.json ]; then echo "Brak plików wyjściowych (przebieg pominięty)."; exit 0; fi
           cp -r data/wyjscie "$RUNNER_TEMP/wyjscie"
+          if [ -d data/wyjscie-test ]; then cp -r data/wyjscie-test "$RUNNER_TEMP/wyjscie-test"; fi
           git checkout -q --orphan dane-publikacja
           git rm -rq --cached . 
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           mkdir -p data && cp -r "$RUNNER_TEMP/wyjscie" data/wyjscie
+          if [ -d "$RUNNER_TEMP/wyjscie-test" ]; then cp -r "$RUNNER_TEMP/wyjscie-test" data/wyjscie-test; fi
           printf '# Dane BeatBuki\n\nPliki z ostatniego przebiegu „Pobierz dane” (gałąź nadpisywana przy każdym przebiegu).\nOpis formatu: README na gałęzi main.\n' > README.md
           git add README.md data/wyjscie
+          if [ -d data/wyjscie-test ]; then git add data/wyjscie-test; fi
           git commit -q -m "Dane wyjściowe $(TZ=Europe/Warsaw date '+%Y-%m-%d %H:%M')"
           git push -q -f origin HEAD:dane
 
