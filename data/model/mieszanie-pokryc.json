@@ -1,0 +1,152 @@
+{
+ "a": 0.8468,
+ "b": 0.123,
+ "trening": 167654,
+ "test": 162910,
+ "stara": {
+  "kalibracja": [
+   {
+    "przedzial": "0–10%",
+    "typow": 297,
+    "srednia_pewnosc": 0.0782,
+    "skutecznosc": 0.0505
+   },
+   {
+    "przedzial": "10–20%",
+    "typow": 4801,
+    "srednia_pewnosc": 0.1666,
+    "skutecznosc": 0.1812
+   },
+   {
+    "przedzial": "20–30%",
+    "typow": 19401,
+    "srednia_pewnosc": 0.2574,
+    "skutecznosc": 0.2648
+   },
+   {
+    "przedzial": "30–40%",
+    "typow": 22929,
+    "srednia_pewnosc": 0.3522,
+    "skutecznosc": 0.3596
+   },
+   {
+    "przedzial": "40–50%",
+    "typow": 31318,
+    "srednia_pewnosc": 0.4524,
+    "skutecznosc": 0.4563
+   },
+   {
+    "przedzial": "50–60%",
+    "typow": 32254,
+    "srednia_pewnosc": 0.5481,
+    "skutecznosc": 0.546
+   },
+   {
+    "przedzial": "60–70%",
+    "typow": 24957,
+    "srednia_pewnosc": 0.6481,
+    "skutecznosc": 0.6427
+   },
+   {
+    "przedzial": "70–80%",
+    "typow": 21294,
+    "srednia_pewnosc": 0.7429,
+    "skutecznosc": 0.734
+   },
+   {
+    "przedzial": "80–90%",
+    "typow": 5352,
+    "srednia_pewnosc": 0.8336,
+    "skutecznosc": 0.8173
+   },
+   {
+    "przedzial": "90–100%",
+    "typow": 307,
+    "srednia_pewnosc": 0.9212,
+    "skutecznosc": 0.9479
+   }
+  ],
+  "brier": 0.22173,
+  "logloss": 0.63378,
+  "prog70": {
+   "typow": 26953,
+   "skutecznosc": 0.753
+  }
+ },
+ "nowa": {
+  "kalibracja": [
+   {
+    "przedzial": "0–10%",
+    "typow": 214,
+    "srednia_pewnosc": 0.0804,
+    "skutecznosc": 0.0374
+   },
+   {
+    "przedzial": "10–20%",
+    "typow": 4064,
+    "srednia_pewnosc": 0.168,
+    "skutecznosc": 0.1767
+   },
+   {
+    "przedzial": "20–30%",
+    "typow": 18864,
+    "srednia_pewnosc": 0.2581,
+    "skutecznosc": 0.2578
+   },
+   {
+    "przedzial": "30–40%",
+    "typow": 23393,
+    "srednia_pewnosc": 0.3521,
+    "skutecznosc": 0.3548
+   },
+   {
+    "przedzial": "40–50%",
+    "typow": 32116,
+    "srednia_pewnosc": 0.4525,
+    "skutecznosc": 0.4544
+   },
+   {
+    "przedzial": "50–60%",
+    "typow": 33226,
+    "srednia_pewnosc": 0.5481,
+    "skutecznosc": 0.5479
+   },
+   {
+    "przedzial": "60–70%",
+    "typow": 25610,
+    "srednia_pewnosc": 0.6481,
+    "skutecznosc": 0.6472
+   },
+   {
+    "przedzial": "70–80%",
+    "typow": 20703,
+    "srednia_pewnosc": 0.7419,
+    "skutecznosc": 0.7406
+   },
+   {
+    "przedzial": "80–90%",
+    "typow": 4506,
+    "srednia_pewnosc": 0.8321,
+    "skutecznosc": 0.8229
+   },
+   {
+    "przedzial": "90–100%",
+    "typow": 214,
+    "srednia_pewnosc": 0.9194,
+    "skutecznosc": 0.9626
+   }
+  ],
+  "brier": 0.22155,
+  "logloss": 0.63339,
+  "prog70": {
+   "typow": 25423,
+   "skutecznosc": 0.757
+  }
+ },
+ "pula70": {
+  "weszly": 594,
+  "wypadly": 2124,
+  "skutecznosc_weszly": 0.7088,
+  "skutecznosc_wypadly": 0.6921
+ }
+}

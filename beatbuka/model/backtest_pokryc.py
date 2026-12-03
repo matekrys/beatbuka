@@ -186,10 +186,17 @@ def uruchom_mieszanie(root: str | Path = ".") -> int:
     tr = zbierz(h, par, od=date(2024, 8, 1), do=date(2025, 5, 31))
     te = zbierz(h, par)
     a, b = dopasuj_mieszanie(tr["p_model"], tr["p_pokrycia"], tr["y"])
+    # kontrola: samo ściągnięcie modelu (bez pokryć), żeby oddzielić zysk z pokryć od zysku z kalibracji
+    from scipy.optimize import minimize_scalar
+    x1 = _logit(tr["p_model"])
+    a0 = float(minimize_scalar(lambda c: -np.sum(tr["y"] * np.log(np.clip(1 / (1 + np.exp(-c * x1)), 1e-9, 1))
+                                                 + (1 - tr["y"]) * np.log(np.clip(1 - 1 / (1 + np.exp(-c * x1)), 1e-9, 1))),
+                                bounds=(0.3, 2.0), method="bounded").x)
     y = te["y"]
     stara, nowa = te["p_model"], mieszaj(te["p_model"], te["p_pokrycia"], a, b)
-    wyn = {"a": round(a, 4), "b": round(b, 4), "trening": int(len(tr["y"])), "test": int(len(y))}
-    for nazwa, p in (("stara", stara), ("nowa", nowa)):
+    kontrola = mieszaj(te["p_model"], te["p_pokrycia"], a0, 0.0)
+    wyn = {"a": round(a, 4), "b": round(b, 4), "a_samo_sciagniecie": round(a0, 4), "trening": int(len(tr["y"])), "test": int(len(y))}
+    for nazwa, p in (("stara", stara), ("nowa", nowa), ("samo_sciagniecie", kontrola)):
         wyn[nazwa] = {"kalibracja": kalibracja(p, y), "brier": round(bt.brier(p, y), 5), "logloss": round(bt.logloss(p, y), 5),
                       "prog70": {"typow": int((p >= 0.7).sum()), "skutecznosc": round(float(y[p >= 0.7].mean()), 4)}}
     wyn["pula70"] = {"weszly": int(((nowa >= 0.7) & (stara < 0.7)).sum()), "wypadly": int(((nowa < 0.7) & (stara >= 0.7)).sum()),
