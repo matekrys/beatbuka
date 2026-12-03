@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { AlignedData, Options } from 'uplot';
 import { Ikona } from '../komponenty/Ikona';
-import { Flagi, Pewnosc, Value } from '../komponenty/Liczby';
-import { Pokrycia } from '../komponenty/Pokrycia';
-import { sekwencje, zdarzenieTypu } from '../logika/sekwencja';
+import { KursZPokryc, Pewnosc, Value } from '../komponenty/Liczby';
+import { KomorkaPokryc, PokryciaZwijane, kolumnyPokryc } from '../komponenty/PaskiPokryc';
+import { PrzelacznikModelu } from '../komponenty/PrzelacznikModelu';
 import { Segment } from '../komponenty/Segment';
 import { Blad, Pusty, Szkielet, SzkieletLista } from '../komponenty/Stany';
 import { osie, Wykres } from '../komponenty/Wykres';
 import { wczytajMecz } from '../dane';
 import { etykieta, nazwaLigi } from '../logika/etykieta';
-import { valueZTypu } from '../logika/filtry';
+import { udzialOkna, valueZTypu, type Sort } from '../logika/filtry';
+import { widokModelu } from '../logika/model';
 import { dataKrotka, GRUPY, grupaRynku, kiedy, kurs, liczba, procent, STATY, type Grupa } from '../logika/format';
-import { daneIndeksu, ustawienia, type Trasa } from '../stan';
+import { daneIndeksu, modelKuponow, ustawienia, type Trasa } from '../stan';
 import { T } from '../teksty';
 import type { MeczH2H, Para, PlikMeczu, Szczegoly, Typ, WierszFormy } from '../typy';
 
@@ -95,26 +96,47 @@ function Naglowek({ d }: { d: PlikMeczu }) {
 const POKAZ = 6;
 const KURS_MIN = 1.15;
 
+type TypMeczu = Typ & { pm: number; v: number; v12: number | null };
+const PK = T.pokrycia;
+const KOL_MECZU: { id: Sort; nazwa: string; opis?: string; klasa?: string }[] = [
+  ...PK.okna.map((o) => ({ id: o.id as Sort, nazwa: o.nazwa, opis: o.opis, klasa: 'kol-pp' })),
+  { id: 'srednia', nazwa: PK.srednia, opis: PK.sredniaOpis, klasa: 'kol-pp' },
+  { id: 'pewnosc', nazwa: T.zdarzenie.naglowki.pewnosc },
+  { id: 'kurs', nazwa: T.zdarzenie.naglowki.kurs, klasa: 'prawo' },
+  { id: 'value', nazwa: T.zdarzenie.naglowki.value, klasa: 'prawo' },
+];
+
+function porownaj(sort: Sort): (a: TypMeczu, b: TypMeczu) => number {
+  if (sort === 'kurs') return (a, b) => b.kurs - a.kurs || b.pm - a.pm;
+  if (sort === 'value') return (a, b) => b.v - a.v || b.pm - a.pm;
+  if (sort === 'pewnosc' || sort === 'start') return (a, b) => b.pm - a.pm || b.v - a.v;
+  return (a, b) => udzialOkna(b, sort) - udzialOkna(a, sort) || b.pm - a.pm;
+}
+
 function ZakladkaTypy({ d }: { d: PlikMeczu }) {
   const podatek = ustawienia.value.podatek;
+  const model = modelKuponow.value;
   const [rozwiniete, setRozwiniete] = useState<Set<Grupa>>(new Set());
   const [niskie, setNiskie] = useState(false);
-  const ileNiskich = d.typy.filter((t) => t.pewnosc != null && t.kurs < KURS_MIN).length;
+  const [sort, setSort] = useState<Sort>('pewnosc');
+  const ileNiskich = d.typy.filter((t) => widokModelu(t, model) && t.kurs < KURS_MIN).length;
   const grupy = useMemo(() => {
-    const mapa = new Map<Grupa, (Typ & { v: number })[]>();
+    const mapa = new Map<Grupa, TypMeczu[]>();
     for (const t of d.typy) {
       const r = d.rynki[t.rynek];
-      if (!r || t.pewnosc == null || (!niskie && t.kurs < KURS_MIN)) continue;
+      const w = widokModelu(t, model);
+      if (!r || !w || (!niskie && t.kurs < KURS_MIN)) continue;
       const g = grupaRynku(r);
       if (!mapa.has(g)) mapa.set(g, []);
-      mapa.get(g)!.push({ ...t, v: valueZTypu(t, 0)! });
+      mapa.get(g)!.push({ ...t, pm: w.pewnosc, v: model === 'stat' ? valueZTypu(t, 0)! : w.value, v12: w.value12 });
     }
-    for (const l of mapa.values()) l.sort((a, b) => b.pewnosc! - a.pewnosc!);
+    for (const l of mapa.values()) l.sort(porownaj(sort));
     return GRUPY.filter((g) => mapa.has(g.id)).map((g) => ({ ...g, typy: mapa.get(g.id)! }));
-  }, [d, podatek, niskie]);
+  }, [d, podatek, niskie, model, sort]);
 
   return (
     <>
+      <PrzelacznikModelu odstep />
       <div class="info-meczu">
         <p class="mute">{M.typyOpis(podatek === 0.12 ? '12%' : '0%')}</p>
         {ileNiskich > 0 && (
@@ -133,28 +155,34 @@ function ZakladkaTypy({ d }: { d: PlikMeczu }) {
               {g.nazwa} <span>{g.typy.length}</span>
             </h2>
             <div class="karta lista">
-              <div class="naglowek-zdarzen mecz-kol" aria-hidden="true">
+              <div class="naglowek-zdarzen mecz-kol">
                 <span>{T.zdarzenie.naglowki.zdarzenie}</span>
-                <span>{T.zdarzenie.naglowki.pokrycia}</span>
-                <span>{T.zdarzenie.naglowki.pewnosc}</span>
-                <span class="prawo">{T.zdarzenie.naglowki.kurs}</span>
-                <span class="prawo">{T.zdarzenie.naglowki.value}</span>
+                {KOL_MECZU.map((k) => (
+                  <span key={k.id} class={k.klasa} title={k.id === 'pewnosc' ? PK.pewnoscModelu[model] : k.opis}>
+                    <button type="button" class="sort-naglowek" aria-pressed={sort === k.id} aria-label={T.typy.sortuj(k.nazwa)} onClick={() => setSort(k.id)}>
+                      {k.nazwa}{sort === k.id && <span aria-hidden="true"> ↓</span>}
+                    </button>
+                  </span>
+                ))}
               </div>
-              {lista.map((t) => (
-                <div class="wiersz-typu" key={`${t.rynek}-${t.wybor}-${t.linia}`}>
-                  <span class="nazwa">
-                    {etykieta(t, d.rynki, d.mecz)}
-                    <Flagi f={t.flagi} />
-                  </span>
-                  <Pokrycia p={t.pokrycia} opis={t.opis} gosp={d.mecz.gospodarz} gosc={d.mecz.gosc} sek={sekwencje(zdarzenieTypu(d.rynki, t), d.szczegoly, t.pokrycia)} />
-                  <span class="pew-zd"><small class="et-tel">{T.zdarzenie.naglowki.pewnosc}</small><Pewnosc p={t.pewnosc!} /></span>
-                  <span class="kurs-box" title={`${T.typy.kolumny.uczciwy}: ${kurs(t.uczciwy ?? 1 / t.pewnosc!)}`}>{kurs(t.kurs)}</span>
-                  <span class="value-kol">
-                    <small class="et-tel">{T.zdarzenie.naglowki.value}</small>
-                    <Value v={t.v} v12={t.value_12} />
-                  </span>
-                </div>
-              ))}
+              {lista.map((t) => {
+                const klucz = `${t.rynek}-${t.wybor}-${t.linia}`;
+                return (
+                  <div class="wiersz-typu" key={klucz}>
+                    <span class="nazwa">{etykieta(t, d.rynki, d.mecz)}</span>
+                    {kolumnyPokryc(t.pokrycia_okna, t.srednia_pokryc).map((k) => (
+                      <span key={k.nazwa} class="kol-pp"><KomorkaPokryc k={k} /></span>
+                    ))}
+                    <PokryciaZwijane id={`ppm-${klucz}`} okna={t.pokrycia_okna} srednia={t.srednia_pokryc} />
+                    <span class="pew-zd"><small class="et-tel">{T.zdarzenie.naglowki.pewnosc}</small><Pewnosc p={t.pm} /></span>
+                    <KursZPokryc class="kurs-kol" k={t.kurs} zPokryc={t.kurs_z_pokryc} uczciwy={1 / t.pm} zrodlo={t.zrodlo_kursu} />
+                    <span class="value-kol">
+                      <small class="et-tel">{T.zdarzenie.naglowki.value}</small>
+                      <Value v={t.v} v12={t.v12} />
+                    </span>
+                  </div>
+                );
+              })}
             </div>
             {g.typy.length > POKAZ && (
               <button

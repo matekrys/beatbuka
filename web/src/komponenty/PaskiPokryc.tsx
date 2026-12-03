@@ -1,4 +1,4 @@
-// Paski pokryć: wspólny komponent Modelu pokryć (ekran Kupony; Etap 4 użyje go w Typach i Meczu).
+// Paski pokryć: wspólny komponent Modelu pokryć (ekrany Kupony, Typy i Mecz).
 //
 // Użycie:
 //   <PaskiPokryc okna={typ.pokrycia_okna} srednia={typ.srednia_pokryc} />
@@ -8,6 +8,7 @@
 // Każda kolumna to „x/y” i cienki pasek wypełniony w proporcji x/y, w kolorze progu pokryć z logika/progi.ts
 // (≥ 80% zielony, 60–79% pomarańczowy, < 60% czerwony). Okno bez meczów: „—” i pusty pasek.
 // H2H wchodzi do średniej dopiero od 3 meczów (kontrakt), więc przy 1–2 meczach jest przygaszone.
+import { useState } from 'preact/hooks';
 import { poziomPokryc, type Poziom } from '../logika/progi';
 import { procent } from '../logika/format';
 import { T } from '../teksty';
@@ -77,5 +78,67 @@ export function PaskiPokryc({ okna, srednia, kompakt }: { okna: number[] | null 
         );
       })}
     </dl>
+  );
+}
+
+/** Jedna kolumna pasków jako komórka tabeli (Typy na komputerze, wiersz zdarzenia meczu). */
+export function KomorkaPokryc({ k }: { k: KolumnaPaska }) {
+  const wartosc = k.napis ?? (k.n == null ? '—' : `${k.traf}/${k.n}`);
+  return (
+    <span class={`pp-kol pp-komorka ${k.poziom ?? 'brak'}${k.przygaszona ? ' przygaszona' : ''}${k.napis ? ' srednia' : ''}`} title={`${k.nazwa}: ${k.opis}${k.przygaszona ? `\n${P.h2hMalo}` : ''}\n${P.legenda}`}>
+      <b class="num">{wartosc}</b>
+      <span class="pp-tor" aria-hidden="true">
+        <i style={{ width: `${k.udzial == null ? 0 : Math.round(k.udzial * 100)}%` }} />
+      </span>
+    </span>
+  );
+}
+
+/** Skrót pokryć w wierszu zwiniętym: Forma 10, D/W 10 i H2H (od 3 meczów, jak w średniej), w kolorach progów. */
+export function SkrotPokryc({ okna }: { okna: number[] }) {
+  const pozycje: [string, number, number][] = [['F10', 1, 1], ['D/W10', 3, 1], ['H2H', 4, MIN_H2H]];
+  const el = pozycje.filter(([, j, min]) => (okna[2 * j + 1] ?? 0) >= min);
+  return (
+    <span class="skrot-pokryc num">
+      {el.map(([n, j], i) => (
+        <span key={n}>
+          {i > 0 && <span class="sep" aria-hidden="true"> · </span>}
+          {n} <b class={poziomPokryc(okna[2 * j]!, okna[2 * j + 1]!) ?? ''}>{okna[2 * j]}/{okna[2 * j + 1]}</b>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * Pokrycia zwinięte: przycisk ze skrótem (F10 · D/W10 · H2H) i rozwinięcie z pełnymi paskami.
+ * Zwraca dwa elementy (przycisk i panel), żeby rodzic mógł je ułożyć w swojej siatce (grid-area pokr i rozw).
+ */
+export function PokryciaZwijane({ id, okna, srednia }: { id: string; okna: number[] | null | undefined; srednia: number | null | undefined }) {
+  const [otwarte, setOtwarte] = useState(false);
+  if (!okna) return null;
+  return (
+    <>
+      <button
+        type="button"
+        class="pokrycia-przelacznik"
+        aria-expanded={otwarte}
+        aria-controls={id}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setOtwarte(!otwarte);
+        }}
+      >
+        <SkrotPokryc okna={okna} />
+        <span class="sr-only">{otwarte ? P.ukryj : P.pokaz}</span>
+        <svg class="szewron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+      {otwarte && (
+        <div class="pokrycia-rozwiniete" id={id} onClick={(e) => e.stopPropagation()}>
+          <PaskiPokryc okna={okna} srednia={srednia} kompakt />
+        </div>
+      )}
+    </>
   );
 }

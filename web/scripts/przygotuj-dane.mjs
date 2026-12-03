@@ -50,6 +50,9 @@ export function typZWiersza(wiersz, kolumny) {
     kurs_z_pokryc: o.kurs_z_pokryc ?? null,
     pewnosc_pokrycia: o.pewnosc_pokrycia ?? null,
     value_pokrycia: o.value_pokrycia ?? null,
+    value_12_pokrycia: o.value_12_pokrycia ?? null,
+    kurs_porownawczy: o.kurs_porownawczy ?? null,
+    zrodlo_kursu: o.zrodlo_kursu ?? null,
   };
 }
 
@@ -121,10 +124,12 @@ export function przygotuj({ wejscie, wyjscie, teraz = new Date() }) {
     const typy = m.typy.map((w) => typZWiersza(w, kolumny));
     const ryn = (x) => t.rynki[x.rynek];
     const k1x2 = (w) => typy.find((x) => ryn(x)?.typ === '1x2' && ryn(x)?.zakres === 'mecz' && ryn(x)?.stat === 'gole' && x.wybor === w) ?? null;
-    const ranking = typy
-      .filter((x) => x.pewnosc != null && x.kurs >= KURS_MIN && x.kurs <= KURS_MAX)
-      .sort((a, b) => b.pewnosc - a.pewnosc)
+    // Ranking: najlepsze na mecz według każdego modelu (statystyczny i Model pokryć), bez powtórzeń.
+    const najlepsze = (pole) => typy
+      .filter((x) => x[pole] != null && x.kurs >= KURS_MIN && x.kurs <= KURS_MAX)
+      .sort((a, b) => b[pole] - a[pole])
       .slice(0, NA_MECZ);
+    const ranking = [...new Set([...najlepsze('pewnosc'), ...najlepsze('pewnosc_pokrycia')])];
     const naglowek = {
       id,
       liga: m.liga,

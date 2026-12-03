@@ -1,8 +1,12 @@
 import type { Indeks, MeczNaglowek, TypWIndeksie } from '../typy';
 import { dzienPL, grupaRynku, type Grupa } from './format';
+import { widokModelu, type Model } from './model';
 
 export type Okno = 'dzis' | '24h' | '72h';
-export type Sort = 'pewnosc' | 'value' | 'kurs' | 'start';
+/** Okna pokryć w kolejności `pokrycia_okna` (kontrakt Etapu 3); `srednia` = średnia pokryć. */
+export const SORT_OKNA = ['f5', 'f10', 'dw5', 'dw10', 'h2h', 'gorna'] as const;
+export type SortOkna = (typeof SORT_OKNA)[number] | 'srednia';
+export type Sort = 'pewnosc' | 'value' | 'kurs' | 'start' | SortOkna;
 export interface Filtry {
   okno: Okno;
   ligi: string[];
@@ -25,7 +29,21 @@ export function valueZTypu(t: { pewnosc: number | null; kurs: number; value?: nu
 
 export interface TypZMeczem extends TypWIndeksie {
   m: MeczNaglowek;
+  /** Value w wybranym modelu (przy danym podatku). */
   value: number;
+  /** Pewność w wybranym modelu. */
+  pm: number;
+  /** Value po podatku 12% w wybranym modelu (podpowiedź). */
+  v12: number | null;
+}
+
+/** Udział trafień okna pokryć (0–1) do sortowania; brak okna = −1 (na koniec). Przy równym udziale wyżej większa próba. */
+export function udzialOkna(t: Pick<TypWIndeksie, 'pokrycia_okna' | 'srednia_pokryc'>, okno: SortOkna): number {
+  if (okno === 'srednia') return t.srednia_pokryc ?? -1;
+  const j = SORT_OKNA.indexOf(okno);
+  const o = t.pokrycia_okna;
+  const n = o?.[2 * j + 1] ?? 0;
+  return o && n > 0 ? o[2 * j]! / n + n * 1e-6 : -1;
 }
 
 export function meczWOknie(m: MeczNaglowek, okno: Okno, teraz: Date): boolean {
@@ -36,24 +54,27 @@ export function meczWOknie(m: MeczNaglowek, okno: Okno, teraz: Date): boolean {
   return t - teraz.getTime() <= h * 3_600_000;
 }
 
-export function filtrujTypy(ind: Indeks, f: Filtry, podatek: number, teraz: Date = new Date()): TypZMeczem[] {
+export function filtrujTypy(ind: Indeks, f: Filtry, podatek: number, teraz: Date = new Date(), model: Model = 'stat'): TypZMeczem[] {
   const mecze = new Map(ind.mecze.filter((m) => meczWOknie(m, f.okno, teraz)).map((m) => [m.id, m]));
   const ligi = new Set(f.ligi);
   const grupy = new Set(f.grupy);
   const out: TypZMeczem[] = [];
   for (const t of ind.typy) {
     const m = mecze.get(t.mecz);
-    if (!m || t.pewnosc == null) continue;
+    const w = m ? widokModelu(t, model) : null;
+    if (!m || !w) continue;
     if (ligi.size && !ligi.has(m.liga)) continue;
     const r = ind.rynki[t.rynek];
     if (grupy.size && (!r || !grupy.has(grupaRynku(r)))) continue;
-    if (t.pewnosc < f.minPewnosc) continue;
-    const value = valueZTypu(t, podatek)!;
+    if (w.pewnosc < f.minPewnosc) continue;
+    const value = model === 'stat' ? valueZTypu(t, podatek)! : podatek > 0 ? w.value12! : w.value;
     if (f.tylkoValue && value <= 0) continue;
-    out.push({ ...t, m, value });
+    out.push({ ...t, m, value, pm: w.pewnosc, v12: w.value12 });
   }
-  const p = (x: TypZMeczem) => x.pewnosc ?? 0;
+  const p = (x: TypZMeczem) => x.pm;
+  const okno = (o: SortOkna) => (a: TypZMeczem, b: TypZMeczem) => udzialOkna(b, o) - udzialOkna(a, o) || p(b) - p(a);
   const por: Record<Sort, (a: TypZMeczem, b: TypZMeczem) => number> = {
+    ...(Object.fromEntries([...SORT_OKNA, 'srednia' as const].map((o) => [o, okno(o)])) as Record<SortOkna, (a: TypZMeczem, b: TypZMeczem) => number>),
     pewnosc: (a, b) => p(b) - p(a) || b.value - a.value,
     value: (a, b) => b.value - a.value || p(b) - p(a),
     kurs: (a, b) => b.kurs - a.kurs || p(b) - p(a),
@@ -61,5 +82,6 @@ export function filtrujTypy(ind: Indeks, f: Filtry, podatek: number, teraz: Date
   };
   // Zdarzenia z flagą „podejrzane” (Etap 3) zawsze na końcu, w obrębie grup zwykły porządek.
   const podejrzane = (x: TypZMeczem) => (x.flagi?.includes('podejrzane') ? 1 : 0);
-  return out.sort((a, b) => podejrzane(a) - podejrzane(b) || por[f.sort](a, b));
+  const sort = por[f.sort] ?? por.pewnosc;
+  return out.sort((a, b) => podejrzane(a) - podejrzane(b) || sort(a, b));
 }

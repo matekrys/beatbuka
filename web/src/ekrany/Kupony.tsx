@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { PRZEDZIALY, zKorekta, zdarzeniaDoBramki, type Kupon, type WynikK } from '../../../kupony/kupony.ts';
 import { Ikona } from '../komponenty/Ikona';
+import { PrzelacznikModelu } from '../komponenty/PrzelacznikModelu';
 import { Segment } from '../komponenty/Segment';
 import { Blad, Pusty, Szkielet } from '../komponenty/Stany';
 import { nazwaLigi } from '../logika/etykieta';
@@ -107,24 +108,6 @@ function PoleKursu({ id, etykieta, wartosc, onZmiana, pusty }: { id: string; ety
         }}
       />
     </span>
-  );
-}
-
-function PrzelacznikModelu() {
-  const m = modelKuponow.value;
-  return (
-    <div class="przelacznik-modelu">
-      <Segment
-        etykieta={K.model}
-        wartosc={m}
-        onZmiana={(v: ModelKuponow) => (modelKuponow.value = v)}
-        opcje={[
-          { id: 'stat', nazwa: K.modele.stat },
-          { id: 'pokrycia', nazwa: K.modele.pokrycia },
-        ]}
-      />
-      <p class="opis-filtra">{K.modelOpis[m]}</p>
-    </div>
   );
 }
 
@@ -349,7 +332,7 @@ export function EkranKupony() {
       {dane && dane.zrodlo_typow === 'model' && dane.mecze.length === 0 && <Pusty tytul={K.pustaOferta} opis={K.pustaOfertaOpis} ikona="pilka" />}
       {dane && dane.zrodlo_typow === 'model' && dane.mecze.length > 0 && (
         <>
-          <PrzelacznikModelu />
+          <PrzelacznikModelu opis />
           <PanelFiltrow dane={dane} />
           <div class="sr-only" aria-live="polite">{wynik.stan === 'liczenie' ? K.liczenie : ''}</div>
           {wynik.stan === 'liczenie' && <SzkieletyKuponow />}

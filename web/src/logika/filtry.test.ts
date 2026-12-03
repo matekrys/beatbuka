@@ -63,4 +63,28 @@ describe('filtry typów', () => {
     expect(filtrujTypy(ind, f({ sort: 'value' }), 0, teraz).map((t) => `${t.mecz}${t.rynek}`)[0]).toBe('b2');
     expect(filtrujTypy(ind, f({ sort: 'start' }), 0, teraz).map((t) => t.mecz)).toEqual(['b', 'b', 'c', 'd']);
   });
+  it('Model pokryć: pewność i value z pól pokryć, bez pewności pokryć lub historii obu drużyn poza listą, 100% przycięte do 99%', () => {
+    const okna = (f10: [number, number]) => [4, 5, ...f10, 4, 5, 8, 10, 0, 0, 7, 10];
+    const hist = [0, 5, 8, 10, 4, 5, 0, 5, 7, 10, 3, 5, 0, 0]; // historia obu drużyn: 10 i 10 meczów
+    const z = {
+      ...ind,
+      typy: [
+        { ...typ('b', 2, 0.9, 1.5), pewnosc_pokrycia: 0.7, value_pokrycia: 0.05, value_12_pokrycia: -0.076, pokrycia_okna: okna([6, 10]), pokrycia: hist },
+        { ...typ('b', 3, 0.6, 1.4), pewnosc_pokrycia: 1, value_pokrycia: 0.4, pokrycia_okna: okna([10, 10]), pokrycia: hist },
+        { ...typ('c', 1, 0.95, 1.2) }, // bez Modelu pokryć
+        { ...typ('c', 2, null, 1.8), pewnosc_pokrycia: 0.8, value_pokrycia: 0.44, pokrycia_okna: okna([8, 10]), pokrycia: hist },
+        { ...typ('c', 3, 0.7, 3), pewnosc_pokrycia: 1, pokrycia_okna: [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0], pokrycia: [0, 1, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0] }, // za mało historii
+      ],
+    } as unknown as Indeks;
+    const w = filtrujTypy(z, f({}), 0, teraz, 'pokrycia');
+    expect(w.map((t) => `${t.mecz}${t.rynek}`)).toEqual(['b3', 'c2', 'b2']);
+    expect(w[0]!.pm).toBe(0.99);
+    expect(w[0]!.value).toBeCloseTo(0.99 * 1.4 - 1);
+    expect(w[2]!.value).toBe(0.05);
+    expect(filtrujTypy(z, f({}), 0.12, teraz, 'pokrycia')[2]!.value).toBe(-0.076);
+    // statystyczny bez zmian: typ bez pewności statystycznej poza listą
+    expect(filtrujTypy(z, f({}), 0, teraz).map((t) => `${t.mecz}${t.rynek}`)).toEqual(['c1', 'b2', 'c3', 'b3']);
+    // sortowanie po oknie Forma 10 (malejąco), typ bez okien na końcu
+    expect(filtrujTypy(z, f({ sort: 'f10' }), 0, teraz).map((t) => `${t.mecz}${t.rynek}`)).toEqual(['b3', 'c3', 'b2', 'c1']); // 10/10 przed 1/1: przy równym udziale wyżej większa próba
+  });
 });

@@ -24,6 +24,24 @@ Przeglądarkowa apka, która przelicza ofertę piłkarską Superbetu, liczy pewn
 
 Każdy etap powstaje w osobnej sesji Claude Code.
 
+## Wersja testowa test/pokrycia
+
+Podgląd: https://matekrys.github.io/beatbuka/test/ (obok wersji głównej, te same dane z przebiegu). Porównanie modeli:
+[`reports/porownania/test-pokrycia.md`](reports/porownania/test-pokrycia.md). Zrzuty stara vs nowa: `docs/zrzuty/test-pokrycia/`.
+
+- **Model pokryć** obok modelu statystycznego: przełącznik „Model statystyczny | Model pokryć” na ekranach Typy, Mecz
+  i Kupony, jeden wspólny wybór (pamiętany w przeglądarce). Pewność, value i sortowanie idą za wybranym modelem.
+  Model pokryć: tylko zdarzenia z historią obu drużyn (≥ 5 z ostatnich 10), pewność najwyżej 99%; (i) przypomina,
+  że jego wysokie pewności są zawyżone (backtest 2025/26: zapowiedź 80–90%, weszło 76%).
+- **Pokrycia jako paski** zamiast kwadracików: Forma 5 · Forma 10 · D/W 5 · D/W 10 · H2H · Górna ½ · Średnia,
+  każda kolumna „x/y” z paskiem (≥ 80% zielony, 60–79% pomarańczowy, < 60% czerwony). Na komputerze to kolumny
+  tabeli Typów i wiersza zdarzenia w Meczu, z sortowaniem po kliknięciu nagłówka; na telefonie skrót F10 · D/W10 · H2H
+  z rozwinięciem, jak w Kuponach.
+- **Kurs z pokryć** („z pokryć 1,26”) pod kursem Superbetu na wszystkich trzech ekranach; inne źródło kursu jest podpisane.
+- **Bez oznaczeń** „Bez kontroli rynkiem” i „Mała próba” (zdarzenia z małą próbą są już poza danymi).
+- Kupony: SuperBets, minimalny kurs zdarzenia, Model pokryć bez zdarzeń z flagą „podejrzane” (jak model statystyczny).
+- Ranking w `indeks.json`: do 40 najlepszych zdarzeń meczu według każdego modelu (suma zbiorów).
+
 ## Etap 3: model
 
 Po każdym pobraniu danych krok **Model** w workflow „Pobierz dane” liczy dla każdego meczu z oferty, każdego rynku i każdej linii: **pewność** (skalibrowaną, po kontroli rynkiem Pinnacle), **uczciwy kurs**, **value** przy podatku 0% i 12% oraz **pokrycia** (5/10 ostatnich, dom/wyjazd, H2H z 5 lat, średnie). Wynik: `data/wyjscie/typy.json` i `data/wyjscie/mecze/<id>.json` na gałęzi [`dane`](../../tree/dane). Model nie robi żadnych nowych zapytań do API.

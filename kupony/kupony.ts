@@ -420,6 +420,8 @@ export function filtrujZdarzenia(we: WejscieK, f: Filtr, teraz: Date): number[] 
     const dop = dopuszczenie(w);
     if (pokr) {
       if (!(dop & DOP_POKRYCIA)) return;
+      // „podejrzane” (nietypowo wysoka pewność lub value bez kontroli rynkiem) wykluczone w obu modelach
+      if (w[8].includes("podejrzane")) return;
     } else {
       if (!(dop & DOP_STAT)) return;
       if (f.bezBrakuRynku && w[8].includes("brak_rynku") && !(tylkoWSuperBets(w, f))) return;

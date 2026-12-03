@@ -1,16 +1,17 @@
 import { skrotMeczu } from '../logika/ligi';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Ikona } from '../komponenty/Ikona';
-import { Flagi, Kurs, Objasnienie, Pewnosc, Value } from '../komponenty/Liczby';
+import { KursZPokryc, Objasnienie, Pewnosc, Value } from '../komponenty/Liczby';
+import { KomorkaPokryc, PokryciaZwijane, kolumnyPokryc } from '../komponenty/PaskiPokryc';
 import { PasekSwiezosci } from '../komponenty/PasekSwiezosci';
-import { Pokrycia } from '../komponenty/Pokrycia';
+import { PrzelacznikModelu } from '../komponenty/PrzelacznikModelu';
 import { Segment } from '../komponenty/Segment';
 import { Blad, Pusty, SzkieletLista } from '../komponenty/Stany';
 import { filtrujTypy, FILTRY_DOMYSLNE, meczWOknie, type Filtry, type Okno, type Sort, type TypZMeczem } from '../logika/filtry';
 import { etykieta, nazwaLigi } from '../logika/etykieta';
-import { GRUPY, kiedy, kurs, procent, type Grupa } from '../logika/format';
+import { GRUPY, kiedy, procent, type Grupa } from '../logika/format';
 import { T } from '../teksty';
-import { filtry, idz, indeks, ustawienia, zaladujIndeks } from '../stan';
+import { filtry, idz, indeks, modelKuponow, ustawienia, zaladujIndeks } from '../stan';
 import type { Indeks } from '../typy';
 
 const NA_STRONE = 50;
@@ -132,25 +133,31 @@ function PanelFiltrow({ ind }: { ind: Indeks }) {
 }
 
 const KK = TT.kolumny;
-const KOLUMNY: { id: Sort | null; nazwa: string; prawo?: boolean }[] = [
+const P = T.pokrycia;
+interface Kolumna { id: Sort | null; nazwa: string; klasa?: string; opis?: string }
+const KOLUMNY: Kolumna[] = [
   { id: 'start', nazwa: KK.mecz },
   { id: null, nazwa: KK.zdarzenie },
-  { id: 'pewnosc', nazwa: KK.pewnosc },
-  { id: 'kurs', nazwa: KK.kurs, prawo: true },
-  { id: 'value', nazwa: KK.value, prawo: true },
-  { id: null, nazwa: KK.historia },
+  ...P.okna.map((o): Kolumna => ({ id: o.id as Sort, nazwa: o.nazwa, klasa: 'kol-pp', opis: o.opis })),
+  { id: 'srednia', nazwa: P.srednia, klasa: 'kol-pp', opis: P.sredniaOpis },
+  { id: 'pewnosc', nazwa: KK.pewnosc, klasa: 'kol-pew' },
+  { id: 'kurs', nazwa: KK.kurs, klasa: 'prawo kol-kurs' },
+  { id: 'value', nazwa: KK.value, klasa: 'prawo kol-value' },
 ];
+/** Kolejność sortowania: start rosnąco, reszta malejąco. */
+const rosnaco = (id: Sort) => id === 'start';
 
 function Tabela({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
   const f = filtry.value;
+  const model = modelKuponow.value;
   return (
     <table class="tabela-typow">
       <caption class="sr-only">{TT.ranking}</caption>
       <thead>
         <tr>
           {KOLUMNY.map((k) => (
-            <th key={k.nazwa} class={k.prawo ? 'prawo' : undefined} aria-sort={k.id && f.sort === k.id ? (k.id === 'start' ? 'ascending' : 'descending') : undefined} scope="col">
-              {k.id ? <button onClick={() => zmien({ sort: k.id! })}>{k.nazwa}{f.sort === k.id && <span aria-hidden="true">{k.id === 'start' ? ' ↑' : ' ↓'}</span>}</button> : k.nazwa}
+            <th key={k.nazwa} class={k.klasa} title={k.id === 'pewnosc' ? P.pewnoscModelu[model] : k.opis} aria-sort={k.id && f.sort === k.id ? (rosnaco(k.id) ? 'ascending' : 'descending') : undefined} scope="col">
+              {k.id ? <button onClick={() => zmien({ sort: k.id! })}>{k.nazwa}{f.sort === k.id && <span aria-hidden="true">{rosnaco(k.id) ? ' ↑' : ' ↓'}</span>}</button> : k.nazwa}
               {k.id === 'value' && <Objasnienie tekst={T.kupony.valueObjasnienie} etykieta={T.kupony.valueObjasnienieEtykieta} />}
             </th>
           ))}
@@ -160,22 +167,21 @@ function Tabela({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
         {typy.map((t) => {
           const href = `#/mecz/${t.mecz}`;
           return (
-            <tr key={`${t.mecz}-${t.rynek}-${t.wybor}-${t.linia}`} onClick={(e) => { if (!(e.target as HTMLElement).closest('a')) idz(href); }}>
-              <td style={{ maxWidth: 260 }}>
+            <tr key={`${t.mecz}-${t.rynek}-${t.wybor}-${t.linia}`} onClick={(e) => { if (!(e.target as HTMLElement).closest('a, button')) idz(href); }}>
+              <td>
                 <div class="mecz-kom">
                   <a href={href}>{t.m.gospodarz} – {t.m.gosc}</a>
                   <span class="num">{kiedy(t.m.start_utc)} · {nazwaLigi(ind.ligi, t.m.liga)}</span>
                   {skrotMeczu(t.m.liga, t.m.druzyny) && <span class="skrot-lig">{skrotMeczu(t.m.liga, t.m.druzyny)}</span>}
                 </div>
               </td>
-              <td class="zdarzenie">
-                {etykieta(t, ind.rynki, t.m)}
-                <Flagi f={t.flagi} />
-              </td>
-              <td><Pewnosc p={t.pewnosc!} /></td>
-              <td class="prawo" title={`${KK.uczciwy}: ${kurs(t.uczciwy ?? 1 / t.pewnosc!)}`}><Kurs k={t.kurs} /></td>
-              <td class="prawo"><Value v={t.value} v12={t.value_12} /></td>
-              <td><Pokrycia p={t.pokrycia} opis={t.opis} gosp={t.m.gospodarz} gosc={t.m.gosc} /></td>
+              <td class="zdarzenie">{etykieta(t, ind.rynki, t.m)}</td>
+              {kolumnyPokryc(t.pokrycia_okna, t.srednia_pokryc).map((k) => (
+                <td key={k.nazwa} class="kol-pp"><KomorkaPokryc k={k} /></td>
+              ))}
+              <td><Pewnosc p={t.pm} /></td>
+              <td class="prawo"><KursZPokryc k={t.kurs} zPokryc={t.kurs_z_pokryc} uczciwy={1 / t.pm} zrodlo={t.zrodlo_kursu} /></td>
+              <td class="prawo"><Value v={t.value} v12={t.v12} /></td>
             </tr>
           );
         })}
@@ -187,25 +193,30 @@ function Tabela({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
 function Karty({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
   return (
     <div class="karty-typow">
-      {typy.map((t) => (
-        <a key={`${t.mecz}-${t.rynek}-${t.wybor}-${t.linia}`} class="karta karta-typu" href={`#/mecz/${t.mecz}`}>
-          <div class="mecz">
-            <b>{t.m.gospodarz} – {t.m.gosc}</b>
-            <span class="num">{kiedy(t.m.start_utc)}</span>
+      {typy.map((t) => {
+        const klucz = `${t.mecz}-${t.rynek}-${t.wybor}-${t.linia}`;
+        const href = `#/mecz/${t.mecz}`;
+        return (
+          <div key={klucz} class="karta karta-typu" onClick={(e) => { if (!(e.target as HTMLElement).closest('a, button, .pokrycia-rozwiniete')) idz(href); }}>
+            <div class="mecz">
+              <a href={href}>{t.m.gospodarz} – {t.m.gosc}</a>
+              <span class="num">{kiedy(t.m.start_utc)}</span>
+            </div>
+            {skrotMeczu(t.m.liga, t.m.druzyny) && <div class="skrot-lig">{skrotMeczu(t.m.liga, t.m.druzyny)}</div>}
+            <div class="srodek">
+              <span class="zdarzenie">{etykieta(t, ind.rynki, t.m)}</span>
+              <span class="pew-zd"><small class="et-tel">{T.zdarzenie.naglowki.pewnosc}</small><Pewnosc p={t.pm} /></span>
+            </div>
+            <div class="liczby num">
+              <span class="kurs-karta">{TT.kurs} <KursZPokryc k={t.kurs} zPokryc={t.kurs_z_pokryc} uczciwy={1 / t.pm} zrodlo={t.zrodlo_kursu} /></span>
+              <Value v={t.value} v12={t.v12} />
+            </div>
+            <div class="karta-pokrycia">
+              <PokryciaZwijane id={`ppt-${klucz}`} okna={t.pokrycia_okna} srednia={t.srednia_pokryc} />
+            </div>
           </div>
-          {skrotMeczu(t.m.liga, t.m.druzyny) && <div class="skrot-lig">{skrotMeczu(t.m.liga, t.m.druzyny)}</div>}
-          <div class="srodek">
-            <span class="zdarzenie">{etykieta(t, ind.rynki, t.m)}</span>
-            <span class="pew-zd"><small class="et-tel">{T.zdarzenie.naglowki.pewnosc}</small><Pewnosc p={t.pewnosc!} /></span>
-          </div>
-          <div class="liczby num">
-            <span title={`${KK.uczciwy}: ${kurs(t.uczciwy ?? 1 / t.pewnosc!)}`}>{TT.kurs} <Kurs k={t.kurs} /></span>
-            <Value v={t.value} v12={t.value_12} />
-            <Flagi f={t.flagi} />
-          </div>
-          <Pokrycia p={t.pokrycia} opis={t.opis} gosp={t.m.gospodarz} gosc={t.m.gosc} />
-        </a>
-      ))}
+        );
+      })}
     </div>
   );
 }
@@ -215,10 +226,11 @@ export function EkranTypy() {
   const w = indeks.value;
   const f = filtry.value;
   const podatek = ustawienia.value.podatek;
+  const model = modelKuponow.value;
   const ind = w.stan === 'ok' ? w.dane : null;
   // Value zawsze bez podatku (decyzja autora); podatek zmienia tylko możliwą wygraną.
-  const typy = useMemo(() => (ind ? filtrujTypy(ind, f, 0) : []), [ind, f]);
-  useEffect(() => setIle(NA_STRONE), [f]);
+  const typy = useMemo(() => (ind ? filtrujTypy(ind, f, 0, new Date(), model) : []), [ind, f, model]);
+  useEffect(() => setIle(NA_STRONE), [f, model]);
 
   return (
     <>
@@ -241,6 +253,7 @@ export function EkranTypy() {
       )}
       {ind && (
         <>
+          <PrzelacznikModelu odstep />
           <PanelFiltrow ind={ind} />
           <div class="podsumowanie" aria-live="polite">
             <span class="num">{TT.licznik(typy.length, new Set(typy.map((t) => t.mecz)).size)}</span>

@@ -297,13 +297,6 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .value.plus { color: var(--color-accent); }
 .value.plus::before { content: '★ '; }
 .kurs { font-family: 'Inter Tight Variable', var(--font-numeric); font-variant-numeric: tabular-nums; font-weight: 800; }
-.kurs-box {
-  display: inline-flex; align-items: center; justify-content: center; min-width: 58px; height: 34px; padding: 0 10px; border-radius: 8px;
-  background: var(--color-surface2); border: 1px solid var(--color-line);
-  font-family: 'Inter Tight Variable', var(--font-numeric); font-variant-numeric: tabular-nums; font-weight: 800; font-size: 16px;
-}
-.pokrycia { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: var(--color-mute); font-variant-numeric: tabular-nums; }
-.pokrycia b { color: var(--color-ink); font-weight: 650; }
 .ostrzezenie { color: var(--color-ink); display: inline-flex; gap: 6px; align-items: center; font-size: 13px; }
 
 /* tabela typów (komputer) */
@@ -380,13 +373,8 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .wiersz-typu { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px 14px; padding: 11px 14px; border-bottom: 1px solid var(--color-line); }
 .wiersz-typu:last-child { border-bottom: 0; }
 .wiersz-typu .nazwa { font-weight: 650; font-size: 15px; }
-.wiersz-typu .pokrycia, .wiersz-typu .pokrycia-graf { grid-column: 1 / -1; margin-top: -2px; }
 .wiersz-typu .liczby-prawe { display: flex; align-items: center; gap: 14px; }
 .wiersz-typu .uczciwy { font-size: 12.5px; color: var(--color-mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
-@media (min-width: 720px) {
-  .wiersz-typu { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.6fr) 120px 72px 84px; }
-  .wiersz-typu .pokrycia, .wiersz-typu .pokrycia-graf { grid-column: auto; margin: 0; }
-}
 
 
 /* forma */
@@ -502,12 +490,6 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 
 /* tabela typów: stałe szerokości kolumn */
 .tabela-typow { table-layout: fixed; }
-.tabela-typow th:nth-child(1) { width: 25%; }
-.tabela-typow th:nth-child(2) { width: 21%; }
-.tabela-typow th:nth-child(3) { width: 132px; }
-.tabela-typow th:nth-child(4) { width: 64px; }
-.tabela-typow th:nth-child(5) { width: 78px; }
-.tabela-typow th:nth-child(6) { width: 268px; }
 .tabela-typow .mecz-kom a, .tabela-typow .mecz-kom span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* pasek świeżości na telefonie: jeden rząd, przycisk obok opisu */
@@ -527,10 +509,6 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 
 /* ------------------------------------------------------------ kontrakt Etapu 3: flagi, prognoza, nagłówki */
 
-.flagi { display: inline-flex; flex-wrap: wrap; gap: 4px 6px; margin-left: 8px; vertical-align: 2px; }
-.flaga { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: var(--radius-pill); border: 1px solid var(--color-line); color: var(--color-mute); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
-.flaga svg { width: 12px; height: 12px; }
-.karta-typu .flagi { margin-left: 0; }
 .grupa-rynkow h2 { font-family: 'Inter Variable', var(--font-body); font-size: 12px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; color: var(--color-mute); margin-bottom: 8px; display: flex; gap: 8px; align-items: baseline; }
 .grupa-rynkow h2 span { font-variant-numeric: tabular-nums; letter-spacing: 0; font-weight: 600; }
 .rozwin { margin-top: 6px; }
@@ -556,21 +534,7 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
   .porownanie .nazwa-st { min-width: 74px; font-size: 12.5px; }
   .porownanie .rz { gap: 8px; }
 }
-.tabela-typow th:nth-child(5) { width: 104px; }
 
-/* wiersz zdarzenia w meczu na telefonie: pewność | value | kurs w jednym rzędzie */
-@media (max-width: 719px) {
-  .wiersz-typu { grid-template-columns: minmax(0, 1fr) auto auto; }
-  .wiersz-typu .value-kol { display: block; grid-row: 3; grid-column: 2; }
-  .wiersz-typu .pewnosc { grid-row: 3; grid-column: 1; }
-  .wiersz-typu .kurs-box { grid-row: 3; grid-column: 3; }
-  .wiersz-typu .nazwa { grid-column: 1 / -1; }
-}
-.flaga-ikona { display: inline-flex; vertical-align: -2px; margin-left: 6px; color: var(--color-mute); cursor: help; }
-.flaga-ikona svg { width: 15px; height: 15px; }
-/* flagi w rankingu: czytelna etykieta pod nazwą zdarzenia */
-.tabela-typow .zdarzenie .flagi, .karta-typu .flagi { display: flex; margin: 6px 0 0; }
-.flaga[title*='nietypowo'] { color: var(--color-ink); border-color: #55555e; }
 
 /* pasek aktualności na telefonie: tekst w całości, przycisk pod nim na całą szerokość */
 @media (max-width: 560px) {
@@ -736,24 +700,6 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .kropka.otwarty { background: transparent; border: 1.5px solid var(--color-mute); }
 .bb-znacznik.maly { height: 18px; font-size: 11px; padding: 0 6px; margin-left: 8px; vertical-align: 1px; }
 
-/* pokrycia jako grafika: rząd kwadracików na drużynę (ostatnie 10), H2H krótszym rzędem */
-.pokrycia-graf { display: inline-grid; justify-self: start; justify-content: start; grid-template-columns: 96px auto 3.6ch; gap: 4px 10px; align-items: center; font-size: 12.5px; max-width: 100%; cursor: help; }
-.pk-rzad { display: contents; }
-.pk-kto { color: var(--color-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pk-kratki { display: inline-flex; gap: 3px; }
-.pk-kratki i { position: relative; width: 10px; height: 10px; border-radius: 2px; border: 1px solid #3a3a42; background: transparent; }
-.pk-kratki i.tak { background: var(--color-mute); border-color: var(--color-mute); }
-.pk-rzad.dobry .pk-kratki i.tak { background: var(--color-win); border-color: var(--color-win); }
-.pk-rzad.sredni .pk-kratki i.tak { background: var(--color-mid); border-color: var(--color-mid); }
-.pk-rzad.slaby .pk-kratki i.tak { background: var(--color-loss); border-color: var(--color-loss); }
-.pk-rzad.dobry .pk-wynik { color: var(--color-win); }
-.pk-rzad.sredni .pk-wynik { color: var(--color-mid); }
-.pk-rzad.slaby .pk-wynik { color: var(--color-loss); }
-.pk-kratki i.rola::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 2px; height: 2px; margin-left: -1px; border-radius: 50%; background: #6a6a74; }
-.pk-wynik { font-family: 'Inter Tight Variable', var(--font-numeric); font-weight: 750; font-size: 12.5px; color: var(--color-ink); text-align: right; min-width: 3.4ch; }
-.karta-typu .pokrycia-graf { row-gap: 6px; }
-.tabela-typow .pokrycia-graf { grid-template-columns: 78px auto 3.6ch; }
-
 /* objaśnienie (i) */
 .objasnienie { position: relative; display: inline-flex; vertical-align: middle; margin-left: 4px; }
 .objasnienie-i { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--color-mute); cursor: help; }
@@ -784,17 +730,10 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .pew-zd { display: inline-flex; align-items: center; }
 @media (max-width: 719px) {
   .et-tel { display: inline; }
-  .wiersz-typu .pew-zd { grid-row: 3; grid-column: 1; }
 }
 @media (min-width: 720px) {
   .naglowek-zdarzen { display: grid; grid-template-columns: minmax(0, 1fr) 300px 150px 120px; gap: 12px; }
-  .naglowek-zdarzen.mecz-kol { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.6fr) 120px 72px 84px; gap: 6px 14px; padding: 10px 14px 8px; }
 }
-.pokrycia-kompakt { font-size: 12.5px; color: var(--color-mute); white-space: nowrap; cursor: help; }
-.pokrycia-kompakt b { font-family: 'Inter Tight Variable', var(--font-numeric); font-weight: 750; color: var(--color-ink); }
-.pokrycia-kompakt b.dobry { color: var(--color-win); }
-.pokrycia-kompakt b.sredni { color: var(--color-mid); }
-.pokrycia-kompakt b.slaby { color: var(--color-loss); }
 
 /* źródła statystyk (pole druzyny z Etapu 3) */
 .zrodla { margin-top: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
@@ -828,3 +767,75 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
   .pasek-testowy { font-size: 12.5px; justify-content: space-between; }
   .pasek-testowy .num { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* ------------------------------------------------------------ pokrycia w kolumnach: Typy i Mecz (test/pokrycia) */
+.przelacznik-modelu.z-odstepem { margin-top: 16px; }
+.przelacznik-modelu.z-odstepem + .info-meczu { margin-top: 0; }
+.segment-z-i { display: inline-flex; align-items: center; gap: 2px; }
+.segment-z-i .objasnienie-dymek { left: -8px; right: auto; }
+.kurs-zp { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 1px; line-height: 1.2; }
+.kurs-zp .kurs { color: var(--color-ink); }
+.zrodlo-kursu { font-size: 11px; color: var(--color-mute); white-space: nowrap; cursor: help; }
+.pp-komorka { display: flex; flex-direction: column; gap: 4px; min-width: 0; cursor: help; }
+.pp-komorka b { font-size: 13.5px; }
+.pp-komorka.brak b { color: #6a6a74; font-weight: 600; }
+.pp-komorka.srednia b { color: var(--color-ink); }
+.pp-komorka.srednia.dobry b { color: var(--color-win); }
+.pp-komorka.srednia.sredni b { color: var(--color-mid); }
+.pp-komorka.srednia.slaby b { color: var(--color-loss); }
+
+/* Typy, komputer: Mecz · Zdarzenie · 7 kolumn pokryć · Pewność · Kurs · Value */
+.tabela-typow th:nth-child(1) { width: auto; }
+.tabela-typow th:nth-child(2) { width: auto; }
+.tabela-typow th.kol-pp { width: 64px; padding-left: 4px; padding-right: 4px; font-size: 10.5px; letter-spacing: .02em; white-space: nowrap; }
+.tabela-typow td.kol-pp { padding-left: 4px; padding-right: 4px; }
+.tabela-typow th.kol-pew { width: 116px; }
+.tabela-typow th.kol-kurs { width: 92px; }
+.tabela-typow th.kol-value { width: 92px; }
+.tabela-typow td { padding-top: 11px; padding-bottom: 11px; }
+.tabela-typow .pewnosc .tor { width: 40px; }
+.tabela-typow th.kol-pp + th:not(.kol-pp), .tabela-typow td.kol-pp + td:not(.kol-pp) { padding-left: 14px; }
+
+/* Typy, telefon: skrót pokryć pod kursem, rozwinięcie jak w Kuponach */
+.karta-typu { cursor: pointer; }
+.karta-typu .mecz a { color: var(--color-ink); font-weight: 650; font-size: 14px; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.karta-typu .liczby { align-items: flex-start; }
+.karta-typu .kurs-karta { display: inline-flex; align-items: flex-start; gap: 6px; }
+.karta-typu .kurs-karta .kurs-zp { align-items: flex-start; }
+.karta-typu .liczby .value { line-height: 1.2; }
+.karta-pokrycia { display: grid; grid-template-areas: 'pokr' 'rozw'; }
+
+/* Mecz: wiersz zdarzenia */
+.wiersz-typu { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'nazwa nazwa nazwa' 'pew value kurs' 'pokr pokr pokr' 'rozw rozw rozw'; }
+.wiersz-typu .nazwa { grid-area: nazwa; }
+.wiersz-typu .pew-zd { grid-area: pew; }
+.wiersz-typu .value-kol { grid-area: value; display: block; }
+.wiersz-typu .kurs-kol { grid-area: kurs; }
+.wiersz-typu .kurs-kol .kurs { font-size: 16px; }
+.wiersz-typu .kol-pp { display: none; }
+.naglowek-zdarzen.mecz-kol { display: none; }
+.sort-naglowek { all: unset; cursor: pointer; white-space: nowrap; }
+.sort-naglowek[aria-pressed='true'] { color: var(--color-ink); }
+.sort-naglowek:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 4px; }
+@media (max-width: 719px) {
+  .wiersz-typu .pew-zd .et-tel { display: none; }
+  .wiersz-typu .pewnosc .tor { width: 36px; }
+}
+@media (min-width: 720px) and (max-width: 1023px) {
+  .wiersz-typu { grid-template-columns: minmax(0, 1fr) 130px 84px 84px; grid-template-areas: 'nazwa pew kurs value' 'pokr pokr pokr pokr' 'rozw rozw rozw rozw'; }
+  .wiersz-typu .et-tel { display: none; }
+}
+@media (min-width: 1024px) {
+  .wiersz-typu, .naglowek-zdarzen.mecz-kol { display: grid; grid-template-columns: minmax(0, 1fr) repeat(7, 62px) 116px 84px 84px; grid-template-areas: none; gap: 6px 10px; }
+  .naglowek-zdarzen.mecz-kol { padding: 10px 14px 8px; align-items: end; }
+  .naglowek-zdarzen.mecz-kol > span { grid-area: auto; }
+  .naglowek-zdarzen.mecz-kol .kol-pp .sort-naglowek { font-size: 10.5px; letter-spacing: .02em; }
+  .wiersz-typu .nazwa, .wiersz-typu .pew-zd, .wiersz-typu .value-kol, .wiersz-typu .kurs-kol { grid-area: auto; }
+  .wiersz-typu .kol-pp { display: block; }
+  .wiersz-typu .pokrycia-przelacznik, .wiersz-typu .pokrycia-rozwiniete { display: none; }
+  .wiersz-typu .kol-pp + .pew-zd { padding-left: 4px; }
+  .wiersz-typu .kurs-kol, .wiersz-typu .value-kol { justify-self: end; }
+  .wiersz-typu .pewnosc .tor { width: 40px; }
+}
+.tabela-typow th:nth-child(2) { width: auto; }
+.tabela-typow .mecz-kom a { white-space: normal; overflow: visible; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

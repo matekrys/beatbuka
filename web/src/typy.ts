@@ -34,6 +34,10 @@ export interface Typ {
   kurs_z_pokryc?: number | null;
   pewnosc_pokrycia?: number | null;
   value_pokrycia?: number | null;
+  value_12_pokrycia?: number | null;
+  /** Kurs do porównania z kursem z pokryć i jego źródło (kontrakt: zawsze `superbet`). */
+  kurs_porownawczy?: number | null;
+  zrodlo_kursu?: string | null;
 }
 export interface TypWIndeksie extends Typ {
   mecz: string;

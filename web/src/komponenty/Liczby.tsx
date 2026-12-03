@@ -1,7 +1,6 @@
 import { kurs, procent, value as fmtValue } from '../logika/format';
 import { poziomPewnosci } from '../logika/progi';
 import { T } from '../teksty';
-import { Ikona } from './Ikona';
 
 export function Pewnosc({ p }: { p: number }) {
   return (
@@ -27,30 +26,21 @@ export function Value({ v, v12 }: { v: number; v12?: number | null }) {
 
 export const Kurs = ({ k }: { k: number }) => <span class="kurs">{kurs(k)}</span>;
 
-/** Flagi pokazywane w interfejsie (decyzja autora 2026-12-02): tylko te dwie, reszta zostaje w danych. */
-export const FLAGI_WIDOCZNE = ['mala_proba', 'brak_rynku'];
+/** Nazwa źródła kursu z kontraktu (`zrodlo_kursu`); Superbet to domyślne źródło i nie jest podpisywany. */
+const ZRODLA: Record<string, string> = { superbet: 'Superbet', pinnacle: 'Pinnacle' };
+export const nazwaZrodla = (z: string) => ZRODLA[z] ?? z.charAt(0).toUpperCase() + z.slice(1);
 
-/** Ostrzeżenia modelu (flagi), tylko FLAGI_WIDOCZNE. */
-export function Flagi({ f, kompakt }: { f: string[]; kompakt?: boolean }) {
-  const widoczne = f.filter((x) => FLAGI_WIDOCZNE.includes(x));
-  if (!widoczne.length) return null;
-  if (kompakt) {
-    const opis = widoczne.map((x) => `${T.zdarzenie.flagi[x] ?? x}: ${T.zdarzenie.flagiOpis[x] ?? ''}`).join('\n');
-    return (
-      <span class="flaga-ikona" title={opis}>
-        <Ikona n="uwaga" />
-        <span class="sr-only">{widoczne.map((x) => T.zdarzenie.flagi[x] ?? x).join(', ')}</span>
-      </span>
-    );
-  }
+/**
+ * Kurs zdarzenia z „z pokryć x,xx” pod spodem (kurs uczciwy według średniej pokryć), jak na ekranie Kupony.
+ * Gdy kurs nie pochodzi z Superbetu, pod kursem jest podpis źródła.
+ */
+export function KursZPokryc(p: { k: number; zPokryc?: number | null; uczciwy?: number | null; zrodlo?: string | null; class?: string }) {
+  const obce = p.zrodlo && p.zrodlo !== 'superbet' ? nazwaZrodla(p.zrodlo) : null;
   return (
-    <span class="flagi">
-      {widoczne.map((x) => (
-        <span key={x} class="flaga" title={T.zdarzenie.flagiOpis[x] ?? x}>
-          <Ikona n="uwaga" />
-          {T.zdarzenie.flagi[x] ?? x.replace(/_/g, ' ')}
-        </span>
-      ))}
+    <span class={`kurs-zp${p.class ? ` ${p.class}` : ''}`} title={p.uczciwy != null ? `${T.typy.kolumny.uczciwy}: ${kurs(p.uczciwy)}` : undefined}>
+      <b class="kurs num">{kurs(p.k)}</b>
+      {p.zPokryc != null && <small class="z-pokryc num" title={T.kupony.zPokrycOpis}>{T.kupony.zPokryc(kurs(p.zPokryc))}</small>}
+      {obce && <small class="zrodlo-kursu" title={T.pokrycia.zrodloOpis}>{T.pokrycia.zrodlo(obce)}</small>}
     </span>
   );
 }

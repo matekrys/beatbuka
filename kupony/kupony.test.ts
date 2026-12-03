@@ -225,13 +225,26 @@ test("korekta szansy kuponu: przedział, interpolacja 10–100, skraje, value po
 // ------------------------------------------------------------------ Model pokryć, SuperBets bez rynku, minimalny kurs (test/pokrycia)
 
 import { readFileSync } from "node:fs";
-import { DOP_POKRYCIA, DOP_SB_BEZ_RYNKU, DOP_STAT, MAKS_PEWNOSC_POKRYC, oknaPowyzej, wejscieModelu } from "./kupony.ts";
+import { DOP_POKRYCIA, DOP_SB_BEZ_RYNKU, DOP_STAT, MAKS_PEWNOSC_POKRYC, filtrujZdarzenia, oknaPowyzej, wejscieModelu } from "./kupony.ts";
 
 // okna pokryć: [traf, n] × (f5, f10, dw5, dw10, h2h, górna)
 const OKNA_DOBRE = [9, 10, 18, 20, 9, 10, 17, 20, 2, 2, 15, 20];
 /** Wiersz z polami Modelu pokryć (10–14). */
 const wp = (m: number, r: number, wy: string, l: number | null, k: number, p: number, pp: number | null, dop: number, flagi: string[] = [], c: 0 | 1 = 1, okna = OKNA_DOBRE): WierszK =>
   [...w(m, r, wy, l, k, p, c, flagi), pp, pp == null ? null : Math.round((pp * k - 1) * 1000) / 1000, pp ? Math.round(100 / pp) / 100 : null, okna, dop] as WierszK;
+
+test("Model pokryć: zdarzenia z flagą „podejrzane” wykluczone jak w modelu statystycznym", () => {
+  const we = dane([
+    wp(0, 547, "1", null, 1.6, 0.66, 0.95, DOP_STAT | DOP_POKRYCIA, ["podejrzane"], 0),
+    wp(1, 547, "1", null, 1.7, 0.62, 0.8, DOP_STAT | DOP_POKRYCIA, [], 0),
+    wp(2, 547, "2", null, 1.8, 0.7, 0.9, DOP_STAT | DOP_POKRYCIA, [], 0),
+  ]);
+  for (const model of ["stat", "pokrycia"] as const) {
+    const ids = filtrujZdarzenia(we, filtr(2.5, 3.5, { model }), TERAZ);
+    assert.ok(!ids.includes(0), `${model}: podejrzane poza pulą`);
+    assert.deepEqual(ids, [1, 2]);
+  }
+});
 
 test("oknaPowyzej: wszystkie dostępne okna ≥ 70%, H2H liczy się od 3 meczów, puste okna pomijane", () => {
   assert.equal(oknaPowyzej(OKNA_DOBRE), true); // H2H 2/2: za mało meczów, pominięte

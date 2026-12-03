@@ -1,57 +1,21 @@
-import { useState } from 'preact/hooks';
 import { WERSJA_TESTOWA } from '../bramka/testowa';
 import type { Kupon, MeczKuponu, Model, ZdarzenieKuponu } from '../../../kupony/kupony.ts';
-import { Objasnienie, Pewnosc } from '../komponenty/Liczby';
-import { PaskiPokryc } from '../komponenty/PaskiPokryc';
+import { KursZPokryc, Objasnienie, Pewnosc } from '../komponenty/Liczby';
+import { PokryciaZwijane } from '../komponenty/PaskiPokryc';
 import { nazwaLigi } from '../logika/etykieta';
 import { kiedy, kurs, procent, value as fmtValue } from '../logika/format';
-import { poziomPokryc } from '../logika/progi';
 import { T } from '../teksty';
 import { jedenNa } from './filtr';
 
 const K = T.kupony;
-const P = T.pokrycia;
-
-/** Skrót pokryć w wierszu zwiniętym: Forma 10, D/W 10 i H2H (od 3 meczów, jak w średniej), w kolorach progów. */
-function SkrotPokryc({ okna }: { okna: number[] }) {
-  const pozycje: [string, number, number][] = [['F10', 1, 1], ['D/W10', 3, 1], ['H2H', 4, 3]];
-  const el = pozycje.filter(([, j, min]) => (okna[2 * j + 1] ?? 0) >= min);
-  return (
-    <span class="skrot-pokryc num">
-      {el.map(([n, j], i) => (
-        <span key={n}>
-          {i > 0 && <span class="sep" aria-hidden="true"> · </span>}
-          {n} <b class={poziomPokryc(okna[2 * j]!, okna[2 * j + 1]!) ?? ''}>{okna[2 * j]}/{okna[2 * j + 1]}</b>
-        </span>
-      ))}
-    </span>
-  );
-}
 
 function Zdarzenie({ z }: { z: ZdarzenieKuponu }) {
-  const [otwarte, setOtwarte] = useState(false);
-  const okna = z.okna ?? null;
-  const id = `pp-${z.i}`;
   return (
     <li class="kupon-zdarzenie">
       <span class="nazwa">{z.etykieta}</span>
       <span class="pew-zd"><Pewnosc p={z.pewnosc} /></span>
-      <span class="kurs-zd" title={`${T.typy.kolumny.uczciwy}: ${kurs(1 / z.pewnosc)}`}>
-        <b class="kurs num">{kurs(z.kurs)}</b>
-        {z.kursZPokryc != null && <small class="z-pokryc num" title={K.zPokrycOpis}>{K.zPokryc(kurs(z.kursZPokryc))}</small>}
-      </span>
-      {okna && (
-        <button type="button" class="pokrycia-przelacznik" aria-expanded={otwarte} aria-controls={id} onClick={() => setOtwarte(!otwarte)}>
-          <SkrotPokryc okna={okna} />
-          <span class="sr-only">{otwarte ? P.ukryj : P.pokaz}</span>
-          <svg class="szewron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        </button>
-      )}
-      {okna && otwarte && (
-        <div class="pokrycia-rozwiniete" id={id}>
-          <PaskiPokryc okna={okna} srednia={z.sredniaPokryc} kompakt />
-        </div>
-      )}
+      <KursZPokryc class="kurs-zd" k={z.kurs} zPokryc={z.kursZPokryc} uczciwy={1 / z.pewnosc} />
+      <PokryciaZwijane id={`pp-${z.i}`} okna={z.okna ?? null} srednia={z.sredniaPokryc} />
     </li>
   );
 }
