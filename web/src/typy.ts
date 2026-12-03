@@ -28,6 +28,12 @@ export interface Typ {
   pokrycia: number[] | null;
   etykieta: string;
   opis: string;
+  /** Model pokryć (wersja testowa): [traf, n] × (f5, f10, dw5, dw10, h2h, górna); null w starszych danych. */
+  pokrycia_okna?: number[] | null;
+  srednia_pokryc?: number | null;
+  kurs_z_pokryc?: number | null;
+  pewnosc_pokrycia?: number | null;
+  value_pokrycia?: number | null;
 }
 export interface TypWIndeksie extends Typ {
   mecz: string;

@@ -44,6 +44,12 @@ export function typZWiersza(wiersz, kolumny) {
     pokrycia: Array.isArray(o.pokrycia) && o.pokrycia.length >= 14 ? o.pokrycia : null,
     etykieta: o.etykieta ?? '',
     opis: o.opis ?? '',
+    // Model pokryć (kolumny 16–21, wersja testowa): okna [traf, n] × (f5, f10, dw5, dw10, h2h, górna), średnia, kurs z pokryć
+    pokrycia_okna: Array.isArray(o.pokrycia_okna) && o.pokrycia_okna.length >= 12 ? o.pokrycia_okna : null,
+    srednia_pokryc: o.srednia_pokryc ?? null,
+    kurs_z_pokryc: o.kurs_z_pokryc ?? null,
+    pewnosc_pokrycia: o.pewnosc_pokrycia ?? null,
+    value_pokrycia: o.value_pokrycia ?? null,
   };
 }
 

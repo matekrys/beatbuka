@@ -221,3 +221,130 @@ test("korekta szansy kuponu: przedział, interpolacja 10–100, skraje, value po
   const k = zKorekta({ kurs: 3, szansa: 0.4, value: 0.2, zdarzen: 1, betbuilder: false, mecze: [], klucz: "1" }, kor);
   assert.ok(Math.abs(k.szansa - 0.32) < 1e-12 && k.szansaSurowa === 0.4 && Math.abs(k.value - (0.32 * 3 - 1)) < 1e-12);
 });
+
+// ------------------------------------------------------------------ Model pokryć, SuperBets bez rynku, minimalny kurs (test/pokrycia)
+
+import { readFileSync } from "node:fs";
+import { DOP_POKRYCIA, DOP_SB_BEZ_RYNKU, DOP_STAT, MAKS_PEWNOSC_POKRYC, oknaPowyzej, wejscieModelu } from "./kupony.ts";
+
+// okna pokryć: [traf, n] × (f5, f10, dw5, dw10, h2h, górna)
+const OKNA_DOBRE = [9, 10, 18, 20, 9, 10, 17, 20, 2, 2, 15, 20];
+/** Wiersz z polami Modelu pokryć (10–14). */
+const wp = (m: number, r: number, wy: string, l: number | null, k: number, p: number, pp: number | null, dop: number, flagi: string[] = [], c: 0 | 1 = 1, okna = OKNA_DOBRE): WierszK =>
+  [...w(m, r, wy, l, k, p, c, flagi), pp, pp == null ? null : Math.round((pp * k - 1) * 1000) / 1000, pp ? Math.round(100 / pp) / 100 : null, okna, dop] as WierszK;
+
+test("oknaPowyzej: wszystkie dostępne okna ≥ 70%, H2H liczy się od 3 meczów, puste okna pomijane", () => {
+  assert.equal(oknaPowyzej(OKNA_DOBRE), true); // H2H 2/2: za mało meczów, pominięte
+  assert.equal(oknaPowyzej([9, 10, 18, 20, 9, 10, 17, 20, 1, 3, 15, 20]), false); // H2H 1/3 < 70%
+  assert.equal(oknaPowyzej([9, 10, 18, 20, 9, 10, 17, 20, 0, 0, 0, 0]), true); // brak H2H i górnej połowy
+  assert.equal(oknaPowyzej([7, 10, 13, 20, 7, 10, 14, 20, 5, 5, 14, 20]), false); // f10 13/20 = 65%
+  assert.equal(oknaPowyzej(null), false);
+  assert.equal(oknaPowyzej([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), false);
+});
+
+test("Model pokryć: pewność i value z pól 10–11, tylko wiersze z DOP_POKRYCIA, pewność obcięta do 99%", () => {
+  const we = dane([
+    wp(0, 547, "1", null, 1.6, 0.66, 0.8, DOP_STAT | DOP_POKRYCIA, [], 0),
+    wp(1, 547, "1", null, 1.7, 0.62, 1.0, DOP_STAT | DOP_POKRYCIA, [], 0),
+    wp(2, 547, "2", null, 1.8, 0.0, 0.9, DOP_POKRYCIA, [], 0), // tylko Model pokryć
+    wp(3, 547, "2", null, 1.9, 0.75, null, DOP_STAT, [], 0), // tylko statystyczny
+  ]);
+  const wm = wejscieModelu(we, "pokrycia");
+  assert.equal(wm.zdarzenia[1]![6], MAKS_PEWNOSC_POKRYC);
+  const r = zlozKupony(we, filtr(2.5, 3.5, { model: "pokrycia" }), TERAZ);
+  const mecze = r.kupony.flatMap((k) => k.mecze.map((m) => m.id));
+  assert.ok(!mecze.includes("4"), "wiersz bez pewności pokryć nie wchodzi do Modelu pokryć");
+  const k = r.kupony[0]!;
+  assert.deepEqual(k.mecze.map((m) => m.id), ["2", "3"]); // 0,99 × 0,9 przy 1,7 × 1,8 = 3,06
+  assert.ok(Math.abs(k.szansa - 0.99 * 0.9) < 1e-9);
+  // model statystyczny nie widzi wiersza tylko z pokryć
+  const s = zlozKupony(we, filtr(2.5, 3.5), TERAZ);
+  assert.ok(s.kupony.every((x) => x.mecze.every((m) => m.id !== "3")));
+});
+
+test("minimalny kurs zdarzenia: zdarzenia poniżej progu nie wchodzą do kuponu", () => {
+  const z: WierszK[] = [];
+  const mecze6 = [0, 1, 2, 3, 4, 5].map((m) => mecz(String(m + 1), m + 2));
+  for (let m = 0; m < 6; m++) z.push(w(m, 547, "1", null, 1.08, 0.99, 0), w(m, 704, "pow", 8.5, 1.45, 0.72, 0));
+  const bez = zlozKupony(dane(z, mecze6), filtr(2.5, 3.5), TERAZ);
+  assert.ok(bez.kupony[0]!.mecze.some((m) => m.zdarzenia.some((x) => x.kurs < 1.1)));
+  const z110 = zlozKupony(dane(z, mecze6), filtr(2.5, 3.5, { minKurs: 1.1 }), TERAZ);
+  assert.ok(z110.kupony.length > 0);
+  for (const k of z110.kupony) for (const m of k.mecze) for (const x of m.zdarzenia) assert.ok(x.kurs >= 1.1);
+});
+
+test("SuperBets: zdarzenie bez kontroli rynkiem tylko w grupie z meczu, nigdy samo", () => {
+  const z: WierszK[] = [
+    wp(0, 547, "1", null, 1.5, 0.72, 0.7, DOP_STAT | DOP_POKRYCIA),
+    wp(0, 526, "pon", 4.5, 1.6, 0.9, 0.9, DOP_STAT | DOP_POKRYCIA | DOP_SB_BEZ_RYNKU, ["brak_rynku"]),
+    wp(1, 526, "pon", 4.5, 1.7, 0.92, 0.9, DOP_STAT | DOP_POKRYCIA | DOP_SB_BEZ_RYNKU, ["brak_rynku"]),
+    wp(2, 547, "1", null, 1.55, 0.7, 0.7, DOP_STAT | DOP_POKRYCIA),
+    wp(3, 547, "1", null, 1.6, 0.7, 0.7, DOP_STAT | DOP_POKRYCIA),
+  ];
+  const f = filtr(2.0, 6, { bezBrakuRynku: true, betbuilder: true, sbBezRynku: true });
+  const r = zlozKupony(dane(z), f, TERAZ);
+  assert.ok(r.kupony.length > 0);
+  let wSb = 0;
+  for (const k of r.kupony) for (const m of k.mecze) for (const x of m.zdarzenia) {
+    if (!x.flagi.includes("brak_rynku")) continue;
+    assert.ok(m.zdarzenia.length >= 2 && m.betbuilder, `${m.id}: zdarzenie bez rynku poza SuperBets`);
+    wSb++;
+  }
+  assert.ok(wSb > 0, "SuperBets ze zdarzeniem bez rynku powinien wygrać (wyższa pewność)");
+  // bez sbBezRynku albo bez betbuildera: zdarzeń bez rynku nie ma wcale
+  for (const g of [{ sbBezRynku: false }, { betbuilder: false }]) {
+    const x = zlozKupony(dane(z), { ...f, ...g }, TERAZ);
+    assert.ok(x.kupony.every((k) => k.mecze.every((m) => m.zdarzenia.every((e) => !e.flagi.includes("brak_rynku")))));
+  }
+});
+
+test("SuperBets na ofercie z 2026-12-03: bez sprzecznych i nakładających się zdarzeń w grupie meczu", () => {
+  const t = JSON.parse(readFileSync(new URL("./test/oferta-sb-2026-12-03.json", import.meta.url), "utf8"));
+  const we = wejscieZTypow(t);
+  assert.ok(we.zdarzenia.some((x) => (x[14] ?? 0) & DOP_SB_BEZ_RYNKU), "fixture ma zdarzenia SuperBets bez rynku");
+  const teraz = new Date("2026-12-03T05:30:00Z");
+  const pr = new Probki(we);
+  const nur = we.mecze.findIndex((m) => m.gospodarz === "Nurnberg");
+  const idx = (etykieta: string) => we.zdarzenia.findIndex((x) => x[0] === nur && x[9] === etykieta);
+  // przykłady z oferty: nakładające się (dwie linie rożnych: powyżej 7,5 wynika z powyżej 6,5 prawie zawsze odwrotnie,
+  // poniżej 14,5 i powyżej 6,5 to jedna rodzina), powiązane, ale dozwolone (wygrana gospodarza + rożne)
+  const n1 = idx("Nurnberg: wygrana");
+  const r65 = idx("Rożne: powyżej 6,5");
+  const r75 = idx("Rożne: powyżej 7,5");
+  const r145 = idx("Rożne: poniżej 14,5");
+  assert.ok([n1, r65, r75, r145].every((i) => i >= 0));
+  const fam = (i: number) => rodzina(we.rynki[String(we.zdarzenia[i]![1])]!);
+  assert.equal(fam(r65), fam(r145)); // jedna linia na rodzinę rynku w meczu
+  assert.equal(grupaMeczu(we, pr, [r65, r75]), null); // powyżej 7,5 ⇒ powyżej 6,5: odrzucone w symulacji
+  assert.ok(grupaMeczu(we, pr, [n1, r65]) !== null);
+  // pełne przeszukiwanie na wielu przedziałach: każda grupa meczu przechodzi wszystkie reguły
+  for (const [od, do_] of [[1.5, 2.5], [2.5, 3.5], [3.5, 5], [5, 10], [10, 30]] as const) {
+    for (const model of ["stat", "pokrycia"] as const) {
+      const f: Filtr = { od, do: do_, okno: oknoCzasu("72h", teraz), bezBrakuRynku: true, betbuilder: true, sbBezRynku: true, model, minKurs: 1.1, maksZdarzen: 6 };
+      for (const k of zlozKupony(we, f, teraz, {}, pr).kupony) {
+        for (const m of k.mecze) {
+          const ids = m.zdarzenia.map((x) => x.i);
+          const rodziny = ids.map(fam);
+          assert.equal(new Set(rodziny).size, rodziny.length, `${od}–${do_} ${model}: dwie linie jednej rodziny w meczu ${m.id}`);
+          if (ids.length < 2) {
+            if (model === "stat") assert.ok(!m.zdarzenia[0]!.flagi.includes("brak_rynku"), "zdarzenie bez rynku samo w meczu");
+            continue;
+          }
+          assert.ok(m.zdarzenia.every((x) => x.combinable), "SuperBets tylko ze zdarzeń Combinable");
+          for (let a = 0; a < ids.length; a++) for (let b = a + 1; b < ids.length; b++) {
+            const ma = pr.maska(ids[a]!)!;
+            const mb = pr.maska(ids[b]!)!;
+            let ab = 0, pa = 0, pb = 0;
+            for (let s = 0; s < pr.n; s++) {
+              const A = (ma[s >>> 5]! >>> (s & 31)) & 1;
+              const B = (mb[s >>> 5]! >>> (s & 31)) & 1;
+              pa += A; pb += B; ab += A & B;
+            }
+            assert.ok(ab >= 10, "wykluczające się zdarzenia w SuperBets");
+            assert.ok(ab < 0.99 * Math.min(pa, pb), "nakładające się zdarzenia w SuperBets");
+          }
+        }
+      }
+    }
+  }
+});

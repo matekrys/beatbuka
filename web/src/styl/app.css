@@ -604,72 +604,99 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .opis-filtra { font-size: 13px; color: var(--color-mute); max-width: 80ch; }
 .komunikat-bledu { color: var(--color-ink); font-size: 14px; padding: 10px 12px; border-radius: var(--radius-control); border: 1px solid rgba(255, 77, 94, .45); background: rgba(255, 77, 94, .08); }
 
-.kupony-wynik { display: flex; flex-direction: column; gap: 16px; }
-.alternatywy { display: grid; gap: 16px; }
-@media (min-width: 1100px) { .alternatywy { grid-template-columns: 1fr 1fr; align-items: start; } }
 .uwaga-100 { font-size: 14px; padding: 12px 14px; border-radius: var(--radius-card); border: 1px solid var(--color-line); background: var(--color-surface); color: var(--color-ink); }
 .przypis { font-size: 13px; margin-top: 18px; max-width: 90ch; }
 
-.kupon { position: relative; overflow: hidden; padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 16px; }
-.kupon.glowny { padding: 22px 18px 18px; }
+/* karty kuponów: komputer 3 obok siebie (najlepszy | alternatywa 1 | alternatywa 2), telefon jedna pod drugą */
+.kupony-wynik { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (min-width: 1024px) { .kupony-wynik { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.kupon { position: relative; overflow: hidden; padding: 16px 14px 14px; display: flex; flex-direction: column; gap: 14px; }
+@media (min-width: 720px) { .kupon { padding: 18px 16px 16px; } }
+.kupon.glowny { border-color: rgba(255, 214, 10, .45); }
 .kupon.glowny::before { content: ''; position: absolute; inset: 0; background: var(--effects-glow); pointer-events: none; }
-@media (min-width: 720px) { .kupon.glowny { padding: 26px 28px 24px; } .kupon.kompakt { padding: 20px 20px 18px; } }
 .kupon > * { position: relative; }
-.kupon-glowa { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.kupon-glowa { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; }
 .kupon-glowa h2 { font-size: 12px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; color: var(--color-mute); font-family: 'Inter Variable', var(--font-body); }
 .kupon.glowny .kupon-glowa h2 { color: var(--color-accent); }
-.kupon-glowa > span { font-size: 13px; }
+.kupon-glowa > span { font-size: 12.5px; }
 
-.kupon-liczby { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
-@media (min-width: 720px) { .kupon.glowny .kupon-liczby { grid-template-columns: 1.15fr 1.15fr 1fr 1fr; } }
-.kl { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.kl small { font-size: 12.5px; color: var(--color-mute); font-weight: 600; display: inline-flex; align-items: center; min-height: 22px; }
-.kl b { font-family: 'Inter Tight Variable', var(--font-numeric); font-variant-numeric: tabular-nums; font-weight: 800; font-size: 24px; letter-spacing: -0.02em; line-height: 1.05; white-space: nowrap; }
-.kl .pod { font-size: 12.5px; color: var(--color-mute); }
-.kl .tor { display: block; height: 6px; border-radius: 3px; background: var(--color-surface2); overflow: hidden; margin-top: 4px; max-width: 160px; }
-.kl .tor i { display: block; height: 100%; background: var(--color-ink); border-radius: 3px; }
+.kupon-liczby { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; padding-bottom: 2px; }
+.kl { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.kl small { font-size: 12px; color: var(--color-mute); font-weight: 600; display: inline-flex; align-items: center; min-height: 22px; }
+.kl b { font-family: 'Inter Tight Variable', var(--font-numeric); font-variant-numeric: tabular-nums; font-weight: 800; font-size: 20px; letter-spacing: -0.02em; line-height: 1.05; white-space: nowrap; }
+.kl .pod { font-size: 12px; color: var(--color-mute); }
+.kl .tor { display: block; height: 4px; border-radius: 2px; background: var(--color-surface2); overflow: hidden; margin-top: 3px; max-width: 140px; }
+.kl .tor i { display: block; height: 100%; background: var(--color-ink); border-radius: 2px; }
 .kl b.value { color: var(--color-mute); }
 .kl b.value.plus { color: var(--color-accent); }
-.kupon.glowny .kl.kurs-laczny b, .kupon.glowny .kl.szansa b { font-size: 40px; letter-spacing: -0.03em; }
-@media (min-width: 720px) { .kupon.glowny .kl.kurs-laczny b, .kupon.glowny .kl.szansa b { font-size: var(--font-size-3xl); } .kupon.glowny .kl b { font-size: 28px; } }
+.kl.kurs-laczny b, .kl.szansa b { font-size: 30px; letter-spacing: -0.03em; }
 .kupon.glowny .kl.kurs-laczny b { color: var(--color-selected); }
-.bb-pod { color: var(--color-ink) !important; }
 
 .kupon-mecze { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.kupon-mecz { border-top: 1px solid var(--color-line); padding: 12px 0; }
+.kupon-mecz { border-top: 1px solid var(--color-line); padding: 11px 0; }
 .kupon-mecz:last-child { padding-bottom: 2px; }
-.kupon-mecz.bb { border-left: 2px solid var(--color-selected); padding-left: 12px; margin-left: -2px; }
-@media (min-width: 720px) { .kupon-mecz.bb { margin-left: -14px; padding-left: 12px; } }
-.kupon-mecz-glowa { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
-.kupon-mecz-glowa .druzyny { font-weight: 700; font-size: 15px; color: var(--color-ink); text-decoration: none; }
+.kupon-mecz.bb { border-left: 2px solid var(--color-selected); padding-left: 10px; margin-left: -2px; }
+@media (min-width: 720px) { .kupon-mecz.bb { margin-left: -12px; } }
+.kupon-mecz-glowa { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; }
+.kupon-mecz-glowa .druzyny { font-weight: 700; font-size: 14.5px; color: var(--color-ink); text-decoration: none; min-width: 0; }
 .kupon-mecz-glowa .druzyny:hover { text-decoration: underline; text-underline-offset: 3px; }
-.kupon-mecz-glowa .kiedy { font-size: 13px; color: var(--color-mute); }
-.bb-znacznik { height: 22px; color: var(--color-selected-ink); background: var(--color-selected); border-color: var(--color-selected); font-weight: 750; }
-.kupon-zdarzenia { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.kupon-zdarzenie { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'opis kurs' 'pew pew' 'pokr pokr'; gap: 6px 12px; align-items: center; }
-.kupon-zdarzenie .opis { grid-area: opis; display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; min-width: 0; }
-.kupon-zdarzenie .nazwa { font-size: 15px; font-weight: 600; }
-.kupon-zdarzenie .pewnosc { grid-area: pew; }
-.kupon-zdarzenie .kurs-zd { grid-area: kurs; display: inline-flex; align-items: baseline; gap: 10px; justify-self: end; }
-.kupon-zdarzenie .kurs-zd .kurs { font-size: 18px; color: var(--color-ink); }
-.kupon-zdarzenie .kurs-zd .value { font-size: 13px; }
-.kupon-zdarzenie .pokr { grid-area: pokr; font-size: 13px; }
-@media (min-width: 720px) {
-  .kupon-zdarzenie { grid-template-columns: minmax(0, 1fr) 150px 120px; grid-template-areas: 'opis pew kurs' 'pokr pokr pokr'; }
-  .kupon.kompakt .kupon-zdarzenie { grid-template-columns: minmax(0, 1fr) 118px 72px; }
-  .kupon.kompakt .kupon-zdarzenie .kurs-zd .value { display: none; }
-}
-.kupon.kompakt .kupon-zdarzenie { grid-template-areas: 'opis kurs' 'pew pew'; }
-@media (min-width: 720px) { .kupon.kompakt .kupon-zdarzenie { grid-template-areas: 'opis pew kurs'; } }
-.kupon.kompakt .kupon-zdarzenie .nazwa { font-size: 14px; }
-.kupon.kompakt .pewnosc .tor { width: 52px; }
-.flaga.bez-kontroli { color: var(--color-ink); border-color: #55555e; background: var(--color-ink-soft); cursor: help; }
-.bb-stopka { display: flex; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--color-line); font-size: 13px; }
+.kupon-mecz-glowa .kiedy { flex-basis: 100%; font-size: 12px; color: var(--color-mute); }
+.bb-znacznik { height: 20px; padding: 0 7px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--color-selected-ink); background: var(--color-selected); border-color: var(--color-selected); font-weight: 800; cursor: help; }
+
+.kupon-zdarzenia { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.kupon-zdarzenie { display: grid; grid-template-columns: minmax(0, 1fr) auto 64px; grid-template-areas: 'nazwa pew kurs' 'pokr pokr kurs' 'rozw rozw rozw'; gap: 2px 10px; align-items: center; }
+.kupon-zdarzenie .nazwa { grid-area: nazwa; font-size: 14px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.kupon-zdarzenie .pew-zd { grid-area: pew; }
+.kupon-zdarzenie .pewnosc { gap: 7px; }
+.kupon-zdarzenie .pewnosc .tor { width: 36px; height: 4px; }
+.kupon-zdarzenie .pewnosc b { font-size: 14.5px; }
+.kupon-zdarzenie .kurs-zd { grid-area: kurs; align-self: start; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+.kupon-zdarzenie .kurs-zd .kurs { font-family: 'Inter Tight Variable', var(--font-numeric); font-weight: 800; font-size: 16.5px; color: var(--color-ink); }
+.z-pokryc { font-size: 11px; color: var(--color-mute); white-space: nowrap; cursor: help; }
+.pokrycia-przelacznik { grid-area: pokr; justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 26px; margin-left: -6px; padding: 0 6px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-mute); font: inherit; font-size: 12px; cursor: pointer; }
+.pokrycia-przelacznik:hover { background: var(--color-ink-soft); color: var(--color-ink); }
+.pokrycia-przelacznik:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
+.pokrycia-przelacznik .szewron { width: 14px; height: 14px; transition: transform .15s ease; }
+.pokrycia-przelacznik[aria-expanded='true'] .szewron { transform: rotate(180deg); }
+.skrot-pokryc { white-space: nowrap; }
+.skrot-pokryc b { font-family: 'Inter Tight Variable', var(--font-numeric); font-weight: 750; color: var(--color-ink); }
+.skrot-pokryc b.dobry { color: var(--color-win); }
+.skrot-pokryc b.sredni { color: var(--color-mid); }
+.skrot-pokryc b.slaby { color: var(--color-loss); }
+.skrot-pokryc .sep { color: #6a6a74; }
+.pokrycia-rozwiniete { grid-area: rozw; margin-top: 6px; padding: 10px; border-radius: var(--radius-control); background: var(--color-bg); border: 1px solid var(--color-line); }
+
+.bb-stopka { display: flex; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--color-line); font-size: 12px; }
 .bb-kurs { color: var(--color-ink); cursor: help; }
 .bb-kurs b { font-family: 'Inter Tight Variable', var(--font-numeric); font-weight: 800; }
-.kupon-stopka { display: flex; justify-content: flex-end; padding-top: 4px; }
-.kupon-stopka .przycisk { min-width: 200px; }
-@media (max-width: 560px) { .kupon-stopka .przycisk { width: 100%; } }
+.kupon-stopka { display: flex; padding-top: 2px; margin-top: auto; }
+.kupon-stopka .przycisk { width: 100%; }
+
+/* przełącznik modelu i minimalny kurs zdarzenia */
+.przelacznik-modelu { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 14px; }
+.przelacznik-modelu .opis-filtra { margin: 0; flex: 1 1 280px; }
+.pole-min-kursu { flex-direction: row; align-items: center; gap: 8px; }
+.pole-min-kursu input { width: 76px; min-height: 36px; font-size: 15px; }
+.pole-min-kursu input[aria-invalid='true'] { border-color: var(--color-loss); }
+
+/* paski pokryć (komponenty/PaskiPokryc.tsx): okno = „x/y” i cienki pasek w kolorze progu */
+.paski-pokryc { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px 12px; margin: 0; cursor: help; }
+.paski-pokryc.kompakt { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px 10px; }
+.pp-kol { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pp-kol dt { font-size: 11px; color: var(--color-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-kol dd { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.pp-kol b { font-family: 'Inter Tight Variable', var(--font-numeric); font-variant-numeric: tabular-nums; font-weight: 750; font-size: 13px; color: var(--color-mute); }
+.pp-tor { display: block; height: 3px; border-radius: 2px; background: var(--color-surface2); overflow: hidden; }
+.pp-tor i { display: block; height: 100%; border-radius: 2px; background: var(--color-mute); }
+.pp-kol.dobry b { color: var(--color-win); }
+.pp-kol.dobry .pp-tor i { background: var(--color-win); }
+.pp-kol.sredni b { color: var(--color-mid); }
+.pp-kol.sredni .pp-tor i { background: var(--color-mid); }
+.pp-kol.slaby b { color: var(--color-loss); }
+.pp-kol.slaby .pp-tor i { background: var(--color-loss); }
+.pp-kol.przygaszona { opacity: .55; }
+.pp-kol.srednia dt { color: var(--color-ink); font-weight: 650; }
+.paski-pokryc-brak { font-size: 12.5px; margin: 0; }
 
 /* okno zapisu kuponu */
 .formularz-zapisu { display: flex; flex-direction: column; gap: 16px; }
@@ -724,7 +751,7 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .pk-rzad.slaby .pk-wynik { color: var(--color-loss); }
 .pk-kratki i.rola::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 2px; height: 2px; margin-left: -1px; border-radius: 50%; background: #6a6a74; }
 .pk-wynik { font-family: 'Inter Tight Variable', var(--font-numeric); font-weight: 750; font-size: 12.5px; color: var(--color-ink); text-align: right; min-width: 3.4ch; }
-.karta-typu .pokrycia-graf, .kupon-zdarzenie .pokrycia-graf { row-gap: 6px; }
+.karta-typu .pokrycia-graf { row-gap: 6px; }
 .tabela-typow .pokrycia-graf { grid-template-columns: 78px auto 3.6ch; }
 
 /* objaśnienie (i) */
@@ -757,14 +784,10 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .pew-zd { display: inline-flex; align-items: center; }
 @media (max-width: 719px) {
   .et-tel { display: inline; }
-  .kupon-zdarzenie .pew-zd { grid-area: pew; }
   .wiersz-typu .pew-zd { grid-row: 3; grid-column: 1; }
 }
 @media (min-width: 720px) {
   .naglowek-zdarzen { display: grid; grid-template-columns: minmax(0, 1fr) 300px 150px 120px; gap: 12px; }
-  .naglowek-zdarzen.kompakt { grid-template-columns: minmax(0, 1fr) 118px 72px; }
-  .kupon.glowny .kupon-zdarzenie { grid-template-columns: minmax(0, 1fr) 300px 150px 120px; grid-template-areas: 'opis pokr pew kurs'; column-gap: 12px; }
-  .kupon-zdarzenie .pew-zd { grid-area: pew; }
   .naglowek-zdarzen.mecz-kol { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.6fr) 120px 72px 84px; gap: 6px 14px; padding: 10px 14px 8px; }
 }
 .pokrycia-kompakt { font-size: 12.5px; color: var(--color-mute); white-space: nowrap; cursor: help; }

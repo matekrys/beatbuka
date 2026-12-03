@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FILTRY_KUPONOW, czytajLiczbe, filtrAlgorytmu, jedenNa, przedzialKursu } from './filtr';
+import { FILTRY_KUPONOW, czytajLiczbe, filtrAlgorytmu, jedenNa, minKursPoprawny, przedzialKursu } from './filtr';
 
 const TERAZ = new Date('2026-12-05T10:00:00Z');
 
@@ -26,6 +26,18 @@ describe('filtr kuponów', () => {
     expect(f.minPewnosc).toBe(0.6);
     expect(f.okno).toEqual({ od: '2026-12-05T10:00:00.000Z', do: '2026-12-06T10:00:00.000Z' });
     expect(filtrAlgorytmu(FILTRY_KUPONOW, TERAZ)!.grupy).toBeNull();
+  });
+
+  it('Model pokryć, SuperBets i minimalny kurs zdarzenia (decyzje autora 2026-12-03)', () => {
+    const s = filtrAlgorytmu(FILTRY_KUPONOW, TERAZ)!;
+    expect(s).toMatchObject({ model: 'stat', betbuilder: true, sbBezRynku: true, minKurs: 1.1, bezBrakuRynku: true });
+    const p = filtrAlgorytmu({ ...FILTRY_KUPONOW, minPewnosc: 0 }, TERAZ, 'pokrycia')!;
+    expect(p).toMatchObject({ model: 'pokrycia', bezBrakuRynku: false, minPewnosc: 0.6 });
+    expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, minKurs: 1.25 }, TERAZ)!.minKurs).toBe(1.25);
+    expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, minKurs: NaN }, TERAZ)).toBeNull();
+    expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, minKurs: 5.5 }, TERAZ)).toBeNull();
+    expect([1.01, 1.1, 5].every(minKursPoprawny)).toBe(true);
+    expect([1, 5.01, NaN].some(minKursPoprawny)).toBe(false);
   });
 
   it('liczby po polsku i „1 na N”', () => {

@@ -26,8 +26,57 @@ export interface MeczK {
   gosc: string;
   symulator: Record<string, Rozklad> | null;
 }
-/** Zdarzenie w pliku kupony.json: [mecz (indeks), rynek, wybór, linia, kurs, combinable, pewność, value, flagi, etykieta]. */
-export type WierszK = [number, number, string, number | null, number, 0 | 1, number, number, string[], string];
+/**
+ * Zdarzenie w pliku kupony.json: [mecz (indeks), rynek, wybór, linia, kurs, combinable, pewność, value, flagi, etykieta,
+ * pewność Modelu pokryć, value Modelu pokryć, kurs z pokryć, okna pokryć (int[12]), dopuszczenie (maska DOP_*)].
+ * Pola 10–14 doszły w wersji testowej Modelu pokryć; bez nich wiersz jest zdarzeniem modelu statystycznego.
+ * Wiersz tylko z Modelu pokryć ma pewność i value statystyczne 0 i −1 (nie przechodzi, bo nie ma DOP_STAT).
+ */
+export type WierszK = [
+  number, number, string, number | null, number, 0 | 1, number, number, string[], string,
+  (number | null)?, (number | null)?, (number | null)?, (number[] | null)?, number?,
+];
+
+/** Dopuszczenie wiersza: model statystyczny (reguły z 2026-12-02). */
+export const DOP_STAT = 1;
+/** Dopuszczenie wiersza: Model pokryć (pewność pokryć ≥ PROG_DANYCH_POKRYC i historia obu drużyn). */
+export const DOP_POKRYCIA = 2;
+/** Zdarzenie bez kontroli rynkiem, które może wejść do SuperBets: wszystkie dostępne okna pokryć ≥ 70%. */
+export const DOP_SB_BEZ_RYNKU = 4;
+/** Okna pokryć (kontrakt, pole okna_pokryc): kolejność par w pokrycia_okna. */
+export const OKNA_POKRYC = ["f5", "f10", "dw5", "dw10", "h2h", "gorna"] as const;
+/** H2H liczy się do średniej i do progu SuperBets dopiero od tylu meczów (jak srednia_pokryc w kontrakcie). */
+export const MIN_H2H = 3;
+/** Próg okna pokryć dla zdarzenia bez kontroli rynkiem w SuperBets (decyzja autora, 2026-12-03). */
+export const PROG_OKNA_SB = 0.7;
+/** Do kupony.json trafiają zdarzenia Modelu pokryć od tej pewności (rozmiar pliku; filtr strony w tym modelu zaczyna od 60%). */
+export const PROG_DANYCH_POKRYC = 0.6;
+/** Domyślny minimalny kurs zdarzenia w kuponie na stronie (decyzja autora, 2026-12-03). */
+export const MIN_KURS_ZDARZENIA = 1.1;
+
+export type Model = "stat" | "pokrycia";
+/**
+ * Pewność Modelu pokryć w kuponach jest obcięta do 99%: 10/10 w oknach nie znaczy 100% (backtest 2025/26: 90–100%
+ * wchodzi w 81%), a pewność 100% psuje przeszukiwanie (każde takie zdarzenie „nic nie kosztuje”).
+ */
+export const MAKS_PEWNOSC_POKRYC = 0.99;
+
+/** Czy wszystkie dostępne okna pokryć (int[12]) mają co najmniej `prog` trafień; H2H od MIN_H2H meczów. */
+export function oknaPowyzej(okna: unknown, prog: number = PROG_OKNA_SB): boolean {
+  if (!Array.isArray(okna) || okna.length < 12) return false;
+  let dostepne = 0;
+  for (let j = 0; j < 6; j++) {
+    const traf = okna[2 * j];
+    const n = okna[2 * j + 1];
+    if (!(n > 0) || (OKNA_POKRYC[j] === "h2h" && n < MIN_H2H)) continue;
+    dostepne++;
+    if (traf / n < prog - 1e-9) return false;
+  }
+  return dostepne > 0;
+}
+
+/** Maska dopuszczenia wiersza (pole 14); stare pliki bez niej: tylko model statystyczny. */
+export const dopuszczenie = (w: WierszK): number => w[14] ?? DOP_STAT;
 
 export interface WejscieK {
   format: 1;
@@ -62,6 +111,9 @@ export function wejscieZTypow(t: any, opcje: { minValue?: number; wymagajHistori
   const kol: string[] = t.kolumny_typu;
   const i = (n: string) => kol.indexOf(n);
   const [iR, iW, iL, iK, iC, iP, iV, iZ, iF, iE, iPk] = ["rynek", "wybor", "linia", "kurs", "combinable", "pewnosc", "value", "zwrot", "flagi", "etykieta", "pokrycia"].map(i);
+  const [iPp, iVp, iKp, iOk] = ["pewnosc_pokrycia", "value_pokrycia", "kurs_z_pokryc", "pokrycia_okna"].map(i);
+  const maPokrycia = iPp >= 0 && iOk >= 0;
+  const r3 = (x: number) => Math.round(x * 1000) / 1000;
   const rynki: Record<string, RynekK> = {};
   const mecze: MeczK[] = [];
   const zdarzenia: WierszK[] = [];
@@ -70,14 +122,22 @@ export function wejscieZTypow(t: any, opcje: { minValue?: number; wymagajHistori
     for (const x of m.typy ?? []) {
       const p = x[iP];
       const r = t.rynki?.[String(x[iR])];
-      if (p == null || !r || !(x[iK] > 1.01) || (x[iZ] ?? 0) > 1e-6) continue;
-      const flagi: string[] = Array.isArray(x[iF]) ? x[iF] : [];
-      if (flagi.some((f) => FLAGI_WYKLUCZONE.includes(f))) continue;
+      if (!r || !(x[iK] > 1.01) || (x[iZ] ?? 0) > 1e-6) continue;
       if (wymagajHistorii && !maHistorie(x[iPk])) continue;
-      const value = x[iV] ?? p * x[iK] - 1;
-      if (value < minValue - 1e-9) continue;
+      const flagi: string[] = Array.isArray(x[iF]) ? x[iF] : [];
+      // model statystyczny: pewność, bez flag wykluczających, value od −5%
+      const value = p == null ? null : (x[iV] ?? p * x[iK] - 1);
+      const okStat = p != null && !flagi.some((f) => FLAGI_WYKLUCZONE.includes(f)) && value! >= minValue - 1e-9;
+      // Model pokryć: bez kontroli rynkiem i bez flag modelu; reguły to pewność (filtr) i historia obu drużyn
+      const pp = maPokrycia ? x[iPp] : null;
+      const okPokr = pp != null && pp >= PROG_DANYCH_POKRYC - 1e-9;
+      if (!okStat && !okPokr) continue;
+      let dop = (okStat ? DOP_STAT : 0) | (okPokr ? DOP_POKRYCIA : 0);
+      if (okStat && flagi.includes("brak_rynku") && x[iC] && oknaPowyzej(x[iOk])) dop |= DOP_SB_BEZ_RYNKU;
       rynki[String(x[iR])] ??= { stat: r.stat, zakres: r.zakres, podmiot: r.podmiot, typ: r.typ, grupa: r.grupa, nazwa: r.nazwa };
-      zdarzenia.push([mecze.length, x[iR], x[iW], x[iL] ?? null, x[iK], x[iC] ? 1 : 0, p, Math.round(value * 1000) / 1000, flagi, x[iE] ?? ""]);
+      const wiersz: WierszK = [mecze.length, x[iR], x[iW], x[iL] ?? null, x[iK], x[iC] ? 1 : 0, okStat ? p : 0, okStat ? r3(value!) : -1, flagi, x[iE] ?? ""];
+      if (maPokrycia) wiersz.push(pp ?? null, pp == null ? null : r3(x[iVp] ?? pp * x[iK] - 1), x[iKp] ?? null, Array.isArray(x[iOk]) ? x[iOk] : null, dop);
+      zdarzenia.push(wiersz);
       dodane++;
     }
     if (dodane) {
@@ -109,6 +169,31 @@ export interface Filtr {
   bezBrakuRynku?: boolean;
   /** Czy wolno łączyć kilka zdarzeń z jednego meczu (betbuilder). Kupony apki: nie. */
   betbuilder?: boolean;
+  /** Model pewności: statystyczny (domyślnie) albo Model pokryć (pola 10–11 wiersza). */
+  model?: Model;
+  /** Minimalny kurs pojedynczego zdarzenia (np. 1,10); brak = bez progu. */
+  minKurs?: number | null;
+  /**
+   * SuperBets: zdarzenia bez kontroli rynkiem (flaga brak_rynku) dozwolone wyłącznie w grupie kilku zdarzeń z meczu,
+   * gdy wszystkie dostępne okna pokryć mają ≥ 70% (DOP_SB_BEZ_RYNKU). Działa tylko z betbuilder i modelem statystycznym.
+   */
+  sbBezRynku?: boolean;
+}
+
+/**
+ * Wejście widziane przez wybrany model: przy Modelu pokryć pewność i value z pól 10–11. Indeksy zdarzeń
+ * i rynki zostają, więc próbki symulatora (Probki) są wspólne dla obu modeli.
+ */
+export function wejscieModelu(we: WejscieK, model: Model = "stat"): WejscieK {
+  if (model === "stat") return we;
+  return {
+    ...we,
+    zdarzenia: we.zdarzenia.map((w) => {
+      if (w[10] == null) return w;
+      const p = Math.min(w[10], MAKS_PEWNOSC_POKRYC);
+      return [...w.slice(0, 6), p, p < w[10] ? Math.round((p * w[4] - 1) * 1000) / 1000 : (w[11] ?? -1), ...w.slice(8)] as WierszK;
+    }),
+  };
 }
 
 export interface Opcje {
@@ -136,6 +221,10 @@ export interface ZdarzenieKuponu {
   flagi: string[];
   etykieta: string;
   combinable: boolean;
+  /** Okna pokryć int[12] (f5, f10, dw5, dw10, h2h, górna), średnia pokryć i kurs z pokryć; null w starych plikach. */
+  okna?: number[] | null;
+  sredniaPokryc?: number | null;
+  kursZPokryc?: number | null;
 }
 export interface MeczKuponu {
   id: string;
@@ -299,6 +388,7 @@ interface Stan {
   lnP: number;
   mecze: Map<number, number[]>; // mecz -> indeksy zdarzeń
   rodziny: Set<string>;
+  samotne: number; // mecze, w których jest tylko jedno zdarzenie dopuszczone wyłącznie w SuperBets
 }
 
 interface Potomek {
@@ -309,6 +399,7 @@ interface Potomek {
   lnP: number;
   rodzina: string;
   klucz: string;
+  samotne: number;
 }
 
 export function filtrujZdarzenia(we: WejscieK, f: Filtr, teraz: Date): number[] {
@@ -318,13 +409,22 @@ export function filtrujZdarzenia(we: WejscieK, f: Filtr, teraz: Date): number[] 
     const t = Date.parse(m.start_utc);
     return t > od && t <= do_ && (!f.ligi?.length || f.ligi.includes(m.liga));
   });
-  const minV = f.tylkoValue ? 1e-9 : (f.minValue ?? MIN_VALUE);
-  const minP = f.minPewnosc ?? 0;
+  const pokr = f.model === "pokrycia";
+  // Model pokryć: bez progu value (reguły autora: pewność i historia), chyba że „Tylko z value”
+  const minV = f.tylkoValue ? 1e-9 : pokr ? -Infinity : (f.minValue ?? MIN_VALUE);
+  const minP = Math.max(f.minPewnosc ?? 0, pokr ? PROG_DANYCH_POKRYC : 0);
+  const minK = f.minKurs ?? 0;
   const out: number[] = [];
   we.zdarzenia.forEach((w, i) => {
-    if (!okMecz[w[0]] || w[6] < minP || w[7] < minV) return;
-    if (f.bezBrakuRynku && w[8].includes("brak_rynku")) return;
-    if (w[8].some((x) => FLAGI_WYKLUCZONE.includes(x))) return;
+    if (!okMecz[w[0]] || w[6] < minP - 1e-9 || w[7] < minV || w[4] < minK - 1e-9) return;
+    const dop = dopuszczenie(w);
+    if (pokr) {
+      if (!(dop & DOP_POKRYCIA)) return;
+    } else {
+      if (!(dop & DOP_STAT)) return;
+      if (f.bezBrakuRynku && w[8].includes("brak_rynku") && !(tylkoWSuperBets(w, f))) return;
+      if (w[8].some((x) => FLAGI_WYKLUCZONE.includes(x))) return;
+    }
     const r = we.rynki[String(w[1])];
     if (!r) return;
     if (f.grupy?.length && !f.grupy.includes(r.grupa ?? "")) return;
@@ -333,13 +433,18 @@ export function filtrujZdarzenia(we: WejscieK, f: Filtr, teraz: Date): number[] 
   return out;
 }
 
+/** Zdarzenie bez kontroli rynkiem dopuszczone tylko w grupie SuperBets (nie jako pojedyncze zdarzenie meczu). */
+function tylkoWSuperBets(w: WierszK, f: Filtr): boolean {
+  return Boolean(f.sbBezRynku && f.betbuilder !== false && f.model !== "pokrycia" && f.bezBrakuRynku && w[5] && dopuszczenie(w) & DOP_SB_BEZ_RYNKU && w[8].includes("brak_rynku"));
+}
+
 /** Sprawność zdarzenia: ile ln szansy kosztuje ln kursu (mniej = lepiej; 1 = kurs uczciwy). */
 const sprawnosc = (w: WierszK) => -Math.log(w[6]) / Math.log(w[4]);
 
 function porownaj(we: WejscieK, a: number, b: number) {
   const wa = we.zdarzenia[a]!;
   const wb = we.zdarzenia[b]!;
-  return sprawnosc(wa) - sprawnosc(wb) || wb[6] - wa[6] || a - b;
+  return sprawnosc(wa) - sprawnosc(wb) || wb[6] - wa[6] || wb[4] - wa[4] || a - b;
 }
 
 function kandydaci(we: WejscieK, idx: number[], o: Required<Opcje>): number[] {
@@ -393,7 +498,10 @@ function zbudujKupon(we: WejscieK, probki: Probki, idx: number[]): Kupon {
         wspolczynnik: g.wsp,
         zdarzenia: lista.map((i) => {
           const w = we.zdarzenia[i]!;
-          return { i, mecz: mk.id, rynek: w[1], wybor: w[2], linia: w[3], kurs: w[4], pewnosc: w[6], value: w[7], flagi: w[8], etykieta: w[9], combinable: w[5] === 1 };
+          return {
+            i, mecz: mk.id, rynek: w[1], wybor: w[2], linia: w[3], kurs: w[4], pewnosc: w[6], value: w[7], flagi: w[8], etykieta: w[9], combinable: w[5] === 1,
+            okna: w[13] ?? null, sredniaPokryc: w[10] ?? null, kursZPokryc: w[12] ?? null,
+          };
         }),
       };
     })
@@ -408,10 +516,32 @@ function zbudujKupon(we: WejscieK, probki: Probki, idx: number[]): Kupon {
  * Najlepszy kupon (najwyższa szansa przy kursie w przedziale; remis → wyższe value) i alternatywy
  * różniące się od niego i od siebie co najmniej 2 zdarzeniami.
  */
-export function zlozKupony(we: WejscieK, f: Filtr, teraz: Date, opcje: Opcje = {}, probki?: Probki): WynikK {
+export function zlozKupony(weWejscie: WejscieK, f: Filtr, teraz: Date, opcje: Opcje = {}, probki?: Probki, weModelu?: WejscieK): WynikK {
+  const we = weModelu ?? wejscieModelu(weWejscie, f.model);
+  const pr = probki ?? new Probki(weWejscie, opcje.losowania ?? DOMYSLNE.losowania);
+  const wynik = zlozRaz(f, teraz, opcje, pr, we);
+  if (wynik.kupony.length || !(f.od > 1)) return wynik;
+  // Wysoki przedział przy samych pewnych zdarzeniach z niskim kursem (np. Model pokryć, 100+): przeszukiwanie
+  // zachłannie zbiera kursy 1,10 i nie dochodzi do progu w MAKS_ZDARZEN krokach. Wtedy, i tylko wtedy, ponawiamy
+  // z minimalnym kursem zdarzenia bliskim średniej potrzebnej do progu (kurs od ^ (1 / maks. liczba zdarzeń)).
+  const maks = Math.min(f.maksZdarzen ?? MAKS_ZDARZEN, MAKS_ZDARZEN);
+  const srednia = Math.exp(Math.log(f.od) / maks);
+  let czas = wynik.czas_ms;
+  for (const mnoznik of [0.92, 0.96, 1]) {
+    const prog = Math.round(srednia * mnoznik * 100) / 100;
+    if (prog <= (f.minKurs ?? 0) + 1e-9) continue;
+    const w = zlozRaz({ ...f, minKurs: prog }, teraz, opcje, pr, we);
+    czas += w.czas_ms;
+    if (w.kupony.length) return { ...w, czas_ms: czas };
+  }
+  return { ...wynik, czas_ms: czas };
+}
+
+function zlozRaz(f: Filtr, teraz: Date, opcje: Opcje, probki: Probki, weModelu: WejscieK): WynikK {
   const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
+  const we = weModelu;
   const o = { ...DOMYSLNE, ...opcje };
-  const pr = probki ?? new Probki(we, o.losowania);
+  const pr = probki;
   const sym0 = pr.symulacji;
   const lo = Math.log(f.od);
   const hi = f.do == null ? Infinity : Math.log(f.do);
@@ -422,6 +552,7 @@ export function zlozKupony(we: WejscieK, f: Filtr, teraz: Date, opcje: Opcje = {
   const kand = kandydaci(we, zdarzen, o);
   const rodz = kand.map((i) => rodzina(we.rynki[String(we.zdarzenia[i]![1])]!));
   const meczeK = new Set(zdarzen.map((i) => we.zdarzenia[i]![0]));
+  const tylkoSb = new Set(zdarzen.filter((i) => tylkoWSuperBets(we.zdarzenia[i]!, f)));
 
   const pula = new Map<string, { idx: number[]; lnP: number; value: number }>();
   const dodajDoPuli = (nieposortowane: number[], lnK: number, lnP: number) => {
@@ -430,7 +561,7 @@ export function zlozKupony(we: WejscieK, f: Filtr, teraz: Date, opcje: Opcje = {
     if (!pula.has(k)) pula.set(k, { idx, lnP, value: Math.exp(lnP + lnK) - 1 });
   };
 
-  let beam: Stan[] = [{ idx: [], poz: -1, lnK: 0, lnP: 0, mecze: new Map(), rodziny: new Set() }];
+  let beam: Stan[] = [{ idx: [], poz: -1, lnK: 0, lnP: 0, mecze: new Map(), rodziny: new Set(), samotne: 0 }];
   for (let krok = 0; krok < maks && beam.length; krok++) {
     const nowe: Potomek[] = [];
     for (const s of beam) {
@@ -444,9 +575,12 @@ export function zlozKupony(we: WejscieK, f: Filtr, teraz: Date, opcje: Opcje = {
         let lnK: number;
         let lnP: number;
         let rodzinaKlucz = "";
+        let samotne = s.samotne;
         if (!wMeczu) {
           lnK = s.lnK + lnKi;
           lnP = s.lnP + Math.log(w[6]);
+          // zdarzenie tylko do SuperBets otwiera grupę meczu; naraz najwyżej jedna niedomknięta grupa
+          if (tylkoSb.has(i) && ++samotne > 1) continue;
         } else {
           if (!bb || wMeczu.length >= o.maksNaMecz || !w[5] || !wMeczu.every((j) => we.zdarzenia[j]![5])) continue;
           rodzinaKlucz = `${m}|${rodz[p]}`;
@@ -457,23 +591,34 @@ export function zlozKupony(we: WejscieK, f: Filtr, teraz: Date, opcje: Opcje = {
           lnK = s.lnK - Math.log(stara.kurs) + Math.log(nowa.kurs);
           if (lnK > hi + 1e-12) continue;
           lnP = s.lnP - Math.log(stara.szansa) + Math.log(nowa.szansa);
+          if (wMeczu.length === 1 && tylkoSb.has(wMeczu[0]!)) samotne--;
         }
-        const kandydat: Potomek = { s, p, i, lnK, lnP, rodzina: rodzinaKlucz || `${m}|${rodz[p]}`, klucz: "" };
-        if (lnK >= lo - 1e-12) dodajDoPuli([...s.idx, i], lnK, lnP);
+        const kandydat: Potomek = { s, p, i, lnK, lnP, rodzina: rodzinaKlucz || `${m}|${rodz[p]}`, klucz: "", samotne };
+        if (lnK >= lo - 1e-12 && samotne === 0) dodajDoPuli([...s.idx, i], lnK, lnP);
         nowe.push(kandydat);
       }
     }
     // ocena częściowa: ln szansy na jednostkę ln kursu (mniej straty szansy na kurs = lepiej)
     const ocena = (x: Potomek) => (x.lnK > 0 ? x.lnP / x.lnK : -Infinity);
     const remis = (x: Potomek) => (x.klucz ||= [...x.s.idx, x.i].join(","));
-    nowe.sort((a, b) => ocena(b) - ocena(a) || b.lnP - a.lnP || remis(a).localeCompare(remis(b)));
-    beam = nowe.slice(0, o.szerokosc).map((x) => {
+    // remis oceny (np. pewność 100% w Modelu pokryć: ocena 0 przy każdym kursie) → wyższy kurs, bo nic nie kosztuje
+    nowe.sort((a, b) => ocena(b) - ocena(a) || b.lnK - a.lnK || b.lnP - a.lnP || remis(a).localeCompare(remis(b)));
+    // stany z niedomkniętą grupą SuperBets (nie mogą jeszcze być kuponem) zajmują najwyżej 1/4 szerokości
+    const limitSamotnych = Math.floor(o.szerokosc / 4);
+    let samotnych = 0;
+    const wybraneStany: Potomek[] = [];
+    for (const x of nowe) {
+      if (wybraneStany.length >= o.szerokosc) break;
+      if (x.samotne > 0 && ++samotnych > limitSamotnych) continue;
+      wybraneStany.push(x);
+    }
+    beam = wybraneStany.map((x) => {
       const m = we.zdarzenia[x.i]![0];
       const mecze = new Map(x.s.mecze);
       mecze.set(m, [...(x.s.mecze.get(m) ?? []), x.i]);
       const rodziny = new Set(x.s.rodziny);
       rodziny.add(x.rodzina);
-      return { idx: [...x.s.idx, x.i], poz: x.p, lnK: x.lnK, lnP: x.lnP, mecze, rodziny };
+      return { idx: [...x.s.idx, x.i], poz: x.p, lnK: x.lnK, lnP: x.lnP, mecze, rodziny, samotne: x.samotne };
     });
     if (pula.size > 4000) break;
   }

@@ -3,16 +3,14 @@ import { PRZEDZIALY, zKorekta, zdarzeniaDoBramki, type Kupon, type WynikK } from
 import { Ikona } from '../komponenty/Ikona';
 import { Segment } from '../komponenty/Segment';
 import { Blad, Pusty, Szkielet } from '../komponenty/Stany';
-import { wczytajMecz } from '../dane';
 import { nazwaLigi } from '../logika/etykieta';
 import { GRUPY, procent, type Grupa } from '../logika/format';
 import type { Okno } from '../logika/filtry';
-import { KartaKuponu, kluczPokrycia, type PokrycieZdarzenia } from '../kupony/KartaKuponu';
-import { sekwencje, zdarzenieTypu } from '../logika/sekwencja';
-import { czytajLiczbe, filtrAlgorytmu, jedenNa, przedzialKursu } from '../kupony/filtr';
+import { KartaKuponu } from '../kupony/KartaKuponu';
+import { MIN_P_POKRYC, czytajLiczbe, filtrAlgorytmu, jedenNa, minKursPoprawny, przedzialKursu } from '../kupony/filtr';
 import { licz } from '../kupony/klient';
 import { OknoZapisu, type CelZapisu } from '../kupony/OknoZapisu';
-import { FILTRY_KUPONOW, filtryKuponow, kupony, ustawienia, zaladujKupony, type FiltryKuponow } from '../stan';
+import { FILTRY_KUPONOW, filtryKuponow, kupony, modelKuponow, ustawienia, zaladujKupony, type FiltryKuponow, type ModelKuponow } from '../stan';
 import { T } from '../teksty';
 import type { PlikKuponow } from '../typy';
 
@@ -112,6 +110,55 @@ function PoleKursu({ id, etykieta, wartosc, onZmiana, pusty }: { id: string; ety
   );
 }
 
+function PrzelacznikModelu() {
+  const m = modelKuponow.value;
+  return (
+    <div class="przelacznik-modelu">
+      <Segment
+        etykieta={K.model}
+        wartosc={m}
+        onZmiana={(v: ModelKuponow) => (modelKuponow.value = v)}
+        opcje={[
+          { id: 'stat', nazwa: K.modele.stat },
+          { id: 'pokrycia', nazwa: K.modele.pokrycia },
+        ]}
+      />
+      <p class="opis-filtra">{K.modelOpis[m]}</p>
+    </div>
+  );
+}
+
+/** Minimalny kurs zdarzenia: przecinek albo kropka, 1,01–5,00; błędny wpis wstrzymuje liczenie z komunikatem. */
+function PoleMinKursu() {
+  const f = filtryKuponow.value;
+  const [t, setT] = useState(Number.isFinite(f.minKurs) ? kursTekst(f.minKurs) : '');
+  useEffect(() => {
+    // „Przywróć domyślne” zmienia wartość z zewnątrz
+    if (Number.isFinite(f.minKurs) && czytajLiczbe(t) !== f.minKurs) setT(kursTekst(f.minKurs));
+  }, [f.minKurs]);
+  const zly = !minKursPoprawny(f.minKurs);
+  return (
+    <span class="pole-kursu pole-min-kursu">
+      <label for="k-minkurs">{K.minKurs}</label>
+      <input
+        id="k-minkurs"
+        class="num"
+        inputMode="decimal"
+        autoComplete="off"
+        value={t}
+        aria-invalid={zly}
+        aria-describedby={zly ? 'k-minkurs-blad' : undefined}
+        onInput={(e) => {
+          const v = (e.target as HTMLInputElement).value;
+          setT(v);
+          zmien({ minKurs: czytajLiczbe(v) });
+        }}
+      />
+    </span>
+  );
+}
+const kursTekst = (k: number) => k.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 function PrzelacznikPodatku() {
   const pod = ustawienia.value.podatek;
   return (
@@ -129,6 +176,9 @@ function PrzelacznikPodatku() {
 
 function PanelFiltrow({ dane }: { dane: PlikKuponow }) {
   const f = filtryKuponow.value;
+  const pokr = modelKuponow.value === 'pokrycia';
+  const minP = pokr ? MIN_P.filter((p) => p >= MIN_P_POKRYC) : MIN_P;
+  const minPWartosc = pokr ? Math.max(f.minPewnosc, MIN_P_POKRYC) : f.minPewnosc;
   const grupy = new Set(f.grupy);
   const zmienione = (Object.keys(FILTRY_KUPONOW) as (keyof FiltryKuponow)[]).some(
     (k) => !['przedzial', 'wlasnyOd', 'wlasnyDo'].includes(k) && JSON.stringify(f[k]) !== JSON.stringify(FILTRY_KUPONOW[k]),
@@ -150,13 +200,14 @@ function PanelFiltrow({ dane }: { dane: PlikKuponow }) {
         </span>
       </div>
       {zlyWlasny && <p class="komunikat-bledu">{K.wlasnyBlad}</p>}
+      {!minKursPoprawny(f.minKurs) && <p class="komunikat-bledu" id="k-minkurs-blad">{K.minKursBlad}</p>}
       <div class="rzad">
         <Segment etykieta={K.okno} wartosc={f.okno} opcje={OKNA} onZmiana={(okno) => zmien({ okno })} />
         <WyborLig dane={dane} />
         <span class="pole">
           <label class="sr-only" for="k-minp">{K.minPewnosc}</label>
-          <select id="k-minp" value={String(f.minPewnosc)} onChange={(e) => zmien({ minPewnosc: Number((e.target as HTMLSelectElement).value) })}>
-            {MIN_P.map((p) => (
+          <select id="k-minp" value={String(minPWartosc)} onChange={(e) => zmien({ minPewnosc: Number((e.target as HTMLSelectElement).value) })}>
+            {minP.map((p) => (
               <option key={p} value={String(p)}>{p === 0 ? K.minDowolna : K.minOd(procent(p))}</option>
             ))}
           </select>
@@ -175,6 +226,7 @@ function PanelFiltrow({ dane }: { dane: PlikKuponow }) {
         <button class="przelacznik" aria-pressed={f.betbuilder} title={K.betbuilderOpis} onClick={() => zmien({ betbuilder: !f.betbuilder })}>
           {K.betbuilder}
         </button>
+        <PoleMinKursu />
       </div>
       <div class="rzad">
         <div class="chipy" role="group" aria-label={K.rynki}>
@@ -205,42 +257,22 @@ function PanelFiltrow({ dane }: { dane: PlikKuponow }) {
   );
 }
 
-/** Pokrycia zdarzeń z plików meczów (te same, co na ekranie Mecz), dociągane tylko dla pokazanych kuponów. */
-function usePokrycia(lista: Kupon[]): Map<string, PokrycieZdarzenia> {
-  const [mapa, setMapa] = useState(new Map<string, PokrycieZdarzenia>());
-  const ids = [...new Set(lista.flatMap((k) => k.mecze.map((m) => m.id)))].sort().join(',');
-  const klucze = lista.flatMap((k) => k.mecze.flatMap((m) => m.zdarzenia.map((z) => kluczPokrycia(z.mecz, z.rynek, z.wybor, z.linia)))).sort().join(';');
-  useEffect(() => {
-    if (!ids) return;
-    let aktualne = true;
-    const wybrane = new Set(klucze.split(';'));
-    void Promise.all(ids.split(',').map((id) => wczytajMecz(id).catch(() => null))).then((pliki) => {
-      if (!aktualne) return;
-      const m = new Map<string, PokrycieZdarzenia>();
-      for (const p of pliki) {
-        if (!p) continue;
-        for (const t of p.typy) {
-          const k = kluczPokrycia(p.mecz.id, t.rynek, t.wybor, t.linia);
-          if (wybrane.has(k)) m.set(k, { pokrycia: t.pokrycia, opis: t.opis, uczciwy: t.uczciwy, sek: sekwencje(zdarzenieTypu(p.rynki, t), p.szczegoly, t.pokrycia) });
-        }
-      }
-      setMapa(m);
-    });
-    return () => {
-      aktualne = false;
-    };
-  }, [ids, klucze]);
-  return mapa;
+function SzkieletyKuponow() {
+  return (
+    <div class="kupony-wynik" aria-busy="true" aria-label={K.liczenie}>
+      {[0, 1, 2].map((i) => <SzkieletKuponu key={i} />)}
+    </div>
+  );
 }
 
 function SzkieletKuponu() {
   return (
-    <div class="karta kupon glowny" aria-busy="true" aria-label={K.liczenie}>
+    <div class="karta kupon">
       <div class="kupon-liczby">
         {[0, 1, 2, 3].map((i) => (
           <div class="kl" key={i}>
-            <Szkielet w={90} h={12} />
-            <Szkielet w={110} h={34} />
+            <Szkielet w={80} h={12} />
+            <Szkielet w={90} h={28} />
           </div>
         ))}
       </div>
@@ -260,26 +292,28 @@ export function EkranKupony() {
   const f = filtryKuponow.value;
   const pod = ustawienia.value.podatek;
   const dane = w.stan === 'ok' ? w.dane : null;
-  const [wynik, setWynik] = useState<{ stan: 'liczenie' } | { stan: 'ok'; w: WynikK } | { stan: 'blad'; opis: string }>({ stan: 'liczenie' });
+  const model = modelKuponow.value;
+  const [wynik, setWynik] = useState<{ stan: 'liczenie' } | { stan: 'ok'; w: WynikK; model: ModelKuponow } | { stan: 'blad'; opis: string }>({ stan: 'liczenie' });
   const [cel, setCel] = useState<CelZapisu | null>(null);
 
   useEffect(() => void zaladujKupony(), []);
   useEffect(() => {
     if (!dane) return;
-    const filtr = filtrAlgorytmu(f, new Date());
+    const filtr = filtrAlgorytmu(f, new Date(), model);
     if (!filtr) return;
     setWynik((s) => (s.stan === 'ok' ? s : { stan: 'liczenie' }));
     const t = setTimeout(() => {
       setWynik({ stan: 'liczenie' });
       licz(dane, filtr, new Date())
-        .then((r) => r && setWynik({ stan: 'ok', w: r }))
+        .then((r) => r && setWynik({ stan: 'ok', w: r, model }))
         .catch((e: Error) => setWynik({ stan: 'blad', opis: e.message }));
     }, 120);
     return () => clearTimeout(t);
-  }, [dane, f]);
+  }, [dane, f, model]);
 
-  const lista = useMemo(() => (wynik.stan === 'ok' ? wynik.w.kupony.map((k) => zKorekta(k, dane?.korekta)) : []), [wynik, dane]);
-  const pokrycia = usePokrycia(lista);
+  // korekta 0,883 jest dopasowana do modelu statystycznego; Model pokryć pokazuje szansę surową z podpowiedzią
+  const modelWyniku = wynik.stan === 'ok' ? wynik.model : model;
+  const lista = useMemo(() => (wynik.stan === 'ok' ? wynik.w.kupony.map((k) => zKorekta(k, wynik.model === 'pokrycia' ? null : dane?.korekta)) : []), [wynik, dane]);
   const ligi = useMemo(() => (dane ? ligiZDanych(dane) : {}), [dane]);
   const p = przedzialKursu(f);
 
@@ -303,7 +337,7 @@ export function EkranKupony() {
 
       {w.stan === 'ladowanie' && (
         <div style={{ marginTop: 20 }}>
-          <SzkieletKuponu />
+          <SzkieletyKuponow />
         </div>
       )}
       {w.stan === 'blad' && (
@@ -315,25 +349,22 @@ export function EkranKupony() {
       {dane && dane.zrodlo_typow === 'model' && dane.mecze.length === 0 && <Pusty tytul={K.pustaOferta} opis={K.pustaOfertaOpis} ikona="pilka" />}
       {dane && dane.zrodlo_typow === 'model' && dane.mecze.length > 0 && (
         <>
+          <PrzelacznikModelu />
           <PanelFiltrow dane={dane} />
           <div class="sr-only" aria-live="polite">{wynik.stan === 'liczenie' ? K.liczenie : ''}</div>
-          {wynik.stan === 'liczenie' && <SzkieletKuponu />}
+          {wynik.stan === 'liczenie' && <SzkieletyKuponow />}
           {wynik.stan === 'blad' && <Blad opis={wynik.opis} />}
           {wynik.stan === 'ok' && lista.length === 0 && <Pusty tytul={K.brak} opis={K.brakOpis} ikona="filtr" />}
           {wynik.stan === 'ok' && lista.length > 0 && (
-            <div class="kupony-wynik">
+            <>
               {lista[0]!.szansa < 0.05 && <p class="uwaga-100">{K.uwaga100(jedenNa(lista[0]!.szansa) ?? '')}</p>}
-              <KartaKuponu kupon={lista[0]!} tytul={K.najlepszy} podatek={pod} ligi={ligi} pokrycia={pokrycia} onZapisz={() => zapisz(lista[0]!)} />
-              {lista.length > 1 ? (
-                <div class="alternatywy">
-                  {lista.slice(1).map((k, i) => (
-                    <KartaKuponu key={k.klucz} kupon={k} tytul={K.alternatywa(i + 1)} podatek={pod} ligi={ligi} pokrycia={pokrycia} kompakt onZapisz={() => zapisz(k)} />
-                  ))}
-                </div>
-              ) : (
-                <p class="mute" style={{ marginTop: 12 }}>{K.brakAlternatyw}</p>
-              )}
-            </div>
+              <div class="kupony-wynik">
+                {lista.map((k, i) => (
+                  <KartaKuponu key={k.klucz} kupon={k} tytul={i === 0 ? K.najlepszy : K.alternatywa(i)} najlepszy={i === 0} model={modelWyniku} podatek={pod} ligi={ligi} onZapisz={() => zapisz(k)} />
+                ))}
+              </div>
+              {lista.length === 1 && <p class="mute" style={{ marginTop: 12 }}>{K.brakAlternatyw}</p>}
+            </>
           )}
         </>
       )}

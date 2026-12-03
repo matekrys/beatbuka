@@ -38,6 +38,23 @@ pamietaj('bb.filtry', filtry);
 export { FILTRY_KUPONOW, type FiltryKuponow };
 // v3 (2026-12-02): domyślnie pewność od 70%, bez przełącznika kontroli rynkiem; stare klucze nie nadpisują nowych domyślnych.
 export const filtryKuponow = signal<FiltryKuponow>(czytaj('bb.kupony.v3', FILTRY_KUPONOW));
+/** Model kuponów (przełącznik na ekranie Kupony), pamiętany osobno: „Przywróć domyślne” go nie zmienia. */
+export type ModelKuponow = 'stat' | 'pokrycia';
+function czytajModel(): ModelKuponow {
+  try {
+    return localStorage.getItem('bb.kupony.model') === 'pokrycia' ? 'pokrycia' : 'stat';
+  } catch {
+    return 'stat';
+  }
+}
+export const modelKuponow = signal<ModelKuponow>(czytajModel());
+effect(() => {
+  try {
+    localStorage.setItem('bb.kupony.model', modelKuponow.value);
+  } catch {
+    /* prywatne okno */
+  }
+});
 pamietaj('bb.kupony.v3', filtryKuponow);
 
 // ---------------------------------------------------------------- trasa (hash)

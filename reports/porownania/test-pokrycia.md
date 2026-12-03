@@ -83,3 +83,56 @@ co najmniej 10 meczów w oknie f10. Na ofercie z 2026-12-03 zmienia to 371 pewno
 183 w dół), żadnej o więcej. Pula kuponowa bez zmian, bo zdarzenia bez kontroli rynkiem i tak do niej nie
 wchodzą. Model pokryć zostaje czysty (bez ściągania); jego wysokie pewności są zawyżone (80–90% → 76%).
 Parametry: `data/model/mieszanie-pokryc.json` (`wlaczone: true`); wyłączenie = `false`.
+
+## Kupony: stare reguły vs nowe vs Model pokryć (oferta z 2026-12-03)
+
+Wejście: `data/wyjscie-test/typy.json` z przebiegu 05:07 UTC, liczone od 05:30 UTC, okno 72 h (domyślne na stronie),
+pewność od 70%, ten sam algorytm co strona (`kupony/kupony.ts`). Szansa statystycznego po korekcie 0,883,
+Modelu pokryć bez korekty.
+
+- **Stare:** model statystyczny, kontrola rynkiem, betbuilder włączony, bez minimalnego kursu.
+- **Nowe:** jak stare + SuperBets ze zdarzeniami bez kontroli rynkiem (wszystkie okna pokryć ≥ 70%, H2H od 3 meczów,
+  tylko Combinable) + minimalny kurs zdarzenia 1,10.
+- **Pokryć:** pewność i value z Modelu pokryć (pewność obcięta do 99%), historia obu drużyn, SuperBets, min. 1,10.
+
+| Przedział | Stare: kurs / szansa / value / zdarzeń | Nowe: kurs / szansa / value / zdarzeń | Pokryć: kurs / szansa wg pokryć / value / zdarzeń |
+| --- | --- | --- | --- |
+| 2,5–3,5 | 2,51 / 34% / −14,2% / 3 | to samo | 2,56 / 87% / +123% / 2 |
+| 3,5–5 | 3,52 / 24% / −15,3% / 4 | to samo | 3,56 / 83% / +196% / 3 |
+| 5–10 | 5,00 / 16,5% / −17,3% / 6 | to samo | 5,17 / 83% / +330% / 6 |
+| 100+ | 100,85 / 0,7% / −34,4% / 17 | to samo | 102,79 / 41% / +4 084% / 19 |
+
+Pula zdarzeń: stare 1 675, nowe 1 034 (−759 z kursem poniżej 1,10, +118 zdarzeń bez rynku dopuszczonych do SuperBets),
+Model pokryć 4 674. Czas: 0,3–2,9 s na przedział w Node (w przeglądarce Worker, przy kolejnych przełączeniach szybciej).
+
+**Wnioski.**
+
+1. **Nowe reguły nie zmieniły dziś żadnego kuponu.** Najlepsze kupony statystycznego to pojedyncze zdarzenia z kursami
+   1,21–1,42, więc próg 1,10 ich nie dotyka, a SuperBets ze zdarzeniami bez rynku nie wygrał szansą w żadnym przedziale
+   (dodatkowe 118 zdarzeń weszło do puli, ale korekta zależności z symulacji obniża łączną szansę grupy). W filtrze
+   „Dziś” (od 05:30 UTC zostały 34 zdarzenia) żaden wariant statystyczny nie składa kuponu 2,5+.
+2. **Model pokryć składa zupełnie inne kupony** (Maritimo: strzały powyżej 6,5, Bournemouth: gole poniżej 2,5, rożne
+   i „Gole: 1–5” z pokryciami 19/20–20/20) i deklaruje szanse rzędu 83–87% przy kursie 2,5–5. To jest dokładnie
+   zawyżenie z backtestu (2,5–3,5: zapowiedź 52%, skuteczność 31%), tu jeszcze silniejsze, bo algorytm wybiera
+   zdarzenia z pokryciami 100%. Strona pokazuje tę szansę jako „Szansa wg pokryć” z objaśnieniem (i).
+3. **Model pokryć w 100+:** zdarzenia z pokryciami 100% „nic nie kosztują” w ocenie przeszukiwania, które zbierało
+   same kursy 1,10 i nie dochodziło do 100 w 20 krokach. Dwie poprawki: pewność pokryć w kuponach obcięta do 99%
+   i ponowienie z minimalnym kursem bliskim średniej potrzebnej do progu (kurs od ^ 1/20), uruchamiane tylko wtedy,
+   gdy pierwsze przeszukiwanie nie dało kuponu. Na modelu statystycznym nic się przez to nie zmienia, bo kupony się
+   znajdują.
+
+**Backtest 2025/26 z minimalnym kursem 1,10** (kupony apki, z kontrolą rynkiem, 1X2 i gole 2,5; historia nie ma
+symulatora meczu, więc SuperBets nie da się tu sprawdzić):
+
+| Przedział | Bez progu: kupony / trafione / deklarowana / bilans 12% | Min. 1,10 |
+| --- | --- | --- |
+| 2,5–3,5 | 112 / 33 / 37,4% / −35,3 j | 112 / 33 / 37,4% / −35,2 j |
+| 3,5–5 | 111 / 27 / 27,3% / −23,3 j | 111 / 26 / 27,3% / −26,4 j |
+| 5–10 | 111 / 20 / 19,4% / −20,0 j | bez zmian |
+| 100+ | 97 / 0 / 1,1% / −97 j | bez zmian |
+
+Próg 1,10 w tym backteście praktycznie nic nie zmienia (rynki 1X2 i gole 2,5 rzadko mają kurs poniżej 1,10 przy value
+≥ −5%). Na pełnej ofercie odcina 45% puli (głównie podwójne szanse i niskie linie goli po 1,01–1,09).
+
+**Rozmiar danych strony:** `kupony.json` rośnie z ok. 90 kB do ok. 310 kB po kompresji (13 395 zdarzeń zamiast 6 436:
+dochodzą zdarzenia Modelu pokryć od 60% i okna pokryć przy każdym wierszu).

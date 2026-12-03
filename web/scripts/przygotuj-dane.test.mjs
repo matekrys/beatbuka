@@ -39,7 +39,14 @@ describe('przygotuj-dane (kontrakt Etapu 3)', () => {
     expect(k.symulator.zmienne.length).toBeGreaterThan(0);
     // tylko zdarzenia dopuszczalne do kuponu: z pewnością, value ≥ −5%, bez podejrzane/brak_statystyk
     expect(k.zdarzenia.length).toBeGreaterThan(0);
-    expect(k.zdarzenia.every((z) => z[6] != null && z[7] >= -0.05 && !z[8].includes('podejrzane') && !z[8].includes('brak_statystyk'))).toBe(true);
+    // model statystyczny (maska 1): z pewnością, value ≥ −5%, bez podejrzane/brak_statystyk; Model pokryć (maska 2): pewność pokryć ≥ 60%
+    const stat = k.zdarzenia.filter((z) => (z[14] ?? 1) & 1);
+    expect(stat.length).toBeGreaterThan(0);
+    expect(stat.every((z) => z[6] != null && z[7] >= -0.05 && !z[8].includes('podejrzane') && !z[8].includes('brak_statystyk'))).toBe(true);
+    expect(k.zdarzenia.filter((z) => z[14] & 2).every((z) => z[10] >= 0.6 && z[13].length === 12)).toBe(true);
+    expect(k.zdarzenia.every((z) => (z[14] ?? 1) & 3)).toBe(true);
+    // plik meczu ma pola Modelu pokryć
+    expect(m.typy.some((t) => Array.isArray(t.pokrycia_okna) && t.pokrycia_okna.length === 12 && t.srednia_pokryc != null)).toBe(true);
   });
 
   it('zapas bez typy.json: pewność z kursu bez marży, bez szczegółów', () => {
