@@ -38,12 +38,13 @@ def zdarzenia() -> list[Z]:
     return e
 
 
-def zbierz(h, par, log=print) -> dict:
+def zbierz(h, par, log=print, od: date = OD, do: date = DO) -> dict:
     zd = zdarzenia()
     p_m, p_p, y, g = [], [], [], []
-    for pon in bt.poniedzialki(OD, DO):
+    for pon in bt.poniedzialki(od, do):
         d0 = np.datetime64(pon.isoformat(), "D")
-        idx = np.nonzero((h.data >= d0) & (h.data < d0 + np.timedelta64(7, "D")))[0]
+        idx = np.nonzero((h.data >= d0) & (h.data < d0 + np.timedelta64(7, "D")) & (h.data >= np.datetime64(od.isoformat(), "D"))
+                       & (h.data <= np.datetime64(do.isoformat(), "D")))[0]
         if not len(idx):
             continue
         model = bt._model_tygodnia(h, d0, par, ["gole", "rozne", "kartki", "celne"])
@@ -150,3 +151,50 @@ def raport(w: dict) -> str:
 
 if __name__ == "__main__":
     raise SystemExit(uruchom())
+
+
+# ---------------------------------------------------------------- wariant B: pokrycia w pewności modelu
+EPS = 0.02          # pokrycia 0% / 100% obcinamy do 2% / 98% przed logitem (logit nieskończony)
+
+
+def _logit(p):
+    p = np.clip(p, EPS, 1 - EPS)
+    return np.log(p / (1 - p))
+
+
+def dopasuj_mieszanie(pm: np.ndarray, pp: np.ndarray, y: np.ndarray) -> tuple[float, float]:
+    """logit p = a·logit(p_model) + b·logit(pokrycia), metoda największej wiarygodności (bez wyrazu wolnego)."""
+    from scipy.optimize import minimize
+    x1, x2 = _logit(pm), _logit(pp)
+
+    def nll(ab):
+        q = np.clip(1 / (1 + np.exp(-(ab[0] * x1 + ab[1] * x2))), 1e-9, 1 - 1e-9)
+        return -np.sum(y * np.log(q) + (1 - y) * np.log(1 - q))
+
+    r = minimize(nll, np.array([1.0, 0.0]), method="L-BFGS-B")
+    return float(r.x[0]), float(r.x[1])
+
+
+def mieszaj(pm, pp, a: float, b: float):
+    return 1 / (1 + np.exp(-(a * _logit(pm) + b * _logit(pp))))
+
+
+def uruchom_mieszanie(root: str | Path = ".") -> int:
+    r = Path(root)
+    h = hist.wczytaj(r)
+    par = ty.Parametry.wczytaj(r / "data/model/parametry.json")
+    tr = zbierz(h, par, od=date(2024, 8, 1), do=date(2025, 5, 31))
+    te = zbierz(h, par)
+    a, b = dopasuj_mieszanie(tr["p_model"], tr["p_pokrycia"], tr["y"])
+    y = te["y"]
+    stara, nowa = te["p_model"], mieszaj(te["p_model"], te["p_pokrycia"], a, b)
+    wyn = {"a": round(a, 4), "b": round(b, 4), "trening": int(len(tr["y"])), "test": int(len(y))}
+    for nazwa, p in (("stara", stara), ("nowa", nowa)):
+        wyn[nazwa] = {"kalibracja": kalibracja(p, y), "brier": round(bt.brier(p, y), 5), "logloss": round(bt.logloss(p, y), 5),
+                      "prog70": {"typow": int((p >= 0.7).sum()), "skutecznosc": round(float(y[p >= 0.7].mean()), 4)}}
+    wyn["pula70"] = {"weszly": int(((nowa >= 0.7) & (stara < 0.7)).sum()), "wypadly": int(((nowa < 0.7) & (stara >= 0.7)).sum()),
+                     "skutecznosc_weszly": round(float(y[(nowa >= 0.7) & (stara < 0.7)].mean()), 4),
+                     "skutecznosc_wypadly": round(float(y[(nowa < 0.7) & (stara >= 0.7)].mean()), 4)}
+    (r / "data/model/mieszanie-pokryc.json").write_text(json.dumps(wyn, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(wyn, ensure_ascii=False, indent=1))
+    return 0
