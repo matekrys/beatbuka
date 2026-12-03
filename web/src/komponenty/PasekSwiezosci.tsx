@@ -124,7 +124,8 @@ export function PasekSwiezosci() {
               <button class="przycisk" onClick={zamknijIWczytaj}>{S.przyciskWczytaj}</button>
             </>
           ) : !p.zuzyjeLimit ? (
-            <button class="przycisk bialy" disabled={czeka || WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined} onClick={odswiez}>
+            // Wersja testowa: zamiast wywołania bramki samo wczytanie opublikowanych plików (odczyt).
+            <button class="przycisk bialy" disabled={czeka} onClick={WERSJA_TESTOWA ? zamknijIWczytaj : odswiez}>
               <Ikona n="odswiez" /> {czeka ? S.trwaWczytywanie : S.przyciskWczytajBezLimitu}
             </button>
           ) : (
