@@ -1,0 +1,288 @@
+{
+ "typow": 162938,
+ "modele": {
+  "statystyczny": {
+   "kalibracja": [
+    {
+     "przedzial": "0–10%",
+     "typow": 298,
+     "srednia_pewnosc": 0.0783,
+     "skutecznosc": 0.0503
+    },
+    {
+     "przedzial": "10–20%",
+     "typow": 4803,
+     "srednia_pewnosc": 0.1666,
+     "skutecznosc": 0.1811
+    },
+    {
+     "przedzial": "20–30%",
+     "typow": 19406,
+     "srednia_pewnosc": 0.2574,
+     "skutecznosc": 0.2649
+    },
+    {
+     "przedzial": "30–40%",
+     "typow": 22931,
+     "srednia_pewnosc": 0.3522,
+     "skutecznosc": 0.3596
+    },
+    {
+     "przedzial": "40–50%",
+     "typow": 31322,
+     "srednia_pewnosc": 0.4524,
+     "skutecznosc": 0.4563
+    },
+    {
+     "przedzial": "50–60%",
+     "typow": 32258,
+     "srednia_pewnosc": 0.5481,
+     "skutecznosc": 0.546
+    },
+    {
+     "przedzial": "60–70%",
+     "typow": 24959,
+     "srednia_pewnosc": 0.6481,
+     "skutecznosc": 0.6428
+    },
+    {
+     "przedzial": "70–80%",
+     "typow": 21299,
+     "srednia_pewnosc": 0.7429,
+     "skutecznosc": 0.734
+    },
+    {
+     "przedzial": "80–90%",
+     "typow": 5354,
+     "srednia_pewnosc": 0.8336,
+     "skutecznosc": 0.8173
+    },
+    {
+     "przedzial": "90–100%",
+     "typow": 308,
+     "srednia_pewnosc": 0.9211,
+     "skutecznosc": 0.9481
+    }
+   ],
+   "brier": 0.2217,
+   "logloss": 0.6338,
+   "prog70": {
+    "typow": 26961,
+    "skutecznosc": 0.753
+   }
+  },
+  "pokrycia": {
+   "kalibracja": [
+    {
+     "przedzial": "0–10%",
+     "typow": 834,
+     "srednia_pewnosc": 0.0688,
+     "skutecznosc": 0.1823
+    },
+    {
+     "przedzial": "10–20%",
+     "typow": 6826,
+     "srednia_pewnosc": 0.1574,
+     "skutecznosc": 0.2315
+    },
+    {
+     "przedzial": "20–30%",
+     "typow": 16507,
+     "srednia_pewnosc": 0.2505,
+     "skutecznosc": 0.2916
+    },
+    {
+     "przedzial": "30–40%",
+     "typow": 23867,
+     "srednia_pewnosc": 0.3483,
+     "skutecznosc": 0.367
+    },
+    {
+     "przedzial": "40–50%",
+     "typow": 29249,
+     "srednia_pewnosc": 0.4475,
+     "skutecznosc": 0.4601
+    },
+    {
+     "przedzial": "50–60%",
+     "typow": 30856,
+     "srednia_pewnosc": 0.5459,
+     "skutecznosc": 0.5368
+    },
+    {
+     "przedzial": "60–70%",
+     "typow": 26824,
+     "srednia_pewnosc": 0.6446,
+     "skutecznosc": 0.6297
+    },
+    {
+     "przedzial": "70–80%",
+     "typow": 18875,
+     "srednia_pewnosc": 0.742,
+     "skutecznosc": 0.7054
+    },
+    {
+     "przedzial": "80–90%",
+     "typow": 7996,
+     "srednia_pewnosc": 0.8353,
+     "skutecznosc": 0.763
+    },
+    {
+     "przedzial": "90–100%",
+     "typow": 1104,
+     "srednia_pewnosc": 0.9241,
+     "skutecznosc": 0.8071
+    }
+   ],
+   "brier": 0.2279,
+   "logloss": 0.6493,
+   "prog70": {
+    "typow": 27975,
+    "skutecznosc": 0.7259
+   }
+  }
+ },
+ "kupony": {
+  "pokrycia": {
+   "dni": 256,
+   "meczow": 6877,
+   "czas_s": 8.6,
+   "przedzialy": {
+    "2,5–3,5": {
+     "kupony": 243,
+     "trafione": 75,
+     "szansa": 126.756,
+     "kurs": 698.4400000000003,
+     "zdarzen": 322,
+     "bilans12": -54.46,
+     "bilans0": -28.75,
+     "dni_bez": 13
+    },
+    "3,5–5": {
+     "kupony": 233,
+     "trafione": 52,
+     "szansa": 106.16839999999998,
+     "kurs": 910.8599999999998,
+     "zdarzen": 345,
+     "bilans12": -56.507200000000005,
+     "bilans0": -32.44,
+     "dni_bez": 23
+    },
+    "5–10": {
+     "kupony": 236,
+     "trafione": 36,
+     "szansa": 89.80320000000002,
+     "kurs": 1359.9799999999993,
+     "zdarzen": 404,
+     "bilans12": -54.2008,
+     "bilans0": -29.410000000000004,
+     "dni_bez": 20
+    },
+    "100+": {
+     "kupony": 214,
+     "trafione": 2,
+     "szansa": 16.2592,
+     "kurs": 23345.620000000006,
+     "zdarzen": 805,
+     "bilans12": -23.453599999999994,
+     "bilans0": 2.530000000000001,
+     "dni_bez": 42
+    }
+   }
+  },
+  "statystyczny": {
+   "dni": 256,
+   "meczow": 6877,
+   "czas_s": 8.6,
+   "przedzialy": {
+    "2,5–3,5": {
+     "kupony": 237,
+     "trafione": 73,
+     "szansa": 106.59540000000007,
+     "kurs": 645.1800000000003,
+     "zdarzen": 311,
+     "bilans12": -63.87760000000001,
+     "bilans0": -40.269999999999996,
+     "dni_bez": 19
+    },
+    "3,5–5": {
+     "kupony": 235,
+     "trafione": 53,
+     "szansa": 83.10730000000001,
+     "kurs": 894.2799999999992,
+     "zdarzen": 395,
+     "bilans12": -59.06160000000002,
+     "bilans0": -35.07000000000001,
+     "dni_bez": 21
+    },
+    "5–10": {
+     "kupony": 233,
+     "trafione": 29,
+     "szansa": 64.90330000000002,
+     "kurs": 1274.65,
+     "zdarzen": 425,
+     "bilans12": -96.8376,
+     "bilans0": -78.27,
+     "dni_bez": 23
+    },
+    "100+": {
+     "kupony": 210,
+     "trafione": 0,
+     "szansa": 6.104100000000001,
+     "kurs": 22145.140000000018,
+     "zdarzen": 886,
+     "bilans12": -210.0,
+     "bilans0": -210.0,
+     "dni_bez": 46
+    }
+   }
+  },
+  "statystyczny_z_rynkiem": {
+   "dni": 127,
+   "meczow": 2719,
+   "czas_s": 1.7,
+   "przedzialy": {
+    "2,5–3,5": {
+     "kupony": 112,
+     "trafione": 33,
+     "szansa": 41.91870000000001,
+     "kurs": 296.9099999999999,
+     "zdarzen": 132,
+     "bilans12": -35.28159999999999,
+     "bilans0": -24.819999999999997,
+     "dni_bez": 15
+    },
+    "3,5–5": {
+     "kupony": 111,
+     "trafione": 26,
+     "szansa": 30.284199999999995,
+     "kurs": 410.4,
+     "zdarzen": 159,
+     "bilans12": -26.38799999999999,
+     "bilans0": -14.850000000000007,
+     "dni_bez": 16
+    },
+    "5–10": {
+     "kupony": 111,
+     "trafione": 20,
+     "szansa": 21.50929999999999,
+     "kurs": 588.7399999999999,
+     "zdarzen": 189,
+     "bilans12": -20.007999999999996,
+     "bilans0": -7.600000000000001,
+     "dni_bez": 16
+    },
+    "100+": {
+     "kupony": 97,
+     "trafione": 0,
+     "szansa": 1.0366000000000004,
+     "kurs": 10166.160000000002,
+     "zdarzen": 367,
+     "bilans12": -97.0,
+     "bilans0": -97.0,
+     "dni_bez": 30
+    }
+   }
+  }
+ }
+}

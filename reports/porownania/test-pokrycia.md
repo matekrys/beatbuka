@@ -1,0 +1,48 @@
+# test/pokrycia: Model pokryć i „mała próba” poza wyjściem (porównanie stara vs nowa)
+
+Gałąź `test/pokrycia`, 2026-12-03. Wejście: przebieg „Pobierz dane” z 2026-12-03 05:07 UTC (124 mecze).
+Pełne porównanie typów: `data/wyjscie-test/porownanie.md` na gałęzi `dane`. Backtest:
+[`reports/model/pokrycia-2025-26.md`](../model/pokrycia-2025-26.md).
+
+## Co się zmienia
+
+1. **Model statystyczny: bez zmian.** Żadna z 48 433 wspólnych pewności nie przesunęła się nawet o 2 pp.
+   Pula kuponowa (≥ 70%, bez flag) ta sama: 6 833 zdarzeń.
+2. **Mała próba znika z wyjścia:** 63 326 → 53 254 zdarzeń (−10 072, −16%). Wg grup: wynik 4 798, gole 4 584,
+   rożne 515, obrony 79, celne 47, strzały 30, spalone 19. Wg zakresu: cały mecz 5 472, połowy 4 600. Źródła:
+   drużyny z mniej niż 8 meczami w ostatnim roku (głównie puchary krajowe i Puchar Polski) oraz rynki połów
+   statystyk bez danych z połów. Żadne z tych zdarzeń nie było w puli kuponowej (pula i tak wykluczała małą próbę).
+   Wewnętrznie (migawki do kalibracji) zostają.
+3. **Nowe pola (kolumny 16–24):** pokrycia w oknach f5, f10, dw5, dw10, h2h, górna połowa tabeli, średnia
+   pokryć, kurs z pokryć, pewność i value Modelu pokryć, przeciętna wartość statystyki, kurs porównawczy.
+   Na tej ofercie Model pokryć ma 9 585 zdarzeń ≥ 70% (statystyczny 7 809, oba 7 018); mediana różnicy
+   pewności między modelami 5 pp, średnia ~0.
+
+## Backtest 2025/26: Model pokryć kontra statystyczny (162 938 zdarzeń, te same mecze)
+
+- **Kalibracja:** statystyczny trzyma zapowiedź w każdym przedziale (różnica ≤ 2 pp). Model pokryć jest dobry
+  w środku (30–70%), ale **zawyża wysokie pewności**: 80–90% wchodzi 76%, 90–100% wchodzi 81%, a niskie zaniża
+  (0–10% wchodzi 18%). To efekt małych okien: 10/10 w ostatnich meczach nie znaczy 100%.
+- **Trafność:** Brier 0,2217 (statystyczny) vs 0,2279 (pokryć), log-loss 0,634 vs 0,649.
+- **Pewność ≥ 70%:** statystyczny 26 961 typów, skuteczność 75,3%; pokryć 27 975 typów, 72,6%.
+- **Kupony** (1X2 i gole 2,5 na kursach średnich, podatek 12%): wszystkie warianty tracą. Pokryć: 2,5–3,5
+  30,9% trafień przy zapowiedzi 52%, bilans −54,5 j na 243 kupony; statystyczny bez rynku 30,8% przy 45%,
+  −63,9 j; statystyczny z rynkiem 29,5% przy 37,4%, −35,3 j na 112. Szansa kuponu z Modelu pokryć jest
+  najbardziej zawyżona (zapowiedź ~1,7× skuteczności), z rynkiem najmniej.
+
+## Przypadek Brentford–Arsenal (2026-12-02): „Brentford: celne strzały poniżej 4,5” @1,52
+
+| | Wartość |
+| --- | --- |
+| Pewność modelu (migawka z 19:45 UTC) | 81% (bez kursu Pinnacle na celne, limit 85% nie zadziałał) |
+| Pokrycia stare | Brentford 7/10 (u siebie 3/5), rywale Arsenalu 6/10 (na wyjeździe 4/5), H2H 5/5 |
+| Okna Modelu pokryć | f5 7/10, f10 13/20, dw5 7/10, dw10 14/20, h2h 5/5, górna połowa 14/20 |
+| Średnia pokryć | 74,2% (kurs z pokryć 1,35) |
+| Przeciętnie | Brentford oddawał 3,4 celnego (ostatnie 10 meczów obu drużyn z perspektywy zdarzenia) |
+| Model: oczekiwane celne Brentfordu | 2,96 = średnia ligi u siebie 4,68 × atak Brentfordu 0,91 × obrona Arsenalu 0,69 |
+
+Skąd różnica 7 pp: pokrycia liczą każdy mecz tak samo, a model mnoży siłę ataku Brentfordu przez obronę
+Arsenalu (rywale oddają Arsenalowi o 31% mniej celnych niż przeciętnie). Pokrycia „u Arsenalu” to celne rywali
+w jego meczach (6/10), ale bez rozróżnienia, kim byli ci rywale. Przy 2,96 oczekiwanych P(≤ 4) = 81%.
+Uczciwie: przy tym kursie (1,52) obie wersje dawały value: model +23%, pokrycia +13%. Wynik celnych z tego meczu
+jeszcze nie spłynął do historii.
