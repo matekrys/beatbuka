@@ -221,3 +221,15 @@ i Cesena – Carrarese (2. połowa gole poniżej 2,5 + 2. połowa Carrarese gole
 CD Nacional – Benfica (gole poniżej 5,5 + każda drużyna powyżej 5,5 strzałów) łączy się i ma test
 (`kupony/test/nacional-benfica-2026-12-03.json`). Po zdjęciu warunku Combinable BetBuilder dominuje także w „Dowolnym”.
 Najwolniejszy przypadek w przeglądarce: „Same pokrycia”, 100+, ok. 6,5 s.
+
+## Alternatywy różnią się meczem (decyzja autora 2026-12-03)
+
+Każda alternatywa ma mecz, którego nie ma najlepszy kupon, a dwie alternatywy mają nawzajem mecz, którego nie ma druga
+(obok dotychczasowego warunku ≥ 2 różnych zdarzeń). Dotyczy strony i kuponów apki. Na ofercie 2026-12-03, „Siła drużyn
+i rynek”, 5–10, wcześniej dwa kupony miały te same mecze (Pisa – Sampdoria i Sporting z innymi liniami), teraz trzy różne
+zestawy meczów. Reguła nie zabrania wspólnego meczu: BetBuilder Pisa – Sampdoria nadal może być we wszystkich trzech
+kuponach, jeśli każdy ma inny mecz obok niego (np. „Tylko BetBuilder” 2,5–3,5: Pisa + Cesena, Pisa + CD Nacional,
+Pisa + Santa Clara). Test: `kupony/test/alternatywy-2026-12-03.json`.
+
+**Sprawdzenie u bukmachera (autor):** BetBuilder Pisa: celne strzały poniżej 5,5 + strzały poniżej 16,5. Kurs Superbetu
+2,05, nasz orientacyjny 2,15 (o 4,9% wyżej). Superbet wycenia tę zależność mocniej niż nasz symulator.

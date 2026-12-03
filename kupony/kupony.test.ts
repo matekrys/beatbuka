@@ -414,3 +414,21 @@ test("BetBuilder bez wspólnej próbki symulatora: tylko różne statystyki, sza
   assert.equal(g.bezKorekty, true);
   assert.ok(Math.abs(g.szansa - 0.7 * 0.75) < 1e-12 && Math.abs(g.kurs - 1.7 * 1.5) < 1e-12);
 });
+
+test("Alternatywy różnią się meczem (oferta 2026-12-03: BetBuilder Pisa – Sampdoria był w każdym kuponie, 5–10 dwa razy te same mecze)", () => {
+  const we = JSON.parse(readFileSync(new URL("./test/alternatywy-2026-12-03.json", import.meta.url), "utf8")) as WejscieK;
+  const teraz = new Date("2026-12-03T19:40:00Z");
+  const pr = new Probki(we);
+  const mecze = (k: { mecze: { id: string }[] }) => new Set(k.mecze.map((m) => m.id));
+  const maInny = (a: Set<string>, b: Set<string>) => [...a].some((m) => !b.has(m));
+  for (const superbets of ["dowolny", "tylko"] as const) {
+    for (const [od, do_] of [[2.5, 3.5], [3.5, 5], [5, 10]] as const) {
+      const f: Filtr = { od, do: do_, okno: oknoCzasu("72h", teraz), minPewnosc: 0.7, bezBrakuRynku: true, betbuilder: true, sbBezRynku: true, model: "stat", minKurs: 1.1, superbets };
+      const k = zlozKupony(we, f, teraz, {}, pr).kupony;
+      assert.equal(k.length, 3, `${superbets} ${od}: najlepszy i 2 alternatywy`);
+      const [n, a1, a2] = k.map(mecze);
+      assert.ok(maInny(a1!, n!) && maInny(a2!, n!), `${superbets} ${od}: alternatywa ma mecz spoza najlepszego`);
+      assert.ok(maInny(a1!, a2!) && maInny(a2!, a1!), `${superbets} ${od}: alternatywy mają nawzajem inny mecz`);
+    }
+  }
+});

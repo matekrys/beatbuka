@@ -483,7 +483,8 @@ const roznica = (a: Set<number>, b: Set<number>) => {
   return n;
 };
 /**
- * Alternatywa musi różnić się od innego kuponu co najmniej 2 zdarzeniami (zamiana jednego to za mało).
+ * Alternatywa musi różnić się od innego kuponu co najmniej 2 zdarzeniami (zamiana jednego to za mało)
+ * i mieć mecz, którego tamten kupon nie ma (maInnyMecz, w zlozRaz).
  * Kupony jednozdarzeniowe wystarczy, że są różne.
  */
 export const rozneOdSiebie = (a: number[], b: number[]) => {
@@ -491,6 +492,10 @@ export const rozneOdSiebie = (a: number[], b: number[]) => {
   const B = new Set(b);
   return Math.max(roznica(A, B), roznica(B, A)) >= Math.min(2, Math.max(A.size, B.size));
 };
+
+const meczeKuponu = (we: WejscieK, idx: number[]) => new Set(idx.map((i) => we.zdarzenia[i]![0]));
+/** Czy kupon `a` ma mecz, którego nie ma kupon `b` (warunek alternatyw, decyzja autora 2026-12-03). */
+export const maInnyMecz = (a: Set<number>, b: Set<number>) => [...a].some((m) => !b.has(m));
 
 function zbudujKupon(we: WejscieK, probki: Probki, idx: number[]): Kupon {
   const poMeczu = new Map<number, number[]>();
@@ -651,9 +656,16 @@ function zlozRaz(f: Filtr, teraz: Date, opcje: Opcje, probki: Probki, weModelu: 
     return b.value - a.value || b.lnP - a.lnP || a.idx.join(",").localeCompare(b.idx.join(","));
   });
   const wybrane: number[][] = [];
+  const meczeWybranych: Set<number>[] = [];
   for (const k of posortowane) {
     if (wybrane.length > o.alternatyw) break;
-    if (wybrane.every((x) => rozneOdSiebie(x, k.idx))) wybrane.push(k.idx);
+    const mk = meczeKuponu(we, k.idx);
+    // alternatywa ma mecz, którego nie ma najlepszy kupon; dwie alternatywy mają nawzajem mecz, którego nie ma druga
+    const ok = wybrane.every((x, j) => rozneOdSiebie(x, k.idx) && maInnyMecz(mk, meczeWybranych[j]!) && (j === 0 || maInnyMecz(meczeWybranych[j]!, mk)));
+    if (ok) {
+      wybrane.push(k.idx);
+      meczeWybranych.push(mk);
+    }
   }
   const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
   return {
