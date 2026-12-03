@@ -22,6 +22,7 @@ import numpy as np
 
 from beatbuka import bramka as br
 from beatbuka.model import historia as hist
+from beatbuka.model import pokrycia as pkm
 from beatbuka.model import rynek as ry
 from beatbuka.model import typy as ty
 from beatbuka.model.backtest import _f, _model_tygodnia, poniedzialki
