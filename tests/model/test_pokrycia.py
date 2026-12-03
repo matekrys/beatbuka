@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from beatbuka.model import historia as H
 from beatbuka.model import pokrycia as PK
@@ -79,3 +80,37 @@ def test_etykiety():
     assert etykieta(Z("gole", "2p", "suma", "ou", "pon", 2.5), "A", "B") == "2. połowa: gole poniżej 2,5"
     assert etykieta(Z("kartki", "mecz", "suma", "podwojna", "X2"), "Lech", "Legia") == "Remis lub Legia"
     assert liczba(10.8) == "10,8" and liczba(3.0) == "3"
+
+
+def test_gorna_polowa_i_okna(W):
+    # 4 drużyny: A wygrywa wszystko, D przegrywa wszystko -> po 1. kolejce A i B w górnej połowie
+    w = [W("2025-08-01", "polska-1", "A", "D", 3, 0, rozne_g=8, rozne_a=2), W("2025-08-01", "polska-1", "B", "C", 1, 0, rozne_g=6, rozne_a=3),
+         W("2025-08-08", "polska-1", "C", "A", 0, 2, rozne_g=3, rozne_a=7), W("2025-08-08", "polska-1", "D", "B", 0, 1, rozne_g=2, rozne_a=5),
+         W("2025-08-15", "puchar-polska", "A", "B", 1, 1, apif_gid=1, apif_aid=2)]
+    h = H.zbuduj(sorted(w, key=lambda r: (r["data"], r["gospodarz"])))
+    gg, ga = H.gorna_polowa(h)
+    i = next(k for k, r in enumerate(h.wiersze) if r["gospodarz"] == "C" and r["data"] == "2025-08-08")
+    assert np.isnan(ga[i]) and np.isnan(gg[i])           # przed 2. kolejką drużyny mają po 1 meczu: tabela nieznana
+    assert np.isnan(gg[-1])                               # puchar: brak tabeli
+    A, B = h.druzyna("polska-1", "A"), h.druzyna("polska-1", "B")
+    k = PK.konteksty(h, A, B, np.datetime64("2025-09-01"))
+    okn, sr, wart = PK.okna(Z("rozne", "mecz", "g", "ou", "pow", 5.5), k)
+    # gospodarz A: 8 i 7 rożnych (2/2); gość B w meczach z perspektywy „gospodarz = rywal B”: rywale 3 i 2 (0/2)
+    assert okn[0:2] == [2, 4] and okn[2:4] == [2, 4]
+    assert okn[4:6] == [1, 2]                             # dw: A u siebie 8 (1/1), B na wyjeździe: rywal D 2 (0/1)
+    assert okn[10:12] == [0, 0]                           # górna połowa: brak meczów z rywalem o znanej pozycji
+    assert sr == pytest.approx((2 / 4 + 2 / 4 + 1 / 2) / 3)
+    assert wart == pytest.approx((8 + 7 + 3 + 2) / 4)
+
+
+def test_gorna_polowa_po_trzech_kolejkach(W):
+    w = []
+    druz = ["A", "B", "C", "D"]
+    pary = [("A", "D"), ("B", "C"), ("C", "A"), ("D", "B"), ("A", "B"), ("C", "D"), ("D", "A")]
+    for k, (g, a) in enumerate(pary):
+        gg_, ga_ = (2, 0) if g in "AB" and a in "CD" else (0, 2) if a in "AB" and g in "CD" else (1, 1)
+        w.append(W(f"2025-08-{k * 7 // 2 + 1:02d}", "polska-1", g, a, gg_, ga_))
+    h = H.zbuduj(sorted(w, key=lambda r: (r["data"], r["gospodarz"])))
+    gg, ga = H.gorna_polowa(h)
+    ost = len(h.wiersze) - 1                            # D – A: obie po 3 meczach, A w górnej połowie, D nie
+    assert h.wiersze[ost]["gospodarz"] == "D" and gg[ost] == 0 and ga[ost] == 1

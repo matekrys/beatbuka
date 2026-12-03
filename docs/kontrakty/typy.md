@@ -136,6 +136,29 @@ Najważniejsze w pucharach krajowych i europejskich, gdzie drużyny są z różn
 | 14 | `etykieta` | str | gotowy opis zdarzenia po polsku, np. „Rożne: powyżej 8,5”, „Levante: powyżej 1,5 gola” |
 | 15 | `opis` | str | pokrycia w czytelnej postaci, np. „G 7/10 (dom 4/5) · A 6/10 (wyj. 3/5) · H2H 2/3 · śr. 10,8” |
 
+**Model pokryć (pola 16–24, dodane 2026-12-03, wersja testowa).** Drugi model obok statystycznego: pewność =
+średnia pokryć, bez modelu i bez rynku. Strona i kupony mogą przełączać `pewnosc`/`value` ↔ `pewnosc_pokrycia`/`value_pokrycia`.
+
+| # | Pole | Typ | Znaczenie |
+| --- | --- | --- | --- |
+| 16 | `pokrycia_okna` | int[12]/null | `[traf, mecze]` dla okien z `okna_pokryc` (na poziomie pliku): `f5`, `f10` (ostatnie 5/10 meczów), `dw5`, `dw10` (gospodarz u siebie, gość na wyjeździe), `h2h` (do 5 meczów z 5 lat), `gorna` (do 10 ostatnich meczów z rywalem z górnej połowy tabeli ligi w dniu meczu; pozycja znana od 3. meczu drużyny w sezonie) |
+| 17 | `srednia_pokryc` | float/null | średnia z odsetków trafień okien, które mają ≥ 1 mecz; H2H wchodzi do niej od 3 meczów (w `pokrycia_okna` jest zawsze) |
+| 18 | `kurs_z_pokryc` | float/null | 1 ÷ `srednia_pokryc` (null przy 0) |
+| 19 | `pewnosc_pokrycia` | float/null | pewność Modelu pokryć = `srednia_pokryc` |
+| 20 | `value_pokrycia` | float/null | `pewnosc_pokrycia × kurs − 1` |
+| 21 | `value_12_pokrycia` | float/null | `pewnosc_pokrycia × kurs × 0,88 − 1` |
+| 22 | `srednia_wartosc` | float/null | przeciętna wartość statystyki zdarzenia w ostatnich 10 meczach obu drużyn (np. 4,2 rożne gospodarza); tylko linie i przedziały |
+| 23 | `kurs_porownawczy` | float | kurs do porównania z `kurs_z_pokryc`: kurs Superbetu (każde zdarzenie pochodzi z oferty Superbetu) |
+| 24 | `zrodlo_kursu` | str | `superbet` |
+
+**Łączenie drużyn w oknach** (jak w starych pokryciach): w każdym oknie trafienia i mecze obu drużyn się sumują.
+Gospodarz wnosi swoje mecze, gość swoje, zawsze z perspektywy dzisiejszej roli: zdarzenie „gospodarz poniżej 4,5
+celnego” liczy u gospodarza jego celne strzały, a u gościa celne strzały jego rywali. Przykład: f10 = 7/10 + 6/10 →
+`[13, 20]`.
+
+**Mała próba (od 2026-12-03, wersja testowa):** zdarzenia z flagą `mala_proba` nie trafiają do `typy.json`
+(wewnętrznie liczą się do kalibracji). Flaga zostaje w schemacie na wypadek powrotu.
+
 **Pewność przy zwrocie.** Gdy zdarzenie może skończyć się zwrotem (handicap 0, linia 9,0, ćwiartki),
 `pewnosc` to szansa wygranej **pod warunkiem, że nie ma zwrotu** (połowa wygranej liczy się za pół).
 Dzięki temu `uczciwy = 1 / pewnosc` jest dokładnym kursem bez straty i bez zysku, a znak `value`

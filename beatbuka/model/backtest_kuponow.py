@@ -61,7 +61,8 @@ def _bez_marzy(kursy: list[float | None]) -> list[float] | None:
     return [x / sum(odw) for x in odw]
 
 
-def zbierz_mecze(root: Path, z_rynkiem: bool = False, od: date = OD, do: date = DO) -> tuple[list[dict], dict[str, dict[str, bool]]]:
+def zbierz_mecze(root: Path, z_rynkiem: bool = False, od: date = OD, do: date = DO,
+                 pokrycia: bool = False) -> tuple[list[dict], dict[str, dict[str, bool]]]:
     """Mecze 2025/26 z kursami: zdarzenia w formacie typy.json i wyniki zdarzeń (klucz → trafione).
 
     z_rynkiem: kontrola rynkiem jak w produkcji (typy.py): parametry dopasowane do szans rynku, połączone z modelem
@@ -104,7 +105,11 @@ def zbierz_mecze(root: Path, z_rynkiem: bool = False, od: date = OD, do: date = 
                 r = ry.polacz(r, rr[0], par.waga_rynku.get("gole", 0.8))
             m = macierze("gole", r, polowy=False)
 
+            kont = pkm.konteksty(h, g, a, h.data[i]) if pokrycia else None
+
             def pewnosc(z: Zdarzenie, klucz: str, kurs: float) -> float | None:
+                if pokrycia:
+                    return pkm.okna(z, kont)[1]
                 p = pewnosc_i_zwrot(szanse(z, m))[0]
                 if not z_rynkiem:
                     return p

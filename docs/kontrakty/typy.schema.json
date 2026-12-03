@@ -14,7 +14,8 @@
     "rynki",
     "kolumny_typu",
     "symulator",
-    "mecze"
+    "mecze",
+    "okna_pokryc"
   ],
   "properties": {
     "format": {
@@ -217,7 +218,16 @@
         "flagi",
         "pokrycia",
         "etykieta",
-        "opis"
+        "opis",
+        "pokrycia_okna",
+        "srednia_pokryc",
+        "kurs_z_pokryc",
+        "pewnosc_pokrycia",
+        "value_pokrycia",
+        "value_12_pokrycia",
+        "srednia_wartosc",
+        "kurs_porownawczy",
+        "zrodlo_kursu"
       ]
     },
     "symulator": {
@@ -262,6 +272,16 @@
       "items": {
         "$ref": "#/$defs/mecz"
       }
+    },
+    "okna_pokryc": {
+      "const": [
+        "f5",
+        "f10",
+        "dw5",
+        "dw10",
+        "h2h",
+        "gorna"
+      ]
     }
   },
   "$defs": {
@@ -426,8 +446,8 @@
     },
     "typ": {
       "type": "array",
-      "minItems": 16,
-      "maxItems": 16,
+      "minItems": 25,
+      "maxItems": 25,
       "prefixItems": [
         {
           "type": "integer"
@@ -511,6 +531,62 @@
         },
         {
           "type": "string"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 12,
+              "maxItems": 12
+            }
+          ]
+        },
+        {
+          "$ref": "#/$defs/p"
+        },
+        {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 1
+        },
+        {
+          "$ref": "#/$defs/p"
+        },
+        {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -1
+        },
+        {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -1
+        },
+        {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        {
+          "type": "number",
+          "exclusiveMinimum": 1
         },
         {
           "type": "string"

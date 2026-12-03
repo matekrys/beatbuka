@@ -40,7 +40,10 @@ MARGINES_ROZBIEZNOSCI = 0.05 # przy rozbieżności z rynkiem pewność ≤ p_ryn
 PROG_PODEJRZANE = 0.25       # value powyżej progu bez potwierdzenia rynkiem = „podejrzane”
 POTWIERDZENIE_RYNKU = 0.10   # potwierdzenie: value z samej szansy Pinnacle co najmniej tyle
 KOLUMNY_TYPU = ["rynek", "wybor", "linia", "kurs", "combinable", "pewnosc", "uczciwy", "value", "value_12",
-                "p_model", "p_rynek", "zwrot", "flagi", "pokrycia", "etykieta", "opis"]
+                "p_model", "p_rynek", "zwrot", "flagi", "pokrycia", "etykieta", "opis",
+                # Model pokryć (dodane 2026-12-03; stare pola 0–15 bez zmian)
+                "pokrycia_okna", "srednia_pokryc", "kurs_z_pokryc", "pewnosc_pokrycia", "value_pokrycia",
+                "value_12_pokrycia", "srednia_wartosc", "kurs_porownawczy", "zrodlo_kursu"]
 
 
 @dataclass
@@ -285,18 +288,25 @@ def policz(root: Path, oferta: dict, migawka: dict | None, h: Historia, teraz: d
                 raport["podejrzane"] = raport.get("podejrzane", 0) + ("podejrzane" in flagi)
             pkr = pk.pokrycia(z, kont)
             sr = _srednia_zdarzenia(z, mac_f)
+            okn, sp, sw = pk.okna(z, kont)
             wiersz = [int(rid), wybor, linia, kurs, int(comb), _r(pew, 4),
                       _r(1 / pew, 2) if pew else None, _r(pew * kurs - 1, 3) if pew else None,
                       _r(pew * kurs * (1 - PODATEK) - 1, 3) if pew else None, _r(p_model, 3), _r(p_ryn, 3),
                       _r(zwrot, 3),
-                      flagi, pkr, etykieta(z, m["gospodarz"], m["gosc"]), pk.opis(pkr, z, sr)]
+                      flagi, pkr, etykieta(z, m["gospodarz"], m["gosc"]), pk.opis(pkr, z, sr),
+                      okn, sp, _r(1 / sp, 2) if sp else None, sp, _r(sp * kurs - 1, 3) if sp is not None else None,
+                      _r(sp * kurs * (1 - PODATEK) - 1, 3) if sp is not None else None, sw, kurs, "superbet"]
+            do_migawki.append([int(rid), z.statystyka, z.zakres, z.podmiot, z.typ, wybor, linia, kurs, _r(pew),
+                               _r(p_model), _r(p_ryn), _r(p_przed),
+                               kal.grupa(z.statystyka, z.typ) + ("+rynek" if z.statystyka in roz_rynek else "")])
+            if "mala_proba" in flagi:
+                # decyzja autora 2026-12-03: zdarzenia z małą próbą nie trafiają na stronę ani do kuponów
+                raport["mala_proba_usuniete"] = raport.get("mala_proba_usuniete", 0) + 1
+                continue
             typy.append(wiersz)
             raport["typy"] += 1
             raport["z_pewnoscia"] += pew is not None
             raport["z_rynkiem"] += p_ryn is not None
-            do_migawki.append([int(rid), z.statystyka, z.zakres, z.podmiot, z.typ, wybor, linia, kurs, _r(pew),
-                               _r(p_model), _r(p_ryn), _r(p_przed),
-                               kal.grupa(z.statystyka, z.typ) + ("+rynek" if z.statystyka in roz_rynek else "")])
         if "gole" in roz_final and "rozne" in roz_final:
             poziom = "pelne"
         elif "gole" in roz_final and (dg is not None or da is not None):
@@ -344,7 +354,7 @@ def policz(root: Path, oferta: dict, migawka: dict | None, h: Historia, teraz: d
         "rynek_z": {"data": migawka.get("data"), "buk": migawka.get("buk", "pinnacle")} if migawka else None,
         "podatek": PODATEK,
         "model": {"wersja": WERSJA_MODELU, "parametry": par.zrodlo, "kalibracja": korekta.opis()},
-        "ligi": ligi_out, "rynki": rynki_out, "kolumny_typu": KOLUMNY_TYPU,
+        "ligi": ligi_out, "rynki": rynki_out, "kolumny_typu": KOLUMNY_TYPU, "okna_pokryc": list(pk.OKNA),
         "symulator": wspolne_sym or sym.wspolne_domyslne(), "mecze": mecze_out,
     }
     raport["czas_s"] = round(time.monotonic() - t0, 1)

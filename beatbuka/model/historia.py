@@ -89,6 +89,7 @@ class Historia:
     wiersze: list[dict[str, str]]             # surowe wiersze (te same indeksy co tablice)
     klucze: dict[tuple[str, str], int] = field(default_factory=dict)   # (liga, nazwa w magazynie) -> drużyna
     po_apif: dict[str, int] = field(default_factory=dict)              # id API-Football -> drużyna
+    _gorna: tuple | None = field(default=None, repr=False)
 
     @property
     def n(self) -> int:
@@ -282,3 +283,50 @@ def dostepne(h: Historia, stat: str, idx: Iterable[int] | np.ndarray) -> np.ndar
     """Maska: czy mecz ma statystykę (obie strony)."""
     v = h.staty[stat][np.asarray(idx, dtype=int)]
     return ~np.isnan(v).any(axis=1)
+
+
+def gorna_polowa(h: Historia) -> tuple[np.ndarray, np.ndarray]:
+    """Czy gospodarz / gość był w górnej połowie tabeli swojej ligi w dniu meczu (przed meczem).
+
+    Tabela liczona z meczów ligowych sezonu w historii: punkty, potem bilans bramek, potem gole strzelone.
+    Połowa = miejsca 1..⌊n/2⌋, gdzie n to liczba drużyn sezonu. Drużyna z mniej niż 3 meczami w sezonie: NaN
+    (na starcie sezonu tabela to przypadek). Mecze pucharowe: NaN (brak tabeli). Wynik jest zapamiętany.
+    """
+    if getattr(h, "_gorna", None) is not None:
+        return h._gorna
+    n = h.n
+    gg = np.full(n, np.nan)
+    ga = np.full(n, np.nan)
+    sezony: dict[tuple[str, str], list[int]] = {}
+    for i, w in enumerate(h.wiersze):
+        if not czy_puchar(w["liga"]):
+            sezony.setdefault((w["liga"], w.get("sezon", "")), []).append(i)
+    gole = h.staty["gole"]
+    for idx in sezony.values():
+        druz = sorted({int(h.g[i]) for i in idx} | {int(h.a[i]) for i in idx})
+        pol = len(druz) // 2
+        tab = {d: [0, 0, 0, 0] for d in druz}       # punkty, bilans, strzelone, mecze
+        dzien = None
+        ranking: dict[int, int] = {}
+        for i in idx:                                # wiersze są posortowane po dacie
+            if h.data[i] != dzien:
+                dzien = h.data[i]
+                kol = sorted(druz, key=lambda d: (-tab[d][0], -tab[d][1], -tab[d][2], d))
+                ranking = {d: r for r, d in enumerate(kol, 1)}
+            g, a = int(h.g[i]), int(h.a[i])
+            gg[i] = ranking[g] <= pol if tab[g][3] >= 3 else np.nan
+            ga[i] = ranking[a] <= pol if tab[a][3] >= 3 else np.nan
+            x, y = gole[i]
+            if np.isnan(x) or np.isnan(y):
+                continue
+            pg, pa = (3, 0) if x > y else (0, 3) if x < y else (1, 1)
+            tab[g][0] += pg
+            tab[a][0] += pa
+            tab[g][1] += x - y
+            tab[a][1] += y - x
+            tab[g][2] += x
+            tab[a][2] += y
+            tab[g][3] += 1
+            tab[a][3] += 1
+    h._gorna = (gg, ga)
+    return h._gorna

@@ -78,7 +78,12 @@ def test_typy_zgodne_ze_schematem_i_spojne(W, tmp_path):
     assert x[10] == pytest.approx((1 / 2.0) / (1 / 2.0 + 1 / 3.5 + 1 / 4.0), abs=1e-3)
     assert "brak_rynku" not in x[12] and "brak_rynku" in t[(704, "pow", 9.5)][12]
     assert t[(704, "pow", 9.5)][13] is not None and t[(704, "pow", 9.5)][15].startswith("Gospodarz ")
-    assert "mala_proba" in t[(878, "pow", 4.5)][12]          # rożne w 1. połowie: brak danych o połowach
+    assert (878, "pow", 4.5) not in t                        # mała próba (rożne w 1. połowie bez danych): poza wyjściem
+    assert rap["mala_proba_usuniete"] >= 1
+    x = t[(704, "pow", 9.5)]
+    assert len(x[16]) == 12 and x[19] == x[17] and x[18] == pytest.approx(1 / x[17], abs=0.01)
+    assert x[20] == pytest.approx(x[17] * 1.85 - 1, abs=1e-3) and x[23] == 1.85 and x[24] == "superbet"
+    assert x[22] is not None                                  # przeciętna liczba rożnych z ostatnich meczów
     assert t[(200714, "pow", 3.5)][5] is None and t[(200714, "pow", 3.5)][12] == ["brak_statystyk"]
     assert t[(200736, "1", -0.25)][11] > 0                     # ćwiartka: część zwrotu
     assert m1["symulator"]["rozne"]["k"] is None or m1["symulator"]["rozne"]["k"] > 0
@@ -88,6 +93,8 @@ def test_typy_zgodne_ze_schematem_i_spojne(W, tmp_path):
     assert t2[(547, "1", None)][5] is not None and t2[(704, "pow", 9.5)][5] is None
     assert typy["ligi"]["polska-2"]["statystyki"] is False
     assert rap["migawki"] == 2 and (tmp_path / "oczek/1.json").exists()
+    snap = json.loads((tmp_path / "oczek/1.json").read_text(encoding="utf-8"))
+    assert any(z[0] == 878 for z in snap["zdarzenia"])           # wewnętrznie (kalibracja) mała próba zostaje
 
 
 def test_bezpieczniki_regresja_puchary():
