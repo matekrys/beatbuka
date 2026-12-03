@@ -73,6 +73,17 @@ class Parametry:
         return p
 
 
+TYPY_MIESZANIA = {"1x2", "podwojna", "ou", "btts"}
+
+
+def mieszaj_pokrycia(p: float, sp: float, a: float, b: float, eps: float = 0.02) -> float:
+    """logit p' = a·logit(p) + b·logit(średnia pokryć); pokrycia 0/1 obcięte do eps/1−eps."""
+    def lg(x: float) -> float:
+        x = min(max(x, eps), 1 - eps)
+        return math.log(x / (1 - x))
+    return 1 / (1 + math.exp(-(a * lg(p) + b * lg(sp))))
+
+
 def bezpieczniki(pew: float, kurs: float, p_ryn: float | None, flagi: list[str]) -> tuple[float, list[str]]:
     """Ochrona przed fałszywą pewnością (anty-cel projektu: „obiecuje 85%, wchodzi 60%”).
 
@@ -196,6 +207,12 @@ def policz(root: Path, oferta: dict, migawka: dict | None, h: Historia, teraz: d
     pw = Powiazania.wczytaj(root / "config/druzyny.toml")
     dzien = np.datetime64(teraz.date().isoformat(), "D")
     model = Model(h, dzien, par)
+    plik_m = root / "data/model/mieszanie-pokryc.json"
+    mieszanie = None
+    if plik_m.exists():
+        dm = json.loads(plik_m.read_text(encoding="utf-8"))
+        if dm.get("wlaczone"):
+            mieszanie = (float(dm["a"]), float(dm["b"]))
     po_kluczu = konfig.po_kluczu()
     rynki_meta = oferta.get("rynki", {})
     mig = (migawka or {}).get("mecze", {}) if migawka else {}
@@ -275,6 +292,12 @@ def policz(root: Path, oferta: dict, migawka: dict | None, h: Historia, teraz: d
                 # zdarzenia z kontrolą rynkiem mają własną grupę kalibracji (z rozliczonych migawek produkcji);
                 # korekta z backtestu dotyczy samego modelu
                 grp_kal = kal.grupa(z.statystyka, z.typ) + ("+rynek" if z.statystyka in roz_rynek else "")
+                if mieszanie and z.statystyka not in roz_rynek and z.zakres == "mecz" and z.typ in TYPY_MIESZANIA:
+                    # wariant B (2026-12-03): pokrycia w pewności modelu tylko tam, gdzie to zmierzyliśmy: bez kontroli
+                    # rynkiem, cały mecz, typy z backtestu, ≥ 10 meczów w oknie f10 (data/model/mieszanie-pokryc.json)
+                    okn_m, sp_m, _ = pk.okna(z, kont)
+                    if sp_m is not None and okn_m[3] >= 10:
+                        p_przed = mieszaj_pokrycia(p_przed, sp_m, *mieszanie)
                 pew = korekta.zastosuj(p_przed, grp_kal)
                 if z.statystyka not in roz_rynek:
                     flagi.append("brak_rynku")

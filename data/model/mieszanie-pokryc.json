@@ -1,6 +1,7 @@
 {
  "a": 0.8468,
  "b": 0.123,
+ "a_samo_sciagniecie": 0.96,
  "trening": 167654,
  "test": 162910,
  "stara": {
@@ -143,10 +144,82 @@
    "skutecznosc": 0.757
   }
  },
+ "samo_sciagniecie": {
+  "kalibracja": [
+   {
+    "przedzial": "0–10%",
+    "typow": 216,
+    "srednia_pewnosc": 0.0785,
+    "skutecznosc": 0.0556
+   },
+   {
+    "przedzial": "10–20%",
+    "typow": 3996,
+    "srednia_pewnosc": 0.1678,
+    "skutecznosc": 0.1699
+   },
+   {
+    "przedzial": "20–30%",
+    "typow": 18495,
+    "srednia_pewnosc": 0.2589,
+    "skutecznosc": 0.2578
+   },
+   {
+    "przedzial": "30–40%",
+    "typow": 23655,
+    "srednia_pewnosc": 0.3516,
+    "skutecznosc": 0.3543
+   },
+   {
+    "przedzial": "40–50%",
+    "typow": 32384,
+    "srednia_pewnosc": 0.4526,
+    "skutecznosc": 0.4545
+   },
+   {
+    "przedzial": "50–60%",
+    "typow": 33400,
+    "srednia_pewnosc": 0.5479,
+    "skutecznosc": 0.5479
+   },
+   {
+    "przedzial": "60–70%",
+    "typow": 25729,
+    "srednia_pewnosc": 0.6485,
+    "skutecznosc": 0.6481
+   },
+   {
+    "przedzial": "70–80%",
+    "typow": 20346,
+    "srednia_pewnosc": 0.7413,
+    "skutecznosc": 0.7404
+   },
+   {
+    "przedzial": "80–90%",
+    "typow": 4468,
+    "srednia_pewnosc": 0.8322,
+    "skutecznosc": 0.8281
+   },
+   {
+    "przedzial": "90–100%",
+    "typow": 221,
+    "srednia_pewnosc": 0.921,
+    "skutecznosc": 0.9457
+   }
+  ],
+  "brier": 0.22169,
+  "logloss": 0.63368,
+  "prog70": {
+   "typow": 25035,
+   "skutecznosc": 0.7579
+  }
+ },
  "pula70": {
   "weszly": 594,
   "wypadly": 2124,
   "skutecznosc_weszly": 0.7088,
   "skutecznosc_wypadly": 0.6921
- }
+ },
+ "wlaczone": true,
+ "opis": "logit p' = a·logit(p_model) + b·logit(średnia pokryć); tylko zdarzenia bez kontroli rynkiem. Dopasowane na 2024/25, ocena na 2025/26: Brier i log-loss lepsze, kalibracja ≥70% lepsza (zysk bardzo mały)."
 }

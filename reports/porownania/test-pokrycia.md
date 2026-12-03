@@ -46,3 +46,40 @@ Arsenalu (rywale oddają Arsenalowi o 31% mniej celnych niż przeciętnie). Pokr
 w jego meczach (6/10), ale bez rozróżnienia, kim byli ci rywale. Przy 2,96 oczekiwanych P(≤ 4) = 81%.
 Uczciwie: przy tym kursie (1,52) obie wersje dawały value: model +23%, pokrycia +13%. Wynik celnych z tego meczu
 jeszcze nie spłynął do historii.
+
+## Poprawka: podwójna szansa z Pinnacle (zmiana liczb)
+
+Pinnacle podaje podwójną szansę jako trzy wyniki (1X, 12, X2), których szanse sumują się do 2, a model
+normalizował je do 1. `p_rynek` wychodził więc o połowę za niski. Przy fladze rozbieżności bezpiecznik obcinał
+pewność do tej wartości (+5 pp). Na ofercie z 2026-12-03 poprawka zmienia **150 zdarzeń, wszystkie w górę**,
+149 o ponad 10 pp. **58 wchodzi do puli kuponowej**, nic z niej nie wypada. Przykłady: CD Nacional–Benfica
+„Remis lub Benfica” @1,02: 51,6% → 92,9%; Middlesbrough–Derby „Middlesbrough lub remis” @1,04: 50,5% → 89,8%;
+Napoli–Lecce „Napoli lub remis” @1,06: 49,6% → 88,8%. Na ofercie z 2026-12-02 tak samo: Sporting–Maritimo
+„Sporting lub remis” @1,02: 51,6% → 94,2%. Test regresji: `tests/model/test_rynek.py`.
+
+## Wariant B: pokrycia w pewności modelu statystycznego
+
+Metoda: logit p' = a·logit(p_model) + b·logit(średnia pokryć), pokrycia 0%/100% obcięte do 2%/98%.
+Dopasowanie metodą największej wiarygodności na 2024/25 (167 654 zdarzeń), ocena na 2025/26 (162 910),
+te same zdarzenia co backtest Modelu pokryć. Wynik: **a = 0,847, b = 0,123** (pokrycia ważą mało).
+Wariant kontrolny: samo ściągnięcie modelu bez pokryć (a = 0,96), żeby oddzielić zysk z pokryć od kalibracji.
+
+| 2025/26 | Model (stara) | Samo ściągnięcie | Model + pokrycia (nowa) |
+| --- | --- | --- | --- |
+| Brier | 0,22173 | 0,22169 | **0,22155** |
+| Log-loss | 0,63378 | 0,63368 | **0,63339** |
+| Pewność ≥ 70%: typów / skuteczność | 26 953 / 75,3% | 25 035 / 75,8% | 25 423 / 75,7% |
+| 70–80%: zapowiedź / skuteczność | 74,3% / 73,4% | 74,1% / 74,0% | 74,2% / 74,1% |
+| 80–90%: zapowiedź / skuteczność | 83,4% / 81,7% | 83,2% / 82,8% | 83,2% / 82,3% |
+| 90–100%: zapowiedź / skuteczność | 92,1% / 94,8% | 92,1% / 94,6% | 91,9% / 96,3% |
+
+W puli ≥ 70% na 2025/26 weszło 594 zdarzeń (skuteczność 70,9%) i wypadło 2 124 (69,2%).
+
+**Werdykt:** mieszanie poprawia Brier i log-loss i nie psuje kalibracji w ≥ 70%, więc według ustalonego warunku
+jest **włączone na test/pokrycia**. Uczciwie: zysk jest bardzo mały (−0,08% Brier), a mniej więcej jedną
+czwartą daje samo ściągnięcie modelu. Pokrycia wnoszą realną, ale drobną informację. Włączone tylko tam, gdzie
+to zmierzyliśmy: zdarzenia **bez kontroli rynkiem**, cały mecz, 1X2 / podwójna szansa / powyżej-poniżej / BTTS,
+co najmniej 10 meczów w oknie f10. Na ofercie z 2026-12-03 zmienia to 371 pewności o 2–5 pp (188 w górę,
+183 w dół), żadnej o więcej. Pula kuponowa bez zmian, bo zdarzenia bez kontroli rynkiem i tak do niej nie
+wchodzą. Model pokryć zostaje czysty (bez ściągania); jego wysokie pewności są zawyżone (80–90% → 76%).
+Parametry: `data/model/mieszanie-pokryc.json` (`wlaczone: true`); wyłączenie = `false`.

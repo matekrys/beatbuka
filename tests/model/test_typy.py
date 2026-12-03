@@ -146,3 +146,10 @@ def test_zrodla_druzyn_w_pucharze(W):
                   datetime(2026, 12, 2, 19, tzinfo=timezone.utc), pk)
     assert z2["g"]["w_historii"] is False and z2["g"]["zrodla"] == [] and z2["liczony_jak"]["id"] == "niemcy-1"
     assert z2["g"]["grupa"]["nazwa"].startswith("Drużyny spoza naszych lig")
+
+
+def test_mieszanie_pokryc():
+    assert T.mieszaj_pokrycia(0.7, 0.7, 1.0, 0.0) == pytest.approx(0.7)
+    p = T.mieszaj_pokrycia(0.81, 0.742, 0.8468, 0.123)       # Brentford: model 81%, pokrycia 74%
+    assert 0.75 < p < 0.81
+    assert T.mieszaj_pokrycia(0.6, 1.0, 0.85, 0.12) < 0.75     # 100% pokryć obcięte do 98%
