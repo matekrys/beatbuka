@@ -36,7 +36,7 @@ function Mecz({ m, ligi }: { m: MeczKuponu; ligi: Record<string, { nazwa: string
           <span class="bb-kurs" title={K.bbOpis(kurs(m.iloczyn), m.wspolczynnik.toLocaleString('pl-PL', { maximumFractionDigits: 2 }))}>
             {K.bbKurs}: <b class="num">{kurs(m.kurs)}</b>
           </span>
-          <span class="num mute">{K.bbSzansa}: {procent(m.szansa, 1)}</span>
+          <span class="num mute">{m.bezKorekty ? K.bbSzansaBezKorekty : K.bbSzansa}: {procent(m.szansa, 1)}</span>
         </div>
       )}
     </li>

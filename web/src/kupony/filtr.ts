@@ -17,7 +17,7 @@ export interface FiltryKuponow {
   maksZdarzen: number | null;
   minPewnosc: number;
   tylkoValue: boolean;
-  /** Rodzaj kuponu: dowolny, tylko SuperBets (grupy ≥ 2 zdarzeń z meczu) albo bez SuperBets. */
+  /** Rodzaj kuponu: dowolny, tylko BetBuilder (grupy ≥ 2 zdarzeń z meczu) albo bez BetBuildera. */
   rodzaj: RodzajKuponu;
   /** Minimalny kurs zdarzenia (1,01–5,00); NaN = błędny wpis (kupony się nie liczą). */
   minKurs: number;
@@ -48,7 +48,7 @@ const liczbaLub = <T,>(x: unknown, dom: T): number | T => (typeof x === 'number'
 /**
  * Filtry Kuponów z pamięci przeglądarki → poprawny stan. Każde pole spoza dozwolonych wartości (stara wersja strony,
  * „null” po zapisaniu NaN z niedokończonego wpisu, obcy klucz) wraca do wartości domyślnej, żeby ekran nie utknął
- * bez możliwości policzenia kuponów. Stare `betbuilder: false` → „Bez SuperBets”.
+ * bez możliwości policzenia kuponów. Stare `betbuilder: false` → „Bez BetBuildera”.
  */
 export function naprawFiltryKuponow(x: unknown): FiltryKuponow {
   const d = FILTRY_KUPONOW;
@@ -106,7 +106,7 @@ export function filtrAlgorytmu(f: FiltryKuponow, teraz: Date, model: Model = 'st
     bezBrakuRynku: model === 'stat',
     betbuilder: f.rodzaj !== 'bez',
     superbets: f.rodzaj,
-    // SuperBets: zdarzenia bez kontroli rynkiem dozwolone w grupie meczu, gdy wszystkie okna pokryć ≥ 70% (decyzja 2026-12-03)
+    // BetBuilder: zdarzenia bez kontroli rynkiem dozwolone w grupie meczu, gdy wszystkie okna pokryć ≥ 70% (decyzja 2026-12-03)
     sbBezRynku: true,
     model,
     minKurs: f.minKurs,

@@ -180,3 +180,44 @@ Min. kurs i wykluczenia (brak symulacji, sprzeczne, jedno wynika z drugiego) nie
 
 Co by pomogło (bez zmiany progów): sprawdzić w aplikacji Superbetu, czy gole o/u i BTTS da się dodać do SuperBets.
 Jeśli tak, tag Combinable z API nie jest pełnym znacznikiem i trzeba znaleźć właściwe źródło (Etap 1/2).
+
+## BetBuilder bez warunku Combinable (decyzja autora 2026-12-03, wieczór)
+
+W interfejsie „SuperBets” → „BetBuilder”, „Dowolny” z plakietką „Zalecany”. BetBuilder to kilka zdarzeń z jednego meczu:
+tag Combinable z API nie jest już warunkiem (także dla zdarzeń bez kontroli rynkiem: okna pokryć ≥ 70% wystarczą).
+Wykluczenia bez zmian: jedna linia na rodzinę rynku, sprzeczne, nakładające się lub wynikające jedno z drugiego
+(symulator), szansa z korektą zależności. Kurs orientacyjny i „sprawdź w Superbecie” zostają.
+
+**Pary bez wspólnej próbki symulatora:** na ofercie 2026-12-03 **0** (wszystkie 96 meczów w oknie mają symulację, każda
+statystyka z puli da się rozliczyć). Reguła na przyszłość: dopuszczone tylko zdarzenia z różnych statystyk (gole, rożne,
+kartki…), szansa = iloczyn, na karcie „Łączna szansa bez korekty zależności (mecz bez symulacji)”. W jednej statystyce
+bez symulacji nie da się sprawdzić sprzeczności (np. gole w meczu i w połowie), więc takie pary są odrzucane.
+
+**Oferta 2026-12-03, stan 19:40 UTC, okno 72 h, pewność od 70%, min. kurs 1,10** (szansa surowa, przed korektą
+kalibracyjną kuponu 0,883 w „Sile drużyn i rynku”):
+
+| | Siła drużyn i rynek | Same pokrycia |
+| --- | ---: | ---: |
+| zdarzeń w puli | 1158 | 4664 |
+| meczów z ≥ 2 dopuszczalnymi zdarzeniami | 93 | 96 |
+| par w tych meczach | 7739 | 120 456 |
+| odrzucone: ta sama rodzina rynku | 1253 | 8233 |
+| odrzucone: nakładające się / jedno wynika z drugiego | 83 | 963 |
+| odrzucone: sprzeczne (symulator) | 0 | 0 |
+| bez symulacji | 0 | 0 |
+| **pary dozwolone** | **6403** (w 91 meczach) | **111 260** (w 96 meczach) |
+
+Najlepszy kupon (zdarzenia / mecze, szansa surowa, kurs):
+
+| przedział | Siła: Tylko BetBuilder | Siła: Dowolny | Pokrycia: Tylko BetBuilder | Pokrycia: Dowolny |
+| --- | --- | --- | --- | --- |
+| 2,5–3,5 | 4/2, 54,3%, 2,59 | 3/2 (jeden BB), 55,7%, 2,52 | 4/1, 97,0%, 2,56 | 2/2 bez BB, 87,3%, 2,56 |
+| 3,5–5 | 4/2, 46,7%, 3,51 | 4/2 (oba BB), 46,7%, 3,51 | 7/2, 92,3%, 3,54 | 4/3 (jeden BB), 87,4%, 3,55 |
+| 5–10 | 4/2, 39,0%, 5,24 | 4/2 (oba BB), 39,0%, 5,24 | 11/3, 88,3%, 5,73 | 6/3 (dwa BB), 86,7%, 5,09 |
+| 100+ | 20/9, 2,9%, 101,46 | 20/8 (7 BB), 2,7%, 100,72 | 19/6, 39,8%, 101,58 | 18/6 (5 BB), 48,7%, 103,72 |
+
+Przykład z „Siły drużyn i rynku” 2,5–3,5: Pisa – Sampdoria (celne strzały Pisy poniżej 5,5 + strzały Pisy poniżej 16,5)
+i Cesena – Carrarese (2. połowa gole poniżej 2,5 + 2. połowa Carrarese gole poniżej 1,5). Przypadek autora
+CD Nacional – Benfica (gole poniżej 5,5 + każda drużyna powyżej 5,5 strzałów) łączy się i ma test
+(`kupony/test/nacional-benfica-2026-12-03.json`). Po zdjęciu warunku Combinable BetBuilder dominuje także w „Dowolnym”.
+Najwolniejszy przypadek w przeglądarce: „Same pokrycia”, 100+, ok. 6,5 s.

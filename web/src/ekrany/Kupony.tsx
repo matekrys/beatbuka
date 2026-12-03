@@ -20,7 +20,7 @@ import type { PlikKuponow } from '../typy';
 const K = T.kupony;
 const PRZ: { id: FiltryKuponow['przedzial']; nazwa: string }[] = [...PRZEDZIALY.map((p) => ({ id: p.id, nazwa: p.nazwa })), { id: 'wlasny', nazwa: K.wlasny }];
 const OKNA: { id: Okno; nazwa: string }[] = (['dzis', '24h', '72h'] as const).map((id) => ({ id, nazwa: T.typy.okna[id] }));
-const RODZAJE: { id: FiltryKuponow['rodzaj']; nazwa: string }[] = (['dowolny', 'tylko', 'bez'] as const).map((id) => ({ id, nazwa: K.rodzaje[id] }));
+const RODZAJE: { id: FiltryKuponow['rodzaj']; nazwa: string }[] = (['dowolny', 'tylko', 'bez'] as const).map((id) => ({ id, nazwa: K.rodzaje[id], ...(id === 'dowolny' ? { plakietka: K.zalecany } : {}) }));
 const MIN_P = [0, 0.5, 0.6, 0.7, 0.8];
 const MAKS = [null, 2, 3, 4, 5, 6, 8, 10, 12];
 

@@ -41,13 +41,13 @@ export type WierszK = [
 export const DOP_STAT = 1;
 /** Dopuszczenie wiersza: Model pokryć (pewność pokryć ≥ PROG_DANYCH_POKRYC i historia obu drużyn). */
 export const DOP_POKRYCIA = 2;
-/** Zdarzenie bez kontroli rynkiem, które może wejść do SuperBets: wszystkie dostępne okna pokryć ≥ 70%. */
+/** Zdarzenie bez kontroli rynkiem, które może wejść do BetBuilder: wszystkie dostępne okna pokryć ≥ 70%. */
 export const DOP_SB_BEZ_RYNKU = 4;
 /** Okna pokryć (kontrakt, pole okna_pokryc): kolejność par w pokrycia_okna. */
 export const OKNA_POKRYC = ["f5", "f10", "dw5", "dw10", "h2h", "gorna"] as const;
-/** H2H liczy się do średniej i do progu SuperBets dopiero od tylu meczów (jak srednia_pokryc w kontrakcie). */
+/** H2H liczy się do średniej i do progu BetBuilder dopiero od tylu meczów (jak srednia_pokryc w kontrakcie). */
 export const MIN_H2H = 3;
-/** Próg okna pokryć dla zdarzenia bez kontroli rynkiem w SuperBets (decyzja autora, 2026-12-03). */
+/** Próg okna pokryć dla zdarzenia bez kontroli rynkiem w BetBuilder (decyzja autora, 2026-12-03). */
 export const PROG_OKNA_SB = 0.7;
 /** Do kupony.json trafiają zdarzenia Modelu pokryć od tej pewności (rozmiar pliku; filtr strony w tym modelu zaczyna od 60%). */
 export const PROG_DANYCH_POKRYC = 0.6;
@@ -133,7 +133,8 @@ export function wejscieZTypow(t: any, opcje: { minValue?: number; wymagajHistori
       const okPokr = pp != null && pp >= PROG_DANYCH_POKRYC - 1e-9;
       if (!okStat && !okPokr) continue;
       let dop = (okStat ? DOP_STAT : 0) | (okPokr ? DOP_POKRYCIA : 0);
-      if (okStat && flagi.includes("brak_rynku") && x[iC] && oknaPowyzej(x[iOk])) dop |= DOP_SB_BEZ_RYNKU;
+      // BetBuilder = kilka zdarzeń z jednego meczu; tag Combinable z API nie jest warunkiem (decyzja autora 2026-12-03)
+      if (okStat && flagi.includes("brak_rynku") && oknaPowyzej(x[iOk])) dop |= DOP_SB_BEZ_RYNKU;
       rynki[String(x[iR])] ??= { stat: r.stat, zakres: r.zakres, podmiot: r.podmiot, typ: r.typ, grupa: r.grupa, nazwa: r.nazwa };
       const wiersz: WierszK = [mecze.length, x[iR], x[iW], x[iL] ?? null, x[iK], x[iC] ? 1 : 0, okStat ? p : 0, okStat ? r3(value!) : -1, flagi, x[iE] ?? ""];
       if (maPokrycia) wiersz.push(pp ?? null, pp == null ? null : r3(x[iVp] ?? pp * x[iK] - 1), x[iKp] ?? null, Array.isArray(x[iOk]) ? x[iOk] : null, dop);
@@ -174,12 +175,12 @@ export interface Filtr {
   /** Minimalny kurs pojedynczego zdarzenia (np. 1,10); brak = bez progu. */
   minKurs?: number | null;
   /**
-   * SuperBets: zdarzenia bez kontroli rynkiem (flaga brak_rynku) dozwolone wyłącznie w grupie kilku zdarzeń z meczu,
+   * BetBuilder: zdarzenia bez kontroli rynkiem (flaga brak_rynku) dozwolone wyłącznie w grupie kilku zdarzeń z meczu,
    * gdy wszystkie dostępne okna pokryć mają ≥ 70% (DOP_SB_BEZ_RYNKU). Działa tylko z betbuilder i modelem statystycznym.
    */
   sbBezRynku?: boolean;
   /**
-   * Rodzaj kuponu na stronie: „tylko” = wyłącznie grupy ≥ 2 zdarzeń z jednego meczu (SuperBets; jeden lub kilka meczów),
+   * Rodzaj kuponu na stronie: „tylko” = wyłącznie grupy ≥ 2 zdarzeń z jednego meczu (BetBuilder; jeden lub kilka meczów),
    * „bez” = jedno zdarzenie na mecz (jak betbuilder: false), „dowolny” (domyślnie) = jedno i drugie.
    */
   superbets?: RodzajKuponu;
@@ -246,6 +247,8 @@ export interface MeczKuponu {
   /** Kurs meczu na kuponie: zwykły kurs albo orientacyjny kurs betbuildera. */
   kurs: number;
   szansa: number;
+  /** BetBuilder bez wspólnej próbki symulatora: szansa = iloczyn, bez korekty zależności. */
+  bezKorekty?: boolean;
   /** Betbuilder: P(razem) / Π P(każde) z symulacji; zwykłe zdarzenie: 1. */
   wspolczynnik: number;
 }
@@ -361,13 +364,20 @@ export class Probki {
 }
 
 /** Łączna szansa i kurs zdarzeń z jednego meczu. null = połączenie niedozwolone. */
-export function grupaMeczu(we: WejscieK, probki: Probki, idx: number[]): { szansa: number; kurs: number; iloczyn: number; wsp: number } | null {
+export function grupaMeczu(we: WejscieK, probki: Probki, idx: number[]): { szansa: number; kurs: number; iloczyn: number; wsp: number; bezKorekty?: boolean } | null {
   const w = idx.map((i) => we.zdarzenia[i]!);
   const iloczyn = w.reduce((a, x) => a * x[4], 1);
   const pIl = w.reduce((a, x) => a * x[6], 1);
   if (idx.length === 1) return { szansa: pIl, kurs: iloczyn, iloczyn, wsp: 1 };
   const maski = idx.map((i) => probki.maska(i));
-  if (maski.some((m) => !m)) return null;
+  if (maski.some((m) => !m)) {
+    // Brak wspólnej próbki symulatora (np. mecz bez modelu statystyk): nie da się sprawdzić sprzeczności ani zmierzyć
+    // zależności. Dopuszczamy tylko zdarzenia z różnych statystyk (gole, rożne, kartki…), bo w jednej statystyce
+    // sprzeczność jest możliwa (gole w meczu i w połowie); szansa = iloczyn, bez korekty zależności.
+    const staty = w.map((x) => we.rynki[String(x[1])]?.stat);
+    if (staty.some((st) => !st) || new Set(staty).size < staty.length) return null;
+    return { szansa: pIl, kurs: iloczyn, iloczyn, wsp: 1, bezKorekty: true };
+  }
   const n = probki.n;
   const pKazde = maski.map((m) => licz([m!]) / n);
   const razem = licz(maski as Uint32Array[]);
@@ -394,7 +404,7 @@ interface Stan {
   lnP: number;
   mecze: Map<number, number[]>; // mecz -> indeksy zdarzeń
   rodziny: Set<string>;
-  samotne: number; // mecze, w których jest tylko jedno zdarzenie dopuszczone wyłącznie w SuperBets
+  samotne: number; // mecze, w których jest tylko jedno zdarzenie dopuszczone wyłącznie w BetBuilder
 }
 
 interface Potomek {
@@ -430,7 +440,7 @@ export function filtrujZdarzenia(we: WejscieK, f: Filtr, teraz: Date): number[] 
       if (w[8].includes("podejrzane")) return;
     } else {
       if (!(dop & DOP_STAT)) return;
-      if (f.bezBrakuRynku && w[8].includes("brak_rynku") && !(tylkoWSuperBets(w, f))) return;
+      if (f.bezBrakuRynku && w[8].includes("brak_rynku") && !(tylkoWBetBuilder(w, f))) return;
       if (w[8].some((x) => FLAGI_WYKLUCZONE.includes(x))) return;
     }
     const r = we.rynki[String(w[1])];
@@ -441,9 +451,9 @@ export function filtrujZdarzenia(we: WejscieK, f: Filtr, teraz: Date): number[] 
   return out;
 }
 
-/** Zdarzenie bez kontroli rynkiem dopuszczone tylko w grupie SuperBets (nie jako pojedyncze zdarzenie meczu). */
-function tylkoWSuperBets(w: WierszK, f: Filtr): boolean {
-  return Boolean(f.sbBezRynku && f.betbuilder !== false && f.superbets !== "bez" && f.model !== "pokrycia" && f.bezBrakuRynku && w[5] && dopuszczenie(w) & DOP_SB_BEZ_RYNKU && w[8].includes("brak_rynku"));
+/** Zdarzenie bez kontroli rynkiem dopuszczone tylko w grupie BetBuilder (nie jako pojedyncze zdarzenie meczu). */
+function tylkoWBetBuilder(w: WierszK, f: Filtr): boolean {
+  return Boolean(f.sbBezRynku && f.betbuilder !== false && f.superbets !== "bez" && f.model !== "pokrycia" && f.bezBrakuRynku && w[8].includes("brak_rynku") && (dopuszczenie(w) & DOP_SB_BEZ_RYNKU || oknaPowyzej(w[13])));
 }
 
 /** Sprawność zdarzenia: ile ln szansy kosztuje ln kursu (mniej = lepiej; 1 = kurs uczciwy). */
@@ -504,6 +514,7 @@ function zbudujKupon(we: WejscieK, probki: Probki, idx: number[]): Kupon {
         kurs: g.kurs,
         szansa: g.szansa,
         wspolczynnik: g.wsp,
+        ...(g.bezKorekty ? { bezKorekty: true } : {}),
         zdarzenia: lista.map((i) => {
           const w = we.zdarzenia[i]!;
           return {
@@ -557,12 +568,12 @@ function zlozRaz(f: Filtr, teraz: Date, opcje: Opcje, probki: Probki, weModelu: 
   const tylkoGrupy = f.superbets === "tylko";
   const bb = f.betbuilder !== false && f.superbets !== "bez";
 
-  // „Tylko SuperBets”: każde zdarzenie otwiera grupę meczu, która musi się domknąć drugim zdarzeniem (Combinable)
-  const zdarzen = filtrujZdarzenia(we, f, teraz).filter((i) => !tylkoGrupy || we.zdarzenia[i]![5] === 1);
+  // „Tylko BetBuilder”: każde zdarzenie otwiera grupę meczu, która musi się domknąć drugim zdarzeniem
+  const zdarzen = filtrujZdarzenia(we, f, teraz);
   const kand = kandydaci(we, zdarzen, o);
   const rodz = kand.map((i) => rodzina(we.rynki[String(we.zdarzenia[i]![1])]!));
   const meczeK = new Set(zdarzen.map((i) => we.zdarzenia[i]![0]));
-  const tylkoSb = new Set(tylkoGrupy ? zdarzen : zdarzen.filter((i) => tylkoWSuperBets(we.zdarzenia[i]!, f)));
+  const tylkoSb = new Set(tylkoGrupy ? zdarzen : zdarzen.filter((i) => tylkoWBetBuilder(we.zdarzenia[i]!, f)));
 
   const pula = new Map<string, { idx: number[]; lnP: number; value: number }>();
   const dodajDoPuli = (nieposortowane: number[], lnK: number, lnP: number) => {
@@ -589,10 +600,10 @@ function zlozRaz(f: Filtr, teraz: Date, opcje: Opcje, probki: Probki, weModelu: 
         if (!wMeczu) {
           lnK = s.lnK + lnKi;
           lnP = s.lnP + Math.log(w[6]);
-          // zdarzenie tylko do SuperBets otwiera grupę meczu; naraz najwyżej jedna niedomknięta grupa
+          // zdarzenie tylko do BetBuilder otwiera grupę meczu; naraz najwyżej jedna niedomknięta grupa
           if (tylkoSb.has(i) && ++samotne > 1) continue;
         } else {
-          if (!bb || wMeczu.length >= o.maksNaMecz || !w[5] || !wMeczu.every((j) => we.zdarzenia[j]![5])) continue;
+          if (!bb || wMeczu.length >= o.maksNaMecz) continue;
           rodzinaKlucz = `${m}|${rodz[p]}`;
           if (s.rodziny.has(rodzinaKlucz)) continue;
           const stara = grupaMeczu(we, pr, wMeczu)!;
@@ -613,8 +624,8 @@ function zlozRaz(f: Filtr, teraz: Date, opcje: Opcje, probki: Probki, weModelu: 
     const remis = (x: Potomek) => (x.klucz ||= [...x.s.idx, x.i].join(","));
     // remis oceny (np. pewność 100% w Modelu pokryć: ocena 0 przy każdym kursie) → wyższy kurs, bo nic nie kosztuje
     nowe.sort((a, b) => ocena(b) - ocena(a) || b.lnK - a.lnK || b.lnP - a.lnP || remis(a).localeCompare(remis(b)));
-    // stany z niedomkniętą grupą SuperBets (nie mogą jeszcze być kuponem) zajmują najwyżej 1/4 szerokości
-    // („Tylko SuperBets”: co drugi krok każdy stan ma otwartą grupę, więc bez limitu)
+    // stany z niedomkniętą grupą BetBuilder (nie mogą jeszcze być kuponem) zajmują najwyżej 1/4 szerokości
+    // („Tylko BetBuilder”: co drugi krok każdy stan ma otwartą grupę, więc bez limitu)
     const limitSamotnych = tylkoGrupy ? o.szerokosc : Math.floor(o.szerokosc / 4);
     let samotnych = 0;
     const wybraneStany: Potomek[] = [];

@@ -20,7 +20,7 @@ Wszystkie teksty strony są w jednym pliku: [`web/src/teksty.ts`](../web/src/tek
 | zdarzenie | jeden zakład w meczu (np. „Rożne: powyżej 8,5”) | typ (w treści komunikatów), pick |
 | typy | ekran z rankingiem zdarzeń | propozycje AI |
 | kupon | zestaw zdarzeń z kursem łącznym | slip, zakład łączony |
-| betbuilder | kilka zdarzeń z jednego meczu na jednym kuponie; w interfejsie nazwa Superbetu **SuperBets** (plakietka, przełącznik filtra), w kodzie i dokumentacji „betbuilder” | bet builder, Superbets, SuperBet |
+| betbuilder | kilka zdarzeń z jednego meczu na jednym kuponie; w interfejsie **BetBuilder** (plakietka, filtr „Rodzaj kuponu: Dowolny · Tylko BetBuilder · Bez BetBuildera”, odmiana: BetBuildera, BetBuilderze), w kodzie i dokumentacji „betbuilder” | bet builder, SuperBets, Superbets |
 | Siła drużyn i rynek (Zalecany) / Same pokrycia | przełącznik modelu pewności na ekranach Typy, Mecz i Kupony (w kodzie: model statystyczny / Model pokryć) | model AI, Model statystyczny |
 | pokrycia | okna Forma 5 · Forma 10 · D/W 5 · D/W 10 · H2H · Górna ½ · Średnia, zapis „x/y” | hit rate |
 | kurs | kurs Superbetu bez podatku | cena, mnożnik |

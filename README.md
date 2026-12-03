@@ -42,9 +42,12 @@ Podgląd: https://matekrys.github.io/beatbuka/test/ (obok wersji głównej, te s
 - **Bez oznaczeń** „Bez kontroli rynkiem” i „Mała próba” (zdarzenia z małą próbą są już poza danymi).
 - **Min. kurs** (1,01–5,00, przecinek lub kropka, domyślnie 1,10) w Typach i Kuponach: wspólne pole
   (`web/src/komponenty/PoleMinKursu.tsx`), osobna wartość na każdym ekranie.
-- Kupony: **Rodzaj kuponu: Dowolny | Tylko SuperBets | Bez SuperBets**. „Tylko SuperBets” składa kupon wyłącznie
-  z grup ≥ 2 zdarzeń z jednego meczu (Combinable, bez sprzecznych), z jednego lub kilku meczów. „Same pokrycia” bez
-  zdarzeń z flagą „podejrzane” (jak model statystyczny).
+- Kupony: **Rodzaj kuponu: Dowolny (Zalecany) | Tylko BetBuilder | Bez BetBuildera**. BetBuilder to kilka zdarzeń
+  z jednego meczu; tag Combinable z API nie jest warunkiem (decyzja autora 2026-12-03). Wykluczenia: jedna linia na
+  rodzinę rynku, zdarzenia sprzeczne, nakładające się lub wynikające jedno z drugiego (symulator meczu), szansa
+  z korektą zależności. Mecz bez wspólnej próbki symulatora: tylko zdarzenia z różnych statystyk, szansa = iloczyn
+  z dopiskiem „bez korekty zależności”. Kurs BetBuildera orientacyjny, „sprawdź w Superbecie”. „Tylko BetBuilder”
+  składa kupon wyłącznie z grup ≥ 2 zdarzeń z jednego meczu. „Same pokrycia” bez zdarzeń z flagą „podejrzane”.
 - Odporność na starą wersję z pamięci przeglądarki: `wersja.json` z identyfikatorem buildu (przy starcie inna wersja =
   jedno przeładowanie, w trakcie pracy pasek „Odśwież”), dane pobierane z `?v=<build>`, Worker kuponów z limitem
   czasu i ponownym startem, filtry z pamięci przeglądarki naprawiane przy odczycie, wersja testowa ma własne klucze
