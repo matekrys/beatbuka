@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filtrujTypy, valueTypu, valueZTypu, FILTRY_DOMYSLNE, type Filtry } from './filtry';
+import { filtrujTypy, naprawFiltry, valueTypu, valueZTypu, FILTRY_DOMYSLNE, type Filtry } from './filtry';
 import type { Indeks, TypWIndeksie } from '../typy';
 
 const teraz = new Date('2026-12-01T17:00:00Z'); // 18:00 PL
@@ -86,5 +86,17 @@ describe('filtry typów', () => {
     expect(filtrujTypy(z, f({}), 0, teraz).map((t) => `${t.mecz}${t.rynek}`)).toEqual(['c1', 'b2', 'c3', 'b3']);
     // sortowanie po oknie Forma 10 (malejąco), typ bez okien na końcu
     expect(filtrujTypy(z, f({ sort: 'f10' }), 0, teraz).map((t) => `${t.mecz}${t.rynek}`)).toEqual(['b3', 'c3', 'b2', 'c1']); // 10/10 przed 1/1: przy równym udziale wyżej większa próba
+  });
+
+  it('min. kurs: domyślnie 1,10, próg włącznie, błędny wpis nie chowa listy; pamięć przeglądarki naprawiana', () => {
+    expect(FILTRY_DOMYSLNE.minKurs).toBe(1.1);
+    const ind = { mecze: [{ id: 'm', liga: 'l', start_utc: '2026-12-05T15:00:00Z' }], rynki: {}, typy: [1.05, 1.1, 1.5].map((kurs, i) => ({ mecz: 'm', rynek: 'r', wybor: String(i), kurs, pewnosc: 0.8 })) } as unknown as Indeks;
+    const teraz = new Date('2026-12-05T10:00:00Z');
+    const kursy = (zm: Partial<Filtry>) => filtrujTypy(ind, f(zm), 0, teraz).map((t) => t.kurs).sort();
+    expect(kursy({})).toEqual([1.1, 1.5]);
+    expect(kursy({ minKurs: 1.2 })).toEqual([1.5]);
+    expect(kursy({ minKurs: NaN })).toEqual([1.05, 1.1, 1.5]);
+    expect(naprawFiltry({ minKurs: null, sort: 'zle', okno: '24h' })).toMatchObject({ minKurs: 1.1, sort: 'pewnosc', okno: '24h' });
+    expect(naprawFiltry(null)).toEqual(FILTRY_DOMYSLNE);
   });
 });

@@ -1,5 +1,8 @@
 // Filtry ekranu Kupony → filtr algorytmu (kupony/kupony.ts).
-import { MIN_KURS_ZDARZENIA, MIN_PEWNOSC, PRZEDZIALY, oknoCzasu, type Filtr, type Model } from '../../../kupony/kupony.ts';
+import { MIN_KURS_ZDARZENIA, MIN_PEWNOSC, PRZEDZIALY, oknoCzasu, type Filtr, type Model, type RodzajKuponu } from '../../../kupony/kupony.ts';
+import { MIN_KURS_DO, MIN_KURS_OD, minKursPoprawny } from '../logika/minKurs';
+
+export { MIN_KURS_DO, MIN_KURS_OD, minKursPoprawny };
 import type { Okno } from '../logika/filtry';
 import type { Grupa } from '../logika/format';
 
@@ -14,19 +17,16 @@ export interface FiltryKuponow {
   maksZdarzen: number | null;
   minPewnosc: number;
   tylkoValue: boolean;
-  /** SuperBets: kilka zdarzeń z jednego meczu. */
-  betbuilder: boolean;
+  /** Rodzaj kuponu: dowolny, tylko SuperBets (grupy ≥ 2 zdarzeń z meczu) albo bez SuperBets. */
+  rodzaj: RodzajKuponu;
   /** Minimalny kurs zdarzenia (1,01–5,00); NaN = błędny wpis (kupony się nie liczą). */
   minKurs: number;
 }
 export const FILTRY_KUPONOW: FiltryKuponow = {
   przedzial: '2.5-3.5', wlasnyOd: 2, wlasnyDo: 2.5, okno: '72h', ligi: [], grupy: [], maksZdarzen: null, minPewnosc: MIN_PEWNOSC,
-  tylkoValue: false, betbuilder: true, minKurs: MIN_KURS_ZDARZENIA,
+  tylkoValue: false, rodzaj: 'dowolny', minKurs: MIN_KURS_ZDARZENIA,
 };
 
-export const MIN_KURS_OD = 1.01;
-export const MIN_KURS_DO = 5;
-export const minKursPoprawny = (k: number) => Number.isFinite(k) && k >= MIN_KURS_OD - 1e-9 && k <= MIN_KURS_DO + 1e-9;
 /** Minimalna pewność w Modelu pokryć: kupony.json ma jego zdarzenia od 60% (PROG_DANYCH_POKRYC). */
 export const MIN_P_POKRYC = 0.6;
 
@@ -39,6 +39,39 @@ const GRUPY_KONTRAKTU: Record<Grupa, string[]> = {
   strzaly: ['strzaly', 'celne'],
   inne: ['faule', 'spalone', 'obrony'],
 };
+
+const RODZAJE: RodzajKuponu[] = ['dowolny', 'tylko', 'bez'];
+const OKNA_KUP: Okno[] = ['dzis', '24h', '72h'];
+const GRUPY_KUP = Object.keys(GRUPY_KONTRAKTU) as Grupa[];
+const liczbaLub = <T,>(x: unknown, dom: T): number | T => (typeof x === 'number' && Number.isFinite(x) ? x : dom);
+
+/**
+ * Filtry Kuponów z pamięci przeglądarki → poprawny stan. Każde pole spoza dozwolonych wartości (stara wersja strony,
+ * „null” po zapisaniu NaN z niedokończonego wpisu, obcy klucz) wraca do wartości domyślnej, żeby ekran nie utknął
+ * bez możliwości policzenia kuponów. Stare `betbuilder: false` → „Bez SuperBets”.
+ */
+export function naprawFiltryKuponow(x: unknown): FiltryKuponow {
+  const d = FILTRY_KUPONOW;
+  if (!x || typeof x !== 'object') return { ...d };
+  const o = x as Record<string, unknown>;
+  const przedzial = [...PRZEDZIALY.map((p) => p.id), 'wlasny'].includes(o.przedzial as string) ? (o.przedzial as FiltryKuponow['przedzial']) : d.przedzial;
+  const wlasnyDo = o.wlasnyDo === null ? null : liczbaLub(o.wlasnyDo, d.wlasnyDo);
+  const minKurs = liczbaLub(o.minKurs, d.minKurs);
+  const maks = o.maksZdarzen === null ? null : liczbaLub(o.maksZdarzen, d.maksZdarzen);
+  return {
+    przedzial,
+    wlasnyOd: liczbaLub(o.wlasnyOd, d.wlasnyOd),
+    wlasnyDo,
+    okno: OKNA_KUP.includes(o.okno as Okno) ? (o.okno as Okno) : d.okno,
+    ligi: Array.isArray(o.ligi) ? o.ligi.filter((l): l is string => typeof l === 'string') : d.ligi,
+    grupy: Array.isArray(o.grupy) ? o.grupy.filter((g): g is Grupa => GRUPY_KUP.includes(g as Grupa)) : d.grupy,
+    maksZdarzen: maks,
+    minPewnosc: liczbaLub(o.minPewnosc, d.minPewnosc),
+    tylkoValue: typeof o.tylkoValue === 'boolean' ? o.tylkoValue : d.tylkoValue,
+    rodzaj: RODZAJE.includes(o.rodzaj as RodzajKuponu) ? (o.rodzaj as RodzajKuponu) : o.betbuilder === false ? 'bez' : d.rodzaj,
+    minKurs: minKursPoprawny(minKurs) ? minKurs : d.minKurs,
+  };
+}
 
 export const WLASNY_MIN = 1.1;
 export const WLASNY_MAX = 100_000;
@@ -71,7 +104,8 @@ export function filtrAlgorytmu(f: FiltryKuponow, teraz: Date, model: Model = 'st
     // kontrola rynkiem zawsze włączona w kuponach (decyzja autora); historia obu drużyn: już w kupony.json
     // Model pokryć: kontroli rynkiem nie ma (pewność nie pochodzi z modelu ani z rynku), więc flaga brak_rynku nie wyklucza
     bezBrakuRynku: model === 'stat',
-    betbuilder: f.betbuilder,
+    betbuilder: f.rodzaj !== 'bez',
+    superbets: f.rodzaj,
     // SuperBets: zdarzenia bez kontroli rynkiem dozwolone w grupie meczu, gdy wszystkie okna pokryć ≥ 70% (decyzja 2026-12-03)
     sbBezRynku: true,
     model,

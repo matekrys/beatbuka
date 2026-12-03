@@ -1,5 +1,6 @@
 import type { Indeks, MeczNaglowek, TypWIndeksie } from '../typy';
 import { dzienPL, grupaRynku, type Grupa } from './format';
+import { MIN_KURS_DOMYSLNY, minKursPoprawny } from './minKurs';
 import { widokModelu, type Model } from './model';
 
 export type Okno = 'dzis' | '24h' | '72h';
@@ -14,8 +15,27 @@ export interface Filtry {
   minPewnosc: number;
   tylkoValue: boolean;
   sort: Sort;
+  /** Minimalny kurs zdarzenia (1,01–5,00), osobny od Kuponów; NaN = błędny wpis (lista bez tego progu, z komunikatem). */
+  minKurs: number;
 }
-export const FILTRY_DOMYSLNE: Filtry = { okno: '72h', ligi: [], grupy: [], minPewnosc: 0, tylkoValue: false, sort: 'pewnosc' };
+export const FILTRY_DOMYSLNE: Filtry = { okno: '72h', ligi: [], grupy: [], minPewnosc: 0, tylkoValue: false, sort: 'pewnosc', minKurs: MIN_KURS_DOMYSLNY };
+
+/** Filtry Typów z pamięci przeglądarki: pola spoza dozwolonych wartości wracają do domyślnych. */
+export function naprawFiltry(x: unknown): Filtry {
+  const d = FILTRY_DOMYSLNE;
+  if (!x || typeof x !== 'object') return { ...d };
+  const o = x as Record<string, unknown>;
+  const sorty: Sort[] = ['pewnosc', 'value', 'kurs', 'start', ...SORT_OKNA, 'srednia'];
+  return {
+    okno: (['dzis', '24h', '72h'] as Okno[]).includes(o.okno as Okno) ? (o.okno as Okno) : d.okno,
+    ligi: Array.isArray(o.ligi) ? o.ligi.filter((l): l is string => typeof l === 'string') : d.ligi,
+    grupy: Array.isArray(o.grupy) ? (o.grupy.filter((g) => typeof g === 'string') as Grupa[]) : d.grupy,
+    minPewnosc: typeof o.minPewnosc === 'number' && Number.isFinite(o.minPewnosc) ? o.minPewnosc : d.minPewnosc,
+    tylkoValue: typeof o.tylkoValue === 'boolean' ? o.tylkoValue : d.tylkoValue,
+    sort: sorty.includes(o.sort as Sort) ? (o.sort as Sort) : d.sort,
+    minKurs: minKursPoprawny(o.minKurs as number) ? (o.minKurs as number) : d.minKurs,
+  };
+}
 
 /** Value = pewność × kurs × (1 − podatek) − 1 (spec: Model). */
 export const valueTypu = (p: number, kurs: number, podatek: number): number => p * kurs * (1 - podatek) - 1;
@@ -67,6 +87,8 @@ export function filtrujTypy(ind: Indeks, f: Filtry, podatek: number, teraz: Date
     const r = ind.rynki[t.rynek];
     if (grupy.size && (!r || !grupy.has(grupaRynku(r)))) continue;
     if (w.pewnosc < f.minPewnosc) continue;
+    // błędny wpis min. kursu nie chowa listy: działa jak brak progu (komunikat przy polu)
+    if (minKursPoprawny(f.minKurs) && t.kurs < f.minKurs - 1e-9) continue;
     const value = model === 'stat' ? valueZTypu(t, podatek)! : podatek > 0 ? w.value12! : w.value;
     if (f.tylkoValue && value <= 0) continue;
     out.push({ ...t, m, value, pm: w.pewnosc, v12: w.value12 });

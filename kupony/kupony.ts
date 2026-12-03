@@ -178,7 +178,13 @@ export interface Filtr {
    * gdy wszystkie dostępne okna pokryć mają ≥ 70% (DOP_SB_BEZ_RYNKU). Działa tylko z betbuilder i modelem statystycznym.
    */
   sbBezRynku?: boolean;
+  /**
+   * Rodzaj kuponu na stronie: „tylko” = wyłącznie grupy ≥ 2 zdarzeń z jednego meczu (SuperBets; jeden lub kilka meczów),
+   * „bez” = jedno zdarzenie na mecz (jak betbuilder: false), „dowolny” (domyślnie) = jedno i drugie.
+   */
+  superbets?: RodzajKuponu;
 }
+export type RodzajKuponu = "dowolny" | "tylko" | "bez";
 
 /**
  * Wejście widziane przez wybrany model: przy Modelu pokryć pewność i value z pól 10–11. Indeksy zdarzeń
@@ -437,7 +443,7 @@ export function filtrujZdarzenia(we: WejscieK, f: Filtr, teraz: Date): number[] 
 
 /** Zdarzenie bez kontroli rynkiem dopuszczone tylko w grupie SuperBets (nie jako pojedyncze zdarzenie meczu). */
 function tylkoWSuperBets(w: WierszK, f: Filtr): boolean {
-  return Boolean(f.sbBezRynku && f.betbuilder !== false && f.model !== "pokrycia" && f.bezBrakuRynku && w[5] && dopuszczenie(w) & DOP_SB_BEZ_RYNKU && w[8].includes("brak_rynku"));
+  return Boolean(f.sbBezRynku && f.betbuilder !== false && f.superbets !== "bez" && f.model !== "pokrycia" && f.bezBrakuRynku && w[5] && dopuszczenie(w) & DOP_SB_BEZ_RYNKU && w[8].includes("brak_rynku"));
 }
 
 /** Sprawność zdarzenia: ile ln szansy kosztuje ln kursu (mniej = lepiej; 1 = kurs uczciwy). */
@@ -548,13 +554,15 @@ function zlozRaz(f: Filtr, teraz: Date, opcje: Opcje, probki: Probki, weModelu: 
   const lo = Math.log(f.od);
   const hi = f.do == null ? Infinity : Math.log(f.do);
   const maks = Math.min(f.maksZdarzen ?? MAKS_ZDARZEN, MAKS_ZDARZEN);
-  const bb = f.betbuilder !== false;
+  const tylkoGrupy = f.superbets === "tylko";
+  const bb = f.betbuilder !== false && f.superbets !== "bez";
 
-  const zdarzen = filtrujZdarzenia(we, f, teraz);
+  // „Tylko SuperBets”: każde zdarzenie otwiera grupę meczu, która musi się domknąć drugim zdarzeniem (Combinable)
+  const zdarzen = filtrujZdarzenia(we, f, teraz).filter((i) => !tylkoGrupy || we.zdarzenia[i]![5] === 1);
   const kand = kandydaci(we, zdarzen, o);
   const rodz = kand.map((i) => rodzina(we.rynki[String(we.zdarzenia[i]![1])]!));
   const meczeK = new Set(zdarzen.map((i) => we.zdarzenia[i]![0]));
-  const tylkoSb = new Set(zdarzen.filter((i) => tylkoWSuperBets(we.zdarzenia[i]!, f)));
+  const tylkoSb = new Set(tylkoGrupy ? zdarzen : zdarzen.filter((i) => tylkoWSuperBets(we.zdarzenia[i]!, f)));
 
   const pula = new Map<string, { idx: number[]; lnP: number; value: number }>();
   const dodajDoPuli = (nieposortowane: number[], lnK: number, lnP: number) => {
@@ -606,7 +614,8 @@ function zlozRaz(f: Filtr, teraz: Date, opcje: Opcje, probki: Probki, weModelu: 
     // remis oceny (np. pewność 100% w Modelu pokryć: ocena 0 przy każdym kursie) → wyższy kurs, bo nic nie kosztuje
     nowe.sort((a, b) => ocena(b) - ocena(a) || b.lnK - a.lnK || b.lnP - a.lnP || remis(a).localeCompare(remis(b)));
     // stany z niedomkniętą grupą SuperBets (nie mogą jeszcze być kuponem) zajmują najwyżej 1/4 szerokości
-    const limitSamotnych = Math.floor(o.szerokosc / 4);
+    // („Tylko SuperBets”: co drugi krok każdy stan ma otwartą grupę, więc bez limitu)
+    const limitSamotnych = tylkoGrupy ? o.szerokosc : Math.floor(o.szerokosc / 4);
     let samotnych = 0;
     const wybraneStany: Potomek[] = [];
     for (const x of nowe) {

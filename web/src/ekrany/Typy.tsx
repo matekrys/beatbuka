@@ -4,7 +4,9 @@ import { Ikona } from '../komponenty/Ikona';
 import { KursZPokryc, Objasnienie, Pewnosc, Value } from '../komponenty/Liczby';
 import { KomorkaPokryc, PokryciaZwijane, kolumnyPokryc } from '../komponenty/PaskiPokryc';
 import { PasekSwiezosci } from '../komponenty/PasekSwiezosci';
+import { PoleMinKursu } from '../komponenty/PoleMinKursu';
 import { PrzelacznikModelu } from '../komponenty/PrzelacznikModelu';
+import { minKursPoprawny } from '../logika/minKurs';
 import { Segment } from '../komponenty/Segment';
 import { Blad, Pusty, SzkieletLista } from '../komponenty/Stany';
 import { filtrujTypy, FILTRY_DOMYSLNE, meczWOknie, type Filtry, type Okno, type Sort, type TypZMeczem } from '../logika/filtry';
@@ -97,10 +99,12 @@ function PanelFiltrow({ ind }: { ind: Indeks }) {
             ))}
           </select>
         </span>
+        <PoleMinKursu id="t-minkurs" etykieta={TT.minKurs} wartosc={f.minKurs} bladId="t-minkurs-blad" onZmiana={(minKurs) => zmien({ minKurs })} />
         <button class="przelacznik rozpycha" aria-pressed={f.tylkoValue} onClick={() => zmien({ tylkoValue: !f.tylkoValue })}>
           <span class="gw" aria-hidden="true">★</span> {TT.tylkoValue}
         </button>
       </div>
+      {!minKursPoprawny(f.minKurs) && <p class="komunikat-bledu" id="t-minkurs-blad">{TT.minKursBlad}</p>}
       <div class="rzad">
         <div class="chipy" role="group" aria-label={TT.rynki}>
           <button class="chip" aria-pressed={grupy.size === 0} onClick={() => zmien({ grupy: [] })}>
@@ -253,7 +257,7 @@ export function EkranTypy() {
       )}
       {ind && (
         <>
-          <PrzelacznikModelu odstep />
+          <PrzelacznikModelu opis odstep />
           <PanelFiltrow ind={ind} />
           <div class="podsumowanie" aria-live="polite">
             <span class="num">{TT.licznik(typy.length, new Set(typy.map((t) => t.mecz)).size)}</span>

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { PRZEDZIALY, zKorekta, zdarzeniaDoBramki, type Kupon, type WynikK } from '../../../kupony/kupony.ts';
 import { Ikona } from '../komponenty/Ikona';
+import { Objasnienie } from '../komponenty/Liczby';
+import { PoleMinKursu } from '../komponenty/PoleMinKursu';
 import { PrzelacznikModelu } from '../komponenty/PrzelacznikModelu';
 import { Segment } from '../komponenty/Segment';
 import { Blad, Pusty, Szkielet } from '../komponenty/Stany';
@@ -18,6 +20,7 @@ import type { PlikKuponow } from '../typy';
 const K = T.kupony;
 const PRZ: { id: FiltryKuponow['przedzial']; nazwa: string }[] = [...PRZEDZIALY.map((p) => ({ id: p.id, nazwa: p.nazwa })), { id: 'wlasny', nazwa: K.wlasny }];
 const OKNA: { id: Okno; nazwa: string }[] = (['dzis', '24h', '72h'] as const).map((id) => ({ id, nazwa: T.typy.okna[id] }));
+const RODZAJE: { id: FiltryKuponow['rodzaj']; nazwa: string }[] = (['dowolny', 'tylko', 'bez'] as const).map((id) => ({ id, nazwa: K.rodzaje[id] }));
 const MIN_P = [0, 0.5, 0.6, 0.7, 0.8];
 const MAKS = [null, 2, 3, 4, 5, 6, 8, 10, 12];
 
@@ -111,36 +114,6 @@ function PoleKursu({ id, etykieta, wartosc, onZmiana, pusty }: { id: string; ety
   );
 }
 
-/** Minimalny kurs zdarzenia: przecinek albo kropka, 1,01–5,00; błędny wpis wstrzymuje liczenie z komunikatem. */
-function PoleMinKursu() {
-  const f = filtryKuponow.value;
-  const [t, setT] = useState(Number.isFinite(f.minKurs) ? kursTekst(f.minKurs) : '');
-  useEffect(() => {
-    // „Przywróć domyślne” zmienia wartość z zewnątrz
-    if (Number.isFinite(f.minKurs) && czytajLiczbe(t) !== f.minKurs) setT(kursTekst(f.minKurs));
-  }, [f.minKurs]);
-  const zly = !minKursPoprawny(f.minKurs);
-  return (
-    <span class="pole-kursu pole-min-kursu">
-      <label for="k-minkurs">{K.minKurs}</label>
-      <input
-        id="k-minkurs"
-        class="num"
-        inputMode="decimal"
-        autoComplete="off"
-        value={t}
-        aria-invalid={zly}
-        aria-describedby={zly ? 'k-minkurs-blad' : undefined}
-        onInput={(e) => {
-          const v = (e.target as HTMLInputElement).value;
-          setT(v);
-          zmien({ minKurs: czytajLiczbe(v) });
-        }}
-      />
-    </span>
-  );
-}
-const kursTekst = (k: number) => k.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function PrzelacznikPodatku() {
   const pod = ustawienia.value.podatek;
@@ -178,6 +151,10 @@ function PanelFiltrow({ dane }: { dane: PlikKuponow }) {
             <PoleKursu id="k-do" etykieta={K.wlasnyDo} wartosc={f.wlasnyDo} pusty={K.wlasnyBezGranicy} onZmiana={(v) => zmien({ wlasnyDo: v })} />
           </span>
         )}
+        <span class="segment-z-i">
+          <Segment etykieta={K.rodzaj} wartosc={f.rodzaj} opcje={RODZAJE} onZmiana={(rodzaj) => zmien({ rodzaj })} />
+          <Objasnienie tekst={K.rodzajOpis} etykieta={K.rodzajEtykieta} />
+        </span>
         <span class="rozpycha">
           <PrzelacznikPodatku />
         </span>
@@ -206,10 +183,7 @@ function PanelFiltrow({ dane }: { dane: PlikKuponow }) {
         <button class="przelacznik" aria-pressed={f.tylkoValue} onClick={() => zmien({ tylkoValue: !f.tylkoValue })}>
           <span class="gw" aria-hidden="true">★</span> {K.tylkoValue}
         </button>
-        <button class="przelacznik" aria-pressed={f.betbuilder} title={K.betbuilderOpis} onClick={() => zmien({ betbuilder: !f.betbuilder })}>
-          {K.betbuilder}
-        </button>
-        <PoleMinKursu />
+        <PoleMinKursu id="k-minkurs" etykieta={K.minKurs} wartosc={f.minKurs} bladId="k-minkurs-blad" onZmiana={(minKurs) => zmien({ minKurs })} />
       </div>
       <div class="rzad">
         <div class="chipy" role="group" aria-label={K.rynki}>
@@ -276,14 +250,18 @@ export function EkranKupony() {
   const pod = ustawienia.value.podatek;
   const dane = w.stan === 'ok' ? w.dane : null;
   const model = modelKuponow.value;
-  const [wynik, setWynik] = useState<{ stan: 'liczenie' } | { stan: 'ok'; w: WynikK; model: ModelKuponow } | { stan: 'blad'; opis: string }>({ stan: 'liczenie' });
+  const [wynik, setWynik] = useState<
+    { stan: 'liczenie' } | { stan: 'ok'; w: WynikK; model: ModelKuponow } | { stan: 'blad'; opis: string } | { stan: 'zly-filtr' }
+  >({ stan: 'liczenie' });
   const [cel, setCel] = useState<CelZapisu | null>(null);
+  const [ponow, setPonow] = useState(0);
 
   useEffect(() => void zaladujKupony(), []);
   useEffect(() => {
     if (!dane) return;
     const filtr = filtrAlgorytmu(f, new Date(), model);
-    if (!filtr) return;
+    // błędny wpis (min. kurs, własny przedział): nie liczymy i nie pokazujemy wczytywania, komunikat jest przy polu
+    if (!filtr) return setWynik({ stan: 'zly-filtr' });
     setWynik((s) => (s.stan === 'ok' ? s : { stan: 'liczenie' }));
     const t = setTimeout(() => {
       setWynik({ stan: 'liczenie' });
@@ -292,7 +270,7 @@ export function EkranKupony() {
         .catch((e: Error) => setWynik({ stan: 'blad', opis: e.message }));
     }, 120);
     return () => clearTimeout(t);
-  }, [dane, f, model]);
+  }, [dane, f, model, ponow]);
 
   // korekta 0,883 jest dopasowana do modelu statystycznego; Model pokryć pokazuje szansę surową z podpowiedzią
   const modelWyniku = wynik.stan === 'ok' ? wynik.model : model;
@@ -336,8 +314,9 @@ export function EkranKupony() {
           <PanelFiltrow dane={dane} />
           <div class="sr-only" aria-live="polite">{wynik.stan === 'liczenie' ? K.liczenie : ''}</div>
           {wynik.stan === 'liczenie' && <SzkieletyKuponow />}
-          {wynik.stan === 'blad' && <Blad opis={wynik.opis} />}
-          {wynik.stan === 'ok' && lista.length === 0 && <Pusty tytul={K.brak} opis={K.brakOpis} ikona="filtr" />}
+          {wynik.stan === 'blad' && <Blad opis={wynik.opis} onPonow={() => setPonow((n) => n + 1)} />}
+          {wynik.stan === 'zly-filtr' && <Pusty tytul={K.zlyFiltr} opis={K.zlyFiltrOpis} ikona="filtr" />}
+          {wynik.stan === 'ok' && lista.length === 0 && <Pusty tytul={K.brak} opis={f.rodzaj === 'tylko' ? K.brakSuperBetsOpis : K.brakOpis} ikona="filtr" />}
           {wynik.stan === 'ok' && lista.length > 0 && (
             <>
               {lista[0]!.szansa < 0.05 && <p class="uwaga-100">{K.uwaga100(jedenNa(lista[0]!.szansa) ?? '')}</p>}

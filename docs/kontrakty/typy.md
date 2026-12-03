@@ -136,7 +136,7 @@ Najważniejsze w pucharach krajowych i europejskich, gdzie drużyny są z różn
 | 14 | `etykieta` | str | gotowy opis zdarzenia po polsku, np. „Rożne: powyżej 8,5”, „Levante: powyżej 1,5 gola” |
 | 15 | `opis` | str | pokrycia w czytelnej postaci, np. „G 7/10 (dom 4/5) · A 6/10 (wyj. 3/5) · H2H 2/3 · śr. 10,8” |
 
-**Model pokryć (pola 16–24, dodane 2026-12-03, wersja testowa).** Drugi model obok statystycznego: pewność =
+**Model pokryć (pola 16–24, dodane 2026-12-03, wersja testowa; na stronie „Same pokrycia”, model statystyczny to „Siła drużyn i rynek”).** Drugi model obok statystycznego: pewność =
 średnia pokryć, bez modelu i bez rynku. Strona i kupony mogą przełączać `pewnosc`/`value` ↔ `pewnosc_pokrycia`/`value_pokrycia`.
 
 | # | Pole | Typ | Znaczenie |

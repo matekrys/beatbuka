@@ -361,3 +361,26 @@ test("SuperBets na ofercie z 2026-12-03: bez sprzecznych i nakładających się 
     }
   }
 });
+
+test("Rodzaj kuponu: „Tylko SuperBets” składa wyłącznie grupy ≥ 2 zdarzeń z meczu, „Bez SuperBets” po jednym", () => {
+  const t = JSON.parse(readFileSync(new URL("./test/oferta-sb-2026-12-03.json", import.meta.url), "utf8"));
+  const we = wejscieZTypow(t);
+  const teraz = new Date("2026-12-03T05:30:00Z");
+  const pr = new Probki(we);
+  const sprzeczne = (k: { mecze: { zdarzenia: { i: number }[] }[] }) =>
+    k.mecze.some((m) => m.zdarzenia.length > 1 && grupaMeczu(we, pr, m.zdarzenia.map((z) => z.i)) === null);
+  for (const model of ["stat", "pokrycia"] as const) {
+    const baza: Filtr = { od: 1.5, do: 5, okno: oknoCzasu("72h", teraz), minPewnosc: 0, bezBrakuRynku: model === "stat", sbBezRynku: true, model, minKurs: 1.1 };
+    const tylko = zlozKupony(we, { ...baza, superbets: "tylko" }, teraz, {}, pr);
+    if (model === "stat") assert.ok(tylko.kupony.length > 0, "fixture daje kupon Tylko SuperBets");
+    for (const k of tylko.kupony) {
+      assert.ok(k.mecze.every((m) => m.zdarzenia.length >= 2 && m.betbuilder), `${model}: każdy mecz ma ≥ 2 zdarzenia`);
+      assert.ok(k.mecze.every((m) => m.zdarzenia.every((z) => z.combinable)), `${model}: tylko kursy Combinable`);
+      assert.ok(!sprzeczne(k), `${model}: bez sprzecznych zdarzeń`);
+      assert.ok(k.kurs >= 1.5 - 1e-9 && k.kurs <= 5 + 1e-9);
+    }
+    const bez = zlozKupony(we, { ...baza, superbets: "bez" }, teraz, {}, pr);
+    if (model === "stat") assert.ok(bez.kupony.length > 0);
+    for (const k of bez.kupony) assert.ok(k.mecze.every((m) => m.zdarzenia.length === 1) && !k.betbuilder, `${model}: bez SuperBets`);
+  }
+});

@@ -29,17 +29,26 @@ Każdy etap powstaje w osobnej sesji Claude Code.
 Podgląd: https://matekrys.github.io/beatbuka/test/ (obok wersji głównej, te same dane z przebiegu). Porównanie modeli:
 [`reports/porownania/test-pokrycia.md`](reports/porownania/test-pokrycia.md). Zrzuty stara vs nowa: `docs/zrzuty/test-pokrycia/`.
 
-- **Model pokryć** obok modelu statystycznego: przełącznik „Model statystyczny | Model pokryć” na ekranach Typy, Mecz
-  i Kupony, jeden wspólny wybór (pamiętany w przeglądarce). Pewność, value i sortowanie idą za wybranym modelem.
-  Model pokryć: tylko zdarzenia z historią obu drużyn (≥ 5 z ostatnich 10), pewność najwyżej 99%; (i) przypomina,
-  że jego wysokie pewności są zawyżone (backtest 2025/26: zapowiedź 80–90%, weszło 76%).
+- **Dwa modele pewności**, przełącznik na ekranach Typy, Mecz i Kupony, jeden wspólny wybór (pamiętany w przeglądarce):
+  „**Siła drużyn i rynek**” (plakietka „Zalecany”, domyślny; w kodzie model statystyczny) i „**Same pokrycia**”
+  (w kodzie Model pokryć). Opis modelu pod przełącznikiem w Typach i Kuponach. Pewność, value i sortowanie idą za
+  wybranym modelem. „Same pokrycia”: tylko zdarzenia z historią obu drużyn (≥ 5 z ostatnich 10), pewność najwyżej 99%,
+  wysokie szanse zawyżone (sprawdzenie 2025/26: zapowiedź 80–90%, weszło 76%).
 - **Pokrycia jako paski** zamiast kwadracików: Forma 5 · Forma 10 · D/W 5 · D/W 10 · H2H · Górna ½ · Średnia,
   każda kolumna „x/y” z paskiem (≥ 80% zielony, 60–79% pomarańczowy, < 60% czerwony). Na komputerze to kolumny
   tabeli Typów i wiersza zdarzenia w Meczu, z sortowaniem po kliknięciu nagłówka; na telefonie skrót F10 · D/W10 · H2H
   z rozwinięciem, jak w Kuponach.
 - **Kurs z pokryć** („z pokryć 1,26”) pod kursem Superbetu na wszystkich trzech ekranach; inne źródło kursu jest podpisane.
 - **Bez oznaczeń** „Bez kontroli rynkiem” i „Mała próba” (zdarzenia z małą próbą są już poza danymi).
-- Kupony: SuperBets, minimalny kurs zdarzenia, Model pokryć bez zdarzeń z flagą „podejrzane” (jak model statystyczny).
+- **Min. kurs** (1,01–5,00, przecinek lub kropka, domyślnie 1,10) w Typach i Kuponach: wspólne pole
+  (`web/src/komponenty/PoleMinKursu.tsx`), osobna wartość na każdym ekranie.
+- Kupony: **Rodzaj kuponu: Dowolny | Tylko SuperBets | Bez SuperBets**. „Tylko SuperBets” składa kupon wyłącznie
+  z grup ≥ 2 zdarzeń z jednego meczu (Combinable, bez sprzecznych), z jednego lub kilku meczów. „Same pokrycia” bez
+  zdarzeń z flagą „podejrzane” (jak model statystyczny).
+- Odporność na starą wersję z pamięci przeglądarki: `wersja.json` z identyfikatorem buildu (przy starcie inna wersja =
+  jedno przeładowanie, w trakcie pracy pasek „Odśwież”), dane pobierane z `?v=<build>`, Worker kuponów z limitem
+  czasu i ponownym startem, filtry z pamięci przeglądarki naprawiane przy odczycie, wersja testowa ma własne klucze
+  pamięci (`bb.test.*`). Kontrola w przeglądarce: `node web/scripts/sprawdz-kupony.mjs` (po `npm run build`).
 - Ranking w `indeks.json`: do 40 najlepszych zdarzeń meczu według każdego modelu (suma zbiorów).
 
 ## Etap 3: model

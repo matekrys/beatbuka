@@ -1,4 +1,5 @@
 import { GALAZ_TESTOWA, ISTNIEJE_TEST, WERSJA_TESTOWA } from '../bramka/testowa';
+import { nowaWersja } from '../wersja';
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { bramka } from '../bramka';
@@ -87,6 +88,12 @@ export function Uklad({ children }: { children: ComponentChildren }) {
   return (
     <div class={`app${WERSJA_TESTOWA ? ' z-testem' : ''}`}>
       {WERSJA_TESTOWA && <PasekTestowy />}
+      {nowaWersja.value && (
+        <div class="nowa-wersja" role="status">
+          <span>{T.aplikacja.nowaWersja}</span>
+          <button class="przycisk" onClick={() => location.reload()}>{T.aplikacja.odswiezStrone}</button>
+        </div>
+      )}
       <a class="skip" href="#tresc">{T.aplikacja.przejdzDoTresci}</a>
       <aside class="sidebar">
         <Logo />

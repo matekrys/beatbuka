@@ -771,7 +771,10 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 /* ------------------------------------------------------------ pokrycia w kolumnach: Typy i Mecz (test/pokrycia) */
 .przelacznik-modelu.z-odstepem { margin-top: 16px; }
 .przelacznik-modelu.z-odstepem + .info-meczu { margin-top: 0; }
-.segment-z-i { display: inline-flex; align-items: center; gap: 2px; }
+.segment-z-i { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; }
+.segment-z-i > .segment { min-width: 0; }
+.segment .plakietka { display: inline-block; margin-left: 7px; padding: 1px 6px; border: 1px solid var(--color-win); border-radius: 999px; color: var(--color-win); font-size: 10px; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; vertical-align: 1px; }
+.segment button[aria-pressed='true'] .plakietka { color: inherit; border-color: currentColor; opacity: .8; }
 .segment-z-i .objasnienie-dymek { left: -8px; right: auto; }
 .kurs-zp { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 1px; line-height: 1.2; }
 .kurs-zp .kurs { color: var(--color-ink); }
@@ -839,3 +842,17 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 }
 .tabela-typow th:nth-child(2) { width: auto; }
 .tabela-typow .mecz-kom a { white-space: normal; overflow: visible; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* nowa wersja strony w trakcie pracy (src/wersja.ts) */
+.nowa-wersja {
+  position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 80;
+  display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 32px); padding: 10px 10px 10px 16px;
+  background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.45);
+  font-size: 14px; color: var(--color-ink);
+}
+.nowa-wersja .przycisk { flex: none; }
+@media (max-width: 760px) { .nowa-wersja { bottom: calc(80px + env(safe-area-inset-bottom)); } }
+@media (max-width: 420px) {
+  .przelacznik-modelu .segment button, .segment-z-i .segment button { padding: 0 9px; }
+  .segment .plakietka { margin-left: 5px; padding: 1px 5px; }
+}

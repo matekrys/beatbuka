@@ -136,3 +136,47 @@ Próg 1,10 w tym backteście praktycznie nic nie zmienia (rynki 1X2 i gole 2,5 r
 
 **Rozmiar danych strony:** `kupony.json` rośnie z ok. 90 kB do ok. 310 kB po kompresji (13 395 zdarzeń zamiast 6 436:
 dochodzą zdarzenia Modelu pokryć od 60% i okna pokryć przy każdym wierszu).
+
+## Poprawki po przeglądzie 2026-12-03 wieczorem
+
+Nazwy modeli na stronie: model statystyczny = „Siła drużyn i rynek” (Zalecany, domyślny), Model pokryć = „Same pokrycia”.
+
+**Typy u autora ze starymi kwadracikami (build 5c8fe83).** Build był poprawny: przebieg „Strona” 19:37:52 zbudował 5c8fe83
+na danych testowych (5979 typów w rankingu) i wdrożył o 19:38:39. Widok autora (3840 zdarzeń, „Bez kontroli rynkiem”) to
+build f6b88cd (wdrożony ok. 19:26, jego dane miały 3840 typów; tekstu „Bez kontroli rynkiem” nie ma w kodzie 5c8fe83),
+podany z pamięci przeglądarki: GitHub Pages wysyła `Cache-Control: max-age=600`, więc index.html i dane mogą być
+nieaktualne do 10 minut po wdrożeniu. Między 19:37:04 a 19:38:39 /test/ miał kod 5c8fe83 z danymi głównymi
+(pierwszy przebieg ruszył przed „Model testowy”). Poprawka: `wersja.json` z identyfikatorem buildu (przy starcie inna
+wersja = jedno przeładowanie, w trakcie pracy pasek „Odśwież”) i dane pobierane z `?v=<build>`.
+
+**Kupony w stanie wczytywania.** Na świeżym buildzie i tych samych danych nie odtworzyło się: oba modele × 4 przedziały
+(także 100+) liczą się w 0,5–5 s. Odtworzyło się przy zapisanym w przeglądarce filtrze, którego algorytm nie przyjmuje:
+`minKurs: null` (NaN z niedokończonego wpisu zapisany jako null) albo tekst. Ekran nie wysyłał wtedy obliczeń
+i zostawiał szkielety bez końca. Pamięć jest wspólna dla / i /test/ (ta sama domena). Poprawki: filtry z pamięci
+naprawiane przy odczycie, błędny filtr = stan „Popraw filtry”, Worker z limitem 60 s i ponownym startem, błąd z
+„Spróbuj ponownie”, wersja testowa z własnymi kluczami `bb.test.*`. Testy: `filtr.test.ts`, `klient.test.ts`,
+`web/scripts/sprawdz-kupony.mjs` (Playwright: 24 kombinacje model × przedział × rodzaj, zepsute filtry, brak Workera).
+
+**SuperBets na ofercie 2026-12-03 (stan 19:40 UTC, okno 72 h, pewność od 70%, min. kurs 1,10).**
+
+| | Siła drużyn i rynek | Same pokrycia |
+| --- | ---: | ---: |
+| zdarzeń w puli | 1034 (1793 bez min. kursu) | 4664 |
+| w tym Combinable | 119 | – |
+| meczów z ≥ 2 zdarzeniami Combinable | 38 | 83 |
+| par w tych meczach | 111 | 1368 |
+| para z tej samej rodziny rynku (np. dwie linie rożnych) | 108 | 982 |
+| para dozwolona | 3 | 386 |
+| meczów z dozwoloną parą | **1** | 33 |
+
+Przyczyna: tag Combinable w ofercie Superbetu ma 0 z 3092 kursów na gole powyżej/poniżej, 0 z 1618 multi, 0 z 245 BTTS;
+mają go tylko rożne o/u (1170/2734), kartki o/u (130/287), celne o/u (80/161) i 1X2 (125/197). W „Sile drużyn i rynku”
+przy pewności ≥ 70% zostają prawie same rożne (118 z 119 Combinable), a dwie linie rożnych to jedna rodzina. Jedyny
+mecz z dozwoloną parą (Sporting: wygrana + rożne poniżej 11,5, 65%, kurs 1,48) nie wystarcza na żaden przedział, więc
+„Tylko SuperBets” w tym modelu daje dziś pusty wynik. W „Samych pokryciach” są kupony (2,5–3,5: 4 zdarzenia z 2 meczów,
+66%). Przy „Dowolnym” pary przegrywają z pojedynczymi zdarzeniami, bo korekta zależności zabiera kurs w tej samej
+proporcji, w jakiej dodaje szansę (wsp. 0,99–1,01), a pojedyncze zdarzenia o wysokiej pewności są sprawniejsze.
+Min. kurs i wykluczenia (brak symulacji, sprzeczne, jedno wynika z drugiego) nie odrzuciły tu żadnej pary.
+
+Co by pomogło (bez zmiany progów): sprawdzić w aplikacji Superbetu, czy gole o/u i BTTS da się dodać do SuperBets.
+Jeśli tak, tag Combinable z API nie jest pełnym znacznikiem i trzeba znaleźć właściwe źródło (Etap 1/2).

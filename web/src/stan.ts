@@ -2,16 +2,23 @@
 import { signal, effect, computed } from '@preact/signals';
 import { bramka, type StanBramki, type Uzytkownik } from './bramka';
 import { wczytajIndeks, wczytajKupony, wczytajSwiezosc, wyczyscMecze } from './dane';
-import { FILTRY_KUPONOW, type FiltryKuponow } from './kupony/filtr';
-import { FILTRY_DOMYSLNE, type Filtry } from './logika/filtry';
+import { FILTRY_KUPONOW, naprawFiltryKuponow, type FiltryKuponow } from './kupony/filtr';
+import { FILTRY_DOMYSLNE, naprawFiltry, type Filtry } from './logika/filtry';
 import type { Indeks, PlikKuponow } from './typy';
 
 // ---------------------------------------------------------------- pamięć przeglądarki
 
-function czytaj<T>(klucz: string, dom: T): T {
+/**
+ * Wersja testowa (/beatbuka/test/) leży w tej samej domenie co główna, więc ma tę samą pamięć przeglądarki.
+ * Własny przedrostek kluczy: filtry i wybory z wersji testowej nie przechodzą do głównej i odwrotnie.
+ */
+const P = import.meta.env.VITE_WERSJA_TESTOWA === '1' ? 'bb.test.' : 'bb.';
+
+function czytaj<T>(klucz: string, dom: T, napraw?: (x: unknown) => T): T {
   try {
     const s = localStorage.getItem(klucz);
-    return s ? { ...dom, ...JSON.parse(s) } : dom;
+    if (!s) return dom;
+    return napraw ? napraw(JSON.parse(s)) : { ...dom, ...JSON.parse(s) };
   } catch {
     return dom;
   }
@@ -30,22 +37,22 @@ export interface Ustawienia {
   podatek: 0.12 | 0;
   podatekHistoria: 'jak' | '12' | '0';
 }
-export const ustawienia = signal<Ustawienia>(czytaj('bb.ustawienia', { podatek: 0.12, podatekHistoria: 'jak' }));
-pamietaj('bb.ustawienia', ustawienia);
-export const filtry = signal<Filtry>(czytaj('bb.filtry', FILTRY_DOMYSLNE));
-pamietaj('bb.filtry', filtry);
+export const ustawienia = signal<Ustawienia>(czytaj(`${P}ustawienia`, { podatek: 0.12, podatekHistoria: 'jak' }));
+pamietaj(`${P}ustawienia`, ustawienia);
+export const filtry = signal<Filtry>(czytaj(`${P}filtry`, FILTRY_DOMYSLNE, naprawFiltry));
+pamietaj(`${P}filtry`, filtry);
 
 export { FILTRY_KUPONOW, type FiltryKuponow };
 // v3 (2026-12-02): domyślnie pewność od 70%, bez przełącznika kontroli rynkiem; stare klucze nie nadpisują nowych domyślnych.
-export const filtryKuponow = signal<FiltryKuponow>(czytaj('bb.kupony.v3', FILTRY_KUPONOW));
+export const filtryKuponow = signal<FiltryKuponow>(czytaj(`${P}kupony.v3`, FILTRY_KUPONOW, naprawFiltryKuponow));
 /**
- * Wybrany model pewności: jeden wspólny stan ekranów Typy, Mecz i Kupony (klucz `bb.kupony.model` zostaje, żeby
- * wcześniejszy wybór w Kuponach przeszedł na pozostałe ekrany). Pamiętany osobno: „Przywróć domyślne” go nie zmienia.
+ * Wybrany model pewności: jeden wspólny stan ekranów Typy, Mecz i Kupony (klucz `kupony.model` zostaje, żeby
+ * wcześniejszy wybór w Kuponach przeszedł na pozostałe ekrany). Domyślnie model zalecany (statystyczny). Pamiętany osobno: „Przywróć domyślne” go nie zmienia.
  */
 export type ModelKuponow = 'stat' | 'pokrycia';
 function czytajModel(): ModelKuponow {
   try {
-    return localStorage.getItem('bb.kupony.model') === 'pokrycia' ? 'pokrycia' : 'stat';
+    return localStorage.getItem(`${P}kupony.model`) === 'pokrycia' ? 'pokrycia' : 'stat';
   } catch {
     return 'stat';
   }
@@ -53,12 +60,12 @@ function czytajModel(): ModelKuponow {
 export const modelKuponow = signal<ModelKuponow>(czytajModel());
 effect(() => {
   try {
-    localStorage.setItem('bb.kupony.model', modelKuponow.value);
+    localStorage.setItem(`${P}kupony.model`, modelKuponow.value);
   } catch {
     /* prywatne okno */
   }
 });
-pamietaj('bb.kupony.v3', filtryKuponow);
+pamietaj(`${P}kupony.v3`, filtryKuponow);
 
 // ---------------------------------------------------------------- trasa (hash)
 

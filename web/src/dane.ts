@@ -5,7 +5,8 @@ import type { Indeks, PlikKuponow, PlikMeczu, Swiezosc } from './typy';
 const BAZA = `${import.meta.env.BASE_URL}dane/`;
 
 async function pobierz<T>(plik: string, swiezo = false): Promise<T> {
-  const url = `${BAZA}${plik}${swiezo ? `?t=${Date.now()}` : ''}`;
+  // ?v= wersja buildu: dane z pamięci przeglądarki zawsze pasują do kodu strony (nowy build = nowe adresy)
+  const url = `${BAZA}${plik}${swiezo ? `?t=${Date.now()}` : `?v=${__WERSJA_BUDOWY__}`}`;
   let r: Response;
   try {
     r = await fetch(url, { cache: swiezo ? 'no-store' : 'default' });
