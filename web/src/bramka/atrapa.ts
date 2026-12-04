@@ -2,17 +2,19 @@
 // (limity, 30 min „świeże bez limitu”, „czy warto”), żeby strona była kompletna przed wdrożeniem bramki.
 import { czyWarto, PROGI_DOMYSLNE } from '../logika/czyWarto';
 import { dzienPL } from '../logika/format';
-import { policzStatystyki } from '../logika/statystyki';
+import { MODELE_APKI, PROGI_APKI, PRZEDZIALY_APKI, policzKombinacje, policzStatystyki, wKombinacji } from '../logika/statystyki';
 import { T } from '../teksty';
 import type { Swiezosc } from '../typy';
 import {
   BladBramki,
-  type Bramka, type KuponZapisany, type StanBramki, type StatusKuponu, type Uzytkownik, type WynikLogowania, type ZakresHistorii,
+  type Bramka, type KuponZapisany, type Osoba, type StanBramki, type StatusKuponu, type Uzytkownik, type WpisRozliczenia, type WynikLogowania,
+  type ZakresHistorii,
 } from './typy';
 
 const KLUCZ = 'bb.atrapa';
 const LIMIT_ODSWIEZ = 3;
-const LIMIT_ZAPIS = 30;
+/** Techniczna ochrona przed botami (bramka: 500 zapisów na dobę); normalny użytkownik jej nie zauważa. */
+const LIMIT_ZAPIS = 500;
 
 interface Pamiec {
   sesja: { ksywka: string; rola: Uzytkownik['rola']; metoda: Uzytkownik['metoda'] } | null;
@@ -102,11 +104,88 @@ function przykladoweKupony(kto: string, ziarno: number, ile: number): KuponZapis
   return out;
 }
 
-const KUPONY: Record<ZakresHistorii, KuponZapisany[]> = {
-  moje: przykladoweKupony('Ty', 7, 34),
-  apka: przykladoweKupony('Apka', 11, 60),
-  wszyscy: [...przykladoweKupony('Ty', 7, 34), ...przykladoweKupony('Tomek', 3, 41), ...przykladoweKupony('Kuba', 5, 22)],
+const ZAKRESY_PRZEDZIALOW: Record<string, [number, number]> = { '2,5–3,5': [2.5, 3.5], '3,5–5': [3.5, 5], '5–10': [5, 10], '100+': [100, 260] };
+
+/**
+ * Kupony dzienne apki: 24 kombinacje (przedział × model × próg) przez 21 dni. Wyższy próg pewności częściej nie daje
+ * kuponu („brak kuponu”), Model pokryć deklaruje wyższą szansę, niż trafia (żeby zestawienie miało co pokazać).
+ */
+function kuponyApki(): { kupony: KuponZapisany[]; braki: { przedzial: string; model: string; prog: number; dzien: string }[] } {
+  const r = losowa(23);
+  const teraz = Date.now();
+  const kupony: KuponZapisany[] = [];
+  const braki: { przedzial: string; model: string; prog: number; dzien: string }[] = [];
+  for (let d = 20; d >= 0; d--) {
+    const dzien = new Date(teraz - d * 86_400_000);
+    for (const przedzial of PRZEDZIALY_APKI) {
+      for (const model of MODELE_APKI) {
+        for (const prog of PROGI_APKI) {
+          const pBraku = model === 'stat' ? { 0.7: 0.04, 0.8: 0.45, 0.9: 0.9 }[prog]! : { 0.7: 0.01, 0.8: 0.06, 0.9: przedzial === '100+' ? 0.7 : 0.25 }[prog]!;
+          if (r() < pBraku) {
+            braki.push({ przedzial, model, prog, dzien: dzienPL(dzien) });
+            continue;
+          }
+          const [od, doo] = ZAKRESY_PRZEDZIALOW[przedzial];
+          const kurs = Math.round((od + r() * (doo - od) * 0.6) * 100) / 100;
+          const n = przedzial === '100+' ? 14 + Math.floor(r() * 5) : 2 + Math.floor(r() * 4);
+          const szansa = Math.min(0.92, (model === 'stat' ? 0.97 : 1.25 + (prog - 0.7)) / kurs);
+          const faktyczna = model === 'stat' ? szansa * (0.92 + (prog - 0.7) * 0.4) : szansa * 0.74;
+          const otwarty = d === 0;
+          const trafil = r() < faktyczna;
+          const p = szansa ** (1 / n);
+          const zdarzenia = Array.from({ length: n }, (_, j) => {
+            const [mecz, nazwa] = PRZYKLADY[Math.floor(r() * PRZYKLADY.length)];
+            const status: StatusKuponu = otwarty ? 'otwarty' : trafil || j < n - 1 ? 'wygrany' : 'przegrany';
+            return { mecz, nazwa, kurs: Math.round(kurs ** (1 / n) * 100) / 100, pewnosc: Math.max(prog, Math.round(p * 100) / 100), status, betbuilder: n > 4 && j % 3 === 0 };
+          });
+          const status: StatusKuponu = otwarty ? 'otwarty' : trafil ? 'wygrany' : 'przegrany';
+          kupony.push({
+            id: `apka-${d}-${przedzial}-${model}-${prog}`,
+            utworzono: new Date(dzien.getTime() - (dzien.getTime() % 86_400_000) + 4.5 * 3_600_000).toISOString(),
+            kto: 'Apka',
+            przedzial,
+            kurs,
+            stawka: 1,
+            podatek: 0.12,
+            zagrany: true,
+            status,
+            wyplata: status === 'wygrany' ? Math.round(kurs * 0.88 * 100) / 100 : otwarty ? null : 0,
+            zdarzenia,
+            model,
+            prog,
+            szansa: Math.round(szansa * 10_000) / 10_000,
+          });
+        }
+      }
+    }
+  }
+  return { kupony: kupony.sort((a, b) => b.utworzono.localeCompare(a.utworzono)), braki };
+}
+
+const APKA = kuponyApki();
+const OSOBY_DEMO: Record<string, { ksywka: string; ziarno: number; ile: number }> = {
+  '1': { ksywka: 'Autor', ziarno: 7, ile: 34 },
+  '2': { ksywka: 'Tomek', ziarno: 3, ile: 41 },
+  '3': { ksywka: 'Kuba', ziarno: 5, ile: 22 },
+  '4': { ksywka: 'Michał', ziarno: 9, ile: 0 },
+  '5': { ksywka: 'Ola', ziarno: 13, ile: 12 },
 };
+const kuponyOsoby = (id: string) => {
+  const o = OSOBY_DEMO[id];
+  return o ? przykladoweKupony(o.ksywka, o.ziarno, o.ile) : [];
+};
+function kuponyZakresu(zakres: ZakresHistorii): KuponZapisany[] {
+  if (zakres === 'moje') return przykladoweKupony('Ty', 7, 34);
+  if (zakres === 'apka') return APKA.kupony;
+  if (zakres === 'wszyscy') return [...przykladoweKupony('Ty', 7, 34), ...przykladoweKupony('Tomek', 3, 41), ...przykladoweKupony('Kuba', 5, 22)];
+  return kuponyOsoby(zakres.slice('osoba:'.length));
+}
+const kursTekst = (x: number) => x.toFixed(2).replace('.', ',');
+const blokady: Record<string, boolean> = { '4': true };
+const rozliczenia: WpisRozliczenia[] = [
+  { czas: new Date(Date.now() - 26 * 3_600_000).toISOString(), kto: 'Autor', obiekt: 'zdarzenie', opis: 'Odra Opole – Ruch Chorzów: Kartki: powyżej 4,5', z: 'reczny (automat)', na: 'przegrany', uwagi: 'Dane z relacji meczowej' },
+  { czas: new Date(Date.now() - 50 * 3_600_000).toISOString(), kto: 'Autor', obiekt: 'kupon', opis: 'Kupon #812, kurs 4,12', z: 'przegrany', na: 'zwrot', uwagi: 'Superbet unieważnił kupon' },
+];
 
 // ---------------------------------------------------------------- atrapa
 
@@ -202,13 +281,22 @@ export function utworzAtrape(swiezosc: () => Promise<Swiezosc | null>): Bramka {
         komunikat: T.swiezosc.bramkaDemo,
       };
     },
-    async kupony(zakres) {
+    async zmienKsywke(ksywka) {
+      await siec();
+      if (!pamiec.sesja) throw new BladBramki(T.konto.wymagaLogowania, 401);
+      const k = ksywka.trim();
+      if (!k || k.length > 40) throw new BladBramki(T.konto.ksywkaBlad, 400);
+      pamiec.sesja = { ...pamiec.sesja, ksywka: k };
+      zapisz();
+      return uzytkownik()!;
+    },
+    async kupony(zakres, kombinacja) {
       await siec();
       if (!pamiec.sesja) return [];
       const teraz = new Date().toISOString();
       const wlasne = (pamiec.zapisane ?? []).map((k) => ({ ...k, edytowalny: k.zdarzenia.every((z) => !z.start || z.start > teraz) }));
-      const lista = zakres === 'apka' ? KUPONY.apka : [...wlasne, ...KUPONY[zakres]];
-      return [...lista].sort((a, b) => b.utworzono.localeCompare(a.utworzono));
+      const lista = zakres === 'moje' || zakres === 'wszyscy' ? [...wlasne, ...kuponyZakresu(zakres)] : kuponyZakresu(zakres);
+      return lista.filter((k) => wKombinacji(k, kombinacja)).sort((a, b) => b.utworzono.localeCompare(a.utworzono));
     },
     async zapiszKupon(k) {
       await siec();
@@ -250,26 +338,52 @@ export function utworzAtrape(swiezosc: () => Promise<Swiezosc | null>): Bramka {
       zapisz();
       return { ...k, edytowalny: true };
     },
-    async statystyki(zakres, podatek, filtr) {
+    async statystyki(zakres, podatek, filtr, kombinacja) {
       await siec();
-      return policzStatystyki(KUPONY[zakres], podatek, filtr);
+      const s = policzStatystyki(kuponyZakresu(zakres).filter((k) => wKombinacji(k, kombinacja)), podatek, filtr);
+      return zakres === 'apka' ? { ...s, braki: APKA.braki.filter((b) => wKombinacji({ ...b, model: b.model as 'stat' }, kombinacja)).length } : s;
+    },
+    async kombinacje(podatek) {
+      await siec();
+      return policzKombinacje(APKA.kupony, APKA.braki, podatek);
     },
     admin: {
       async osoby() {
         await siec();
-        return [
-          { id: '1', ksywka: 'Autor', email: 'autor@•••.com', rola: 'admin', metoda: 'google', aktywna: true, limity: { odswiez: 0, zapis: 0 }, ostatnio: new Date(Date.now() - 5 * 60_000).toISOString(), kupony: 34, bilans: 3.42 },
-          { id: '2', ksywka: 'Tomek', email: 'tomek@•••.com', rola: 'uzytkownik', metoda: 'google', aktywna: true, limity: { odswiez: 3, zapis: 30 }, ostatnio: new Date(Date.now() - 3 * 3_600_000).toISOString(), kupony: 41, bilans: -4.1 },
-          { id: '3', ksywka: 'Kuba', email: 'kod KUBA-••9M', rola: 'uzytkownik', metoda: 'kod', aktywna: true, limity: { odswiez: 3, zapis: 30 }, ostatnio: new Date(Date.now() - 2 * 86_400_000).toISOString(), kupony: 22, bilans: 1.86 },
-          { id: '4', ksywka: 'Michał', email: 'michal@•••.com', rola: 'uzytkownik', metoda: 'google', aktywna: false, limity: { odswiez: 1, zapis: 10 }, ostatnio: null, kupony: 0, bilans: 0 },
+        const godz = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
+        const baza: [string, string, Osoba['rola'], Osoba['metoda'], string | null, string][] = [
+          ['1', 'autor@•••.com', 'admin', 'google', godz(0.1), godz(24 * 40)],
+          ['2', 'tomek@•••.com', 'uzytkownik', 'google', godz(3), godz(24 * 31)],
+          ['3', 'kuba@•••.com', 'uzytkownik', 'google', godz(49), godz(24 * 27)],
+          ['5', 'ola@•••.pl', 'uzytkownik', 'google', godz(7), godz(24 * 2)],
+          ['4', 'michal@•••.com', 'uzytkownik', 'google', null, godz(24 * 9)],
         ];
+        return baza.map(([id, email, rola, metoda, ostatnio, dolaczyl]) => {
+          const s = policzStatystyki(kuponyOsoby(id), 'jak', 'zagrane');
+          return {
+            id, ksywka: OSOBY_DEMO[id].ksywka, email, rola, metoda, aktywna: !blokady[id], limity: { odswiez: rola === 'admin' ? 0 : LIMIT_ODSWIEZ, zapis: LIMIT_ZAPIS },
+            dolaczyl, ostatnio, kupony: OSOBY_DEMO[id].ile, bilans: Math.round(s.bilans * 100) / 100, skutecznosc: s.rozliczone ? s.wygrane / s.rozliczone : null,
+          };
+        });
       },
-      async prosby() {
+      async zablokuj(id, blokada) {
         await siec();
-        return [
-          { id: 'p1', email: 'nieznany.adres@•••.com', kiedy: new Date(Date.now() - 50 * 60_000).toISOString() },
-          { id: 'p2', email: 'szwagier@•••.pl', kiedy: new Date(Date.now() - 26 * 3_600_000).toISOString() },
-        ];
+        blokady[id] = blokada;
+      },
+      async rozliczZdarzenie(klucz, wynik, uwagi) {
+        await siec();
+        rozliczenia.unshift({ czas: new Date().toISOString(), kto: pamiec.sesja?.ksywka ?? 'Admin', obiekt: 'zdarzenie', opis: klucz, z: 'otwarty', na: wynik === 'automat' ? 'automat' : wynik, uwagi: uwagi.trim() || null });
+      },
+      async rozliczKupon(id, wynik, uwagi) {
+        await siec();
+        const k = [...APKA.kupony, ...Object.keys(OSOBY_DEMO).flatMap(kuponyOsoby)].find((x) => x.id === id);
+        if (!k) throw new BladBramki(T.kupony.zapis.brakKuponu, 404);
+        rozliczenia.unshift({ czas: new Date().toISOString(), kto: pamiec.sesja?.ksywka ?? 'Admin', obiekt: 'kupon', opis: `Kupon ${id}, kurs ${kursTekst(k.kurs)}`, z: k.status, na: wynik, uwagi: uwagi.trim() || null });
+        return wynik === 'automat' ? { ...k, statusReczny: null } : { ...k, status: wynik, statusReczny: wynik, uwagi: uwagi.trim() || null };
+      },
+      async rozliczenia() {
+        await siec();
+        return [...rozliczenia];
       },
       async ustawienia() {
         await siec();
@@ -286,9 +400,11 @@ export function utworzAtrape(swiezosc: () => Promise<Swiezosc | null>): Bramka {
       },
       async reczne() {
         await siec();
+        const godz = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
         return [
-          { klucz: 'a', mecz: 'GKS Tychy – Chrobry Głogów', zdarzenie: 'Rożne: powyżej 8,5', kupony: 2, powod: 'Brak statystyk meczowych dla ligi' },
-          { klucz: 'b', mecz: 'Odra Opole – Ruch Chorzów', zdarzenie: 'Kartki: powyżej 4,5', kupony: 1, powod: 'Brak statystyk meczowych dla rozgrywek' },
+          { klucz: 'a', mecz: 'GKS Tychy – Chrobry Głogów', zdarzenie: 'Rożne: powyżej 8,5', kupony: 2, powod: 'Brak statystyki potrzebnej do rozliczenia.', start: godz(80), stan: 'reczne' },
+          { klucz: 'b', mecz: 'Odra Opole – Ruch Chorzów', zdarzenie: 'Kartki: powyżej 4,5', kupony: 1, powod: 'Połowa wygranej albo połowa zwrotu: rozliczenie ręczne.', start: godz(30), stan: 'reczne' },
+          { klucz: 'c', mecz: 'Slovan Liberec – Baník', zdarzenie: 'Strzały celne: powyżej 8,5', kupony: 3, powod: 'Brak rozliczenia automatycznego 72 h po starcie meczu.', start: godz(75), stan: 'zalegle' },
         ];
       },
       async zlecenia() {
@@ -308,8 +424,8 @@ export function utworzAtrape(swiezosc: () => Promise<Swiezosc | null>): Bramka {
           { czas: t(42), kto: 'Tomek', akcja: 'zapis', opis: 'Kupon 3,5–5, kurs 4,12, zagrany' },
           { czas: t(65), kto: 'Tomek', akcja: 'odswiezenie', opis: 'Aktualizacja uruchomiona (2 z 3)' },
           { czas: t(190), kto: 'Kuba', akcja: 'odswiezenie', opis: 'Dane aktualne, bez zużycia limitu' },
-          { czas: t(300), kto: 'Autor', akcja: 'admin', opis: 'Dodano adres michal@•••.com' },
-          { czas: t(1440), kto: 'Kuba', akcja: 'logowanie', opis: 'Kod dostępu KUBA-••9M' },
+          { czas: t(300), kto: 'Ola', akcja: 'konto', opis: 'nowe konto Google' },
+          { czas: t(1440), kto: 'Kuba', akcja: 'logowanie', opis: 'Google' },
         ];
       },
     },

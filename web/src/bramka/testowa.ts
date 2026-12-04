@@ -9,7 +9,9 @@ export const GALAZ_TESTOWA = (import.meta.env.VITE_GALAZ_TESTOWA as string | und
 /** Na wersji głównej: nazwa istniejącej gałęzi testowej (link do /test/) albo null. */
 export const ISTNIEJE_TEST = (import.meta.env.VITE_TEST_ISTNIEJE as string | undefined) || null;
 
-export const METODY_ZAPISU = ['odswiez', 'zapiszKupon', 'poprawKupon'] as const;
+export const METODY_ZAPISU = ['odswiez', 'zapiszKupon', 'poprawKupon', 'zmienKsywke'] as const;
+/** Metody zapisu panelu administracji (bramka.admin). */
+export const METODY_ZAPISU_ADMINA = ['zablokuj', 'rozliczZdarzenie', 'rozliczKupon'] as const;
 
 export function zablokujZapisy(b: Bramka): Bramka {
   const blad = () => Promise.reject(new BladBramki(T.test.zapisWylaczony, 403));
@@ -19,5 +21,7 @@ export function zablokujZapisy(b: Bramka): Bramka {
     odswiez: async () => ({ uruchomiono: false, zuzytoLimit: false, komunikat: T.test.zapisWylaczony }),
     zapiszKupon: blad,
     poprawKupon: blad,
+    zmienKsywke: blad,
+    admin: { ...b.admin, zablokuj: blad, rozliczZdarzenie: blad, rozliczKupon: blad },
   };
 }

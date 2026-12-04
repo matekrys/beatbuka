@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { METODY_ZAPISU, zablokujZapisy } from './testowa';
+import { METODY_ZAPISU, METODY_ZAPISU_ADMINA, zablokujZapisy } from './testowa';
 import type { Bramka } from './typy';
 
 function atrapa() {
@@ -9,7 +9,11 @@ function atrapa() {
     rodzaj: 'http',
     ja: f('ja'), zalogujGoogle: f('zalogujGoogle'), zalogujKodem: f('zalogujKodem'), wyloguj: f('wyloguj'), stan: f('stan'),
     odswiez: f('odswiez'), kupony: f('kupony'), zapiszKupon: f('zapiszKupon'), poprawKupon: f('poprawKupon'), statystyki: f('statystyki'),
-    admin: { osoby: f('osoby'), prosby: f('prosby'), ustawienia: f('ustawienia'), zuzycieApi: f('zuzycieApi'), reczne: f('reczne'), zlecenia: f('zlecenia'), dziennik: f('dziennik') },
+    zmienKsywke: f('zmienKsywke'), kombinacje: f('kombinacje'),
+    admin: {
+      osoby: f('osoby'), ustawienia: f('ustawienia'), zuzycieApi: f('zuzycieApi'), reczne: f('reczne'), zlecenia: f('zlecenia'), dziennik: f('dziennik'),
+      rozliczenia: f('rozliczenia'), zablokuj: f('zablokuj'), rozliczZdarzenie: f('rozliczZdarzenie'), rozliczKupon: f('rozliczKupon'),
+    },
   } as unknown as Bramka;
   return { b, wywolane };
 }
@@ -27,16 +31,27 @@ describe('wersja testowa: blokada zapisów w adapterze bramki', () => {
     const t = zablokujZapisy(b);
     await expect(t.zapiszKupon({} as never)).rejects.toThrow('wersji testowej');
     await expect(t.poprawKupon('1', {} as never)).rejects.toThrow('wersji testowej');
+    await expect(t.zmienKsywke('Nowa')).rejects.toThrow('wersji testowej');
+    expect(wywolane).toEqual([]);
+  });
+  it('akcje panelu administracji (blokada, ręczne rozliczenia) kończą się błędem, bez wywołania bramki', async () => {
+    const { b, wywolane } = atrapa();
+    const t = zablokujZapisy(b);
+    await expect(t.admin.zablokuj('1', true)).rejects.toThrow('wersji testowej');
+    await expect(t.admin.rozliczZdarzenie('k', 'wygrane', '')).rejects.toThrow('wersji testowej');
+    await expect(t.admin.rozliczKupon('1', 'zwrot', '')).rejects.toThrow('wersji testowej');
     expect(wywolane).toEqual([]);
   });
   it('odczyty i logowanie działają bez zmian', async () => {
     const { b, wywolane } = atrapa();
     const t = zablokujZapisy(b);
     await t.ja(); await t.stan(); await t.kupony('moje'); await t.statystyki('moje', 'jak', 'zagrane'); await t.admin.osoby(); await t.zalogujKodem('X-AAAA');
-    expect(wywolane).toEqual(['ja', 'stan', 'kupony', 'statystyki', 'osoby', 'zalogujKodem']);
+    await t.kombinacje('jak'); await t.admin.rozliczenia(); await t.admin.reczne();
+    expect(wywolane).toEqual(['ja', 'stan', 'kupony', 'statystyki', 'osoby', 'zalogujKodem', 'kombinacje', 'rozliczenia', 'reczne']);
   });
   it('lista metod zapisu obejmuje wszystkie metody, które zmieniają dane', () => {
     // Nowa metoda zapisu w Bramka musi trafić do METODY_ZAPISU (docs/wersje-testowe.md).
-    expect([...METODY_ZAPISU].sort()).toEqual(['odswiez', 'poprawKupon', 'zapiszKupon']);
+    expect([...METODY_ZAPISU].sort()).toEqual(['odswiez', 'poprawKupon', 'zapiszKupon', 'zmienKsywke']);
+    expect([...METODY_ZAPISU_ADMINA].sort()).toEqual(['rozliczKupon', 'rozliczZdarzenie', 'zablokuj']);
   });
 });

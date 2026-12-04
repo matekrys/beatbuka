@@ -23,7 +23,7 @@ export function App() {
   useEffect(() => {
     if (t.ekran !== 'mecz') document.title = `${TYTULY[t.ekran]} · BeatBuka`;
     window.scrollTo({ top: 0 });
-  }, [t.ekran, t.ekran === 'mecz' ? t.id : '']);
+  }, [t.ekran, t.ekran === 'mecz' || t.ekran === 'admin' ? t.id : '']);
 
   return (
     <Uklad>
@@ -31,7 +31,7 @@ export function App() {
       {t.ekran === 'mecz' && <EkranMecz t={t} />}
       {t.ekran === 'kupony' && <EkranKupony />}
       {t.ekran === 'historia' && <EkranHistoria />}
-      {t.ekran === 'admin' && <EkranAdmin zakladka={t.zakladka} />}
+      {t.ekran === 'admin' && <EkranAdmin zakladka={t.zakladka} id={t.id} />}
       {t.ekran === 'brak' && (
         <div style={{ marginTop: 32 }}>
           <Pusty tytul={T.aplikacja.strona404} opis={T.aplikacja.strona404Opis} ikona="pusto">

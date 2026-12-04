@@ -1,6 +1,6 @@
 // Statystyki historii kuponów. Prawdziwe liczy bramka (Etap 6, te same reguły);
 // tu służą atrapie i testom: wypłata = stawka × (1 − podatek) × kurs, zwrot = stawka.
-import type { FiltrZagrane, KuponZapisany, Statystyki, TrybPodatku } from '../bramka/typy';
+import type { FiltrKombinacji, FiltrZagrane, KuponZapisany, Statystyki, TrybPodatku, WierszKombinacji } from '../bramka/typy';
 import { dzienPL } from './format';
 import { grupaZNazwy } from './grupaZNazwy';
 
@@ -75,4 +75,55 @@ export function policzStatystyki(wszystkie: KuponZapisany[], tryb: TrybPodatku, 
     rynki: [...rynkiMapa].map(([nazwa, v]) => ({ nazwa, zdarzenia: v.n, skutecznosc: v.t / v.n })).sort((a, b) => b.zdarzenia - a.zdarzenia),
     kalibracja: [...kub].map(([p, v]) => ({ pewnosc: Math.round(p * 100) / 100, skutecznosc: v.t / v.n, n: v.n })).sort((a, b) => a.pewnosc - b.pewnosc),
   };
+}
+
+/** Kupony pasujące do filtra kombinacji (przedział, model, próg); puste pole = wszystkie. */
+export function wKombinacji(k: Pick<KuponZapisany, 'przedzial' | 'model' | 'prog'>, f?: FiltrKombinacji): boolean {
+  if (!f) return true;
+  if (f.przedzial && k.przedzial !== f.przedzial) return false;
+  if (f.model && k.model !== f.model) return false;
+  if (f.prog != null && (k.prog == null || Math.abs(k.prog - f.prog) > 1e-6)) return false;
+  return true;
+}
+
+export const PRZEDZIALY_APKI = ['2,5–3,5', '3,5–5', '5–10', '100+'] as const;
+export const MODELE_APKI = ['stat', 'pokrycia'] as const;
+export const PROGI_APKI = [0.7, 0.8, 0.9] as const;
+
+/**
+ * Zestawienie 24 kombinacji kuponów apki (te same reguły co bramka: GET /statystyki/kombinacje). Szansa zapowiedziana =
+ * średnia szansa algorytmu z kuponów wygranych i przegranych, faktyczna = odsetek wygranych wśród nich.
+ */
+export function policzKombinacje(kupony: KuponZapisany[], braki: { przedzial: string; model: string; prog: number }[], tryb: TrybPodatku): WierszKombinacji[] {
+  const r2 = (x: number) => Math.round(x * 100) / 100;
+  const r4 = (x: number) => Math.round(x * 10_000) / 10_000;
+  return PRZEDZIALY_APKI.flatMap((przedzial) =>
+    MODELE_APKI.flatMap((model) =>
+      PROGI_APKI.map((prog): WierszKombinacji => {
+        const f = { przedzial, model, prog };
+        const lista = kupony.filter((k) => k.model && wKombinacji(k, f));
+        const rozl = lista.map((k) => ({ k, w: wyplata(k, tryb) })).filter((x): x is { k: KuponZapisany; w: number } => x.w != null);
+        const wyg = rozl.filter((x) => x.k.status === 'wygrany');
+        const prz = rozl.filter((x) => x.k.status === 'przegrany');
+        const zSzansa = [...wyg, ...prz].filter((x) => x.k.szansa != null);
+        const stawki = rozl.reduce((a, x) => a + x.k.stawka, 0);
+        const bilans = rozl.reduce((a, x) => a + x.w - x.k.stawka, 0);
+        return {
+          przedzial, model, prog,
+          kupony: lista.length,
+          rozliczone: rozl.length,
+          wygrane: wyg.length,
+          przegrane: prz.length,
+          otwarte: lista.length - rozl.length,
+          braki: braki.filter((b) => b.przedzial === przedzial && b.model === model && Math.abs(b.prog - prog) < 1e-6).length,
+          skutecznosc: wyg.length + prz.length ? r4(wyg.length / (wyg.length + prz.length)) : null,
+          bilans: r2(bilans),
+          roi: stawki ? r4(bilans / stawki) : null,
+          sredniKurs: lista.length ? r2(lista.reduce((a, k) => a + k.kurs, 0) / lista.length) : null,
+          szansaZapowiedziana: zSzansa.length ? r4(zSzansa.reduce((a, x) => a + x.k.szansa!, 0) / zSzansa.length) : null,
+          szansaFaktyczna: wyg.length + prz.length ? r4(wyg.length / (wyg.length + prz.length)) : null,
+        };
+      }),
+    ),
+  );
 }

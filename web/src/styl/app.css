@@ -245,8 +245,6 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .google-gis-przycisk { width: 100%; min-height: 44px; display: flex; justify-content: center; color-scheme: normal; }
 .google-gis-przycisk[hidden] { display: none; }
 .google-gis-info { font-size: 13px; text-align: center; margin: 0; }
-.lub { display: flex; align-items: center; gap: 12px; color: var(--color-mute); font-size: 13px; }
-.lub::before, .lub::after { content: ''; height: 1px; flex: 1; background: var(--color-line); }
 .pole-tekst { display: flex; flex-direction: column; gap: 6px; }
 .pole-tekst label { font-size: 13px; font-weight: 600; color: var(--color-mute); }
 .pole-tekst input {
@@ -882,3 +880,71 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
   .przelacznik-modelu .segment button, .segment-z-i .segment button { padding: 0 9px; }
   .segment .plakietka { margin-left: 5px; padding: 1px 5px; }
 }
+
+/* ------------------------------------------------------------ konta otwarte, panel administracji, kombinacje apki (test/konta) */
+.logowanie-stopka { font-size: 13px; margin-top: -4px; }
+.logowanie-stopka a { color: var(--color-mute); text-underline-offset: 3px; }
+.logowanie-stopka a:hover { color: var(--color-ink); }
+.pole-tekst input.tekst-zwykly { font-family: var(--font-body); font-weight: 600; font-size: 16px; letter-spacing: 0; text-transform: none; }
+.pole-tekst input.tekst-zwykly::placeholder { letter-spacing: 0; }
+.pole-tekst small { font-size: 12.5px; }
+.uzytk-konto { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; cursor: pointer; border-radius: 8px; }
+.uzytk-konto:hover .kto b { text-decoration: underline; text-underline-offset: 3px; }
+.uzytk-konto:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.menu-wiecej .uzytk.uzytk-konto { width: 100%; padding: 8px 10px; border: 1px solid var(--color-line); background: var(--color-surface); min-height: 52px; }
+
+.opis-panelu { font-size: 13.5px; line-height: 1.5; margin: 0 0 12px; max-width: 900px; }
+.panel .opis-panelu { margin-top: -4px; }
+.filtr-kombinacji { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+@media (max-width: 560px) { .filtr-kombinacji .pole { flex: 1 1 150px; } .filtr-kombinacji .pole select { width: 100%; } }
+
+.tabela.zestawienie { min-width: 940px; }
+.tabela.zestawienie tbody tr.grupa th { padding: 14px 6px 6px; font-size: 12px; color: var(--color-ink); border-bottom: 1px solid var(--color-line); letter-spacing: .04em; }
+.tabela.zestawienie tbody:first-of-type tr.grupa th { padding-top: 8px; }
+.wiersz-klik { cursor: pointer; transition: background .12s; }
+.wiersz-klik:hover { background: var(--color-ink-soft); }
+.wiersz-klik:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+.wiersz-klik.wybrany { background: var(--color-accent-soft); box-shadow: inset 3px 0 0 var(--color-accent); }
+.wiersz-klik.pusty td { color: var(--color-mute); }
+
+.akcje-kuponu { display: flex; gap: 8px; flex-wrap: wrap; }
+.komunikat.maly { font-size: 13px; padding: 8px 12px; }
+.wiecej-kuponow { margin: 12px auto 0; display: flex; }
+.znacznik.maly + .znacznik.maly, .bb-znacznik + .znacznik.maly { margin-left: 6px; }
+
+.rozliczenie-zdarzen { border: 1px solid var(--color-line); border-radius: var(--radius-control); padding: 10px 12px 12px; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.rozliczenie-zdarzen legend { font-size: 13px; font-weight: 600; color: var(--color-mute); padding: 0 6px; }
+.rozliczenie-wiersz { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.rozliczenie-wiersz .nazwa { font-weight: 650; font-size: 14px; }
+.rozliczenie-wiersz .pod { font-size: 12.5px; }
+.rozliczenie-wiersz .pole select { min-width: 176px; }
+.pole.pelne, .pole.pelne select { width: 100%; }
+@media (max-width: 480px) { .rozliczenie-wiersz { grid-template-columns: 1fr; } .rozliczenie-wiersz .pole, .rozliczenie-wiersz .pole select { width: 100%; } }
+
+.pasek-listy { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.pole-szukaj input { min-height: 40px; width: min(320px, 100%); padding: 0 12px; border-radius: var(--radius-control); border: 1px solid var(--color-line); background: var(--color-surface); color: var(--color-ink); font: inherit; font-size: 14px; }
+.pole-szukaj { flex: 0 1 320px; }
+.awatar.maly { width: 26px; height: 26px; font-size: 12px; display: inline-grid; vertical-align: middle; margin-right: 10px; }
+.awatar.duzy { width: 52px; height: 52px; font-size: 22px; }
+.tabela-adm .znacznik.maly { margin-left: 8px; }
+.tabela-adm .email { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabela-adm .powod { min-width: 200px; white-space: normal; }
+.tabela-adm .zmiana { white-space: nowrap; }
+.tabela-adm .sort-naglowek { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; }
+.tabela-adm th[aria-sort] { color: var(--color-ink); }
+.status-konta { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.status-konta::before { content: ''; width: 8px; height: 8px; border-radius: 50%; }
+.status-konta.aktywne::before { background: var(--color-win); }
+.status-konta.zablokowane { color: var(--color-loss); }
+.status-konta.zablokowane::before { background: var(--color-loss); }
+.tabela-adm .powod .status-konta { margin-right: 6px; }
+
+.wstecz { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin-bottom: 10px; color: var(--color-mute); text-decoration: none; font-weight: 650; font-size: 14px; }
+.wstecz:hover { color: var(--color-ink); }
+.osoba-glowa { display: flex; align-items: center; gap: 16px; padding: 16px 18px; flex-wrap: wrap; }
+.osoba-dane { flex: 1 1 260px; min-width: 0; }
+.osoba-dane h2 { font-size: 22px; display: flex; align-items: center; gap: 8px; }
+.osoba-info { display: flex; gap: 6px 16px; flex-wrap: wrap; font-size: 13.5px; margin-top: 4px; }
+.osoba-info .email { color: var(--color-ink); }
+.osoba-akcje { display: flex; align-items: center; gap: 14px; }
+.tabela-adm td.num, .tabela-adm td.prawo { white-space: nowrap; }

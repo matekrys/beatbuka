@@ -74,7 +74,7 @@ export type Trasa =
   | { ekran: 'mecz'; id: string; zakladka: 'typy' | 'forma' | 'statystyki' | 'h2h' }
   | { ekran: 'kupony' }
   | { ekran: 'historia' }
-  | { ekran: 'admin'; zakladka: string }
+  | { ekran: 'admin'; zakladka: string; id?: string }
   | { ekran: 'brak' };
 
 export function parsujTrase(hash: string): Trasa {
@@ -93,7 +93,7 @@ export function parsujTrase(hash: string): Trasa {
     case 'historia':
       return { ekran: 'historia' };
     case 'admin':
-      return { ekran: 'admin', zakladka: cz[1] ?? 'osoby' };
+      return { ekran: 'admin', zakladka: cz[1] ?? 'osoby', ...(cz[1] === 'osoby' && cz[2] ? { id: decodeURIComponent(cz[2]) } : {}) };
     default:
       return { ekran: 'brak' };
   }

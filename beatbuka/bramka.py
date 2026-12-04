@@ -1,7 +1,7 @@
 """Skrypty GitHub Actions ↔ bramka (Etap 5): rozliczanie kuponów, kupony apki, zużycie limitów API.
 
     python -m beatbuka bramka rozlicz        # GET /actions/do-rozliczenia → wyniki ze statystyk → POST /actions/wyniki
-    python -m beatbuka bramka kupony-apki    # GET /actions/zlecenia + kupony dzienne → POST /actions/kupony-apki
+    python -m beatbuka bramka kupony-apki    # GET /actions/zlecenia + kupony dzienne (24 kombinacje) → POST /actions/kupony-apki
     python -m beatbuka bramka zuzycie        # przebieg.json + data/stan/zuzycie.json → POST /actions/zuzycie-api
     python -m beatbuka bramka wszystko       # wszystkie trzy (krok workflow „Pobierz dane” po modelu)
 
@@ -47,6 +47,11 @@ GRUPY_KATEGORII = {"wynik": ["wynik"], "gole": ["gole"], "rozne": ["rozne"], "ka
                    "strzaly": ["strzaly", "celne"], "faule": ["faule"], "spalone": ["spalone"], "inne": ["obrony"]}
 WYNIKI = {W: "wygrane", P: "przegrane", Z: "zwrot"}
 MIN_PEWNOSC = 0.7  # domyślna minimalna pewność zdarzenia w kuponach (decyzja autora, jak kupony/kupony.ts)
+# Kupony dzienne apki (decyzja autora z 2026-12-04): najlepszy kupon z każdej kombinacji przedział × model × próg,
+# 4 × 2 × 3 = 24 dziennie, rodzaj „Dowolny” (z BetBuilderem), min. kurs zdarzenia jak domyślnie na stronie.
+MODELE_APKI = [("stat", "Siła drużyn i rynek"), ("pokrycia", "Same pokrycia")]
+PROGI_APKI = [0.7, 0.8, 0.9]
+MIN_KURS_ZDARZENIA = 1.2  # jak MIN_KURS_ZDARZENIA w kupony/kupony.ts (domyślne „Min. kurs zdarzenia” na stronie)
 
 
 def ostrzez(tekst: str) -> None:
@@ -222,16 +227,31 @@ def _iso(t: datetime) -> str:
     return t.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
-def zadania_apki(zlecenia: list[dict], teraz: datetime, domyslne: bool) -> list[dict]:
-    """Zadania dla kupony/cli.ts: domyślne dzienne (po 5:00 czasu polskiego) i zlecenia admina do wykonania."""
+def filtr_kombinacji(p: dict, model: str, prog: float, teraz: datetime) -> dict:
+    """Filtr algorytmu jak na stronie (web/src/kupony/filtr.ts: filtrAlgorytmu) przy rodzaju „Dowolny”."""
+    return {"od": p["od"], "do": p["do"], "okno": {"od": _iso(teraz), "do": _iso(koniec_dnia_pl(teraz))},
+            "minPewnosc": prog, "tylkoValue": False,
+            # kontrola rynkiem w modelu statystycznym; w Modelu pokryć brak_rynku nie wyklucza (jak na stronie)
+            "bezBrakuRynku": model == "stat", "betbuilder": True, "superbets": "dowolny", "sbBezRynku": True,
+            "model": model, "minKurs": MIN_KURS_ZDARZENIA}
+
+
+def zadania_apki(zlecenia: list[dict], teraz: datetime, domyslne: bool, gotowe: set[str] | frozenset[str] = frozenset()
+                 ) -> list[dict]:
+    """Zadania dla kupony/cli.ts: kombinacje dnia (po 5:00 czasu polskiego, bez tych, które bramka już ma: `gotowe`)
+    i zlecenia admina do wykonania."""
     zad = []
     pl = teraz.astimezone(PL)
     if domyslne and pl.hour >= 5:
+        dzien = pl.date().isoformat()
         for p in PRZEDZIALY_APKI:
-            zad.append({"id": f"dzien:{pl.date().isoformat()}:{p['id']}", "przedzial": p["nazwa"], "zlecenie_id": None,
-                        "podatek": 12,
-                        "filtr": {"od": p["od"], "do": p["do"], "okno": {"od": _iso(teraz), "do": _iso(koniec_dnia_pl(teraz))},
-                                  "minPewnosc": MIN_PEWNOSC, "bezBrakuRynku": True, "betbuilder": False}})
+            for model, _ in MODELE_APKI:
+                for prog in PROGI_APKI:
+                    idem = f"dzien:{dzien}:{p['id']}:{model}:{round(prog * 100)}"
+                    if idem in gotowe:
+                        continue
+                    zad.append({"id": idem, "przedzial": p["nazwa"], "zlecenie_id": None, "podatek": 12, "dzien": dzien,
+                                "model": model, "prog": prog, "filtr": filtr_kombinacji(p, model, prog, teraz)})
     for z in zlecenia:
         if not z.get("do_wykonania") or not z.get("aktywne", True):
             continue
@@ -274,12 +294,16 @@ def kupony_apki(root: Path, bramka: Bramka, teraz: datetime, tylko_zlecenia: set
     zlecenia = bramka.get("/actions/zlecenia").get("zlecenia", [])
     if tylko_zlecenia is not None:
         zlecenia = [z for z in zlecenia if int(z["id"]) in tylko_zlecenia]
-    zad = zadania_apki(zlecenia, teraz, domyslne)
+    gotowe: set[str] = set()
+    if domyslne and teraz.astimezone(PL).hour >= 5:
+        dzien = teraz.astimezone(PL).date().isoformat()
+        gotowe = set(bramka.get(f"/actions/kupony-dnia?dzien={dzien}").get("idem", []))
+    zad = zadania_apki(zlecenia, teraz, domyslne, gotowe)
     if not zad:
         return {"zadania": 0, "kupony": 0}
     wynik = cli(root, typy, zad, teraz)
     po_id = {z["id"]: z for z in zad}
-    kupony, wykonane, czasy = [], set(), []
+    kupony, braki, wykonane, czasy = [], [], set(), []
     for w in wynik["wyniki"]:
         z = po_id[w["id"]]
         czasy.append(w.get("czas_ms", 0))
@@ -287,16 +311,26 @@ def kupony_apki(root: Path, bramka: Bramka, teraz: datetime, tylko_zlecenia: set
             wykonane.add(int(z["zlecenie_id"]))
         if not w["kupony"]:
             print(f"Kupony apki {w['id']}: brak kuponu w przedziale ({w['zdarzen']} zdarzeń).")
+            if z.get("model"):  # kombinacja dnia: zapis „brak kuponu” (bez stawki), żeby było widać, jak często
+                braki.append({"idem": z["id"], "dzien": z["dzien"], "przedzial": z["przedzial"], "model": z["model"],
+                              "prog": z["prog"], "zdarzen": w.get("zdarzen")})
             continue
         k = w["kupony"][0]  # apka zapisuje najlepszy kupon
-        kupony.append({"kurs": k["kurs"], "podatek": z["podatek"], "przedzial": z["przedzial"], "zdarzenia": k["zdarzenia"],
-                       "zlecenie_id": z["zlecenie_id"], "idem": z["id"]})
+        kupon = {"kurs": k["kurs"], "podatek": z["podatek"], "przedzial": z["przedzial"], "zdarzenia": k["zdarzenia"],
+                 "zlecenie_id": z["zlecenie_id"], "idem": z["id"]}
+        if z.get("model"):
+            kupon |= {"model": z["model"], "prog": z["prog"], "szansa": k.get("szansa")}
+        kupony.append(kupon)
         print(f"Kupony apki {w['id']}: kurs {k['kurs']:.2f}, szansa {k['szansa']:.1%} (przed korektą {k.get('szansa_surowa', k['szansa']):.1%}), value {k['value']:+.1%}, "
               f"{len(k['zdarzenia'])} zdarzeń, {w.get('czas_ms', 0)} ms.")
-    if kupony or wykonane:
-        odp = bramka.post("/actions/kupony-apki", {"kupony": kupony, "wykonane_zlecenia": sorted(wykonane)})
-        print(f"Bramka: zapisane {odp.get('zapisane', '?')}, pominięte (już były) {odp.get('pominiete', '?')}.")
-    return {"zadania": len(zad), "kupony": len(kupony), "czas_ms": sum(czasy)}
+    for i in range(0, max(len(kupony), len(braki), 1), 50):
+        czesc_k, czesc_b = kupony[i:i + 50], braki[i:i + 50]
+        if not (czesc_k or czesc_b or (i == 0 and wykonane)):
+            continue
+        odp = bramka.post("/actions/kupony-apki", {"kupony": czesc_k, "braki": czesc_b, "wykonane_zlecenia": sorted(wykonane)})
+        print(f"Bramka: zapisane {odp.get('zapisane', '?')}, braki {odp.get('braki', '?')}, "
+              f"pominięte (już były) {odp.get('pominiete', '?')}.")
+    return {"zadania": len(zad), "kupony": len(kupony), "braki": len(braki), "czas_ms": sum(czasy)}
 
 
 # ---------------------------------------------------------------- zużycie limitów API

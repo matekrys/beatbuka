@@ -1,18 +1,21 @@
 import { WERSJA_TESTOWA } from '../bramka/testowa';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { bramka } from '../bramka';
+import { bramka, type DoRecznego, type Osoba } from '../bramka';
 import { Ikona } from '../komponenty/Ikona';
+import { Okno } from '../komponenty/Okno';
+import { Segment } from '../komponenty/Segment';
 import { Blad, Pusty, SzkieletLista } from '../komponenty/Stany';
 import { pokaz } from '../komunikat';
-import { ileTemu, jednostki, kiedy } from '../logika/format';
-import { daneIndeksu, oknoLogowania, uzytkownik } from '../stan';
+import { dataKrotka, dzienPL, ileTemu, jednostki, kiedy, procent } from '../logika/format';
+import { daneIndeksu, idz, oknoLogowania, uzytkownik } from '../stan';
 import { T } from '../teksty';
+import { WidokHistorii } from './Historia';
 
 const A = T.admin;
-const ZAKLADKI = ['osoby', 'prosby', 'limity', 'api', 'reczne', 'zlecenia', 'ligi', 'dziennik'];
+const ZAKLADKI = ['osoby', 'reczne', 'limity', 'api', 'zlecenia', 'ligi', 'dziennik'];
 const demo = () => pokaz(T.aplikacja.demoAkcja);
-const klasaBilansu = (b: number) => (b > 0 ? 'plusowy' : b < 0 ? 'minusowy' : '');
+const klasaBilansu = (b: number | null | undefined) => b == null ? '' : (b > 0 ? 'plusowy' : b < 0 ? 'minusowy' : '');
 
 function useBramka<T>(f: () => Promise<T>, klucz: string) {
   const [s, set] = useState<{ d?: T; b?: string } | null>(null);
@@ -42,51 +45,157 @@ const Tabela = ({ children }: { children: JSX.Element | JSX.Element[] }) => (
   </div>
 );
 
+type SortOsob = 'ksywka' | 'dolaczyl' | 'ostatnio' | 'kupony' | 'bilans' | 'skutecznosc';
+
+/** Potwierdzenie blokady i odblokowanie konta. Blokada wylogowuje ze wszystkich urządzeń (bramka kasuje sesje). */
+function useBlokada(onZmiana: () => void) {
+  const O = A.osoby;
+  const [cel, setCel] = useState<Osoba | null>(null);
+  const [czeka, setCzeka] = useState(false);
+  async function zmien(o: Osoba, blokada: boolean) {
+    setCzeka(true);
+    try {
+      await bramka.admin.zablokuj(o.id, blokada);
+      pokaz(blokada ? O.zablokowano(o.ksywka) : O.odblokowano(o.ksywka));
+      onZmiana();
+    } catch (e) {
+      pokaz((e as Error).message);
+    } finally {
+      setCzeka(false);
+      setCel(null);
+    }
+  }
+  const przycisk = (o: Osoba) =>
+    o.rola === 'admin' ? null : (
+      <button class={`przycisk maly${o.aktywna ? '' : ' zloty'}`} disabled={czeka || WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}
+        onClick={(e) => { e.stopPropagation(); if (o.aktywna) setCel(o); else void zmien(o, false); }}>
+        {o.aktywna ? O.zablokuj : O.odblokuj}
+      </button>
+    );
+  const okno = (
+    <Okno
+      otwarte={cel != null}
+      tytul={O.zablokuj}
+      onZamknij={() => setCel(null)}
+      stopka={
+        <>
+          <button class="przycisk duch" onClick={() => setCel(null)}>{T.kupony.zapis.anuluj}</button>
+          <button class="przycisk zloty" disabled={czeka} onClick={() => cel && void zmien(cel, true)}>{O.zablokuj}</button>
+        </>
+      }
+    >
+      <p>{cel ? O.potwierdzBlokade(cel.ksywka) : ''}</p>
+    </Okno>
+  );
+  return { przycisk, okno };
+}
+
 function Osoby() {
   const O = A.osoby;
+  const { s, ponow } = useBramka(bramka.admin.osoby, 'osoby');
+  const { przycisk, okno } = useBlokada(ponow);
+  const [fraza, setFraza] = useState('');
+  const [sort, setSort] = useState<{ k: SortOsob; malejaco: boolean }>({ k: 'ostatnio', malejaco: true });
+  if (!s) return <SzkieletLista ile={5} h={52} />;
+  if (s.b) return <Blad opis={s.b} onPonow={ponow} />;
+  if (!s.d!.length) return <Pusty tytul={O.pusta} />;
+  const f = fraza.trim().toLowerCase();
+  const wartosc = (o: Osoba): string | number =>
+    sort.k === 'ksywka' ? o.ksywka.toLowerCase() : sort.k === 'dolaczyl' ? o.dolaczyl ?? '' : sort.k === 'ostatnio' ? o.ostatnio ?? '' : (o[sort.k] ?? -1);
+  const lista = s.d!
+    .filter((o) => !f || o.ksywka.toLowerCase().includes(f) || o.email.toLowerCase().includes(f))
+    .sort((a, b) => {
+      const x = wartosc(a), y = wartosc(b);
+      const r = x < y ? -1 : x > y ? 1 : 0;
+      return sort.malejaco ? -r : r;
+    });
+  const naglowek = (k: SortOsob, nazwa: string, prawo = false) => (
+    <th class={prawo ? 'prawo' : ''} aria-sort={sort.k === k ? (sort.malejaco ? 'descending' : 'ascending') : undefined}>
+      <button class="sort-naglowek" aria-pressed={sort.k === k} onClick={() => setSort({ k, malejaco: sort.k === k ? !sort.malejaco : k !== 'ksywka' })}>
+        {nazwa}{sort.k === k ? (sort.malejaco ? ' ↓' : ' ↑') : ''}
+      </button>
+    </th>
+  );
+  const otworz = (o: Osoba) => idz(`#/admin/osoby/${encodeURIComponent(o.id)}`);
   return (
-    <Widok f={bramka.admin.osoby} klucz="osoby" pusty={O.pusta} render={(o) => (
-      <Tabela>
-        <thead><tr><th>{O.kolumny.ksywka}</th><th>{O.kolumny.logowanie}</th><th>{O.kolumny.rola}</th><th class="prawo">{O.kolumny.limity}</th><th>{O.kolumny.ostatnio}</th><th class="prawo">{O.kolumny.kupony}</th><th class="prawo">{O.kolumny.bilans}</th><th><span class="sr-only">{A.akcje}</span></th></tr></thead>
-        <tbody>
-          {o.map((x) => (
-            <tr key={x.id}>
-              <td><span class={x.aktywna ? 'zielona-kropka' : 'szara-kropka'} title={x.aktywna ? O.aktywny : O.zablokowany} /><b>{x.ksywka}</b></td>
-              <td class="mute">{x.email}</td>
-              <td>{x.rola === 'admin' ? <span class="znacznik">{T.konto.rola.admin}</span> : T.konto.rola.uzytkownik}</td>
-              <td class="prawo num">{x.rola === 'admin' ? O.bezLimitu : `${x.limity.odswiez} / ${x.limity.zapis}`}</td>
-              <td class="mute">{x.ostatnio ? ileTemu(x.ostatnio) : O.nigdy}</td>
-              <td class="prawo num">{x.kupony}</td>
-              <td class={`prawo num ${klasaBilansu(x.bilans)}`}>{jednostki(x.bilans)}</td>
-              <td class="prawo"><button class="przycisk maly" onClick={demo} disabled={WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}>{x.aktywna ? O.zablokuj : O.odblokuj}</button></td>
+    <>
+      <div class="pasek-listy">
+        <div class="pole-szukaj">
+          <label class="sr-only" for="adm-szukaj">{O.szukaj}</label>
+          <input id="adm-szukaj" type="search" value={fraza} placeholder={O.szukajPrzyklad} onInput={(e) => setFraza((e.target as HTMLInputElement).value)} />
+        </div>
+        <span class="mute num">{O.liczba(lista.length)}</span>
+      </div>
+      <p class="mute opis-panelu">{O.opis}</p>
+      {!lista.length ? <Pusty tytul={O.brakWynikow} /> : (
+        <Tabela>
+          <thead>
+            <tr>
+              {naglowek('ksywka', O.kolumny.ksywka)}
+              <th>{O.kolumny.email}</th>
+              {naglowek('dolaczyl', O.kolumny.dolaczyl)}
+              {naglowek('ostatnio', O.kolumny.ostatnio)}
+              {naglowek('kupony', O.kolumny.kupony, true)}
+              {naglowek('bilans', O.kolumny.bilans, true)}
+              {naglowek('skutecznosc', O.kolumny.skut, true)}
+              <th>{O.kolumny.status}</th>
+              <th><span class="sr-only">{A.akcje}</span></th>
             </tr>
-          ))}
-        </tbody>
-      </Tabela>
-    )} />
+          </thead>
+          <tbody>
+            {lista.map((x) => (
+              <tr key={x.id} class="wiersz-klik" tabIndex={0} aria-label={O.otworz(x.ksywka)} onClick={() => otworz(x)} onKeyDown={(e) => e.key === 'Enter' && otworz(x)}>
+                <td><span class="awatar maly" aria-hidden="true">{x.ksywka.charAt(0)}</span><b>{x.ksywka}</b>{x.rola === 'admin' && <span class="znacznik maly">{T.konto.rola.admin}</span>}</td>
+                <td class="mute email">{x.email}</td>
+                <td class="mute num">{x.dolaczyl ? dataKrotka(dzienPL(x.dolaczyl)) : T.aplikacja.brakDanych}</td>
+                <td class="mute">{x.ostatnio ? ileTemu(x.ostatnio) : O.nigdy}</td>
+                <td class="prawo num">{x.kupony}</td>
+                <td class={`prawo num ${klasaBilansu(x.bilans)}`}>{x.kupony ? jednostki(x.bilans) : <span class="mute">—</span>}</td>
+                <td class="prawo num">{x.skutecznosc == null ? '—' : procent(x.skutecznosc)}</td>
+                <td><span class={`status-konta ${x.aktywna ? 'aktywne' : 'zablokowane'}`}>{x.aktywna ? O.aktywny : O.zablokowany}</span></td>
+                <td class="prawo">{przycisk(x)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </Tabela>
+      )}
+      {okno}
+    </>
   );
 }
 
-function Prosby() {
-  const P = A.prosby;
+/** Kupony i statystyki użytkownika w tym samym widoku co Historia, tylko do odczytu, z przełącznikiem podatku. */
+function WidokOsoby({ id }: { id: string }) {
+  const O = A.osoby;
+  const { s, ponow } = useBramka(bramka.admin.osoby, `osoby-${id}`);
+  const { przycisk, okno } = useBlokada(ponow);
+  const wstecz = <a class="wstecz" href="#/admin/osoby">← {O.wroc}</a>;
+  if (!s) return <>{wstecz}<SzkieletLista ile={3} h={88} /></>;
+  if (s.b) return <>{wstecz}<Blad opis={s.b} onPonow={ponow} /></>;
+  const o = s.d!.find((x) => x.id === id);
+  if (!o) return <>{wstecz}<Pusty tytul={O.nieZnaleziono} ikona="osoba" /></>;
   return (
-    <Widok f={bramka.admin.prosby} klucz="prosby" pusty={P.pusta} render={(p) => (
-      <Tabela>
-        <thead><tr><th>{P.kolumny.adres}</th><th>{P.kolumny.kiedy}</th><th><span class="sr-only">{A.akcje}</span></th></tr></thead>
-        <tbody>
-          {p.map((x) => (
-            <tr key={x.id}>
-              <td>{x.email}</td>
-              <td class="mute">{ileTemu(x.kiedy)}</td>
-              <td class="prawo akcje-wiersza">
-                <button class="przycisk zloty maly" onClick={demo} disabled={WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}>{P.akceptuj}</button>
-                <button class="przycisk maly" onClick={demo} disabled={WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}>{P.odrzuc}</button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </Tabela>
-    )} />
+    <>
+      {wstecz}
+      <section class="karta osoba-glowa" aria-label={o.ksywka}>
+        <span class="awatar duzy" aria-hidden="true">{o.ksywka.charAt(0)}</span>
+        <div class="osoba-dane">
+          <h2>{o.ksywka}{o.rola === 'admin' && <span class="znacznik maly">{T.konto.rola.admin}</span>}</h2>
+          <div class="mute osoba-info">
+            <span class="email">{o.email}</span>
+            {o.dolaczyl && <span>{O.dolaczyl(dataKrotka(dzienPL(o.dolaczyl)))}</span>}
+            <span>{O.kolumny.ostatnio}: {o.ostatnio ? ileTemu(o.ostatnio) : O.nigdy}</span>
+          </div>
+        </div>
+        <div class="osoba-akcje">
+          <span class={`status-konta ${o.aktywna ? 'aktywne' : 'zablokowane'}`}>{o.aktywna ? O.aktywny : O.zablokowany}</span>
+          {przycisk(o)}
+        </div>
+      </section>
+      <p class="mute opis-panelu" style={{ margin: '12px 0' }}>{T.historia.tylkoOdczyt}</p>
+      <WidokHistorii key={id} zakres={`osoba:${id}`} />
+      {okno}
+    </>
   );
 }
 
@@ -97,7 +206,7 @@ function Limity() {
   if (s.b) return <Blad opis={s.b} onPonow={ponow} />;
   const u = s.d!;
   const wiersze: [string, string, string][] = [
-    [L.odswiez, L.odswiezW(u.limitOdswiez), L.odswiezO],
+    [L.odswiez, L.odswiezTylkoAdmin, L.odswiezTylkoAdminO],
     [L.zapis, L.zapisW(u.limitZapis), L.zapisO],
     [L.stare, `${u.progi.stareMin / 60} h`, L.stareO],
     [L.sklady, `${u.progi.skladyMin} min`, L.skladyO],
@@ -137,27 +246,122 @@ function Api() {
   );
 }
 
+type WynikRecznego = 'wygrane' | 'przegrane' | 'zwrot';
+const NA_STATUS: Record<WynikRecznego, 'wygrany' | 'przegrany' | 'zwrot'> = { wygrane: 'wygrany', przegrane: 'przegrany', zwrot: 'zwrot' };
+
+/** Lista „Do ręcznego rozliczenia” (oznaczone przez automat i nierozliczone po 72 h) i dziennik ręcznych rozliczeń. */
 function Reczne() {
   const R = A.reczne;
-  return (
-    <Widok f={bramka.admin.reczne} klucz="reczne" pusty={R.pusta} render={(r) => (
+  const { s, ponow } = useBramka(bramka.admin.reczne, 'reczne');
+  const dz = useBramka(bramka.admin.rozliczenia, 'rozliczenia');
+  const [cel, setCel] = useState<DoRecznego | null>(null);
+  const [wynik, setWynik] = useState<WynikRecznego>('wygrane');
+  const [uwagi, setUwagi] = useState('');
+  const [czeka, setCzeka] = useState(false);
+  const otworz = (x: DoRecznego, w: WynikRecznego) => {
+    setCel(x);
+    setWynik(w);
+    setUwagi('');
+  };
+  async function zapisz() {
+    if (!cel) return;
+    setCzeka(true);
+    try {
+      await bramka.admin.rozliczZdarzenie(cel.klucz, wynik, uwagi);
+      pokaz(R.rozliczono(cel.zdarzenie, T.historia.wynikiZdarzenia[NA_STATUS[wynik]].toLowerCase()));
+      setCel(null);
+      ponow();
+      dz.ponow();
+    } catch (e) {
+      pokaz((e as Error).message);
+    } finally {
+      setCzeka(false);
+    }
+  }
+  let lista;
+  if (!s) lista = <SzkieletLista ile={3} h={52} />;
+  else if (s.b) lista = <Blad opis={s.b} onPonow={ponow} />;
+  else if (!s.d!.length) lista = <Pusty tytul={R.pusta} />;
+  else
+    lista = (
       <Tabela>
-        <thead><tr><th>{R.kolumny.mecz}</th><th>{R.kolumny.zdarzenie}</th><th class="prawo">{R.kolumny.kupony}</th><th>{R.kolumny.powod}</th><th><span class="sr-only">{A.akcje}</span></th></tr></thead>
+        <thead><tr><th>{R.kolumny.mecz}</th><th>{R.kolumny.zdarzenie}</th><th>{R.kolumny.start}</th><th class="prawo">{R.kolumny.kupony}</th><th>{R.kolumny.powod}</th><th><span class="sr-only">{A.akcje}</span></th></tr></thead>
         <tbody>
-          {r.map((x) => (
+          {s.d!.map((x) => (
             <tr key={x.klucz}>
-              <td><b>{x.mecz}</b></td><td>{x.zdarzenie}</td><td class="prawo num">{x.kupony}</td><td class="mute">{x.powod}</td>
+              <td><b>{x.mecz}</b></td>
+              <td>{x.zdarzenie}</td>
+              <td class="mute num">{x.start ? kiedy(x.start) : T.aplikacja.brakDanych}</td>
+              <td class="prawo num">{x.kupony}</td>
+              <td class="mute powod">{x.stan && <span class={`status-konta ${x.stan === 'zalegle' ? 'zablokowane' : 'aktywne'}`}>{R.stan[x.stan]}</span>} {x.powod}</td>
               <td class="prawo akcje-wiersza">
-                <button class="przycisk maly" onClick={demo} disabled={WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}>{R.wygrany}</button>
-                <button class="przycisk maly" onClick={demo} disabled={WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}>{R.przegrany}</button>
-                <button class="przycisk maly" onClick={demo} disabled={WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}>{R.zwrot}</button>
+                {(['wygrane', 'przegrane', 'zwrot'] as const).map((w) => (
+                  <button key={w} class="przycisk maly" onClick={() => otworz(x, w)} disabled={WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}>{R[NA_STATUS[w]]}</button>
+                ))}
               </td>
             </tr>
           ))}
         </tbody>
       </Tabela>
-    )} />
+    );
+  return (
+    <>
+      <p class="mute opis-panelu">{R.opis}</p>
+      {lista}
+      <h2 class="sekcja-tytul">{R.dziennik}</h2>
+      <p class="mute opis-panelu">{R.dziennikOpis}</p>
+      {!dz.s ? <SzkieletLista ile={2} h={44} /> : dz.s.b ? <Blad opis={dz.s.b} onPonow={dz.ponow} /> : !dz.s.d!.length ? <Pusty tytul={R.dziennikPusty} /> : (
+        <Tabela>
+          <thead><tr><th>{R.dziennikKolumny.kiedy}</th><th>{R.dziennikKolumny.kto}</th><th>{R.dziennikKolumny.obiekt}</th><th>{R.dziennikKolumny.opis}</th><th>{R.dziennikKolumny.zmiana}</th><th>{R.dziennikKolumny.uwagi}</th></tr></thead>
+          <tbody>
+            {dz.s.d!.map((w, i) => (
+              <tr key={i}>
+                <td class="mute num">{kiedy(w.czas)}</td>
+                <td><b>{w.kto}</b></td>
+                <td>{R.obiekt[w.obiekt]}</td>
+                <td class="powod">{w.opis}</td>
+                <td class="zmiana">{opisWyniku(w.z)} <span class="mute">→</span> <b>{opisWyniku(w.na)}</b></td>
+                <td class="mute powod">{w.uwagi ?? '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </Tabela>
+      )}
+      <Okno
+        otwarte={cel != null}
+        tytul={T.historia.rozliczTytul}
+        onZamknij={() => setCel(null)}
+        stopka={
+          <>
+            <button class="przycisk duch" onClick={() => setCel(null)}>{T.kupony.zapis.anuluj}</button>
+            <button class="przycisk zloty" disabled={czeka || WERSJA_TESTOWA} onClick={zapisz}>{czeka ? T.historia.rozliczZapisywanie : T.historia.rozliczZapisz}</button>
+          </>
+        }
+      >
+        {cel && (
+          <>
+            <div>
+              <b>{cel.zdarzenie}</b>
+              <div class="mute" style={{ fontSize: 13.5 }}>{cel.mecz}{cel.start ? ` · ${kiedy(cel.start)}` : ''} · {R.kolumny.kupony}: {cel.kupony}</div>
+            </div>
+            <Segment etykieta={T.historia.rozliczZdarzenia} wartosc={wynik} onZmiana={setWynik} opcje={(['wygrane', 'przegrane', 'zwrot'] as const).map((id) => ({ id, nazwa: R[NA_STATUS[id]] }))} />
+            <div class="pole-tekst">
+              <label for="rr-uwagi">{R.uwagi}</label>
+              <input id="rr-uwagi" class="tekst-zwykly" value={uwagi} maxLength={300} placeholder={T.historia.rozliczUwagiPrzyklad} onInput={(e) => setUwagi((e.target as HTMLInputElement).value)} />
+            </div>
+            <p class="mute" style={{ fontSize: 13 }}>{T.historia.rozliczOpis}</p>
+          </>
+        )}
+      </Okno>
+    </>
   );
+}
+
+/** „przegrany (automat)” → „Przegrany (automat)”; „automat” → „automat”. */
+function opisWyniku(w: string): string {
+  const [g, ...r] = w.split(' ');
+  const nazwa = g === 'automat' ? A.reczne.automat : T.historia.status[g] ?? g;
+  return [nazwa, ...r.map((x) => x.replace('admin', A.reczne.admin))].join(' ');
 }
 
 function Zlecenia() {
@@ -173,7 +377,7 @@ function Zlecenia() {
                 <td><span class={x.aktywne ? 'zielona-kropka' : 'szara-kropka'} /><b>{x.nazwa}</b></td>
                 <td class="num">{x.przedzial}</td><td class="mute">{x.okno}</td><td class="mute">{x.kiedy}</td>
                 <td class="prawo num">{x.kupony}</td>
-                <td class={`prawo num ${klasaBilansu(x.bilans)}`}>{jednostki(x.bilans)}</td>
+                <td class={`prawo num ${klasaBilansu(x.bilans)}`}>{x.kupony ? jednostki(x.bilans) : <span class="mute">—</span>}</td>
               </tr>
             ))}
           </tbody>
@@ -224,9 +428,9 @@ function Dziennik() {
   );
 }
 
-const WIDOKI: Record<string, () => JSX.Element> = { osoby: Osoby, prosby: Prosby, limity: Limity, api: Api, reczne: Reczne, zlecenia: Zlecenia, ligi: Ligi, dziennik: Dziennik };
+const WIDOKI: Record<string, () => JSX.Element> = { osoby: Osoby, limity: Limity, api: Api, reczne: Reczne, zlecenia: Zlecenia, ligi: Ligi, dziennik: Dziennik };
 
-export function EkranAdmin({ zakladka }: { zakladka: string }) {
+export function EkranAdmin({ zakladka, id }: { zakladka: string; id?: string }) {
   const u = uzytkownik.value;
   const naglowek = (
     <div class="naglowek-ekranu">
@@ -258,7 +462,7 @@ export function EkranAdmin({ zakladka }: { zakladka: string }) {
         ))}
       </nav>
       <div style={{ marginTop: 18 }}>
-        <W />
+        {akt === 'osoby' && id ? <WidokOsoby id={id} /> : <W />}
       </div>
       {bramka.rodzaj === 'atrapa' && <p class="mute" style={{ fontSize: 12.5, marginTop: 14 }}>{A.demo}</p>}
     </>

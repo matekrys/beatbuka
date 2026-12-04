@@ -1,10 +1,11 @@
 import { GALAZ_TESTOWA, ISTNIEJE_TEST, WERSJA_TESTOWA } from '../bramka/testowa';
 import { nowaWersja } from '../wersja';
 import type { ComponentChildren } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { bramka } from '../bramka';
 import { komunikat, pokaz } from '../komunikat';
 import { oknoLogowania, odswiezStanBramki, trasa, uzytkownik } from '../stan';
+import { signal } from '@preact/signals';
 import { Ikona, Logo } from './Ikona';
 import { Logowanie } from './Logowanie';
 import { Okno } from './Okno';
@@ -27,6 +28,68 @@ async function wyloguj() {
   pokaz(K.wylogowano);
 }
 
+/** Okno „Konto”: zmiana własnej ksywki. */
+const oknoKonta = signal(false);
+
+function OknoKonta() {
+  const u = uzytkownik.value;
+  const [ksywka, setKsywka] = useState('');
+  const [blad, setBlad] = useState<string | null>(null);
+  const [czeka, setCzeka] = useState(false);
+  useEffect(() => {
+    if (oknoKonta.value) {
+      setKsywka(u?.ksywka ?? '');
+      setBlad(null);
+    }
+  }, [oknoKonta.value]);
+  if (!u) return null;
+  const poprawna = ksywka.trim().length >= 1 && ksywka.trim().length <= 40;
+  async function zapisz(e: Event) {
+    e.preventDefault();
+    if (!poprawna) {
+      setBlad(K.ksywkaBlad);
+      return;
+    }
+    setCzeka(true);
+    setBlad(null);
+    try {
+      uzytkownik.value = await bramka.zmienKsywke(ksywka.trim());
+      oknoKonta.value = false;
+      pokaz(K.ksywkaZapisana(ksywka.trim()));
+    } catch (er) {
+      setBlad((er as Error).message);
+    } finally {
+      setCzeka(false);
+    }
+  }
+  return (
+    <Okno
+      otwarte={oknoKonta.value}
+      tytul={K.tytulKonta}
+      onZamknij={() => (oknoKonta.value = false)}
+      stopka={
+        <>
+          <button class="przycisk duch" onClick={() => (oknoKonta.value = false)}>{T.kupony.zapis.anuluj}</button>
+          <button class="przycisk zloty" type="submit" form="form-konta" disabled={czeka || WERSJA_TESTOWA || ksywka.trim() === u.ksywka} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}>
+            {czeka ? K.ksywkaZapisywanie : K.ksywkaZapisz}
+          </button>
+        </>
+      }
+    >
+      <form id="form-konta" class="pole-tekst" onSubmit={zapisz}>
+        <label for="ksywka">{K.ksywka}</label>
+        <input id="ksywka" class="tekst-zwykly" value={ksywka} maxLength={40} autocomplete="nickname" spellcheck={false} aria-invalid={blad != null} aria-describedby="ksywka-opis"
+          onInput={(e) => setKsywka((e.target as HTMLInputElement).value)} />
+        <small id="ksywka-opis" class="mute">{K.ksywkaOpis}</small>
+      </form>
+      {blad && <p class="blad-tekst" role="alert"><Ikona n="uwaga" />{blad}</p>}
+      <p class="mute" style={{ fontSize: 12.5 }}>
+        {K.usunKonto} <a href={`${BAZA}prywatnosc.html`} target="_blank" rel="noopener">{K.prywatnosc}</a>
+      </p>
+    </Okno>
+  );
+}
+
 function KartaUzytkownika() {
   const u = uzytkownik.value;
   if (!u) {
@@ -38,11 +101,13 @@ function KartaUzytkownika() {
   }
   return (
     <div class="uzytk">
-      <span class="awatar" aria-hidden="true">{u.ksywka.charAt(0)}</span>
-      <span class="kto">
-        <b>{u.ksywka}</b>
-        <span>{u.rola === 'admin' ? K.rola.admin : K.metoda[u.metoda]}</span>
-      </span>
+      <button class="uzytk-konto" onClick={() => (oknoKonta.value = true)} aria-label={K.otworzKonto(u.ksywka)} title={K.otworzKonto(u.ksywka)}>
+        <span class="awatar" aria-hidden="true">{u.ksywka.charAt(0)}</span>
+        <span class="kto">
+          <b>{u.ksywka}</b>
+          <span>{u.rola === 'admin' ? K.rola.admin : K.metoda[u.metoda]}</span>
+        </span>
+      </button>
       <button class="przycisk duch maly" onClick={wyloguj} aria-label={K.wyloguj} title={K.wyloguj}>
         <Ikona n="wyloguj" />
       </button>
@@ -159,13 +224,13 @@ export function Uklad({ children }: { children: ComponentChildren }) {
       <Okno otwarte={wiecej} tytul={N.wiecej} onZamknij={() => setWiecej(false)}>
         <div class="menu-wiecej">
           {u ? (
-            <div class="uzytk">
+            <button class="uzytk uzytk-konto" onClick={() => { setWiecej(false); oknoKonta.value = true; }} aria-label={K.otworzKonto(u.ksywka)}>
               <span class="awatar" aria-hidden="true">{u.ksywka.charAt(0)}</span>
               <span class="kto">
                 <b>{u.ksywka}</b>
                 <span>{u.rola === 'admin' ? K.rola.admin : K.metoda[u.metoda]}</span>
               </span>
-            </div>
+            </button>
           ) : (
             <button onClick={() => { setWiecej(false); oknoLogowania.value = true; }}>
               <Ikona n="osoba" /> {K.zaloguj}
@@ -192,6 +257,7 @@ export function Uklad({ children }: { children: ComponentChildren }) {
       </Okno>
 
       <Logowanie />
+      <OknoKonta />
       <div class="sr-only" role="status" aria-live="polite">{komunikat.value ?? ''}</div>
       {komunikat.value && (
         <div class="toast" aria-hidden="true">

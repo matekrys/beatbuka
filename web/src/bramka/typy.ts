@@ -16,7 +16,6 @@ export interface Uzytkownik {
 
 export type WynikLogowania =
   | { status: 'ok'; uzytkownik: Uzytkownik }
-  | { status: 'prosba'; komunikat: string } // nieznany adres → kolejka „prosi o dostęp”
   | { status: 'blad'; komunikat: string };
 
 export interface StanBramki {
@@ -41,7 +40,15 @@ export interface ZdarzenieKuponu {
   status: StatusKuponu;
   start?: string;
   betbuilder?: boolean;
+  /** Klucz rozliczenia (mecz|rynek|typ|linia): po nim admin rozlicza zdarzenie ręcznie. */
+  klucz?: string;
+  /** Kto rozliczył: automat albo admin (ręczne ma pierwszeństwo); null = otwarte. */
+  rozliczyl?: 'automat' | 'admin' | null;
+  uwagi?: string | null;
 }
+
+/** Model pewności kombinacji kuponu apki. */
+export type ModelKombinacji = 'stat' | 'pokrycia';
 export interface KuponZapisany {
   id: string;
   utworzono: string;
@@ -58,6 +65,13 @@ export interface KuponZapisany {
   kursWyliczony?: number | null;
   /** Poprawki możliwe do startu pierwszego meczu (tylko właściciel). */
   edytowalny?: boolean;
+  /** Kombinacja kuponu apki (przedział jest wyżej): model i próg pewności; szansa zapowiedziana przez algorytm. */
+  model?: ModelKombinacji | null;
+  prog?: number | null;
+  szansa?: number | null;
+  /** Ręczny wynik całego kuponu ustawiony przez admina (ma pierwszeństwo przed zdarzeniami) i uwagi. */
+  statusReczny?: 'wygrany' | 'przegrany' | 'zwrot' | null;
+  uwagi?: string | null;
 }
 
 /** Zdarzenie do zapisu (POST /kupony), format z kupony/kupony.ts: zdarzeniaDoBramki. */
@@ -89,7 +103,32 @@ export interface PoprawkaKuponu {
   zagrany?: boolean;
 }
 
-export type ZakresHistorii = 'moje' | 'apka' | 'wszyscy';
+export type ZakresHistorii = 'moje' | 'apka' | 'wszyscy' | `osoba:${string}`;
+/** Filtr kombinacji kuponów apki (Historia, zakres „Kupony aplikacji”); puste pole = wszystkie. */
+export interface FiltrKombinacji {
+  przedzial?: string | null;
+  model?: ModelKombinacji | null;
+  prog?: number | null;
+}
+/** Wiersz zestawienia kombinacji kuponów apki (przedział × model × próg pewności). */
+export interface WierszKombinacji {
+  przedzial: string;
+  model: ModelKombinacji;
+  prog: number;
+  kupony: number;
+  rozliczone: number;
+  wygrane: number;
+  przegrane: number;
+  otwarte: number;
+  /** Dni, w których kombinacja nie dała kuponu. */
+  braki: number;
+  skutecznosc: number | null;
+  bilans: number;
+  roi: number | null;
+  sredniKurs: number | null;
+  szansaZapowiedziana: number | null;
+  szansaFaktyczna: number | null;
+}
 export type TrybPodatku = 'jak' | '12' | '0';
 export type FiltrZagrane = 'zagrane' | 'zapisane' | 'wszystkie';
 
@@ -106,24 +145,26 @@ export interface Statystyki {
   przedzialy: { nazwa: string; kupony: number; skutecznosc: number; bilans: number; roi: number }[];
   rynki: { nazwa: string; zdarzenia: number; skutecznosc: number }[];
   kalibracja: { pewnosc: number; skutecznosc: number; n: number }[];
+  /** Zakres apki: ile kombinacji dnia nie dało kuponu („brak kuponu”). */
+  braki?: number;
 }
 
 export interface Osoba {
   id: string;
   ksywka: string;
+  /** Widzi tylko admin (odpowiedzi /admin/*); nigdy w logach ani raportach. */
   email: string;
   rola: Rola;
   metoda: 'google' | 'kod';
   aktywna: boolean;
   limity: { odswiez: number; zapis: number };
+  /** Data dołączenia (utworzenia konta). */
+  dolaczyl: string | null;
   ostatnio: string | null;
   kupony: number;
+  /** Bilans i skuteczność zagranych kuponów (podatek jak zagrane). */
   bilans: number;
-}
-export interface Prosba {
-  id: string;
-  email: string;
-  kiedy: string;
+  skutecznosc: number | null;
 }
 export interface UstawieniaBramki {
   limitOdswiez: number;
@@ -143,6 +184,22 @@ export interface DoRecznego {
   zdarzenie: string;
   kupony: number;
   powod: string;
+  /** Start meczu (ISO UTC). */
+  start?: string;
+  /** reczne = oznaczone przez automat, zalegle = automat nie rozliczył w 72 h. */
+  stan?: 'reczne' | 'zalegle';
+}
+export type WynikZdarzeniaAdmin = 'wygrane' | 'przegrane' | 'zwrot' | 'automat';
+export type WynikKuponuAdmin = 'wygrany' | 'przegrany' | 'zwrot' | 'automat';
+/** Wpis dziennika ręcznych rozliczeń: kto, kiedy, z czego na co. */
+export interface WpisRozliczenia {
+  czas: string;
+  kto: string;
+  obiekt: 'zdarzenie' | 'kupon';
+  opis: string;
+  z: string;
+  na: string;
+  uwagi: string | null;
 }
 export interface Zlecenie {
   id: string;
@@ -157,7 +214,7 @@ export interface Zlecenie {
 export interface WpisDziennika {
   czas: string;
   kto: string;
-  akcja: 'logowanie' | 'odswiezenie' | 'zapis' | 'admin';
+  akcja: 'logowanie' | 'odswiezenie' | 'zapis' | 'konto' | 'admin';
   opis: string;
 }
 
@@ -171,17 +228,28 @@ export interface Bramka {
    * Po kliknięciu i wyborze konta wywołuje `credential`. Rzuca Error z komunikatem (brak konfiguracji, skrypt Google się nie wczytał).
    */
   przyciskGoogle?(kontener: HTMLElement, szerokosc: number, credential: (c: string) => void): Promise<void>;
+  /** Zapas dla admina (PowerShell, gateway/README.md); okno logowania nie ma pola kodu. */
   zalogujKodem(kod: string): Promise<WynikLogowania>;
+  /** Zmiana własnej ksywki (zapis). */
+  zmienKsywke(ksywka: string): Promise<Uzytkownik>;
   wyloguj(): Promise<void>;
   stan(): Promise<StanBramki>;
   odswiez(): Promise<WynikOdswiezenia>;
-  kupony(zakres: ZakresHistorii): Promise<KuponZapisany[]>;
+  kupony(zakres: ZakresHistorii, kombinacja?: FiltrKombinacji): Promise<KuponZapisany[]>;
   zapiszKupon(k: NowyKupon): Promise<KuponZapisany>;
   poprawKupon(id: string, z: PoprawkaKuponu): Promise<KuponZapisany>;
-  statystyki(zakres: ZakresHistorii, podatek: TrybPodatku, filtr: FiltrZagrane): Promise<Statystyki>;
+  statystyki(zakres: ZakresHistorii, podatek: TrybPodatku, filtr: FiltrZagrane, kombinacja?: FiltrKombinacji): Promise<Statystyki>;
+  /** Zestawienie 24 kombinacji kuponów apki. */
+  kombinacje(podatek: TrybPodatku): Promise<WierszKombinacji[]>;
   admin: {
     osoby(): Promise<Osoba[]>;
-    prosby(): Promise<Prosba[]>;
+    /** Blokada (true) albo odblokowanie konta (zapis). */
+    zablokuj(id: string, blokada: boolean): Promise<void>;
+    /** Ręczne rozliczenie albo poprawka wyniku automatu dla zdarzenia (we wszystkich kuponach z tym zdarzeniem; zapis). */
+    rozliczZdarzenie(klucz: string, wynik: WynikZdarzeniaAdmin, uwagi: string): Promise<void>;
+    /** Ręczny wynik całego kuponu (zapis); „automat” cofa. */
+    rozliczKupon(id: string, wynik: WynikKuponuAdmin, uwagi: string): Promise<KuponZapisany>;
+    rozliczenia(): Promise<WpisRozliczenia[]>;
     ustawienia(): Promise<UstawieniaBramki>;
     zuzycieApi(): Promise<ZuzycieApi[]>;
     reczne(): Promise<DoRecznego[]>;

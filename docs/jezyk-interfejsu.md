@@ -34,7 +34,10 @@ Wszystkie teksty strony są w jednym pliku: [`web/src/teksty.ts`](../web/src/tek
 | w grze | kupon z nierozliczonymi zdarzeniami | otwarty (w interfejsie) |
 | do rozliczenia | czeka na rozliczenie ręczne przez administratora | do ręcznego |
 | aktualizacja danych | przebieg pobierania oferty, statystyk i kursów | przebieg, odpalenie |
-| kod dostępu | logowanie zapasowe bez konta Google | hasło |
+| kod dostępu | logowanie zapasowe administratora (tylko PowerShell, bez pola na stronie) | hasło |
+| kombinacja | kupon dzienny aplikacji: przedział × model × próg pewności, np. „2,5–3,5 · Siła i rynek · od 80%” | wariant, konfiguracja |
+| brak kuponu | kombinacja dnia, która nie dała kuponu (bez stawki) | pusty kupon |
+| rozliczone ręcznie | wynik ustawiony przez administratora, ma pierwszeństwo przed automatem | ręczniak |
 | tryb demonstracyjny | strona działa na danych przykładowych bramki | atrapa (w interfejsie) |
 
 ## Przykłady
@@ -49,8 +52,10 @@ Wszystkie teksty strony są w jednym pliku: [`web/src/teksty.ts`](../web/src/tek
 | limit | „Wykorzystano dzienny limit odświeżeń (3). Limit odnowi się o północy.” |
 | pusty filtr | „Brak zdarzeń dla wybranych filtrów” + „Zmień okres, ligi lub minimalną pewność.” |
 | błąd sieci | „Brak połączenia z internetem. Sprawdź połączenie i spróbuj ponownie.” |
-| logowanie | „Zaloguj przez Google” · „Zaloguj kodem” · „Nieprawidłowy format kodu. Kod ma postać NAZWA-XXXXXX.” |
-| prośba o dostęp | „Wysłano prośbę o dostęp. Zaloguj się ponownie po akceptacji administratora.” |
+| logowanie | „Zaloguj przez Google” · „Przy pierwszym logowaniu konto zostanie utworzone automatycznie.” |
+| zapis bez logowania | „Zapis kuponu wymaga zalogowania kontem Google. Konto zostanie utworzone przy pierwszym logowaniu.” |
+| odświeżanie przez gracza (bramka) | „Odświeżanie danych jest dostępne wyłącznie dla administratora. Dane aktualizują się automatycznie.” |
+| zbyt szybkie zapisy (bramka) | „Zbyt wiele zapisów w krótkim czasie. Spróbuj ponownie za minutę.” |
 
 ## Etykiety zdarzeń (Etap 3)
 

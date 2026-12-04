@@ -4,7 +4,7 @@ import { bramka } from '../bramka';
 import { pokaz } from '../komunikat';
 import { czyWarto, PROGI_DOMYSLNE, type Podpowiedz } from '../logika/czyWarto';
 import { godzina, ileTemu, kiedy } from '../logika/format';
-import { daneIndeksu, oknoLogowania, odswiezSesje, odswiezStanBramki, stanBramki, uzytkownik, zaladujIndeks } from '../stan';
+import { daneIndeksu, odswiezSesje, odswiezStanBramki, stanBramki, uzytkownik, zaladujIndeks } from '../stan';
 import { T } from '../teksty';
 import { Ikona } from './Ikona';
 import { Okno } from './Okno';
@@ -38,6 +38,8 @@ export function PasekSwiezosci() {
   const [czeka, setCzeka] = useState(false);
   const ind = daneIndeksu.value;
   const u = uzytkownik.value;
+  // Decyzja autora z 2026-12-04: przycisk „Odśwież dane” i podpowiedź „czy warto” widzi tylko administrator.
+  const admin = u?.rola === 'admin';
   const s = podpowiedz();
 
   if (!ind || !s) {
@@ -101,29 +103,22 @@ export function PasekSwiezosci() {
             {ind.migawka_dzien ? ` · ${S.pinnacle(`${ind.migawka_dzien.slice(8, 10)}.${ind.migawka_dzien.slice(5, 7)}`)}` : ''}
           </span>
         </div>
-        <div class="akcje">
+        {admin && <div class="akcje">
           <button class="przycisk zloty" onClick={() => setOtwarte(true)} aria-haspopup="dialog" aria-label={zostalo != null ? `${S.odswiez}. ${S.pozostalo(zostalo, lim!.limit!)}` : S.odswiez} title={zostalo != null ? S.pozostalo(zostalo, lim!.limit!) : undefined}>
             <Ikona n="odswiez" />
             <span class="etykieta-odsw dlugi">{S.odswiez}</span>
             <span class="etykieta-odsw krotki">{S.odswiezKrotko}</span>
             {zostalo != null && <span class="licznik">{zostalo}/{lim!.limit}</span>}
           </button>
-        </div>
+        </div>}
       </section>
 
-      <Okno
+      {admin && <Okno
         otwarte={otwarte}
         tytul={S.tytulOkna}
         onZamknij={() => setOtwarte(false)}
         stopka={
-          !u ? (
-            <>
-              <button class="przycisk zloty" onClick={() => { setOtwarte(false); oknoLogowania.value = true; }}>
-                <Ikona n="osoba" /> {T.konto.zaloguj}
-              </button>
-              <button class="przycisk" onClick={zamknijIWczytaj}>{S.przyciskWczytaj}</button>
-            </>
-          ) : !p.zuzyjeLimit ? (
+          !p.zuzyjeLimit ? (
             // Wersja testowa: zamiast wywołania bramki samo wczytanie opublikowanych plików (odczyt).
             <button class="przycisk bialy" disabled={czeka} onClick={WERSJA_TESTOWA ? zamknijIWczytaj : odswiez}>
               <Ikona n="odswiez" /> {czeka ? S.trwaWczytywanie : S.przyciskWczytajBezLimitu}
@@ -155,9 +150,8 @@ export function PasekSwiezosci() {
             <b>{lim.limit == null ? S.bezLimitu : S.limitStan(lim.uzyte, lim.limit)}</b>
           </div>
         )}
-        {!u && <p class="komunikat">{S.wymagaLogowania}</p>}
         {bramka.rodzaj === 'atrapa' && <p class="mute" style={{ fontSize: 12.5 }}>{S.demo}</p>}
-      </Okno>
+      </Okno>}
     </>
   );
 }

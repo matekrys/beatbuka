@@ -8,94 +8,55 @@ import { Ikona, IkonaGoogle } from './Ikona';
 import { Okno } from './Okno';
 
 const K = T.konto;
+const BAZA = import.meta.env.BASE_URL as string;
 
+/**
+ * Okno logowania: wyłącznie konto Google (decyzja autora z 2026-12-04). Konta są otwarte: pierwsze logowanie zakłada
+ * konto gracza. Logowanie kodem zostaje w bramce jako zapas administratora (PowerShell, gateway/README.md).
+ */
 export function Logowanie() {
-  const [kod, setKod] = useState('');
   const [blad, setBlad] = useState<string | null>(null);
-  const [info, setInfo] = useState<string | null>(null);
-  const [czeka, setCzeka] = useState<'google' | 'kod' | null>(null);
+  const [czeka, setCzeka] = useState(false);
 
   const zamknij = () => {
     oknoLogowania.value = false;
     setBlad(null);
-    setInfo(null);
   };
   async function wynik(w: WynikLogowania) {
     if (w.status === 'ok') {
       uzytkownik.value = w.uzytkownik;
       void odswiezStanBramki();
       zamknij();
-      setKod('');
       pokaz(K.zalogowano(w.uzytkownik.ksywka));
-    } else if (w.status === 'prosba') setInfo(w.komunikat);
-    else setBlad(w.komunikat);
+    } else setBlad(w.komunikat);
+  }
+  async function zaloguj(credential?: string) {
+    setBlad(null);
+    setCzeka(true);
+    await wynik(await bramka.zalogujGoogle(credential));
+    setCzeka(false);
   }
 
   return (
     <Okno otwarte={oknoLogowania.value} tytul={K.tytul} onZamknij={zamknij}>
       <p class="mute" style={{ fontSize: 14.5 }}>{K.wstep}</p>
       {bramka.przyciskGoogle ? (
-        <PrzyciskGoogle
-          czeka={czeka === 'google'}
-          onCredential={async (c) => {
-            setBlad(null);
-            setInfo(null);
-            setCzeka('google');
-            await wynik(await bramka.zalogujGoogle(c));
-            setCzeka(null);
-          }}
-        />
+        <PrzyciskGoogle czeka={czeka} onCredential={(c) => void zaloguj(c)} />
       ) : (
-        <button
-          class="google"
-          disabled={czeka != null}
-          onClick={async () => {
-            setBlad(null);
-            setCzeka('google');
-            await wynik(await bramka.zalogujGoogle());
-            setCzeka(null);
-          }}
-        >
+        <button class="google" disabled={czeka} onClick={() => void zaloguj()}>
           <IkonaGoogle />
-          {czeka === 'google' ? K.googleCzeka : K.google}
+          {czeka ? K.googleCzeka : K.google}
         </button>
       )}
-      <div class="lub">{K.lub}</div>
-      <form
-        style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
-        onSubmit={async (e) => {
-          e.preventDefault();
-          setBlad(null);
-          setCzeka('kod');
-          await wynik(await bramka.zalogujKodem(kod));
-          setCzeka(null);
-        }}
-      >
-        <div class="pole-tekst">
-          <label for="kod">{K.kod}</label>
-          <input
-            id="kod"
-            value={kod}
-            onInput={(e) => setKod((e.target as HTMLInputElement).value)}
-            placeholder={K.kodPrzyklad}
-            autocomplete="one-time-code"
-            autocapitalize="characters"
-            spellcheck={false}
-            aria-invalid={blad != null}
-            aria-describedby={blad ? 'kod-blad' : undefined}
-          />
-        </div>
-        {blad && (
-          <p class="blad-tekst" id="kod-blad" role="alert">
-            <Ikona n="uwaga" />
-            {blad}
-          </p>
-        )}
-        {info && <p class="komunikat">{info}</p>}
-        <button class="przycisk bialy" type="submit" disabled={!kod.trim() || czeka != null}>
-          <Ikona n="klucz" /> {czeka === 'kod' ? K.kodCzeka : K.kodWejdz}
-        </button>
-      </form>
+      {blad && (
+        <p class="blad-tekst" role="alert">
+          <Ikona n="uwaga" />
+          {blad}
+        </p>
+      )}
+      <p class="mute logowanie-stopka">
+        <a href={`${BAZA}prywatnosc.html`} target="_blank" rel="noopener">{K.prywatnosc}</a>
+      </p>
       {bramka.rodzaj === 'atrapa' && <p class="mute" style={{ fontSize: 12.5 }}>{K.demoPodpowiedz}</p>}
     </Okno>
   );

@@ -4,6 +4,7 @@ import { KursZPokryc, Objasnienie, Pewnosc } from '../komponenty/Liczby';
 import { PokryciaZwijane } from '../komponenty/PaskiPokryc';
 import { nazwaLigi } from '../logika/etykieta';
 import { kiedy, kurs, procent, value as fmtValue } from '../logika/format';
+import { uzytkownik } from '../stan';
 import { T } from '../teksty';
 import { jedenNa } from './filtr';
 
@@ -92,7 +93,8 @@ export function KartaKuponu(p: {
         {k.mecze.map((m) => <Mecz key={m.id} m={m} ligi={p.ligi} />)}
       </ol>
       <footer class="kupon-stopka">
-        <button class={`przycisk${p.najlepszy ? ' zloty' : ''}`} onClick={p.onZapisz} disabled={WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}>{K.zapisz}</button>
+        {/* Niezalogowany zawsze może kliknąć: zamiast zapisu dostaje okno logowania (także w wersji testowej). */}
+        <button class={`przycisk${p.najlepszy ? ' zloty' : ''}`} onClick={p.onZapisz} disabled={WERSJA_TESTOWA && uzytkownik.value != null} title={WERSJA_TESTOWA && uzytkownik.value ? T.test.zapisWylaczony : undefined}>{K.zapisz}</button>
       </footer>
     </article>
   );

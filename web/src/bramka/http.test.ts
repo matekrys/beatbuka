@@ -82,6 +82,40 @@ describe('adapter prawdziwej bramki', () => {
     expect(k[0].wyplata).toBeCloseTo(2.64);
   });
 
+  it('kombinacje apki: filtr w adresie, kupon z kombinacją i ręcznym wynikiem, zestawienie 24 wierszy', async () => {
+    pamiec['bb.token'] = 'bb_s_abc';
+    odpowiedzi['GET /kupony'] = { body: { kupony: [{ id: 9, kto: 'Apka', przedzial: '3,5–5', model: 'pokrycia', prog: 0.8, szansa: 0.31, status: 'zwrot', status_reczny: 'zwrot', uwagi: 'Unieważniony', kurs: 4, stawka_j: 1, podatek: 0.12, zagrany: true, zdarzenia: [{ klucz: 'm|r|t|', mecz: 'A – B', rynek: 'Gole', kurs: 2, pewnosc: 0.8, wynik: 'zwrot', rozliczyl: 'admin', uwagi: 'Przerwany' }] }] } };
+    const b = utworzHttp(URL_B, undefined);
+    const k = await b.kupony('apka', { przedzial: '3,5–5', model: 'pokrycia', prog: 0.8 });
+    expect(wyslane[0].url).toContain('zakres=apka&filtr=wszystkie&limit=200&przedzial=3%2C5%E2%80%935&model=pokrycia&prog=80');
+    expect(k[0]).toMatchObject({ model: 'pokrycia', prog: 0.8, szansa: 0.31, statusReczny: 'zwrot', uwagi: 'Unieważniony', zdarzenia: [{ klucz: 'm|r|t|', rozliczyl: 'admin', uwagi: 'Przerwany' }] });
+    odpowiedzi['GET /statystyki/kombinacje'] = { body: { kombinacje: [{ przedzial: '2,5–3,5', model: 'stat', prog: 0.7, kupony: 3, rozliczone: 2, wygrane: 1, przegrane: 1, otwarte: 1, braki: 4, skutecznosc: 0.5, bilans: 0.64, roi: 0.32, sredni_kurs: 2.9, szansa_zapowiedziana: 0.41, szansa_faktyczna: 0.5 }] } };
+    expect((await b.kombinacje('jak'))[0]).toEqual({ przedzial: '2,5–3,5', model: 'stat', prog: 0.7, kupony: 3, rozliczone: 2, wygrane: 1, przegrane: 1, otwarte: 1, braki: 4, skutecznosc: 0.5, bilans: 0.64, roi: 0.32, sredniKurs: 2.9, szansaZapowiedziana: 0.41, szansaFaktyczna: 0.5 });
+  });
+
+  it('administrator: lista z bilansem i skutecznością, blokada, ręczne rozliczenia i dziennik', async () => {
+    pamiec['bb.token'] = 'bb_s_abc';
+    odpowiedzi['GET /admin/osoby'] = { body: { osoby: [{ id: 2, ksywka: 'Tomek', email: 'tomek@example.com', rola: 'gracz', aktywny: true, utworzono: '2026-11-03T10:00:00Z', ostatnio_aktywny: null, kupony: 5, bilans: -1.2, skutecznosc: 0.4 }, { id: 1, ksywka: 'Apka', rola: 'apka' }] } };
+    odpowiedzi['GET /admin/ustawienia'] = { body: { ustawienia: { limit_odswiezen: 3, limit_kuponow: 500 } } };
+    const b = utworzHttp(URL_B, undefined);
+    expect(await b.admin.osoby()).toEqual([expect.objectContaining({ id: '2', dolaczyl: '2026-11-03T10:00:00Z', bilans: -1.2, skutecznosc: 0.4, aktywna: true })]);
+    odpowiedzi['POST /admin/osoby/2/zablokuj'] = { body: { ok: true } };
+    await b.admin.zablokuj('2', true);
+    odpowiedzi['POST /admin/reczne'] = { body: { ok: true } };
+    await b.admin.rozliczZdarzenie('k1', 'automat', '  ');
+    odpowiedzi['POST /admin/kupony/9/rozlicz'] = { body: { kupon: { id: 9, status: 'wygrany', status_reczny: 'wygrany', zdarzenia: [] } } };
+    expect((await b.admin.rozliczKupon('9', 'wygrany', 'Sprawdzone')).statusReczny).toBe('wygrany');
+    odpowiedzi['GET /admin/rozliczenia'] = { body: { wpisy: [{ czas: 'c', kto: 'Admin', obiekt: 'zdarzenie', opis: 'A – B: Gole', z_wyniku: 'przegrane (automat)', na_wynik: 'zwrot', uwagi: null }] } };
+    expect(await b.admin.rozliczenia()).toEqual([{ czas: 'c', kto: 'Admin', obiekt: 'zdarzenie', opis: 'A – B: Gole', z: 'przegrany (automat)', na: 'zwrot', uwagi: null }]);
+    expect(wyslane.map((w) => w.url.replace(URL_B, ''))).toContain('/admin/osoby/2/zablokuj');
+  });
+
+  it('zmiana ksywki: PUT /auth/ja', async () => {
+    pamiec['bb.token'] = 'bb_s_abc';
+    odpowiedzi['PUT /auth/ja'] = { body: { osoba: { nazwa: 'Nowa', rola: 'gracz' }, limity: LIMITY } };
+    expect((await utworzHttp(URL_B, undefined).zmienKsywke('Nowa')).ksywka).toBe('Nowa');
+  });
+
   describe('logowanie Google: oficjalny przycisk GIS', () => {
     function atrapaGis() {
       const g = { init: null as null | Record<string, unknown>, przycisk: null as null | Record<string, unknown>, cb: null as null | ((r: { credential?: string }) => void) };

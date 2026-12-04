@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { policzStatystyki, wyplata } from './statystyki';
+import { policzKombinacje, policzStatystyki, wKombinacji, wyplata } from './statystyki';
 import type { KuponZapisany } from '../bramka/typy';
 
 const k = (status: KuponZapisany['status'], kurs: number, podatek: number, zagrany = true, dzien = '2026-11-20', przedzial = '2,5–3,5'): KuponZapisany => ({
@@ -39,5 +39,22 @@ describe('statystyki historii', () => {
   it('kalibracja grupuje pewność zdarzeń w kubełki co 10 pkt', () => {
     const s = policzStatystyki([k('wygrany', 3, 0), k('przegrany', 3, 0)], 'jak', 'wszystkie');
     expect(s.kalibracja).toEqual([{ pewnosc: 0.75, skutecznosc: 0.5, n: 2 }]);
+  });
+});
+
+describe('kombinacje kuponów apki', () => {
+  const ka = (status: KuponZapisany['status'], kurs: number, model: 'stat' | 'pokrycia', prog: number, szansa: number, przedzial = '2,5–3,5') => ({ ...k(status, kurs, 0, true, '2026-11-20', przedzial), model, prog, szansa });
+  it('24 wiersze, braki, szansa zapowiedziana i faktyczna z rozliczonych', () => {
+    const w = policzKombinacje([ka('wygrany', 3, 'stat', 0.7, 0.4), ka('przegrany', 2.6, 'stat', 0.7, 0.3), ka('otwarty', 3.2, 'stat', 0.7, 0.5), ka('wygrany', 4, 'pokrycia', 0.9, 0.6, '3,5–5')], [{ przedzial: '100+', model: 'stat', prog: 0.9 }], '0');
+    expect(w).toHaveLength(24);
+    expect(w[0]).toMatchObject({ przedzial: '2,5–3,5', model: 'stat', prog: 0.7, kupony: 3, rozliczone: 2, otwarte: 1, bilans: 1, roi: 0.5, sredniKurs: 2.93, szansaZapowiedziana: 0.35, szansaFaktyczna: 0.5 });
+    expect(w.find((x) => x.przedzial === '100+' && x.model === 'stat' && x.prog === 0.9)).toMatchObject({ kupony: 0, braki: 1, skutecznosc: null });
+    expect(w.find((x) => x.przedzial === '3,5–5' && x.model === 'pokrycia' && x.prog === 0.9)!.wygrane).toBe(1);
+  });
+  it('filtr kombinacji', () => {
+    const x = ka('wygrany', 3, 'stat', 0.8, 0.4);
+    expect(wKombinacji(x, { model: 'stat', prog: 0.8 })).toBe(true);
+    expect(wKombinacji(x, { prog: 0.7 })).toBe(false);
+    expect(wKombinacji(x, {})).toBe(true);
   });
 });
