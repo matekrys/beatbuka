@@ -305,7 +305,23 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .tabela-typow th.prawo, .tabela-typow td.prawo { text-align: right; }
 .tabela-typow th button { all: unset; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
 .tabela-typow th button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; border-radius: 4px; }
-.tabela-typow th[aria-sort] { color: var(--color-ink); }
+.tabela-typow th[aria-sort='ascending'], .tabela-typow th[aria-sort='descending'] { color: var(--color-ink); }
+.tabela-typow th .strzalka { display: inline-block; min-width: 1ch; opacity: .35; font-size: 11px; transition: opacity .15s ease; }
+.tabela-typow th .strzalka.aktywna { opacity: 1; color: var(--color-ink); }
+.tabela-typow th button:hover .strzalka { opacity: .8; }
+/* wyszukiwarka nad listą Typów */
+.wyszukiwarka { position: relative; display: flex; align-items: center; margin: 14px 0 0; max-width: 520px; }
+.wyszukiwarka > svg { position: absolute; left: 13px; width: 18px; height: 18px; color: var(--color-mute); pointer-events: none; }
+.wyszukiwarka input { width: 100%; min-height: var(--touch-target); padding: 0 44px 0 40px; border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); font: inherit; font-size: 15px; }
+.wyszukiwarka input::placeholder { color: var(--color-mute); }
+.wyszukiwarka input:hover { border-color: #3a3a42; }
+.wyszukiwarka input:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; border-color: transparent; }
+.wyszukiwarka input::-webkit-search-cancel-button { display: none; }
+.wyszukiwarka .wyczysc-szukaj { position: absolute; right: 4px; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-mute); cursor: pointer; }
+.wyszukiwarka .wyczysc-szukaj:hover { background: var(--color-ink-soft); color: var(--color-ink); }
+.wyszukiwarka .wyczysc-szukaj:focus-visible { outline: 2px solid var(--color-selected); }
+.wyszukiwarka .wyczysc-szukaj svg { width: 16px; height: 16px; }
+@media (max-width: 760px) { .wyszukiwarka { max-width: none; } }
 .tabela-typow td { padding: 12px; border-bottom: 1px solid var(--color-line); vertical-align: middle; font-size: 14.5px; }
 .tabela-typow tbody tr { transition: background .12s; cursor: pointer; }
 .tabela-typow tbody tr:hover { background: var(--color-surface); }
@@ -314,10 +330,12 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .tabela-typow .mecz-kom a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .tabela-typow .mecz-kom span { font-size: 12.5px; color: var(--color-mute); }
 .tabela-typow .zdarzenie { font-weight: 650; }
-@media (min-width: 1024px) { .tabela-typow { display: table; } .karty-typow { display: none; } }
+@media (min-width: 1024px) { .tabela-typow { display: table; } }
 
 /* karty typów (telefon) */
 .karty-typow { display: flex; flex-direction: column; gap: 10px; }
+/* po regule bazowej, inaczej karty (widok telefonu) renderowały się na komputerze pod tabelą (błąd z main, 2026-12-04) */
+@media (min-width: 1024px) { .karty-typow { display: none; } }
 .karta-typu { display: block; padding: 14px 14px 12px; text-decoration: none; transition: border-color .15s; }
 .karta-typu:hover { border-color: #3a3a42; }
 .karta-typu .mecz { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--color-mute); }
@@ -649,16 +667,25 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .pp-kol { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .pp-kol dt { font-size: 11px; color: var(--color-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pp-kol dd { margin: 0; display: flex; flex-direction: column; gap: 4px; }
-.pp-kol b { font-family: 'Inter Tight Variable', var(--font-numeric); font-variant-numeric: tabular-nums; font-weight: 750; font-size: 13px; color: var(--color-mute); }
+.pp-kol b, .pp-kol .pp-wartosc { font-family: 'Inter Tight Variable', var(--font-numeric); font-variant-numeric: tabular-nums; font-weight: 750; font-size: 13px; color: var(--color-mute); }
 .pp-tor { display: block; height: 3px; border-radius: 2px; background: var(--color-surface2); overflow: hidden; }
 .pp-tor i { display: block; height: 100%; border-radius: 2px; background: var(--color-mute); }
-.pp-kol.dobry b { color: var(--color-win); }
+.pp-kol.dobry b, .pp-kol.dobry .pp-wartosc { color: var(--color-win); }
 .pp-kol.dobry .pp-tor i { background: var(--color-win); }
-.pp-kol.sredni b { color: var(--color-sredni); }
+.pp-kol.sredni b, .pp-kol.sredni .pp-wartosc { color: var(--color-sredni); }
 .pp-kol.sredni .pp-tor i { background: var(--color-sredni); }
-.pp-kol.slaby b { color: var(--color-mute); }
+.pp-kol.slaby b, .pp-kol.slaby .pp-wartosc { color: var(--color-mute); }
 .pp-kol.slaby .pp-tor i { background: var(--color-draw); }
 .pp-kol.przygaszona { opacity: .55; }
+.pp-kol .pp-wartosc { all: unset; box-sizing: border-box; align-self: flex-start; font-family: 'Inter Tight Variable', var(--font-numeric); font-variant-numeric: tabular-nums; font-weight: 750; cursor: help; border-radius: 4px; text-decoration: underline dotted transparent; text-underline-offset: 3px; transition: text-decoration-color .15s ease; }
+.pp-kol .pp-wartosc:hover, .pp-kol .pp-wartosc[aria-expanded='true'] { text-decoration-color: currentColor; }
+.pp-kol .pp-wartosc:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; }
+/* podpowiedź z rozbiciem okna na drużyny: portal do body, pozycja fixed liczona przy pokazaniu */
+.pp-dymek { position: fixed; z-index: 60; transform: translateX(-50%); display: flex; flex-direction: column; gap: 4px; width: max-content; max-width: min(300px, calc(100vw - 16px)); padding: 9px 11px; border-radius: var(--radius-control); background: var(--color-surface2); border: 1px solid #3a3a42; box-shadow: 0 10px 28px rgba(0, 0, 0, .55); color: var(--color-ink); font-size: 12.5px; line-height: 1.4; pointer-events: none; text-align: left; text-transform: none; letter-spacing: 0; white-space: normal; }
+.pp-dymek.nad { transform: translate(-50%, -100%); }
+.pp-dymek b { font-family: 'Inter Tight Variable', var(--font-numeric); font-weight: 750; font-variant-numeric: tabular-nums; }
+.pp-dymek-rozbicie { font-variant-numeric: tabular-nums; font-weight: 600; }
+.pp-dymek-opis { color: var(--color-mute); font-size: 11.5px; }
 .paski-pokryc-brak { font-size: 12.5px; margin: 0; }
 
 /* okno zapisu kuponu */
@@ -779,7 +806,7 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .kurs-zp .kurs { color: var(--color-ink); }
 .zrodlo-kursu { font-size: 11px; color: var(--color-mute); white-space: nowrap; cursor: help; }
 .pp-komorka { display: flex; flex-direction: column; gap: 4px; min-width: 0; cursor: help; }
-.pp-komorka b { font-size: 13.5px; }
+.pp-komorka b, .pp-komorka .pp-wartosc { font-size: 13.5px; }
 .pp-komorka.brak b { color: #6a6a74; font-weight: 600; }
 
 /* Typy, komputer: Mecz · Zdarzenie · 6 kolumn pokryć · Pewność · Kurs · Value */

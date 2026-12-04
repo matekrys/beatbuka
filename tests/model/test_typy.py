@@ -153,3 +153,19 @@ def test_mieszanie_pokryc():
     p = T.mieszaj_pokrycia(0.81, 0.742, 0.8468, 0.123)       # Brentford: model 81%, pokrycia 74%
     assert 0.75 < p < 0.81
     assert T.mieszaj_pokrycia(0.6, 1.0, 0.85, 0.12) < 0.75     # 100% pokryć obcięte do 98%
+
+
+def test_bez_dubli_oferty():
+    """Błąd 2026-12-04: „Gospodarz – liczba goli” 0,5 i „Gospodarz strzeli gola” to to samo zdarzenie (też w połowach)."""
+    meta = {"544": {"stat": "gole", "zakres": "mecz", "podmiot": "g", "typ": "ou"},
+            "2528": {"stat": "gole", "zakres": "mecz", "podmiot": "g", "typ": "ou"},
+            "2529": {"stat": "gole", "zakres": "1p", "podmiot": "g", "typ": "ou"},
+            "200255": {"stat": "gole", "zakres": "1p", "podmiot": "g", "typ": "ou"}}
+    kursy = [[544, "pow", 0.5, 1.21, 1], [544, "pon", 0.5, 4.2, 1], [544, "pow", 1.5, 1.9, 1],
+             [2528, "pow", 0.5, 1.21, 0], [2528, "pon", 0.5, 4.3, 0],
+             [2529, "pow", 0.5, 1.83, 1], [200255, "pow", 0.5, 1.85, 0],
+             [999, "pow", 0.5, 2.0, 0]]                    # rynek bez metadanych przechodzi bez zmian
+    out = T.bez_dubli(kursy, meta)
+    assert out == [[544, "pow", 0.5, 1.21, 1], [544, "pow", 1.5, 1.9, 1], [2528, "pon", 0.5, 4.3, 0],
+                   [200255, "pow", 0.5, 1.85, 0], [999, "pow", 0.5, 2.0, 0]]
+

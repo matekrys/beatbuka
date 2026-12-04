@@ -38,6 +38,8 @@ export interface Typ {
   /** Kurs do porównania z kursem z pokryć i jego źródło (kontrakt: zawsze `superbet`). */
   kurs_porownawczy?: number | null;
   zrodlo_kursu?: string | null;
+  /** Część gospodarza w oknach dw10 i górna [traf, n, traf, n] (rozbicie na drużyny); null w starszych danych. */
+  pokrycia_gosp?: number[] | null;
 }
 export interface TypWIndeksie extends Typ {
   mecz: string;

@@ -28,13 +28,15 @@ export interface MeczK {
 }
 /**
  * Zdarzenie w pliku kupony.json: [mecz (indeks), rynek, wybór, linia, kurs, combinable, pewność, value, flagi, etykieta,
- * pewność Modelu pokryć, value Modelu pokryć, kurs z pokryć, okna pokryć (int[12]), dopuszczenie (maska DOP_*)].
+ * pewność Modelu pokryć, value Modelu pokryć, kurs z pokryć, okna pokryć (int[12]), dopuszczenie (maska DOP_*),
+ * część gospodarza w oknach (int[10], oknaGospodarza; null bez danych)].
  * Pola 10–14 doszły w wersji testowej Modelu pokryć; bez nich wiersz jest zdarzeniem modelu statystycznego.
+ * Pole 15 (2026-12-04) służy tylko podpowiedzi „rozbicie na drużyny” na stronie, algorytm go nie czyta.
  * Wiersz tylko z Modelu pokryć ma pewność i value statystyczne 0 i −1 (nie przechodzi, bo nie ma DOP_STAT).
  */
 export type WierszK = [
   number, number, string, number | null, number, 0 | 1, number, number, string[], string,
-  (number | null)?, (number | null)?, (number | null)?, (number[] | null)?, number?,
+  (number | null)?, (number | null)?, (number | null)?, (number[] | null)?, number?, (number[] | null)?,
 ];
 
 /** Dopuszczenie wiersza: model statystyczny (reguły z 2026-12-02). */
@@ -51,8 +53,8 @@ export const MIN_H2H = 3;
 export const PROG_OKNA_SB = 0.7;
 /** Do kupony.json trafiają zdarzenia Modelu pokryć od tej pewności (rozmiar pliku; filtr strony w tym modelu zaczyna od 60%). */
 export const PROG_DANYCH_POKRYC = 0.6;
-/** Domyślny minimalny kurs zdarzenia w kuponie na stronie (decyzja autora, 2026-12-03). */
-export const MIN_KURS_ZDARZENIA = 1.1;
+/** Domyślny minimalny kurs zdarzenia w kuponie na stronie: 1,20 (decyzja autora 2026-12-04, wcześniej 1,10). Apka go nie używa. */
+export const MIN_KURS_ZDARZENIA = 1.2;
 
 export type Model = "stat" | "pokrycia";
 /**
@@ -100,6 +102,17 @@ export function maHistorie(pokrycia: unknown): boolean {
 }
 
 /**
+ * Część gospodarza w oknach f5, f10, dw5, dw10, górna jako [traf, mecze] × 5 (bez H2H, które jest wspólne).
+ * f5, f10 i dw5 pochodzą z `pokrycia` (int[14]), dw10 i górna z `pokrycia_gosp` (int[4], kontrakt od 2026-12-04).
+ * Część gościa = okno z `pokrycia_okna` − część gospodarza. null bez `pokrycia`; bez `pokrycia_gosp` dw10 i górna = −1.
+ */
+export function oknaGospodarza(pokrycia: unknown, gosp: unknown): number[] | null {
+  if (!Array.isArray(pokrycia) || pokrycia.length < 14) return null;
+  // bez pokrycia_gosp (dane ze starszego modelu) dw10 i górna nie mają rozbicia: −1 = brak
+  return [...pokrycia.slice(0, 6), ...(Array.isArray(gosp) && gosp.length >= 4 ? gosp.slice(0, 4) : [-1, -1, -1, -1])] as number[];
+}
+
+/**
  * typy.json (kontrakt Etapu 3) → odchudzone wejście algorytmu. Zostają zdarzenia, które w ogóle mogą
  * trafić do kuponu: z pewnością, bez zwrotu (linie x,5), bez flag wykluczających, z kursem > 1,01
  * z value (bez podatku) co najmniej −5% i z historią obu drużyn (pokrycia: n ≥ 5 z ostatnich 10 każdej drużyny,
@@ -111,7 +124,7 @@ export function wejscieZTypow(t: any, opcje: { minValue?: number; wymagajHistori
   const kol: string[] = t.kolumny_typu;
   const i = (n: string) => kol.indexOf(n);
   const [iR, iW, iL, iK, iC, iP, iV, iZ, iF, iE, iPk] = ["rynek", "wybor", "linia", "kurs", "combinable", "pewnosc", "value", "zwrot", "flagi", "etykieta", "pokrycia"].map(i);
-  const [iPp, iVp, iKp, iOk] = ["pewnosc_pokrycia", "value_pokrycia", "kurs_z_pokryc", "pokrycia_okna"].map(i);
+  const [iPp, iVp, iKp, iOk, iPg] = ["pewnosc_pokrycia", "value_pokrycia", "kurs_z_pokryc", "pokrycia_okna", "pokrycia_gosp"].map(i);
   const maPokrycia = iPp >= 0 && iOk >= 0;
   const r3 = (x: number) => Math.round(x * 1000) / 1000;
   const rynki: Record<string, RynekK> = {};
@@ -137,7 +150,11 @@ export function wejscieZTypow(t: any, opcje: { minValue?: number; wymagajHistori
       if (okStat && flagi.includes("brak_rynku") && oknaPowyzej(x[iOk])) dop |= DOP_SB_BEZ_RYNKU;
       rynki[String(x[iR])] ??= { stat: r.stat, zakres: r.zakres, podmiot: r.podmiot, typ: r.typ, grupa: r.grupa, nazwa: r.nazwa };
       const wiersz: WierszK = [mecze.length, x[iR], x[iW], x[iL] ?? null, x[iK], x[iC] ? 1 : 0, okStat ? p : 0, okStat ? r3(value!) : -1, flagi, x[iE] ?? ""];
-      if (maPokrycia) wiersz.push(pp ?? null, pp == null ? null : r3(x[iVp] ?? pp * x[iK] - 1), x[iKp] ?? null, Array.isArray(x[iOk]) ? x[iOk] : null, dop);
+      if (maPokrycia) {
+        wiersz.push(pp ?? null, pp == null ? null : r3(x[iVp] ?? pp * x[iK] - 1), x[iKp] ?? null, Array.isArray(x[iOk]) ? x[iOk] : null, dop);
+        const gosp = oknaGospodarza(x[iPk], iPg >= 0 ? x[iPg] : null);
+        if (gosp) wiersz.push(gosp);
+      }
       zdarzenia.push(wiersz);
       dodane++;
     }
@@ -230,6 +247,11 @@ export interface ZdarzenieKuponu {
   combinable: boolean;
   /** Okna pokryć int[12] (f5, f10, dw5, dw10, h2h, górna), średnia pokryć i kurs z pokryć; null w starych plikach. */
   okna?: number[] | null;
+  /** Część gospodarza w oknach (oknaGospodarza, int[10]); null bez danych. Tylko do podpowiedzi. */
+  oknaGosp?: number[] | null;
+  /** Statystyka i podmiot rynku (podpis rozbicia: strzelone / stracone). */
+  stat?: string;
+  podmiot?: string;
   sredniaPokryc?: number | null;
   kursZPokryc?: number | null;
 }
@@ -483,8 +505,8 @@ const roznica = (a: Set<number>, b: Set<number>) => {
   return n;
 };
 /**
- * Alternatywa musi różnić się od innego kuponu co najmniej 2 zdarzeniami (zamiana jednego to za mało)
- * i mieć mecz, którego tamten kupon nie ma (maInnyMecz, w zlozRaz).
+ * Alternatywa musi różnić się od innego kuponu co najmniej 2 zdarzeniami (zamiana jednego to za mało).
+ * Od 2026-12-04 i tak nie może mieć z nim żadnego wspólnego meczu (bezWspolnychMeczow, w zlozRaz).
  * Kupony jednozdarzeniowe wystarczy, że są różne.
  */
 export const rozneOdSiebie = (a: number[], b: number[]) => {
@@ -494,8 +516,13 @@ export const rozneOdSiebie = (a: number[], b: number[]) => {
 };
 
 const meczeKuponu = (we: WejscieK, idx: number[]) => new Set(idx.map((i) => we.zdarzenia[i]![0]));
-/** Czy kupon `a` ma mecz, którego nie ma kupon `b` (warunek alternatyw, decyzja autora 2026-12-03). */
+/** Czy kupon `a` ma mecz, którego nie ma kupon `b` (dawny warunek alternatyw z 2026-12-03). */
 export const maInnyMecz = (a: Set<number>, b: Set<number>) => [...a].some((m) => !b.has(m));
+/**
+ * Warunek alternatyw (decyzja autora 2026-12-04, ostrzejsza niż maInnyMecz): najlepszy kupon i alternatywy nie mają
+ * żadnego wspólnego meczu, każdy kupon gra inne mecze.
+ */
+export const bezWspolnychMeczow = (a: Set<number>, b: Set<number>) => [...a].every((m) => !b.has(m));
 
 function zbudujKupon(we: WejscieK, probki: Probki, idx: number[]): Kupon {
   const poMeczu = new Map<number, number[]>();
@@ -524,7 +551,7 @@ function zbudujKupon(we: WejscieK, probki: Probki, idx: number[]): Kupon {
           const w = we.zdarzenia[i]!;
           return {
             i, mecz: mk.id, rynek: w[1], wybor: w[2], linia: w[3], kurs: w[4], pewnosc: w[6], value: w[7], flagi: w[8], etykieta: w[9], combinable: w[5] === 1,
-            okna: w[13] ?? null, sredniaPokryc: w[10] ?? null, kursZPokryc: w[12] ?? null,
+            okna: w[13] ?? null, oknaGosp: w[15] ?? null, stat: we.rynki[String(w[1])]?.stat, podmiot: we.rynki[String(w[1])]?.podmiot, sredniaPokryc: w[10] ?? null, kursZPokryc: w[12] ?? null,
           };
         }),
       };
@@ -538,13 +565,13 @@ function zbudujKupon(we: WejscieK, probki: Probki, idx: number[]): Kupon {
 
 /**
  * Najlepszy kupon (najwyższa szansa przy kursie w przedziale; remis → wyższe value) i alternatywy
- * różniące się od niego i od siebie co najmniej 2 zdarzeniami.
+ * bez żadnego wspólnego meczu z nim i ze sobą nawzajem (od 2026-12-04).
  */
 export function zlozKupony(weWejscie: WejscieK, f: Filtr, teraz: Date, opcje: Opcje = {}, probki?: Probki, weModelu?: WejscieK): WynikK {
   const we = weModelu ?? wejscieModelu(weWejscie, f.model);
   const pr = probki ?? new Probki(weWejscie, opcje.losowania ?? DOMYSLNE.losowania);
   const wynik = zlozRaz(f, teraz, opcje, pr, we);
-  if (wynik.kupony.length || !(f.od > 1)) return wynik;
+  if (wynik.kupony.length || !(f.od > 1)) return bezIdx(wynik);
   // Wysoki przedział przy samych pewnych zdarzeniach z niskim kursem (np. Model pokryć, 100+): przeszukiwanie
   // zachłannie zbiera kursy 1,10 i nie dochodzi do progu w MAKS_ZDARZEN krokach. Wtedy, i tylko wtedy, ponawiamy
   // z minimalnym kursem zdarzenia bliskim średniej potrzebnej do progu (kurs od ^ (1 / maks. liczba zdarzeń)).
@@ -556,12 +583,16 @@ export function zlozKupony(weWejscie: WejscieK, f: Filtr, teraz: Date, opcje: Op
     if (prog <= (f.minKurs ?? 0) + 1e-9) continue;
     const w = zlozRaz({ ...f, minKurs: prog }, teraz, opcje, pr, we);
     czas += w.czas_ms;
-    if (w.kupony.length) return { ...w, czas_ms: czas };
+    if (w.kupony.length) return { ...bezIdx(w), czas_ms: czas };
   }
-  return { ...wynik, czas_ms: czas };
+  return { ...bezIdx(wynik), czas_ms: czas };
 }
 
-function zlozRaz(f: Filtr, teraz: Date, opcje: Opcje, probki: Probki, weModelu: WejscieK): WynikK {
+/** Wynik jednego przeszukania z indeksami zdarzeń wybranych kuponów (do szukania kolejnej alternatywy). */
+type WynikRaz = WynikK & { idx: number[][] };
+const bezIdx = ({ idx: _, ...w }: WynikRaz): WynikK => w;
+
+function zlozRaz(f: Filtr, teraz: Date, opcje: Opcje, probki: Probki, weModelu: WejscieK, bezMeczow?: Set<number>): WynikRaz {
   const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
   const we = weModelu;
   const o = { ...DOMYSLNE, ...opcje };
@@ -574,7 +605,7 @@ function zlozRaz(f: Filtr, teraz: Date, opcje: Opcje, probki: Probki, weModelu: 
   const bb = f.betbuilder !== false && f.superbets !== "bez";
 
   // „Tylko BetBuilder”: każde zdarzenie otwiera grupę meczu, która musi się domknąć drugim zdarzeniem
-  const zdarzen = filtrujZdarzenia(we, f, teraz);
+  const zdarzen = filtrujZdarzenia(we, f, teraz).filter((i) => !bezMeczow?.has(we.zdarzenia[i]![0]));
   const kand = kandydaci(we, zdarzen, o);
   const rodz = kand.map((i) => rodzina(we.rynki[String(we.zdarzenia[i]![1])]!));
   const meczeK = new Set(zdarzen.map((i) => we.zdarzenia[i]![0]));
@@ -660,15 +691,25 @@ function zlozRaz(f: Filtr, teraz: Date, opcje: Opcje, probki: Probki, weModelu: 
   for (const k of posortowane) {
     if (wybrane.length > o.alternatyw) break;
     const mk = meczeKuponu(we, k.idx);
-    // alternatywa ma mecz, którego nie ma najlepszy kupon; dwie alternatywy mają nawzajem mecz, którego nie ma druga
-    const ok = wybrane.every((x, j) => rozneOdSiebie(x, k.idx) && maInnyMecz(mk, meczeWybranych[j]!) && (j === 0 || maInnyMecz(meczeWybranych[j]!, mk)));
+    // każdy kupon gra inne mecze: alternatywa nie ma żadnego meczu najlepszego kuponu ani drugiej alternatywy
+    const ok = wybrane.every((x, j) => rozneOdSiebie(x, k.idx) && bezWspolnychMeczow(mk, meczeWybranych[j]!));
     if (ok) {
       wybrane.push(k.idx);
       meczeWybranych.push(mk);
     }
   }
+  // Pula z jednego przeszukania często krąży wokół tych samych meczów. Brakującą alternatywę szukamy jeszcze raz
+  // bez meczów już wybranych kuponów (najlepszy kupon z tej reszty). Nie da się → mniej alternatyw, jak dotąd.
+  while (!bezMeczow && wybrane.length && wybrane.length <= o.alternatyw) {
+    const zajete = new Set(meczeWybranych.flatMap((m) => [...m]));
+    const idx = zlozRaz(f, teraz, { ...opcje, alternatyw: 0 }, pr, we, zajete).idx[0];
+    if (!idx) break;
+    wybrane.push(idx);
+    meczeWybranych.push(meczeKuponu(we, idx));
+  }
   const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
   return {
+    idx: wybrane,
     kupony: wybrane.map((idx) => zbudujKupon(we, pr, idx)),
     zdarzen: zdarzen.length,
     kandydatow: kand.length,

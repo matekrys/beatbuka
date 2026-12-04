@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filtrujTypy, naprawFiltry, valueTypu, valueZTypu, FILTRY_DOMYSLNE, type Filtry } from './filtry';
+import { doSzukania, filtrujTypy, kierunekPoczatkowy, naprawFiltry, valueTypu, valueZTypu, FILTRY_DOMYSLNE, type Filtry } from './filtry';
 import type { Indeks, TypWIndeksie } from '../typy';
 
 const teraz = new Date('2026-12-01T17:00:00Z'); // 18:00 PL
@@ -59,9 +59,50 @@ describe('filtry typów', () => {
     expect(filtrujTypy(z, f({}), 0, teraz).map((t) => t.pewnosc)).toEqual([0.6, 0.99]);
     expect(filtrujTypy(z, f({ sort: 'value' }), 0, teraz).map((t) => t.pewnosc)).toEqual([0.6, 0.99]);
   });
-  it('sortowanie po value i po starcie', () => {
+  it('sortowanie po value i po starcie, w obie strony', () => {
     expect(filtrujTypy(ind, f({ sort: 'value' }), 0, teraz).map((t) => `${t.mecz}${t.rynek}`)[0]).toBe('b2');
-    expect(filtrujTypy(ind, f({ sort: 'start' }), 0, teraz).map((t) => t.mecz)).toEqual(['b', 'b', 'c', 'd']);
+    expect(filtrujTypy(ind, f({ sort: 'start', kierunek: 'rosnaco' }), 0, teraz).map((t) => t.mecz)).toEqual(['b', 'b', 'c', 'd']);
+    expect(filtrujTypy(ind, f({ sort: 'start', kierunek: 'malejaco' }), 0, teraz).map((t) => t.mecz)).toEqual(['d', 'c', 'b', 'b']);
+    expect(filtrujTypy(ind, f({ sort: 'kurs', kierunek: 'malejaco' }), 0, teraz).map((t) => t.kurs)).toEqual([1.9, 1.6, 1.5, 1.2]);
+    expect(filtrujTypy(ind, f({ sort: 'kurs', kierunek: 'rosnaco' }), 0, teraz).map((t) => t.kurs)).toEqual([1.2, 1.5, 1.6, 1.9]);
+    expect(filtrujTypy(ind, f({ sort: 'pewnosc', kierunek: 'rosnaco' }), 0, teraz).map((t) => t.pewnosc)).toEqual([0.6, 0.7, 0.8, 0.95]);
+  });
+  it('kierunek początkowy i pamięć: liczby malejąco, start i zdarzenie rosnąco; zły kierunek naprawiany', () => {
+    expect(kierunekPoczatkowy('value')).toBe('malejaco');
+    expect(kierunekPoczatkowy('f5')).toBe('malejaco');
+    expect(kierunekPoczatkowy('start')).toBe('rosnaco');
+    expect(kierunekPoczatkowy('zdarzenie')).toBe('rosnaco');
+    expect(naprawFiltry({ sort: 'kurs', kierunek: 'rosnaco' })).toMatchObject({ sort: 'kurs', kierunek: 'rosnaco' });
+    expect(naprawFiltry({ sort: 'zdarzenie', kierunek: 'bokiem' })).toMatchObject({ sort: 'zdarzenie', kierunek: 'rosnaco' });
+    expect(naprawFiltry({ sort: 'srednia' })).toMatchObject({ sort: 'pewnosc', kierunek: 'malejaco' }); // sort usuniętej kolumny
+  });
+  it('sort po zdarzeniu alfabetycznie, po oknie pokryć: brak meczów w oknie na końcu w obu kierunkach', () => {
+    const z = { ...ind, typy: [
+      { ...typ('b', 2, 0.8, 1.5), etykieta: 'Żółte kartki', pokrycia_okna: [3, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+      { ...typ('b', 3, 0.6, 1.9), etykieta: 'Arminia: gole', pokrycia_okna: null },
+      { ...typ('c', 1, 0.7, 1.6), etykieta: 'Łódź: rożne', pokrycia_okna: [5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+    ] } as unknown as Indeks;
+    const nazwy = (zm: Partial<Filtry>) => filtrujTypy(z, f(zm), 0, teraz).map((t) => t.nazwa);
+    expect(nazwy({ sort: 'zdarzenie', kierunek: 'rosnaco' })).toEqual(['Arminia: gole', 'Łódź: rożne', 'Żółte kartki']);
+    expect(nazwy({ sort: 'zdarzenie', kierunek: 'malejaco' })).toEqual(['Żółte kartki', 'Łódź: rożne', 'Arminia: gole']);
+    expect(nazwy({ sort: 'f5', kierunek: 'malejaco' })).toEqual(['Łódź: rożne', 'Żółte kartki', 'Arminia: gole']);
+    expect(nazwy({ sort: 'f5', kierunek: 'rosnaco' })).toEqual(['Żółte kartki', 'Łódź: rożne', 'Arminia: gole']);
+  });
+  it('wyszukiwarka: drużyny, zdarzenie i liga, bez wielkości liter i polskich znaków, razem z filtrami', () => {
+    const z = { ...ind, ligi: { 'polska-1': { nazwa: 'Polska – Ekstraklasa' }, 'anglia-1': { nazwa: 'Anglia – Premier League' } },
+      mecze: ind.mecze.map((m) => (m.id === 'b' ? { ...m, gospodarz: 'Górnik Łęczna', gosc: 'Śląsk Wrocław' } : m)),
+      typy: [{ ...typ('b', 2, 0.8, 1.5), etykieta: 'Rożne: powyżej 8,5' }, { ...typ('c', 1, 0.7, 1.6), etykieta: 'Żółte kartki' }] } as unknown as Indeks;
+    const szukaj = (q: string, zm: Partial<Filtry> = {}) => filtrujTypy(z, f(zm), 0, teraz, 'stat', q).map((t) => t.mecz);
+    expect(szukaj('')).toEqual(['b', 'c']);
+    expect(szukaj('LECZNA')).toEqual(['b']);
+    expect(szukaj('slask wroc')).toEqual(['b']);
+    expect(szukaj('rozne')).toEqual(['b']);
+    expect(szukaj('zolte')).toEqual(['c']);
+    expect(szukaj('premier')).toEqual(['c']);
+    expect(szukaj('ekstraklasa', { okno: '24h' })).toEqual(['b']);
+    expect(szukaj('premier', { minKurs: 1.7 })).toEqual([]);
+    expect(szukaj('barcelona')).toEqual([]);
+    expect(doSzukania('  Łódź  Śródmieście ')).toBe('lodz srodmiescie');
   });
   it('Model pokryć: pewność i value z pól pokryć, bez pewności pokryć lub historii obu drużyn poza listą, 100% przycięte do 99%', () => {
     const okna = (f10: [number, number]) => [4, 5, ...f10, 4, 5, 8, 10, 0, 0, 7, 10];
@@ -88,15 +129,17 @@ describe('filtry typów', () => {
     expect(filtrujTypy(z, f({ sort: 'f10' }), 0, teraz).map((t) => `${t.mecz}${t.rynek}`)).toEqual(['b3', 'c3', 'b2', 'c1']); // 10/10 przed 1/1: przy równym udziale wyżej większa próba
   });
 
-  it('min. kurs: domyślnie 1,10, próg włącznie, błędny wpis nie chowa listy; pamięć przeglądarki naprawiana', () => {
-    expect(FILTRY_DOMYSLNE.minKurs).toBe(1.1);
-    const ind = { mecze: [{ id: 'm', liga: 'l', start_utc: '2026-12-05T15:00:00Z' }], rynki: {}, typy: [1.05, 1.1, 1.5].map((kurs, i) => ({ mecz: 'm', rynek: 'r', wybor: String(i), kurs, pewnosc: 0.8 })) } as unknown as Indeks;
+  it('min. kurs: domyślnie 1,20, próg włącznie, błędny wpis nie chowa listy; pamięć przeglądarki naprawiana, zapisane 1,10 zostaje', () => {
+    expect(FILTRY_DOMYSLNE.minKurs).toBe(1.2);
+    const ind = { mecze: [{ id: 'm', liga: 'l', start_utc: '2026-12-05T15:00:00Z' }], rynki: {}, typy: [1.05, 1.1, 1.2, 1.5].map((kurs, i) => ({ mecz: 'm', rynek: 'r', wybor: String(i), kurs, pewnosc: 0.8 })) } as unknown as Indeks;
     const teraz = new Date('2026-12-05T10:00:00Z');
     const kursy = (zm: Partial<Filtry>) => filtrujTypy(ind, f(zm), 0, teraz).map((t) => t.kurs).sort();
-    expect(kursy({})).toEqual([1.1, 1.5]);
-    expect(kursy({ minKurs: 1.2 })).toEqual([1.5]);
-    expect(kursy({ minKurs: NaN })).toEqual([1.05, 1.1, 1.5]);
-    expect(naprawFiltry({ minKurs: null, sort: 'zle', okno: '24h' })).toMatchObject({ minKurs: 1.1, sort: 'pewnosc', okno: '24h' });
+    expect(kursy({})).toEqual([1.2, 1.5]);
+    expect(kursy({ minKurs: 1.1 })).toEqual([1.1, 1.2, 1.5]);
+    expect(kursy({ minKurs: 1.3 })).toEqual([1.5]);
+    expect(kursy({ minKurs: NaN })).toEqual([1.05, 1.1, 1.2, 1.5]);
+    expect(naprawFiltry({ minKurs: null, sort: 'zle', okno: '24h' })).toMatchObject({ minKurs: 1.2, sort: 'pewnosc', okno: '24h' });
+    expect(naprawFiltry({ minKurs: 1.1 }).minKurs).toBe(1.1);
     expect(naprawFiltry(null)).toEqual(FILTRY_DOMYSLNE);
   });
 });

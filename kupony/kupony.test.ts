@@ -65,16 +65,26 @@ test("najlepszy kupon ma najwyższą szansę; remis szansy rozstrzyga value", ()
   assert.deepEqual(k.mecze.map((m) => m.id), ["3", "4"]); // 0,8×0,5 = 0,40 = 0,625×0,64; value 1,10 > 1,088
 });
 
-test("alternatywy różnią się od najlepszego i od siebie co najmniej 2 zdarzeniami", () => {
+test("alternatywy różnią się od najlepszego i od siebie co najmniej 2 zdarzeniami i nie mają wspólnych meczów", () => {
   const z: WierszK[] = [];
-  for (let m = 0; m < 4; m++) z.push(w(m, 547, "1", null, 1.3 + m * 0.05, 0.74 - m * 0.02, 0), w(m, 704, "pow", 8.5, 1.4, 0.7, 0));
-  const r = zlozKupony(dane(z), filtr(2.5, 3.5), TERAZ);
+  for (let m = 0; m < 6; m++) z.push(w(m, 547, "1", null, 1.3 + m * 0.05, 0.74 - m * 0.02, 0), w(m, 704, "pow", 8.5, 1.4, 0.7, 0));
+  const r = zlozKupony(dane(z, [1, 2, 3, 4, 5, 6].map((m) => mecz(String(m), m + 1))), filtr(2.5, 3.5), TERAZ);
   assert.equal(r.kupony.length, 3);
   const idx = r.kupony.map((k) => k.mecze.flatMap((m) => m.zdarzenia.map((x) => x.i)));
   assert.ok(rozneOdSiebie(idx[0]!, idx[1]!));
   assert.ok(rozneOdSiebie(idx[0]!, idx[2]!));
   assert.ok(rozneOdSiebie(idx[1]!, idx[2]!));
+  const mecze = r.kupony.flatMap((k) => k.mecze.map((m) => m.id));
+  assert.equal(new Set(mecze).size, mecze.length, "każdy mecz najwyżej w jednym kuponie");
   assert.ok(r.kupony[0]!.szansa >= r.kupony[1]!.szansa && r.kupony[1]!.szansa >= r.kupony[2]!.szansa);
+});
+
+test("bez wspólnego meczu nie da się złożyć alternatywy: zostaje sam najlepszy kupon (jak dotąd)", () => {
+  // 2 mecze, kurs 2,5–3,5 wymaga obu: alternatywa musiałaby powtórzyć mecz
+  const z: WierszK[] = [];
+  for (let m = 0; m < 2; m++) z.push(w(m, 547, "1", null, 1.6 + m * 0.05, 0.7 - m * 0.02, 0), w(m, 704, "pow", 8.5, 1.7, 0.66, 0));
+  const r = zlozKupony(dane(z), filtr(2.5, 3.5), TERAZ);
+  assert.equal(r.kupony.length, 1);
 });
 
 test("rozneOdSiebie: zamiana jednego zdarzenia to za mało", () => {
@@ -415,20 +425,20 @@ test("BetBuilder bez wspólnej próbki symulatora: tylko różne statystyki, sza
   assert.ok(Math.abs(g.szansa - 0.7 * 0.75) < 1e-12 && Math.abs(g.kurs - 1.7 * 1.5) < 1e-12);
 });
 
-test("Alternatywy różnią się meczem (oferta 2026-12-03: BetBuilder Pisa – Sampdoria był w każdym kuponie, 5–10 dwa razy te same mecze)", () => {
+test("Alternatywy bez wspólnych meczów (decyzja 2026-12-04; oferta 2026-12-03: BetBuilder Pisa – Sampdoria był w każdym kuponie)", () => {
   const we = JSON.parse(readFileSync(new URL("./test/alternatywy-2026-12-03.json", import.meta.url), "utf8")) as WejscieK;
   const teraz = new Date("2026-12-03T19:40:00Z");
   const pr = new Probki(we);
   const mecze = (k: { mecze: { id: string }[] }) => new Set(k.mecze.map((m) => m.id));
-  const maInny = (a: Set<string>, b: Set<string>) => [...a].some((m) => !b.has(m));
+  const rozlaczne = (a: Set<string>, b: Set<string>) => [...a].every((m) => !b.has(m));
   for (const superbets of ["dowolny", "tylko"] as const) {
     for (const [od, do_] of [[2.5, 3.5], [3.5, 5], [5, 10]] as const) {
       const f: Filtr = { od, do: do_, okno: oknoCzasu("72h", teraz), minPewnosc: 0.7, bezBrakuRynku: true, betbuilder: true, sbBezRynku: true, model: "stat", minKurs: 1.1, superbets };
       const k = zlozKupony(we, f, teraz, {}, pr).kupony;
       assert.equal(k.length, 3, `${superbets} ${od}: najlepszy i 2 alternatywy`);
       const [n, a1, a2] = k.map(mecze);
-      assert.ok(maInny(a1!, n!) && maInny(a2!, n!), `${superbets} ${od}: alternatywa ma mecz spoza najlepszego`);
-      assert.ok(maInny(a1!, a2!) && maInny(a2!, a1!), `${superbets} ${od}: alternatywy mają nawzajem inny mecz`);
+      assert.ok(rozlaczne(a1!, n!) && rozlaczne(a2!, n!), `${superbets} ${od}: alternatywa nie ma meczu najlepszego kuponu`);
+      assert.ok(rozlaczne(a1!, a2!), `${superbets} ${od}: alternatywy nie mają wspólnego meczu`);
     }
   }
 });

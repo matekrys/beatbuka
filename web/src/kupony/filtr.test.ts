@@ -30,7 +30,7 @@ describe('filtr kuponów', () => {
 
   it('Model pokryć, SuperBets i minimalny kurs zdarzenia (decyzje autora 2026-12-03)', () => {
     const s = filtrAlgorytmu(FILTRY_KUPONOW, TERAZ)!;
-    expect(s).toMatchObject({ model: 'stat', betbuilder: true, superbets: 'dowolny', sbBezRynku: true, minKurs: 1.1, bezBrakuRynku: true });
+    expect(s).toMatchObject({ model: 'stat', betbuilder: true, superbets: 'dowolny', sbBezRynku: true, minKurs: 1.2, bezBrakuRynku: true });
     expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, rodzaj: 'tylko' }, TERAZ)).toMatchObject({ betbuilder: true, superbets: 'tylko' });
     expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, rodzaj: 'bez' }, TERAZ)).toMatchObject({ betbuilder: false, superbets: 'bez' });
     const p = filtrAlgorytmu({ ...FILTRY_KUPONOW, minPewnosc: 0 }, TERAZ, 'pokrycia')!;
@@ -65,7 +65,8 @@ describe('filtr kuponów', () => {
       expect(Object.keys(f).sort()).toEqual(Object.keys(FILTRY_KUPONOW).sort());
       expect(filtrAlgorytmu(f, TERAZ), JSON.stringify(x)).not.toBeNull();
     }
-    expect(naprawFiltryKuponow({ minKurs: null }).minKurs).toBe(1.1);
+    expect(naprawFiltryKuponow({ minKurs: null }).minKurs).toBe(1.2);
+    expect(naprawFiltryKuponow({ minKurs: 1.1 }).minKurs).toBe(1.1); // zapisane w przeglądarce 1,10 zostaje
     expect(naprawFiltryKuponow({ grupy: ['zle', 'gole'] }).grupy).toEqual(['gole']);
     expect(naprawFiltryKuponow({ betbuilder: false }).rodzaj).toBe('bez');
     expect(naprawFiltryKuponow({ betbuilder: true }).rodzaj).toBe('dowolny');

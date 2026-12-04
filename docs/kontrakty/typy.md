@@ -150,11 +150,16 @@ Najważniejsze w pucharach krajowych i europejskich, gdzie drużyny są z różn
 | 22 | `srednia_wartosc` | float/null | przeciętna wartość statystyki zdarzenia w ostatnich 10 meczach obu drużyn (np. 4,2 rożne gospodarza); tylko linie i przedziały |
 | 23 | `kurs_porownawczy` | float | kurs do porównania z `kurs_z_pokryc`: kurs Superbetu (każde zdarzenie pochodzi z oferty Superbetu) |
 | 24 | `zrodlo_kursu` | str | `superbet` |
+| 25 | `pokrycia_gosp` | int[4]/null | część **gospodarza** w oknach `dw10` i `gorna`: `[traf, mecze, traf, mecze]` (dodane 2026-12-04, wersja testowa; `null`, gdy `pokrycia_okna` jest `null`). Do podpowiedzi „rozbicie na drużyny” na stronie: f5, f10 i dw5 każdej drużyny są w `pokrycia` (pole 13), część gościa w każdym oknie = `pokrycia_okna` − część gospodarza. H2H nie ma rozbicia (wspólne mecze) |
 
 **Łączenie drużyn w oknach** (jak w starych pokryciach): w każdym oknie trafienia i mecze obu drużyn się sumują.
 Gospodarz wnosi swoje mecze, gość swoje, zawsze z perspektywy dzisiejszej roli: zdarzenie „gospodarz poniżej 4,5
 celnego” liczy u gospodarza jego celne strzały, a u gościa celne strzały jego rywali. Przykład: f10 = 7/10 + 6/10 →
 `[13, 20]`.
+
+**Jedno zdarzenie = jeden wiersz (od 2026-12-04).** Superbet wystawia niektóre zdarzenia w dwóch rynkach, np.
+„Gospodarz – liczba goli” z linią 0,5 i „Gospodarz strzeli gola” (także w połowach). Po mapowaniu to te same gole
+drużyny powyżej/poniżej 0,5, więc model zostawia jedną linię: z lepszym kursem (przy równym pierwszą z oferty).
 
 **Mała próba (od 2026-12-03, wersja testowa):** zdarzenia z flagą `mala_proba` nie trafiają do `typy.json`
 (wewnętrznie liczą się do kalibracji). Flaga zostaje w schemacie na wypadek powrotu.

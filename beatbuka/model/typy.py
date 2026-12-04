@@ -43,7 +43,9 @@ KOLUMNY_TYPU = ["rynek", "wybor", "linia", "kurs", "combinable", "pewnosc", "ucz
                 "p_model", "p_rynek", "zwrot", "flagi", "pokrycia", "etykieta", "opis",
                 # Model pokryć (dodane 2026-12-03; stare pola 0–15 bez zmian)
                 "pokrycia_okna", "srednia_pokryc", "kurs_z_pokryc", "pewnosc_pokrycia", "value_pokrycia",
-                "value_12_pokrycia", "srednia_wartosc", "kurs_porownawczy", "zrodlo_kursu"]
+                "value_12_pokrycia", "srednia_wartosc", "kurs_porownawczy", "zrodlo_kursu",
+                # rozbicie okien na drużyny (2026-12-04): część gospodarza w dw10 i gorna
+                "pokrycia_gosp"]
 
 
 @dataclass
@@ -185,6 +187,28 @@ def _zdarzenie(meta: dict, wybor: str, linia: float | None) -> Zdarzenie:
                      None if linia is None else float(linia))
 
 
+def bez_dubli(kursy: list, rynki_meta: dict) -> list:
+    """Jedna linia oferty na zdarzenie: zostaje lepszy kurs (przy równym pierwsza z oferty), kolejność bez zmian.
+
+    Superbet wystawia to samo zdarzenie w dwóch rynkach, np. „Gospodarz – liczba goli” 0,5 i „Gospodarz strzeli gola”
+    (też w połowach); po mapowaniu na Zdarzenie to te same gole drużyny powyżej/poniżej 0,5. Bez tego zdarzenie
+    trafiało do typów dwa razy (błąd 2026-12-04). Linie bez metadanych rynku przechodzą bez zmian.
+    """
+    najlepszy: dict[tuple, int] = {}
+    for i, k in enumerate(kursy):
+        meta = rynki_meta.get(str(k[0]))
+        if meta is None or k[3] is None:
+            continue
+        klucz = (meta["stat"], meta["zakres"], meta["podmiot"], meta["typ"], k[1],
+                 None if k[2] is None else float(k[2]))
+        j = najlepszy.get(klucz)
+        if j is None or k[3] > kursy[j][3]:
+            najlepszy[klucz] = i
+    zostaja = set(najlepszy.values())
+    return [k for i, k in enumerate(kursy)
+            if i in zostaja or rynki_meta.get(str(k[0])) is None or k[3] is None]
+
+
 def _srednia_zdarzenia(z: Zdarzenie, mac: dict[str, Macierze]) -> float | None:
     m = mac.get(z.statystyka)
     if m is None:
@@ -267,7 +291,7 @@ def policz(root: Path, oferta: dict, migawka: dict | None, h: Historia, teraz: d
         kont = pk.konteksty(h, dg, da, np.datetime64(start.date().isoformat(), "D"))
         typy = []
         do_migawki = []
-        for k in m["kursy"]:
+        for k in bez_dubli(m["kursy"], rynki_meta):
             rid, wybor, linia, kurs, comb = k
             meta = rynki_meta.get(str(rid))
             if meta is None or kurs is None or kurs <= 1.0:
@@ -318,7 +342,8 @@ def policz(root: Path, oferta: dict, migawka: dict | None, h: Historia, teraz: d
                       _r(zwrot, 3),
                       flagi, pkr, etykieta(z, m["gospodarz"], m["gosc"]), pk.opis(pkr, z, sr),
                       okn, sp, _r(1 / sp, 2) if sp else None, sp, _r(sp * kurs - 1, 3) if sp is not None else None,
-                      _r(sp * kurs * (1 - PODATEK) - 1, 3) if sp is not None else None, sw, kurs, "superbet"]
+                      _r(sp * kurs * (1 - PODATEK) - 1, 3) if sp is not None else None, sw, kurs, "superbet",
+                      pk.okna_gospodarza(z, kont) if okn is not None else None]
             do_migawki.append([int(rid), z.statystyka, z.zakres, z.podmiot, z.typ, wybor, linia, kurs, _r(pew),
                                _r(p_model), _r(p_ryn), _r(p_przed),
                                kal.grupa(z.statystyka, z.typ) + ("+rynek" if z.statystyka in roz_rynek else "")])

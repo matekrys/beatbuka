@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { AlignedData, Options } from 'uplot';
 import { Ikona } from '../komponenty/Ikona';
 import { KursZPokryc, Pewnosc, Value } from '../komponenty/Liczby';
-import { KomorkaPokryc, PokryciaZwijane, kolumnyPokryc } from '../komponenty/PaskiPokryc';
+import { KomorkaPokryc, PokryciaZwijane, kolumnyPokryc, kontekstTypu } from '../komponenty/PaskiPokryc';
 import { PrzelacznikModelu } from '../komponenty/PrzelacznikModelu';
 import { Segment } from '../komponenty/Segment';
 import { Blad, Pusty, Szkielet, SzkieletLista } from '../komponenty/Stany';
@@ -108,7 +108,7 @@ const KOL_MECZU: { id: Sort; nazwa: string; opis?: string; klasa?: string }[] = 
 function porownaj(sort: Sort): (a: TypMeczu, b: TypMeczu) => number {
   if (sort === 'kurs') return (a, b) => b.kurs - a.kurs || b.pm - a.pm;
   if (sort === 'value') return (a, b) => b.v - a.v || b.pm - a.pm;
-  if (sort === 'pewnosc' || sort === 'start') return (a, b) => b.pm - a.pm || b.v - a.v;
+  if (sort === 'pewnosc' || sort === 'start' || sort === 'zdarzenie') return (a, b) => b.pm - a.pm || b.v - a.v;
   return (a, b) => udzialOkna(b, sort) - udzialOkna(a, sort) || b.pm - a.pm;
 }
 
@@ -169,10 +169,10 @@ function ZakladkaTypy({ d }: { d: PlikMeczu }) {
                 return (
                   <div class="wiersz-typu" key={klucz}>
                     <span class="nazwa">{etykieta(t, d.rynki, d.mecz)}</span>
-                    {kolumnyPokryc(t.pokrycia_okna).map((k) => (
+                    {kolumnyPokryc(t.pokrycia_okna, kontekstTypu(t, d.mecz, d.rynki[t.rynek])).map((k) => (
                       <span key={k.nazwa} class="kol-pp"><KomorkaPokryc k={k} /></span>
                     ))}
-                    <PokryciaZwijane id={`ppm-${klucz}`} okna={t.pokrycia_okna} />
+                    <PokryciaZwijane id={`ppm-${klucz}`} okna={t.pokrycia_okna} kontekst={kontekstTypu(t, d.mecz, d.rynki[t.rynek])} />
                     <span class="pew-zd"><small class="et-tel">{T.zdarzenie.naglowki.pewnosc}</small><Pewnosc p={t.pm} /></span>
                     <KursZPokryc class="kurs-kol" k={t.kurs} zPokryc={t.kurs_z_pokryc} uczciwy={1 / t.pm} zrodlo={t.zrodlo_kursu} />
                     <span class="value-kol">

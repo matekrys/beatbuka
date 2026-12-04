@@ -101,6 +101,12 @@ def test_gorna_polowa_i_okna(W):
     assert okn[10:12] == [0, 0]                           # górna połowa: brak meczów z rywalem o znanej pozycji
     assert sr == pytest.approx((2 / 4 + 2 / 4 + 1 / 2) / 3)
     assert wart == pytest.approx((8 + 7 + 3 + 2) / 4)
+    # rozbicie na drużyny (2026-12-04): f5/f10/dw5 z `pokrycia`, dw10 i górna z okna_gospodarza; gość = suma − gospodarz
+    z = Z("rozne", "mecz", "g", "ou", "pow", 5.5)
+    pk, gosp = PK.pokrycia(z, k), PK.okna_gospodarza(z, k)
+    assert pk[0:2] == [2, 2] and pk[6:8] == [0, 2]        # f5: gospodarz A 2/2, gość B 0/2 → okno 2/4
+    assert gosp == [1, 1, 0, 0]                           # dw10: A u siebie 1/1 (gość B: 1/2 − 1/1 = 0/1); górna: brak
+    assert [okn[6] - gosp[0], okn[7] - gosp[1]] == [0, 1]
 
 
 def test_gorna_polowa_po_trzech_kolejkach(W):

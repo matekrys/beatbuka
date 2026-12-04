@@ -9,13 +9,13 @@ import { jedenNa } from './filtr';
 
 const K = T.kupony;
 
-function Zdarzenie({ z }: { z: ZdarzenieKuponu }) {
+function Zdarzenie({ z, m }: { z: ZdarzenieKuponu; m: MeczKuponu }) {
   return (
     <li class="kupon-zdarzenie">
       <span class="nazwa">{z.etykieta}</span>
       <span class="pew-zd"><Pewnosc p={z.pewnosc} /></span>
       <KursZPokryc class="kurs-zd" k={z.kurs} zPokryc={z.kursZPokryc} uczciwy={1 / z.pewnosc} />
-      <PokryciaZwijane id={`pp-${z.i}`} okna={z.okna ?? null} />
+      <PokryciaZwijane id={`pp-${z.i}`} okna={z.okna ?? null} kontekst={{ gospodarz: m.gospodarz, gosc: m.gosc, gosp: z.oknaGosp, stat: z.stat, podmiot: z.podmiot }} />
     </li>
   );
 }
@@ -29,7 +29,7 @@ function Mecz({ m, ligi }: { m: MeczKuponu; ligi: Record<string, { nazwa: string
         <span class="kiedy num">{kiedy(m.start_utc)} · {nazwaLigi(ligi, m.liga)}</span>
       </div>
       <ul class="kupon-zdarzenia">
-        {m.zdarzenia.map((z) => <Zdarzenie key={z.i} z={z} />)}
+        {m.zdarzenia.map((z) => <Zdarzenie key={z.i} z={z} m={m} />)}
       </ul>
       {m.betbuilder && (
         <div class="bb-stopka">

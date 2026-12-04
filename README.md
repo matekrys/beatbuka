@@ -38,10 +38,21 @@ Podgląd: https://matekrys.github.io/beatbuka/test/ (obok wersji głównej, te s
   każda kolumna „x/y” z paskiem (≥ 80% zielony, 60–79% łagodny pomarańcz, < 60% szary). Średnia pokryć nie ma
   własnej kolumny (zostaje w danych: z niej kurs z pokryć i pewność „Same pokrycia”). Na komputerze to kolumny
   tabeli Typów i wiersza zdarzenia w Meczu, z sortowaniem po kliknięciu nagłówka; na telefonie skrót Forma 5 · D/W 5 · H2H
-  z rozwinięciem (pozostałe okna), jak w Kuponach.
+  z rozwinięciem (pozostałe okna), jak w Kuponach. **Podpowiedź z rozbiciem na drużyny** (najechanie, fokus albo dotknięcie
+  wartości „x/y”): zdarzenie drużynowe „Bournemouth 5/5 (strzelone) · Hull City 5/5 (stracone)” (inne statystyki: własne /
+  rywali), meczowe „Bournemouth 5/5 · Hull City 4/5”, D/W z dopiskiem u siebie / na wyjeździe, H2H liczba meczów. Dane:
+  f5, f10, dw5 z pola `pokrycia`, dw10 i górna z `pokrycia_gosp` (kontrakt, pole 25).
+- **Typy, sortowanie:** każda kolumna (Mecz, Zdarzenie, okna pokryć, Pewność, Kurs, Value) w obie strony: pierwszy klik
+  liczby malejąco, Mecz od najbliższego startu, Zdarzenie A→Ż; drugi klik odwraca; strzałka ↓/↑ w nagłówku, `aria-sort`, wybór pamiętany
+  w przeglądarce. Okno pokryć bez meczów zawsze na końcu.
+- **Typy, wyszukiwarka** „Szukaj drużyny lub zdarzenia” nad listą (też na telefonie): nazwy obu drużyn, zdarzenie i liga,
+  bez wielkości liter i polskich znaków, każde słowo musi pasować, działa razem z filtrami; przycisk i Escape czyszczą.
+- **Jedno zdarzenie = jeden wiersz:** Superbet wystawia gole drużyny 0,5 w dwóch rynkach („liczba goli” i „strzeli gola”,
+  też w połowach), przez co w Typach i Meczu zdarzenie było dwa razy. Model zostawia linię z lepszym kursem
+  (`bez_dubli` w `beatbuka/model/typy.py`), `przygotuj-dane` robi to samo dla danych ze starszego modelu.
 - **Kurs z pokryć** („z pokryć 1,26”) pod kursem Superbetu na wszystkich trzech ekranach; inne źródło kursu jest podpisane.
 - **Bez oznaczeń** „Bez kontroli rynkiem” i „Mała próba” (zdarzenia z małą próbą są już poza danymi).
-- **Min. kurs** (1,01–5,00, przecinek lub kropka, domyślnie 1,10) w Typach i Kuponach: wspólne pole
+- **Min. kurs** (1,01–5,00, przecinek lub kropka, domyślnie 1,20 od 2026-12-04, wcześniej 1,10; zapisany w przeglądarce własny próg zostaje) w Typach i Kuponach: wspólne pole
   (`web/src/komponenty/PoleMinKursu.tsx`), osobna wartość na każdym ekranie.
 - Kupony: **Rodzaj kuponu: Dowolny (Zalecany) | Tylko BetBuilder | Bez BetBuildera**. BetBuilder to kilka zdarzeń
   z jednego meczu; tag Combinable z API nie jest warunkiem (decyzja autora 2026-12-03). Wykluczenia: jedna linia na
@@ -79,7 +90,7 @@ Po każdym pobraniu danych krok **Model** w workflow „Pobierz dane” liczy dl
 
 ## Etap 5: kupony i betbuilder
 
-Ekran **Kupony** składa w przeglądarce kupon o **najwyższej łącznej szansie trafienia** w wybranym przedziale kursu (2,5–3,5 / 3,5–5 / 5–10 / 100+ / własny) i 2 alternatywy, które różnią się od niego i od siebie co najmniej 2 zdarzeniami. Value (bez podatku) rozstrzyga remisy szansy i daje filtr „Tylko z value”. Podatek 12% / 0% zmienia tylko możliwą wygraną. Liczy Web Worker, więc strona nie zamarza; dane to odchudzony `kupony.json` (ok. 90 kB po kompresji).
+Ekran **Kupony** składa w przeglądarce kupon o **najwyższej łącznej szansie trafienia** w wybranym przedziale kursu (2,5–3,5 / 3,5–5 / 5–10 / 100+ / własny) i 2 alternatywy. Od 2026-12-04 najlepszy kupon i alternatywy **nie mają żadnego wspólnego meczu** (każdy kupon gra inne mecze; gdy pula z jednego przeszukania takich nie ma, algorytm szuka jeszcze raz bez meczów już wybranych kuponów, a gdy i to się nie uda, alternatyw jest mniej). Kod wspólny dla strony i kuponów apki; apka zapisuje tylko najlepszy kupon, więc reguła jej nie zmienia. Value (bez podatku) rozstrzyga remisy szansy i daje filtr „Tylko z value”. Podatek 12% / 0% zmienia tylko możliwą wygraną. Liczy Web Worker, więc strona nie zamarza; dane to odchudzony `kupony.json` (ok. 90 kB po kompresji).
 
 - **Algorytm** ([`kupony/kupony.ts`](kupony/kupony.ts), bez zależności): przeszukiwanie z ograniczoną szerokością (200 częściowych kuponów na krok), kandydaci uszeregowani wg „ile szansy kosztuje kurs”. Zdarzenia z różnych meczów: iloczyn pewności. **Betbuilder** (kilka zdarzeń z meczu, tylko z tagiem `Combinable`): pewności poprawione o zależność zmierzoną na wspólnej próbce symulatora Etapu 3 (4096 losowań na mecz), kurs orientacyjny = iloczyn ÷ współczynnik zależności, z dopiskiem „Kurs orientacyjny: sprawdź w Superbecie”. Wykluczenia: jedna linia na rodzinę rynku w meczu (1 i 1X, dwie linie goli), pary pokrywające się albo wykluczające w symulacji.
 - **Reguły doboru (kupony użytkownika i apki, decyzje autora z 2 grudnia):** tylko zdarzenia z kontrolą rynkiem (zawsze, bez przełącznika), z historią obu drużyn (co najmniej 5 z ostatnich 10 meczów każdej z tą statystyką; bez „Brak historii”), bez flag `mala_proba`, `brak_statystyk` i `podejrzane`, z value od −5% i bez zwrotu; domyślnie pewność zdarzenia od 70% (filtr).

@@ -244,3 +244,17 @@ def okna(z: Zdarzenie, k: Konteksty) -> tuple[list[int] | None, float | None, fl
                 v.append({"suma": pr[0] + pr[1], "g": pr[0], "a": pr[1]}[z.podmiot])
         wart = round(sum(v) / len(v), 2) if v else None
     return tablice, srednia, wart
+
+
+def okna_gospodarza(z: Zdarzenie, k: Konteksty) -> list[int] | None:
+    """Część gospodarza w oknach dw10 i gorna jako [traf, mecze] × 2 (pole `pokrycia_gosp`, 2026-12-04).
+
+    Rozbicie okien na drużyny do podpowiedzi na stronie: f5, f10 i dw5 każdej drużyny są już w `pokrycia` (int[14]),
+    część gościa = `pokrycia_okna` − część gospodarza. Te same reguły co w okna() (mecze, które da się rozliczyć).
+    None, gdy brak okien (jak w okna()).
+    """
+    wg = _wyniki(z, k.g)
+    out = []
+    for ile, filtr in ((10, lambda f, g: f), (10, lambda f, g: g == 1)):
+        out += list(_okno(wg, ile, filtr))
+    return out

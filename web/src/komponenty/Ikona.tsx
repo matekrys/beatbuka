@@ -7,6 +7,7 @@ const SCIEZKI: Record<string, string> = {
   menu: 'M4 7h16M4 12h16M4 17h16',
   odswiez: 'M20 11a8 8 0 0 0-14.9-3.5M4 4v4h4M4 13a8 8 0 0 0 14.9 3.5M20 20v-4h-4',
   zamknij: 'M6 6l12 12M18 6L6 18',
+  szukaj: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
   wstecz: 'M15 6l-6 6 6 6',
   dalej: 'M9 6l6 6-6 6',
   dol: 'M6 9l6 6 6-6',

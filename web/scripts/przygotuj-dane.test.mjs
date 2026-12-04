@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cpSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { przygotuj, typZWiersza, KOLUMNY_DOMYSLNE } from './przygotuj-dane.mjs';
+import { bezDubli, przygotuj, typZWiersza, KOLUMNY_DOMYSLNE } from './przygotuj-dane.mjs';
 
 const PRZYKLAD = resolve(__dirname, '../../docs/kontrakty/przyklad');
 const czytaj = (p) => JSON.parse(readFileSync(p, 'utf8'));
@@ -47,6 +47,16 @@ describe('przygotuj-dane (kontrakt Etapu 3)', () => {
     expect(k.zdarzenia.every((z) => (z[14] ?? 1) & 3)).toBe(true);
     // plik meczu ma pola Modelu pokryć
     expect(m.typy.some((t) => Array.isArray(t.pokrycia_okna) && t.pokrycia_okna.length === 12 && t.srednia_pokryc != null)).toBe(true);
+    // rozbicie na drużyny (2026-12-04): pokrycia_gosp na stronie, część gospodarza int[10] w kupony.json
+    expect(m.typy.some((t) => Array.isArray(t.pokrycia_gosp) && t.pokrycia_gosp.length === 4)).toBe(true);
+    expect(k.zdarzenia.filter((z) => z[15]).every((z) => z[15].length === 10)).toBe(true);
+  });
+
+  it('bezDubli: „liczba goli” 0,5 i „strzeli gola” to jedno zdarzenie, zostaje lepszy kurs (błąd 2026-12-04)', () => {
+    const rynki = { 544: { stat: 'gole', zakres: 'mecz', podmiot: 'g', typ: 'ou' }, 2528: { stat: 'gole', zakres: 'mecz', podmiot: 'g', typ: 'ou' } };
+    const t = (rynek, wybor, linia, kurs) => ({ rynek, wybor, linia, kurs });
+    const typy = [t(544, 'pow', 0.5, 1.21), t(544, 'pon', 0.5, 4.2), t(544, 'pow', 1.5, 1.9), t(2528, 'pow', 0.5, 1.21), t(2528, 'pon', 0.5, 4.3), t(9, 'pow', 0.5, 2)];
+    expect(bezDubli(typy, rynki)).toEqual([t(544, 'pow', 0.5, 1.21), t(544, 'pow', 1.5, 1.9), t(2528, 'pon', 0.5, 4.3), t(9, 'pow', 0.5, 2)]);
   });
 
   it('zapas bez typy.json: pewność z kursu bez marży, bez szczegółów', () => {

@@ -53,7 +53,27 @@ export function typZWiersza(wiersz, kolumny) {
     value_12_pokrycia: o.value_12_pokrycia ?? null,
     kurs_porownawczy: o.kurs_porownawczy ?? null,
     zrodlo_kursu: o.zrodlo_kursu ?? null,
+    // część gospodarza w oknach dw10 i górna (kontrakt od 2026-12-04): rozbicie okien na drużyny w podpowiedzi
+    pokrycia_gosp: Array.isArray(o.pokrycia_gosp) && o.pokrycia_gosp.length >= 4 ? o.pokrycia_gosp : null,
   };
+}
+
+/**
+ * Jedno zdarzenie = jeden typ: ten sam rynek w sensie modelu (statystyka, zakres, podmiot, typ), wybór i linia.
+ * Superbet wystawia np. „Gospodarz – liczba goli” 0,5 i „Gospodarz strzeli gola”; model deduplikuje to od 2026-12-04,
+ * tu zabezpieczenie dla danych ze starszego modelu. Zostaje lepszy kurs (przy równym pierwszy), kolejność bez zmian.
+ */
+export function bezDubli(typy, rynki) {
+  const najlepszy = new Map();
+  typy.forEach((x, i) => {
+    const r = rynki[x.rynek];
+    if (!r) return;
+    const k = [r.stat, r.zakres, r.podmiot, r.typ, x.wybor, x.linia ?? ''].join('|');
+    const j = najlepszy.get(k);
+    if (j == null || x.kurs > typy[j].kurs) najlepszy.set(k, i);
+  });
+  const zostaja = new Set(najlepszy.values());
+  return typy.filter((x, i) => zostaja.has(i) || !rynki[x.rynek]);
 }
 
 /** Zapas bez modelu: typy z oferty z pewnością = kurs bez marży, w formacie kontraktu. */
@@ -121,7 +141,7 @@ export function przygotuj({ wejscie, wyjscie, teraz = new Date() }) {
   let szczegolow = 0;
   for (const m of t.mecze) {
     const id = String(m.id);
-    const typy = m.typy.map((w) => typZWiersza(w, kolumny));
+    const typy = bezDubli(m.typy.map((w) => typZWiersza(w, kolumny)), t.rynki);
     const ryn = (x) => t.rynki[x.rynek];
     const k1x2 = (w) => typy.find((x) => ryn(x)?.typ === '1x2' && ryn(x)?.zakres === 'mecz' && ryn(x)?.stat === 'gole' && x.wybor === w) ?? null;
     // Ranking: najlepsze na mecz według każdego modelu (statystyczny i Model pokryć), bez powtórzeń.

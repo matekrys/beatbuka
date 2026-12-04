@@ -135,7 +135,8 @@
   "value_12_pokrycia",
   "srednia_wartosc",
   "kurs_porownawczy",
-  "zrodlo_kursu"
+  "zrodlo_kursu",
+  "pokrycia_gosp"
  ],
  "symulator": {
   "wersja": 1,
@@ -525,7 +526,13 @@
      -0.39,
      null,
      1.36,
-     "superbet"
+     "superbet",
+     [
+      2,
+      5,
+      3,
+      5
+     ]
     ],
     [
      547,
@@ -580,7 +587,13 @@
      0.568,
      null,
      5.4,
-     "superbet"
+     "superbet",
+     [
+      1,
+      5,
+      3,
+      5
+     ]
     ],
     [
      547,
@@ -635,7 +648,13 @@
      1.394,
      null,
      8.5,
-     "superbet"
+     "superbet",
+     [
+      1,
+      5,
+      3,
+      5
+     ]
     ],
     [
      200734,
@@ -690,7 +709,13 @@
      -0.248,
      null,
      1.5,
-     "superbet"
+     "superbet",
+     [
+      3,
+      5,
+      3,
+      5
+     ]
     ],
     [
      200734,
@@ -745,7 +770,13 @@
      0.055,
      null,
      2.55,
-     "superbet"
+     "superbet",
+     [
+      2,
+      5,
+      3,
+      5
+     ]
     ],
     [
      200736,
@@ -800,7 +831,13 @@
      -0.179,
      null,
      1.83,
-     "superbet"
+     "superbet",
+     [
+      2,
+      5,
+      3,
+      5
+     ]
     ],
     [
      704,
@@ -855,7 +892,13 @@
      0.014,
      null,
      1.72,
-     "superbet"
+     "superbet",
+     [
+      3,
+      5,
+      3,
+      5
+     ]
     ],
     [
      713,
@@ -912,7 +955,13 @@
      0.126,
      null,
      1.62,
-     "superbet"
+     "superbet",
+     [
+      4,
+      5,
+      3,
+      5
+     ]
     ],
     [
      690,
@@ -967,7 +1016,13 @@
      -0.097,
      null,
      1.8,
-     "superbet"
+     "superbet",
+     [
+      3,
+      5,
+      3,
+      5
+     ]
     ],
     [
      201591,
@@ -1024,7 +1079,13 @@
      0.042,
      null,
      1.85,
-     "superbet"
+     "superbet",
+     [
+      3,
+      5,
+      3,
+      5
+     ]
     ],
     [
      200714,
@@ -1053,7 +1114,8 @@
      null,
      null,
      1.9,
-     "superbet"
+     "superbet",
+     null
     ]
    ]
   }

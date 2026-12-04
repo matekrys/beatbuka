@@ -2,15 +2,15 @@ import { skrotMeczu } from '../logika/ligi';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Ikona } from '../komponenty/Ikona';
 import { KursZPokryc, Objasnienie, Pewnosc, Value } from '../komponenty/Liczby';
-import { KomorkaPokryc, PokryciaZwijane, kolumnyPokryc } from '../komponenty/PaskiPokryc';
+import { KomorkaPokryc, PokryciaZwijane, kolumnyPokryc, kontekstTypu } from '../komponenty/PaskiPokryc';
 import { PasekSwiezosci } from '../komponenty/PasekSwiezosci';
 import { PoleMinKursu } from '../komponenty/PoleMinKursu';
 import { PrzelacznikModelu } from '../komponenty/PrzelacznikModelu';
 import { minKursPoprawny } from '../logika/minKurs';
 import { Segment } from '../komponenty/Segment';
 import { Blad, Pusty, SzkieletLista } from '../komponenty/Stany';
-import { filtrujTypy, FILTRY_DOMYSLNE, meczWOknie, type Filtry, type Okno, type Sort, type TypZMeczem } from '../logika/filtry';
-import { etykieta, nazwaLigi } from '../logika/etykieta';
+import { filtrujTypy, FILTRY_DOMYSLNE, kierunekPoczatkowy, meczWOknie, type Filtry, type Okno, type Sort, type TypZMeczem } from '../logika/filtry';
+import { nazwaLigi } from '../logika/etykieta';
 import { GRUPY, kiedy, procent, type Grupa } from '../logika/format';
 import { T } from '../teksty';
 import { filtry, idz, indeks, modelKuponow, ustawienia, zaladujIndeks } from '../stan';
@@ -141,14 +141,17 @@ const P = T.pokrycia;
 interface Kolumna { id: Sort | null; nazwa: string; klasa?: string; opis?: string }
 const KOLUMNY: Kolumna[] = [
   { id: 'start', nazwa: KK.mecz },
-  { id: null, nazwa: KK.zdarzenie },
+  { id: 'zdarzenie', nazwa: KK.zdarzenie },
   ...P.okna.map((o): Kolumna => ({ id: o.id as Sort, nazwa: o.nazwa, klasa: 'kol-pp', opis: o.opis })),
   { id: 'pewnosc', nazwa: KK.pewnosc, klasa: 'kol-pew' },
   { id: 'kurs', nazwa: KK.kurs, klasa: 'prawo kol-kurs' },
   { id: 'value', nazwa: KK.value, klasa: 'prawo kol-value' },
 ];
-/** Kolejność sortowania: start rosnąco, reszta malejąco. */
-const rosnaco = (id: Sort) => id === 'start';
+/** Klik w nagłówek: ta sama kolumna odwraca kierunek, inna zaczyna od swojego kierunku początkowego. */
+const sortuj = (id: Sort) => {
+  const f = filtry.value;
+  zmien(f.sort === id ? { kierunek: f.kierunek === 'rosnaco' ? 'malejaco' : 'rosnaco' } : { sort: id, kierunek: kierunekPoczatkowy(id) });
+};
 
 function Tabela({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
   const f = filtry.value;
@@ -159,8 +162,13 @@ function Tabela({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
       <thead>
         <tr>
           {KOLUMNY.map((k) => (
-            <th key={k.nazwa} class={k.klasa} title={k.id === 'pewnosc' ? P.pewnoscModelu[model] : k.opis} aria-sort={k.id && f.sort === k.id ? (rosnaco(k.id) ? 'ascending' : 'descending') : undefined} scope="col">
-              {k.id ? <button onClick={() => zmien({ sort: k.id! })}>{k.nazwa}{f.sort === k.id && <span aria-hidden="true">{rosnaco(k.id) ? ' ↑' : ' ↓'}</span>}</button> : k.nazwa}
+            <th key={k.nazwa} class={k.klasa} title={k.id === 'pewnosc' ? P.pewnoscModelu[model] : k.opis} aria-sort={k.id && f.sort === k.id ? (f.kierunek === 'rosnaco' ? 'ascending' : 'descending') : 'none'} scope="col">
+              {k.id ? (
+                <button onClick={() => sortuj(k.id!)} aria-label={TT.sortujKierunek(k.nazwa, f.sort === k.id ? f.kierunek !== 'rosnaco' : kierunekPoczatkowy(k.id) === 'rosnaco')}>
+                  {k.nazwa}
+                  <span class={`strzalka${f.sort === k.id ? ' aktywna' : ''}`} aria-hidden="true">{f.sort === k.id ? (f.kierunek === 'rosnaco' ? '↑' : '↓') : '↕'}</span>
+                </button>
+              ) : k.nazwa}
               {k.id === 'value' && <Objasnienie tekst={T.kupony.valueObjasnienie} etykieta={T.kupony.valueObjasnienieEtykieta} />}
             </th>
           ))}
@@ -178,8 +186,8 @@ function Tabela({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
                   {skrotMeczu(t.m.liga, t.m.druzyny) && <span class="skrot-lig">{skrotMeczu(t.m.liga, t.m.druzyny)}</span>}
                 </div>
               </td>
-              <td class="zdarzenie">{etykieta(t, ind.rynki, t.m)}</td>
-              {kolumnyPokryc(t.pokrycia_okna).map((k) => (
+              <td class="zdarzenie">{t.nazwa}</td>
+              {kolumnyPokryc(t.pokrycia_okna, kontekstTypu(t, t.m, ind.rynki[t.rynek])).map((k) => (
                 <td key={k.nazwa} class="kol-pp"><KomorkaPokryc k={k} /></td>
               ))}
               <td><Pewnosc p={t.pm} /></td>
@@ -190,6 +198,31 @@ function Tabela({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
         })}
       </tbody>
     </table>
+  );
+}
+
+/** Wyszukiwarka nad listą: nazwy drużyn, zdarzenie i liga, bez wielkości liter i polskich znaków. */
+function Wyszukiwarka({ wartosc, onZmiana }: { wartosc: string; onZmiana: (x: string) => void }) {
+  return (
+    <div class="wyszukiwarka" role="search">
+      <label class="sr-only" for="t-szukaj">{TT.szukaj}</label>
+      <Ikona n="szukaj" />
+      <input
+        id="t-szukaj"
+        type="search"
+        placeholder={TT.szukaj}
+        autocomplete="off"
+        spellcheck={false}
+        value={wartosc}
+        onInput={(e) => onZmiana((e.target as HTMLInputElement).value)}
+        onKeyDown={(e) => e.key === 'Escape' && onZmiana('')}
+      />
+      {wartosc && (
+        <button type="button" class="wyczysc-szukaj" aria-label={TT.szukajWyczysc} title={TT.szukajWyczysc} onClick={() => onZmiana('')}>
+          <Ikona n="zamknij" />
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -207,7 +240,7 @@ function Karty({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
             </div>
             {skrotMeczu(t.m.liga, t.m.druzyny) && <div class="skrot-lig">{skrotMeczu(t.m.liga, t.m.druzyny)}</div>}
             <div class="srodek">
-              <span class="zdarzenie">{etykieta(t, ind.rynki, t.m)}</span>
+              <span class="zdarzenie">{t.nazwa}</span>
               <span class="pew-zd"><small class="et-tel">{T.zdarzenie.naglowki.pewnosc}</small><Pewnosc p={t.pm} /></span>
             </div>
             <div class="liczby num">
@@ -215,7 +248,7 @@ function Karty({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
               <Value v={t.value} v12={t.v12} />
             </div>
             <div class="karta-pokrycia">
-              <PokryciaZwijane id={`ppt-${klucz}`} okna={t.pokrycia_okna} />
+              <PokryciaZwijane id={`ppt-${klucz}`} okna={t.pokrycia_okna} kontekst={kontekstTypu(t, t.m, ind.rynki[t.rynek])} />
             </div>
           </div>
         );
@@ -226,14 +259,15 @@ function Karty({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
 
 export function EkranTypy() {
   const [ile, setIle] = useState(NA_STRONE);
+  const [szukaj, setSzukaj] = useState('');
   const w = indeks.value;
   const f = filtry.value;
   const podatek = ustawienia.value.podatek;
   const model = modelKuponow.value;
   const ind = w.stan === 'ok' ? w.dane : null;
   // Value zawsze bez podatku (decyzja autora); podatek zmienia tylko możliwą wygraną.
-  const typy = useMemo(() => (ind ? filtrujTypy(ind, f, 0, new Date(), model) : []), [ind, f, model]);
-  useEffect(() => setIle(NA_STRONE), [f, model]);
+  const typy = useMemo(() => (ind ? filtrujTypy(ind, f, 0, new Date(), model, szukaj) : []), [ind, f, model, szukaj]);
+  useEffect(() => setIle(NA_STRONE), [f, model, szukaj]);
 
   return (
     <>
@@ -258,6 +292,7 @@ export function EkranTypy() {
         <>
           <PrzelacznikModelu opis odstep />
           <PanelFiltrow ind={ind} />
+          <Wyszukiwarka wartosc={szukaj} onZmiana={setSzukaj} />
           <div class="podsumowanie" aria-live="polite">
             <span class="num">{TT.licznik(typy.length, new Set(typy.map((t) => t.mecz)).size)}</span>
             <span class="info-podsum">
@@ -270,6 +305,10 @@ export function EkranTypy() {
           {typy.length === 0 ? (
             ind.mecze.length === 0 ? (
               <Pusty tytul={TT.pustaOferta} opis={TT.pustaOfertaOpis} ikona="pilka" />
+            ) : szukaj.trim() ? (
+              <Pusty tytul={TT.pustySzukaj(szukaj.trim())} opis={TT.pustySzukajOpis} ikona="filtr">
+                <button class="przycisk" onClick={() => setSzukaj('')}>{TT.szukajWyczysc}</button>
+              </Pusty>
             ) : (
               <Pusty tytul={TT.pustyFiltr} opis={f.tylkoValue ? TT.pustyValueOpis : TT.pustyFiltrOpis} ikona="filtr">
                 <button class="przycisk" onClick={() => (filtry.value = FILTRY_DOMYSLNE)}>{TT.wyczysc}</button>
