@@ -210,7 +210,7 @@ describe("logowanie Google", () => {
     expect((await wywolaj(z, "PUT", "/auth/ja", { body: { ksywka: "X" } })).status).toBe(401);
   });
 
-  it("lista osób dla admina: bilans i skuteczność zagranych kuponów", async () => {
+  it("lista osób dla admina: bilans i skuteczność wszystkich zapisanych kuponów", async () => {
     const z = zG();
     const { id } = await nowyKod(z, "Bilansowy");
     await env.DB.batch([
@@ -219,8 +219,8 @@ describe("logowanie Google", () => {
       env.DB.prepare("INSERT INTO kupony (osoba_id, utworzono, pierwszy_start, kurs, stawka_j, podatek, zagrany, status) VALUES (?, ?, ?, 2, 1, 0, 0, 'przegrany')").bind(id, T, T),
     ]);
     const o = (await wywolaj(z, "GET", "/admin/osoby", { kod: ADMIN })).json.osoby.find((x: any) => x.id === id);
-    // 0,88 × 3 − 1 = 1,64; −1 → 0,64; zapisany (niezagrany) się nie liczy
-    expect(o).toMatchObject({ kupony: 3, zagrane: 2, bilans: 0.64, skutecznosc: 0.5 });
+    // 0,88 × 3 − 1 = 1,64; −1; −1 → −0,36; liczą się wszystkie zapisane kupony (bez podziału na zagrane)
+    expect(o).toMatchObject({ kupony: 3, bilans: -0.36, skutecznosc: 0.3333 });
   });
 
   it("admin podpina swój Gmail do konta admina i loguje się Google jako admin", async () => {

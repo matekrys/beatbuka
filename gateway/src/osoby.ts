@@ -310,7 +310,7 @@ export async function listaOsob(env: Env) {
               SUM(CASE status WHEN 'wygrany' THEN stawka_j * (1 - podatek) * COALESCE(kurs_efektywny, kurs) - stawka_j
                               WHEN 'zwrot' THEN stawka_j * (1 - podatek) - stawka_j
                               WHEN 'przegrany' THEN -stawka_j ELSE 0 END) AS bilans
-       FROM kupony WHERE zagrany = 1 GROUP BY osoba_id
+       FROM kupony GROUP BY osoba_id
      ) b ON b.osoba_id = o.id
      ORDER BY o.rola = 'apka', o.ksywka COLLATE NOCASE`,
   ).all<Record<string, unknown>>();
@@ -329,7 +329,7 @@ export async function listaOsob(env: Env) {
     ostatnio_aktywny: r.ostatnio_aktywny ?? null,
     kupony: r.kupony,
     sesje: r.sesje,
-    // Zagrane kupony (jak domyślny widok Historii), podatek jak zagrane.
+    // Wszystkie zapisane kupony (od 2026-12-04 bez podziału na zagrane i zapisane), podatek jak w kuponie.
     zagrane: (r.zagrane as number | null) ?? 0,
     bilans: Math.round(((r.bilans as number | null) ?? 0) * 100) / 100,
     skutecznosc: (r.wygrane as number) + (r.przegrane as number) ? Math.round(((r.wygrane as number) / ((r.wygrane as number) + (r.przegrane as number))) * 10_000) / 10_000 : null,

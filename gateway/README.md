@@ -118,7 +118,7 @@ Podpowiedź: `{ocena: "warto" | "nie_warto" | "mozna", kod, tekst, powody[], pow
 
 | Metoda i ścieżka | Kto | Co robi |
 | --- | --- | --- |
-| `POST /kupony` | zalogowany | zapis kuponu (niżej) |
+| `POST /kupony` | zalogowany | zapis kuponu (niżej). Od 2026-12-04 strona nie rozróżnia „zagrany / zapisany”: zapisuje `zagrany: true` i liczy statystyki z `filtr=wszystkie`; pole zostaje dla zgodności i starych kuponów |
 | `PATCH /kupony/:id` | właściciel | poprawka `kurs`, `stawka_j`, `podatek`, `zagrany` do startu pierwszego meczu |
 | `GET /kupony` | zalogowany | `zakres` = `moje` (domyślnie), `apka`, `zlecenie:ID`; admin też `wszystkie`, `osoba:ID`. Parametry: `podatek` = `jak`/`12`/`0`, `filtr` = `wszystkie`/`zagrane`/`zapisane`, `status`, `limit` (≤ 200), `przed` (stronicowanie: wartość `dalej`), filtr kombinacji: `przedzial` (np. `2,5–3,5`), `model` (`stat`/`pokrycia`), `prog` (`70`/`80`/`90` albo `0.7`…) |
 | `GET /statystyki` | zalogowany | `zakres` jak wyżej plus `wszyscy` (zbiorczo i anonimowo); `podatek`; `filtr` (domyślnie `zagrane`, dla apki `wszystkie`); filtr kombinacji jak w `/kupony`. Zakres `apka` ma też `braki` (ile kombinacji dało „brak kuponu”) |
@@ -144,7 +144,7 @@ Statystyki: `kupony` (liczba, rozliczone, wygrane, przegrane, zwroty, otwarte, r
 | Metoda i ścieżka | Co robi |
 | --- | --- |
 | `GET /admin/przeglad` | sekrety ustawione?, konfiguracja, liczniki osób i kuponów, prośby czekające, ręczne do rozliczenia, ostatnie odświeżenia i błąd GitHuba, zużycie API dziś |
-| `GET /admin/osoby`, `POST /admin/osoby` | lista (ksywka, e-mail, końcówka kodu, rola, status, własne limity, data dołączenia `utworzono`, ostatnia aktywność, `kupony`, a z kuponów zagranych: `zagrane`, `bilans` (podatek jak zagrane), `skutecznosc`) / nowa osoba `{ksywka, email?, rola?, limit_odswiezen?, limit_kuponow?, kod?}` |
+| `GET /admin/osoby`, `POST /admin/osoby` | lista (ksywka, e-mail, końcówka kodu, rola, status, własne limity, data dołączenia `utworzono`, ostatnia aktywność, `kupony`, a ze wszystkich zapisanych kuponów: `bilans` (podatek jak w kuponie), `skutecznosc`; `zagrane` = liczba kuponów, pole zostaje dla zgodności) / nowa osoba `{ksywka, email?, rola?, limit_odswiezen?, limit_kuponow?, kod?}` |
 | `GET /admin/osoby/:id` | widok osoby: dane, limity dziś, statystyki, ostatnie 50 wpisów dziennika |
 | `PUT /admin/osoby/:id` | zmiana ksywki, e-maila, roli, własnych limitów (`null` = domyślne) |
 | `POST /admin/osoby/:id/zablokuj`, `/odblokuj` | blokada (kasuje sesje) / odblokowanie |
