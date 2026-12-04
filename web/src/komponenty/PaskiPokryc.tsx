@@ -102,6 +102,8 @@ function WartoscZDymkiem({ wartosc, dymek }: { wartosc: string; dymek: Component
   const [id] = useState(() => `pp-dymek-${++licznikDymkow}`);
   const [poz, setPoz] = useState<{ x: number; y: number; nad: boolean } | null>(null);
   const [przypiety, setPrzypiety] = useState(false);
+  const przypietyRef = useRef(false);
+  przypietyRef.current = przypiety;
   const pokaz = () => {
     const r = ref.current?.getBoundingClientRect();
     if (!r) return;
@@ -117,7 +119,21 @@ function WartoscZDymkiem({ wartosc, dymek }: { wartosc: string; dymek: Component
   useEffect(() => {
     if (!poz) return;
     const zamknij = () => ukryj();
-    const obok = (e: Event) => !ref.current?.contains(e.target as Node) && ukryj();
+    const obok = (e: Event) => {
+      const cel = e.target as Element;
+      if (ref.current?.contains(cel)) return;
+      // dotknięcie obok przypiętego dymka tylko go zamyka: kliknięcie, które z niego wynika, nie otwiera karty ani linku pod spodem
+      // (inna wartość pokryć otwiera się od razu); przy przewijaniu klik nie przychodzi, więc blokada sama wygasa
+      if (przypietyRef.current && !cel.closest?.('.pp-wartosc')) {
+        const polknij = (k: Event) => {
+          k.preventDefault();
+          k.stopPropagation();
+        };
+        document.addEventListener('click', polknij, { capture: true, once: true });
+        setTimeout(() => document.removeEventListener('click', polknij, { capture: true }), 600);
+      }
+      ukryj();
+    };
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && ukryj();
     window.addEventListener('scroll', zamknij, true);
     window.addEventListener('resize', zamknij);
