@@ -3,7 +3,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { AlignedData, Options } from 'uplot';
 import {
-  bramka, type FiltrKombinacji, type FiltrZagrane, type KuponZapisany, type ModelKombinacji, type Statystyki, type WierszKombinacji,
+  bramka, type FiltrKombinacji, type KuponZapisany, type ModelKombinacji, type Statystyki, type WierszKombinacji,
   type WynikKuponuAdmin, type WynikZdarzeniaAdmin, type ZakresHistorii,
 } from '../bramka';
 import { Okno } from '../komponenty/Okno';
@@ -297,11 +297,12 @@ function OknoRozliczenia({ kupon, onZamknij, onZapisano }: { kupon: KuponZapisan
  * Statystyki i kupony jednego zakresu. Używa go ekran Historia i panel administracji (zakres `osoba:ID`, tylko do odczytu:
  * bez poprawek kuponu; administrator może rozliczyć ręcznie). `zakresy` = przełącznik zakresu przed pozostałymi kontrolkami.
  */
-export function WidokHistorii({ zakres, zakresy, domyslnyFiltr = 'zagrane' }: { zakres: ZakresHistorii; zakresy?: ComponentChildren; domyslnyFiltr?: FiltrZagrane }) {
+export function WidokHistorii({ zakres, zakresy }: { zakres: ZakresHistorii; zakresy?: ComponentChildren }) {
   const u = uzytkownik.value;
   const admin = u?.rola === 'admin';
   const apka = zakres === 'apka';
-  const [filtr, setFiltr] = useState<FiltrZagrane>(domyslnyFiltr);
+  // Decyzja autora: bez podziału na zagrane i zapisane, każdy zapisany kupon liczy się jednakowo.
+  const filtr = 'wszystkie' as const;
   const [komb, setKomb] = useState<FiltrKombinacji>({});
   const tryb = ustawienia.value.podatekHistoria;
   const [dane, setDane] = useState<{ s: Statystyki; k: KuponZapisany[] } | null>(null);
@@ -330,19 +331,13 @@ export function WidokHistorii({ zakres, zakresy, domyslnyFiltr = 'zagrane' }: { 
   }, [u?.ksywka, zakres, tryb, filtr, proba, kombinacja?.przedzial, kombinacja?.model, kombinacja?.prog]);
 
   const s = dane?.s;
-  const kupony = (dane?.k ?? []).filter((k) => (filtr === 'wszystkie' ? true : filtr === 'zagrane' ? k.zagrany : !k.zagrany));
+  const kupony = dane?.k ?? [];
   const pokazKto = zakres === 'wszyscy';
   return (
     <>
       <div class="kontrolki">
         {zakresy}
         <Segment etykieta={H.podatek} wartosc={tryb} onZmiana={(v) => (ustawienia.value = { ...ustawienia.value, podatekHistoria: v })} opcje={(['jak', '12', '0'] as const).map((id) => ({ id, nazwa: H.tryby[id] }))} />
-        <span class="pole">
-          <label class="sr-only" for="filtr-h">{H.filtr}</label>
-          <select id="filtr-h" value={filtr} onChange={(e) => setFiltr((e.target as HTMLSelectElement).value as FiltrZagrane)}>
-            {(['zagrane', 'zapisane', 'wszystkie'] as const).map((id) => <option key={id} value={id}>{H.filtry[id]}</option>)}
-          </select>
-        </span>
       </div>
       {apka && <FiltrKombinacjiPola f={komb} onZmiana={setKomb} />}
 
@@ -430,7 +425,7 @@ export function WidokHistorii({ zakres, zakresy, domyslnyFiltr = 'zagrane' }: { 
                     <span class={`status ${KLASA[k.status]}`}>{H.status[k.status]}</span>
                     <div style={{ minWidth: 0 }}>
                       <div class="tytul">{k.zdarzenia.map((z) => z.mecz).slice(0, 2).join(', ')}{k.zdarzenia.length > 2 ? ` +${k.zdarzenia.length - 2}` : ''}</div>
-                      <div class="pod">{dataKrotka(dzienPL(k.utworzono))} · {k.przedzial}{opisKomb} · {H.zdarzen(k.zdarzenia.length)} · {k.zagrany ? H.zagrany : H.zapisany} · {H.podatekKuponu(k.podatek ? '12%' : '0%')}{pokazKto ? ` · ${k.kto}` : ''}{k.statusReczny ? ` · ${H.recznie}` : ''}</div>
+                      <div class="pod">{dataKrotka(dzienPL(k.utworzono))} · {k.przedzial}{opisKomb} · {H.zdarzen(k.zdarzenia.length)} · {H.podatekKuponu(k.podatek ? '12%' : '0%')}{pokazKto ? ` · ${k.kto}` : ''}{k.statusReczny ? ` · ${H.recznie}` : ''}</div>
                     </div>
                     <div class="kw">
                       <div class="kurs">{kurs(k.kurs)}</div>
@@ -510,7 +505,6 @@ export function EkranHistoria() {
       <WidokHistorii
         key={zakres}
         zakres={zakres}
-        domyslnyFiltr={zakres === 'apka' ? 'wszystkie' : 'zagrane'}
         zakresy={<Segment etykieta={H.zakres} wartosc={zakres} onZmiana={setZakres} opcje={(['moje', 'apka', 'wszyscy'] as const).map((id) => ({ id, nazwa: H.zakresy[id] }))} />}
       />
     </>

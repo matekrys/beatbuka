@@ -359,7 +359,7 @@ export function utworzAtrape(swiezosc: () => Promise<Swiezosc | null>): Bramka {
           ['4', 'michal@•••.com', 'uzytkownik', 'google', null, godz(24 * 9)],
         ];
         return baza.map(([id, email, rola, metoda, ostatnio, dolaczyl]) => {
-          const s = policzStatystyki(kuponyOsoby(id), 'jak', 'zagrane');
+          const s = policzStatystyki(kuponyOsoby(id), 'jak', 'wszystkie');
           return {
             id, ksywka: OSOBY_DEMO[id].ksywka, email, rola, metoda, aktywna: !blokady[id], limity: { odswiez: rola === 'admin' ? 0 : LIMIT_ODSWIEZ, zapis: LIMIT_ZAPIS },
             dolaczyl, ostatnio, kupony: OSOBY_DEMO[id].ile, bilans: Math.round(s.bilans * 100) / 100, skutecznosc: s.rozliczone ? s.wygrane / s.rozliczone : null,
@@ -421,7 +421,7 @@ export function utworzAtrape(swiezosc: () => Promise<Swiezosc | null>): Bramka {
         const t = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
         return [
           { czas: t(5), kto: 'Autor', akcja: 'logowanie', opis: 'Konto Google' },
-          { czas: t(42), kto: 'Tomek', akcja: 'zapis', opis: 'Kupon 3,5–5, kurs 4,12, zagrany' },
+          { czas: t(42), kto: 'Tomek', akcja: 'zapis', opis: 'Kupon 3,5–5, kurs 4,12' },
           { czas: t(65), kto: 'Tomek', akcja: 'odswiezenie', opis: 'Aktualizacja uruchomiona (2 z 3)' },
           { czas: t(190), kto: 'Kuba', akcja: 'odswiezenie', opis: 'Dane aktualne, bez zużycia limitu' },
           { czas: t(300), kto: 'Ola', akcja: 'konto', opis: 'nowe konto Google' },

@@ -53,6 +53,7 @@ Wszystkie teksty strony są w jednym pliku: [`web/src/teksty.ts`](../web/src/tek
 | pusty filtr | „Brak zdarzeń dla wybranych filtrów” + „Zmień okres, ligi lub minimalną pewność.” |
 | błąd sieci | „Brak połączenia z internetem. Sprawdź połączenie i spróbuj ponownie.” |
 | logowanie | „Zaloguj przez Google” · „Przy pierwszym logowaniu konto zostanie utworzone automatycznie.” |
+| zapis kuponu | przycisk „Zapisz” (bez rozróżnienia „zagrany / zapisany”); tryb podatku w Historii: „Jak zapisane · Podatek 12% · Bez podatku” |
 | zapis bez logowania | „Zapis kuponu wymaga zalogowania kontem Google. Konto zostanie utworzone przy pierwszym logowaniu.” |
 | odświeżanie przez gracza (bramka) | „Odświeżanie danych jest dostępne wyłącznie dla administratora. Dane aktualizują się automatycznie.” |
 | zbyt szybkie zapisy (bramka) | „Zbyt wiele zapisów w krótkim czasie. Spróbuj ponownie za minutę.” |

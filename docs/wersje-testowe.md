@@ -29,9 +29,9 @@ Plik `galaz.json` (zapisuje Etap 3):
 ## Co działa w wersji testowej
 
 - U góry stały pasek „Wersja testowa” z nazwą gałęzi i linkiem „Wersja główna”. W wersji głównej, gdy wersja testowa istnieje, w menu (komputer: na dole bocznego menu, telefon: „Więcej”) jest link „Wersja testowa (gałąź)”.
-- **Zapisy do bramki są wyłączone**: „Zagraj / zapisz”, poprawka kuponu, zmiana ksywki, „Odśwież dane” (uruchamia prawdziwy przebieg) i akcje panelu administracji (blokada konta, ręczne rozliczenia). Przyciski są widoczne, ale nieaktywne, z podpowiedzią „W wersji testowej zapis jest wyłączony.”
+- **Zapisy do bramki są wyłączone**: „Zapisz”, poprawka kuponu, zmiana ksywki, „Odśwież dane” (uruchamia prawdziwy przebieg) i akcje panelu administracji (blokada konta, ręczne rozliczenia). Przyciski są widoczne, ale nieaktywne, z podpowiedzią „W wersji testowej zapis jest wyłączony.”
 - Blokada działa w adapterze bramki ([`web/src/bramka/testowa.ts`](../web/src/bramka/testowa.ts)), nie tylko w przyciskach. Każda nowa metoda zapisu w interfejsie `Bramka` musi trafić do listy `METODY_ZAPISU` (zmiana ksywki też), a metoda zapisu panelu administracji (`bramka.admin`: blokada konta, ręczne rozliczenia) do `METODY_ZAPISU_ADMINA`; pilnuje tego test `testowa.test.ts`.
-- Niezalogowany może kliknąć „Zagraj / zapisz”: zamiast zapisu dostaje okno logowania (tak samo jak w wersji głównej).
+- Niezalogowany może kliknąć „Zapisz”: zamiast zapisu dostaje okno logowania (tak samo jak w wersji głównej).
 - Odczyty działają: logowanie, Historia, statystyki, lista w panelu administracji.
 
 ## Jak się wdraża

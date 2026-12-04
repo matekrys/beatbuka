@@ -21,7 +21,6 @@ export function OknoZapisu(p: { cel: CelZapisu | null; podatekDomyslny: number; 
   const [kursT, setKursT] = useState('');
   const [stawkaT, setStawkaT] = useState('1');
   const [podatek, setPodatek] = useState<'12' | '0'>('12');
-  const [zagrany, setZagrany] = useState<'tak' | 'nie'>('tak');
   const [stan, setStan] = useState<{ t: 'edycja' } | { t: 'zapis' } | { t: 'blad'; opis: string } | { t: 'ok'; kupon: KuponZapisany }>({ t: 'edycja' });
 
   useEffect(() => {
@@ -31,12 +30,10 @@ export function OknoZapisu(p: { cel: CelZapisu | null; podatekDomyslny: number; 
       setKursT(tekstKursu(cel.kupon.kurs));
       setStawkaT('1');
       setPodatek(p.podatekDomyslny ? '12' : '0');
-      setZagrany('tak');
     } else {
       setKursT(tekstKursu(cel.kupon.kurs));
       setStawkaT(String(cel.kupon.stawka).replace('.', ','));
       setPodatek(cel.kupon.podatek ? '12' : '0');
-      setZagrany(cel.kupon.zagrany ? 'tak' : 'nie');
     }
   }, [cel]);
 
@@ -57,8 +54,8 @@ export function OknoZapisu(p: { cel: CelZapisu | null; podatekDomyslny: number; 
     try {
       const k =
         cel.rodzaj === 'nowy'
-          ? await bramka.zapiszKupon({ ...cel.kupon, kurs: Math.round(kursL * 100) / 100, stawka_j: stawka, podatek: podatek === '12' ? 12 : 0, zagrany: zagrany === 'tak' })
-          : await bramka.poprawKupon(cel.kupon.id, { kurs: Math.round(kursL * 100) / 100, stawka_j: stawka, podatek: podatek === '12' ? 12 : 0, zagrany: zagrany === 'tak' });
+          ? await bramka.zapiszKupon({ ...cel.kupon, kurs: Math.round(kursL * 100) / 100, stawka_j: stawka, podatek: podatek === '12' ? 12 : 0, zagrany: true })
+          : await bramka.poprawKupon(cel.kupon.id, { kurs: Math.round(kursL * 100) / 100, stawka_j: stawka, podatek: podatek === '12' ? 12 : 0 });
       setStan({ t: 'ok', kupon: k });
       void odswiezSesje();
       p.onZapisano?.(k);
@@ -104,7 +101,7 @@ export function OknoZapisu(p: { cel: CelZapisu | null; podatekDomyslny: number; 
         <div class="zapis-ok">
           <span class="ikona-ok" aria-hidden="true"><Ikona n="check" /></span>
           <div>
-            <p class="num"><b>{fmtKurs(stan.kupon.kurs)}</b> · {stan.kupon.stawka.toLocaleString('pl-PL')} j · {stan.kupon.zagrany ? Z.zagralem : Z.zapisuje}</p>
+            <p class="num"><b>{fmtKurs(stan.kupon.kurs)}</b> · {stan.kupon.stawka.toLocaleString('pl-PL')} j · {T.historia.podatekKuponu(stan.kupon.podatek ? '12%' : '0%')}</p>
             <p class="mute">{Z.zapisanoOpis}</p>
           </div>
         </div>
@@ -151,17 +148,11 @@ export function OknoZapisu(p: { cel: CelZapisu | null; podatekDomyslny: number; 
           <span class="etykieta-pola" id="zapis-podatek">{Z.podatek}</span>
           <Segment etykieta={Z.podatek} wartosc={podatek} onZmiana={setPodatek} opcje={[{ id: '12', nazwa: T.kupony.podatek12 }, { id: '0', nazwa: T.kupony.podatek0 }]} />
         </div>
-        <div class="pole-zapisu">
-          <span class="etykieta-pola">{Z.tryb}</span>
-          <Segment etykieta={Z.tryb} wartosc={zagrany} onZmiana={setZagrany} opcje={[{ id: 'tak', nazwa: Z.zagralem }, { id: 'nie', nazwa: Z.zapisuje }]} />
-          <p class="opis-pola">{Z.trybOpis}</p>
-        </div>
         <div class="podsumowanie-zapisu">
           <span>{Z.wygrana}</span>
           <b class="num">{wygrana == null ? '—' : `${fmtKurs(wygrana)} j`}</b>
         </div>
         {pierwszyStart && <p class="opis-pola num">{Z.edycjaDo(kiedy(pierwszyStart))}</p>}
-        {limit?.limit != null && cel.rodzaj === 'nowy' && <p class="opis-pola num">{Z.limitStan(limit.uzyte, limit.limit)}</p>}
         {poLimicie && <p class="komunikat-bledu" role="alert">{Z.limit(limit!.limit!)}</p>}
         {stan.t === 'blad' && <p class="komunikat-bledu" role="alert">{stan.opis}</p>}
         {bramka.rodzaj === 'atrapa' && <p class="opis-pola">{Z.demo}</p>}
