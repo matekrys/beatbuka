@@ -2,11 +2,12 @@
 //
 // Użycie:
 //   <PaskiPokryc okna={typ.pokrycia_okna} kontekst={...} />
+//   <LiniaPokryc ... />: jedna zwarta linia na karcie kuponu (rozwijana ptaszkiem przy pewności).
 //   - okna: int[12] z kontraktu Etapu 3 (pole `pokrycia_okna`): [traf, n] × (f5, f10, dw5, dw10, h2h, górna),
 //   - kontekst: nazwy drużyn, rynek i część gospodarza w oknach (rozbicie na drużyny w podpowiedzi),
 //   - kompakt: mniejsze odstępy (karta kuponu na telefonie, wiersz tabeli).
 // Każda kolumna to „x/y” i cienki pasek wypełniony w proporcji x/y, w kolorze progu pokryć z logika/progi.ts
-// (≥ 80% zielony, 60–79% łagodny pomarańcz, < 60% szary). Okno bez meczów: „—” i pusty pasek.
+// (≥ 80% zielony, 60–79% zwykły tekst z jasnoszarym paskiem, < 60% szary). Okno bez meczów: „—” i pusty pasek.
 // H2H wchodzi do średniej dopiero od 3 meczów (kontrakt), więc przy 1–2 meczach jest przygaszone.
 // Średnia pokryć (`srednia_pokryc`) nie ma własnej kolumny (decyzja autora 2026-12-04): zostaje w danych,
 // bo z niej liczy się kurs z pokryć i pewność modelu „Same pokrycia”.
@@ -277,5 +278,31 @@ export function PokryciaZwijane({ id, okna, kontekst }: { id: string; okna: numb
         </div>
       )}
     </>
+  );
+}
+
+/**
+ * Pokrycia w jednej zwartej linii (karta kuponu, 2026-12-04): „F5 8/10 · F10 16/20 · D/W5 10/10 · …”.
+ * Wartości w kolorach progów, pod każdą kreska 2 px wypełniona w proporcji x/y; dymek z rozbiciem na drużyny zostaje.
+ * Okna bez meczów są pomijane; na telefonie linia zawija się w 2 rzędy.
+ */
+export function LiniaPokryc({ id, okna, kontekst }: { id: string; okna: number[]; kontekst?: KontekstPokryc }) {
+  const kol = kolumnyPokryc(okna, kontekst);
+  return (
+    <div class="linia-pokryc num" id={id}>
+      {kol.map((k, j) => {
+        if (k.n == null) return null;
+        const wartosc = `${k.traf}/${k.n}`;
+        return (
+          <span key={k.nazwa} class={`lp-okno pp-kol ${k.poziom ?? 'brak'}${k.przygaszona ? ' przygaszona' : ''}`}>
+            <span class="lp-nazwa">{P.okna[j]!.krotka}</span>
+            <span class="lp-wartosc">
+              <WartoscZDymkiem wartosc={wartosc} dymek={<TrescDymka k={k} wartosc={wartosc} />} />
+              <span class="pp-tor" aria-hidden="true"><i style={{ width: `${Math.round(k.udzial! * 100)}%` }} /></span>
+            </span>
+          </span>
+        );
+      })}
+    </div>
   );
 }

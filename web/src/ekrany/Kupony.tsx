@@ -229,7 +229,7 @@ function SzkieletKuponu() {
         {[0, 1, 2, 3].map((i) => (
           <div class="kl" key={i}>
             <Szkielet w={80} h={12} />
-            <Szkielet w={90} h={28} />
+            <Szkielet w={64} h={22} />
           </div>
         ))}
       </div>

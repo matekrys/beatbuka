@@ -1,43 +1,77 @@
+import { useState } from 'preact/hooks';
 import { WERSJA_TESTOWA } from '../bramka/testowa';
 import type { Kupon, MeczKuponu, Model, ZdarzenieKuponu } from '../../../kupony/kupony.ts';
-import { KursZPokryc, Objasnienie, Pewnosc } from '../komponenty/Liczby';
-import { PokryciaZwijane } from '../komponenty/PaskiPokryc';
+import { KursZPokryc, Objasnienie } from '../komponenty/Liczby';
+import { LiniaPokryc } from '../komponenty/PaskiPokryc';
 import { nazwaLigi } from '../logika/etykieta';
 import { kiedy, kurs, procent, value as fmtValue } from '../logika/format';
+import { poziomPewnosci } from '../logika/progi';
 import { uzytkownik } from '../stan';
 import { T } from '../teksty';
 import { jedenNa } from './filtr';
 
 const K = T.kupony;
 
+/**
+ * Wiersz zdarzenia: nazwa | pewność (sama liczba w kolorze progu) z ptaszkiem pokryć | kurs z „z pokryć” pod spodem.
+ * Ptaszek rozwija pod zdarzeniem jedną linię pokryć (LiniaPokryc).
+ */
 function Zdarzenie({ z, m }: { z: ZdarzenieKuponu; m: MeczKuponu }) {
+  const [otwarte, setOtwarte] = useState(false);
+  const id = `lp-${m.id}-${z.i}`;
+  const pew = (
+    <b class={`pew-liczba num ${poziomPewnosci(z.pewnosc)}`} title={`${T.zdarzenie.pewnosc(procent(z.pewnosc))}\n${T.zdarzenie.legendaPewnosci}`}>
+      {procent(z.pewnosc)}
+    </b>
+  );
   return (
     <li class="kupon-zdarzenie">
       <span class="nazwa">{z.etykieta}</span>
-      <span class="pew-zd"><Pewnosc p={z.pewnosc} /></span>
+      {z.okna ? (
+        <button
+          type="button"
+          class="pew-przelacznik"
+          aria-expanded={otwarte}
+          aria-controls={id}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setOtwarte(!otwarte);
+          }}
+        >
+          {pew}
+          <span class="sr-only">{otwarte ? T.pokrycia.ukryj : T.pokrycia.pokazPokrycia}</span>
+          <svg class="szewron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
+      ) : (
+        <span class="pew-przelacznik bez">{pew}</span>
+      )}
       <KursZPokryc class="kurs-zd" k={z.kurs} zPokryc={z.kursZPokryc} uczciwy={1 / z.pewnosc} />
-      <PokryciaZwijane id={`pp-${z.i}`} okna={z.okna ?? null} kontekst={{ gospodarz: m.gospodarz, gosc: m.gosc, gosp: z.oknaGosp, stat: z.stat, podmiot: z.podmiot }} />
+      {otwarte && z.okna && (
+        <div class="kupon-pokrycia" onClick={(e) => e.stopPropagation()}>
+          <LiniaPokryc id={id} okna={z.okna} kontekst={{ gospodarz: m.gospodarz, gosc: m.gosc, gosp: z.oknaGosp, stat: z.stat, podmiot: z.podmiot }} />
+        </div>
+      )}
     </li>
   );
 }
 
 function Mecz({ m, ligi }: { m: MeczKuponu; ligi: Record<string, { nazwa: string }> }) {
+  const opisBb = K.bbOpis(kurs(m.iloczyn), m.wspolczynnik.toLocaleString('pl-PL', { maximumFractionDigits: 2 }));
   return (
     <li class={`kupon-mecz${m.betbuilder ? ' bb' : ''}`}>
       <div class="kupon-mecz-glowa">
         <a href={`#/mecz/${m.id}`} class="druzyny">{m.gospodarz} – {m.gosc}</a>
-        {m.betbuilder && <span class="znacznik bb-znacznik" title={K.betbuilderOpis}>{K.bbZnacznik}</span>}
-        <span class="kiedy num">{kiedy(m.start_utc)} · {nazwaLigi(ligi, m.liga)}</span>
+        {m.betbuilder && <span class="bb-znacznik" title={K.betbuilderOpis}>{K.bbZnacznik}</span>}
       </div>
+      <div class="kiedy num">{kiedy(m.start_utc)} · {nazwaLigi(ligi, m.liga)}</div>
       <ul class="kupon-zdarzenia">
         {m.zdarzenia.map((z) => <Zdarzenie key={z.i} z={z} m={m} />)}
       </ul>
       {m.betbuilder && (
-        <div class="bb-stopka">
-          <span class="bb-kurs" title={K.bbOpis(kurs(m.iloczyn), m.wspolczynnik.toLocaleString('pl-PL', { maximumFractionDigits: 2 }))}>
-            {K.bbKurs}: <b class="num">{kurs(m.kurs)}</b>
-          </span>
-          <span class="num mute">{m.bezKorekty ? K.bbSzansaBezKorekty : K.bbSzansa}: {procent(m.szansa, 1)}</span>
+        <div class="bb-stopka num">
+          <span>{K.bbLinia(kurs(m.kurs), procent(m.szansa, 1))}</span>
+          <Objasnienie tekst={K.bbLiniaOpis(opisBb, !!m.bezKorekty)} etykieta={K.bbLiniaEtykieta} />
         </div>
       )}
     </li>
@@ -58,37 +92,38 @@ export function KartaKuponu(p: {
   const naN = jedenNa(k.szansa);
   const surowa = (k as Kupon & { szansaSurowa?: number }).szansaSurowa ?? null;
   const pokr = p.model === 'pokrycia';
-  const szansaTytul = !pokr && surowa != null && Math.abs(surowa - k.szansa) > 1e-9 ? K.szansaKorektaOpis(procent(surowa, surowa < 0.1 ? 1 : 0)) : undefined;
+  const szansaTytul = [
+    K.szansa,
+    naN ? K.jedenNa(naN) : null,
+    !pokr && surowa != null && Math.abs(surowa - k.szansa) > 1e-9 ? K.szansaKorektaOpis(procent(surowa, surowa < 0.1 ? 1 : 0)) : null,
+  ].filter(Boolean).join('. ');
   return (
     <article class={`karta kupon${p.najlepszy ? ' glowny' : ''}`} aria-label={p.tytul}>
       <header class="kupon-glowa">
         <h2>{p.tytul}</h2>
         <span class="mute num">{K.zdarzen(k.zdarzen)} · {K.meczow(k.mecze.length)}</span>
       </header>
-      <div class="kupon-liczby">
+      <dl class="kupon-liczby">
         <div class="kl kurs-laczny">
-          <small>{K.kursLaczny}</small>
-          <b class="num">{kurs(k.kurs)}</b>
-          {k.betbuilder && <span class="pod">{K.bbZnacznik}: kurs orientacyjny</span>}
+          <dt>{K.kursLaczny}{k.betbuilder && <Objasnienie tekst={K.kursBbOpis} etykieta={K.kursBbEtykieta} />}</dt>
+          <dd class="num">{kurs(k.kurs)}</dd>
         </div>
-        <div class="kl szansa" title={szansaTytul}>
-          <small>
-            {pokr ? K.szansaPokryc : K.szansa}
+        <div class="kl" title={szansaTytul}>
+          <dt>
+            {pokr ? K.szansaPokryc : K.szansaKrotko}
             {pokr && <Objasnienie tekst={K.szansaPokrycOpis} etykieta={K.szansaPokrycEtykieta} />}
-          </small>
-          <b class="num">{procent(k.szansa, k.szansa < 0.1 ? 1 : 0)}</b>
-          <span class="tor" aria-hidden="true"><i style={{ width: `${Math.max(1, Math.round(k.szansa * 100))}%` }} /></span>
-          {naN && <span class="pod num">{K.jedenNa(naN)}</span>}
+          </dt>
+          <dd class="num">{procent(k.szansa, k.szansa < 0.1 ? 1 : 0)}</dd>
         </div>
         <div class="kl">
-          <small>{K.value}<Objasnienie tekst={K.valueObjasnienie} etykieta={K.valueObjasnienieEtykieta} /></small>
-          <b class={`num value${k.value > 0 ? ' plus' : ''}`}>{fmtValue(k.value)}</b>
+          <dt>{K.valueKrotko}<Objasnienie tekst={K.valueObjasnienie} etykieta={K.valueObjasnienieEtykieta} /></dt>
+          <dd class={`num value${k.value > 0 ? ' plus' : ''}`}>{fmtValue(k.value)}</dd>
         </div>
-        <div class="kl" title={`${K.wygranaWzor(p.podatek ? '0,88' : '1,00', kurs(k.kurs))} (${K.podatekWzor(p.podatek ? '12%' : '0%')})`}>
-          <small>{K.wygrana}</small>
-          <b class="num">{kurs(wygrana)} j</b>
+        <div class="kl" title={`${K.wygrana}: ${K.wygranaWzor(p.podatek ? '0,88' : '1,00', kurs(k.kurs))} (${K.podatekWzor(p.podatek ? '12%' : '0%')})`}>
+          <dt>{K.wygranaKrotko}</dt>
+          <dd class="num">{kurs(wygrana)} j</dd>
         </div>
-      </div>
+      </dl>
       <ol class="kupon-mecze">
         {k.mecze.map((m) => <Mecz key={m.id} m={m} ligi={p.ligi} />)}
       </ol>
