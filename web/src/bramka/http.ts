@@ -30,8 +30,8 @@ function ustawToken(t: string | null): void {
 interface Gis {
   accounts: {
     id: {
-      initialize(o: { client_id: string; callback: (r: { credential: string }) => void; use_fedcm_for_prompt?: boolean }): void;
-      prompt(cb?: (n: { isNotDisplayed(): boolean; isSkippedMoment(): boolean }) => void): void;
+      initialize(o: { client_id: string; callback: (r: { credential?: string }) => void; ux_mode?: 'popup'; auto_select?: boolean }): void;
+      renderButton(el: HTMLElement, o: Record<string, string | number>): void;
     };
   };
 }
@@ -41,25 +41,45 @@ declare global {
   }
 }
 
+let gis: Promise<Gis> | null = null;
 function zaladujGis(): Promise<Gis> {
-  if (window.google) return Promise.resolve(window.google);
-  return new Promise((ok, zle) => {
+  if (window.google?.accounts?.id) return Promise.resolve(window.google);
+  gis ??= new Promise<Gis>((ok, zle) => {
     const s = document.createElement('script');
     s.src = 'https://accounts.google.com/gsi/client';
     s.async = true;
-    s.onload = () => (window.google ? ok(window.google) : zle(new Error(T.konto.googleBlad)));
+    s.onload = () => (window.google?.accounts?.id ? ok(window.google) : zle(new Error(T.konto.googleBlad)));
     s.onerror = () => zle(new Error(T.konto.googleBlad));
     document.head.appendChild(s);
+  }).catch((e) => {
+    gis = null; // następna próba wczyta skrypt od nowa
+    throw e;
   });
+  return gis;
 }
 
-async function tokenGoogle(clientId: string): Promise<string> {
+// Oficjalny przycisk „Zaloguj się przez Google”: kliknięcie otwiera okno Google (popup),
+// credential (JWT) trafia do callbacku. One Tap / FedCM nie jest używany: przeglądarki często go pomijają.
+async function przyciskGis(kontener: HTMLElement, clientId: string, szerokosc: number, credential: (c: string) => void): Promise<void> {
   const g = await zaladujGis();
-  return new Promise((ok, zle) => {
-    g.accounts.id.initialize({ client_id: clientId, callback: (r) => ok(r.credential), use_fedcm_for_prompt: true });
-    g.accounts.id.prompt((n) => {
-      if (n.isNotDisplayed() || n.isSkippedMoment()) zle(new Error(T.konto.googleNiePokazano));
-    });
+  g.accounts.id.initialize({
+    client_id: clientId,
+    ux_mode: 'popup',
+    auto_select: false,
+    callback: (r) => {
+      if (r.credential) credential(r.credential);
+    },
+  });
+  kontener.replaceChildren();
+  g.accounts.id.renderButton(kontener, {
+    type: 'standard',
+    theme: 'filled_black',
+    size: 'large',
+    text: 'signin_with',
+    shape: 'rectangular',
+    logo_alignment: 'center',
+    locale: 'pl',
+    width: Math.round(Math.max(200, Math.min(400, szerokosc))), // GIS przyjmuje 200–400 px
   });
 }
 
@@ -162,10 +182,14 @@ export function utworzHttp(adres: string, googleClientId: string | undefined): B
         return null;
       }
     },
-    async zalogujGoogle(): Promise<WynikLogowania> {
+    async przyciskGoogle(kontener, szerokosc, credential) {
+      if (!googleClientId) throw new Error(T.konto.googleBrakKonfiguracji);
+      await przyciskGis(kontener, googleClientId, szerokosc, credential);
+    },
+    async zalogujGoogle(credential?: string): Promise<WynikLogowania> {
       if (!googleClientId) return { status: 'blad', komunikat: T.konto.googleBrakKonfiguracji };
+      if (!credential) return { status: 'blad', komunikat: T.konto.googleBlad };
       try {
-        const credential = await tokenGoogle(googleClientId);
         const j = await api('POST', '/auth/google', { credential });
         ustawToken(j.token);
         metoda = 'google';

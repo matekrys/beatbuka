@@ -81,4 +81,62 @@ describe('adapter prawdziwej bramki', () => {
     expect(k[0]).toMatchObject({ id: '7', status: 'wygrany', zdarzenia: [{ status: 'wygrany', nazwa: 'Rożne: powyżej 8,5' }] });
     expect(k[0].wyplata).toBeCloseTo(2.64);
   });
+
+  describe('logowanie Google: oficjalny przycisk GIS', () => {
+    function atrapaGis() {
+      const g = { init: null as null | Record<string, unknown>, przycisk: null as null | Record<string, unknown>, cb: null as null | ((r: { credential?: string }) => void) };
+      vi.stubGlobal('window', {
+        google: {
+          accounts: {
+            id: {
+              initialize: (o: Record<string, unknown>) => ((g.init = o), (g.cb = o.callback as typeof g.cb)),
+              renderButton: (_el: unknown, o: Record<string, unknown>) => (g.przycisk = o),
+            },
+          },
+        },
+      });
+      return g;
+    }
+    const kontener = () => ({ replaceChildren: () => undefined }) as unknown as HTMLElement;
+
+    it('renderuje przycisk (filled_black, signin_with, pl, szerokość 200–400), credential idzie do /auth/google', async () => {
+      const g = atrapaGis();
+      odpowiedzi['POST /auth/google'] = { body: { token: 'bb_s_abc', osoba: { nazwa: 'Autor', rola: 'admin' }, limity: LIMITY } };
+      const b = utworzHttp(URL_B, 'id-klienta.apps.googleusercontent.com');
+      let otrzymany = '';
+      await b.przyciskGoogle!(kontener(), 358, (c) => (otrzymany = c));
+      expect(g.init).toMatchObject({ client_id: 'id-klienta.apps.googleusercontent.com', ux_mode: 'popup' });
+      expect(g.przycisk).toMatchObject({ theme: 'filled_black', text: 'signin_with', locale: 'pl', width: 358 });
+      g.cb!({ credential: 'jwt.z.google' });
+      expect(otrzymany).toBe('jwt.z.google');
+      const w = await b.zalogujGoogle(otrzymany);
+      expect(w).toMatchObject({ status: 'ok', uzytkownik: { ksywka: 'Autor', rola: 'admin', metoda: 'google' } });
+      expect(pamiec['bb.token']).toBe('bb_s_abc');
+    });
+
+    it('szerokość przycisku przycięta do zakresu GIS', async () => {
+      const g = atrapaGis();
+      const b = utworzHttp(URL_B, 'id');
+      await b.przyciskGoogle!(kontener(), 120, () => undefined);
+      expect(g.przycisk!.width).toBe(200);
+      await b.przyciskGoogle!(kontener(), 900, () => undefined);
+      expect(g.przycisk!.width).toBe(400);
+    });
+
+    it('brak GOOGLE_CLIENT_ID: przycisk zgłasza błąd, logowanie zwraca komunikat', async () => {
+      atrapaGis();
+      const b = utworzHttp(URL_B, undefined);
+      await expect(b.przyciskGoogle!(kontener(), 300, () => undefined)).rejects.toThrow('niedostępne');
+      expect((await b.zalogujGoogle('x')).status).toBe('blad');
+    });
+
+    it('skrypt GIS się nie wczytał: komunikat błędu', async () => {
+      const skrypty: { onerror?: () => void }[] = [];
+      vi.stubGlobal('window', {});
+      vi.stubGlobal('document', { createElement: () => ({}), head: { appendChild: (s: { onerror?: () => void }) => (skrypty.push(s), setTimeout(() => s.onerror?.(), 0)) } });
+      const b = utworzHttp(URL_B, 'id');
+      await expect(b.przyciskGoogle!(kontener(), 300, () => undefined)).rejects.toThrow('Nie udało się połączyć z Google');
+      expect(skrypty).toHaveLength(1);
+    });
+  });
 });

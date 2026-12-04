@@ -70,7 +70,7 @@ export const T = {
     google: 'Zaloguj przez Google',
     googleCzeka: 'Łączenie z Google…',
     googleBrakKonfiguracji: 'Logowanie przez Google jest niedostępne. Użyj kodu dostępu.',
-    googleNiePokazano: 'Nie wyświetlono okna Google. Zezwól na wyskakujące okna lub użyj kodu dostępu.',
+    googleLaduje: 'Wczytywanie przycisku Google…',
     googleBlad: 'Nie udało się połączyć z Google. Spróbuj ponownie.',
     lub: 'lub kodem dostępu',
     kod: 'Kod dostępu',

@@ -164,7 +164,13 @@ export interface WpisDziennika {
 export interface Bramka {
   readonly rodzaj: 'atrapa' | 'http';
   ja(): Promise<Uzytkownik | null>;
-  zalogujGoogle(): Promise<WynikLogowania>;
+  /** Prawdziwa bramka: wysyła credential z przycisku Google do /auth/google. Atrapa loguje bez credentialu. */
+  zalogujGoogle(credential?: string): Promise<WynikLogowania>;
+  /**
+   * Tylko prawdziwa bramka: rysuje oficjalny przycisk Google Identity Services w kontenerze.
+   * Po kliknięciu i wyborze konta wywołuje `credential`. Rzuca Error z komunikatem (brak konfiguracji, skrypt Google się nie wczytał).
+   */
+  przyciskGoogle?(kontener: HTMLElement, szerokosc: number, credential: (c: string) => void): Promise<void>;
   zalogujKodem(kod: string): Promise<WynikLogowania>;
   wyloguj(): Promise<void>;
   stan(): Promise<StanBramki>;

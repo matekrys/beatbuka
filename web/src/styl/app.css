@@ -241,6 +241,10 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 }
 .google:hover { background: #f7f8f8; }
 .google svg { width: 20px; height: 20px; }
+.google-gis { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.google-gis-przycisk { width: 100%; min-height: 44px; display: flex; justify-content: center; color-scheme: normal; }
+.google-gis-przycisk[hidden] { display: none; }
+.google-gis-info { font-size: 13px; text-align: center; margin: 0; }
 .lub { display: flex; align-items: center; gap: 12px; color: var(--color-mute); font-size: 13px; }
 .lub::before, .lub::after { content: ''; height: 1px; flex: 1; background: var(--color-line); }
 .pole-tekst { display: flex; flex-direction: column; gap: 6px; }
