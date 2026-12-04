@@ -180,7 +180,7 @@ export const T = {
       { id: 'gorna', nazwa: 'Górna ½', opis: 'Do 10 ostatnich meczów każdej drużyny z rywalem z górnej połowy tabeli.' },
     ],
     h2hMalo: 'Mniej niż 3 mecze bezpośrednie: okno nie wchodzi do średniej.',
-    legenda: 'Kolory: zielony od 80%, przygaszony zielony 60–79%, szary poniżej 60%.',
+    legenda: 'Kolory: zielony od 80%, pomarańczowy 60–79%, szary poniżej 60%.',
     brak: 'Brak historii pokryć',
     pokaz: 'Pokrycia',
     ukryj: 'Ukryj pokrycia',
@@ -197,7 +197,7 @@ export const T = {
     pewnosc: (p: string) => `Pewność ${p}`,
     brakPewnosci: 'Brak statystyk',
     naglowki: { zdarzenie: 'Zdarzenie', pewnosc: 'Pewność', kurs: 'Kurs', value: 'Value' },
-    legendaPewnosci: 'Kolory: zielony od 80%, przygaszony zielony 70–79%, szary poniżej 70%.',
+    legendaPewnosci: 'Kolory: zielony od 80%, pomarańczowy 70–79%, szary poniżej 70%.',
   },
 
   mecz: {
