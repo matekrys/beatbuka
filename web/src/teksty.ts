@@ -197,7 +197,7 @@ export const T = {
     pewnosc: (p: string) => `Pewność ${p}`,
     brakPewnosci: 'Brak statystyk',
     naglowki: { zdarzenie: 'Zdarzenie', pewnosc: 'Pewność', kurs: 'Kurs', value: 'Value' },
-    legendaPewnosci: 'Kolory: zielony od 80%, pomarańczowy 70–79%, szary poniżej 70%.',
+    legendaPewnosci: 'Kolory: zielony od 80%, przygaszony zielony 70–79%, szary poniżej 70%.',
   },
 
   mecz: {

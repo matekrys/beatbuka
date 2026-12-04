@@ -6,7 +6,7 @@ describe('progi kolorów', () => {
     expect([poziomPokryc(8, 10), poziomPokryc(4, 5), poziomPokryc(6, 10), poziomPokryc(3, 5), poziomPokryc(5, 10), poziomPokryc(0, 0)])
       .toEqual(['dobry', 'dobry', 'sredni', 'sredni', 'slaby', null]);
   });
-  it('pewność: 80% zielona, 70–79% pomarańczowa, poniżej 70% szara', () => {
+  it('pewność: 80% zielona, 70–79% przygaszona zielona, poniżej 70% szara', () => {
     expect([poziomPewnosci(0.8), poziomPewnosci(0.79), poziomPewnosci(0.7), poziomPewnosci(0.65)]).toEqual(['dobry', 'sredni', 'sredni', 'slaby']);
   });
 });

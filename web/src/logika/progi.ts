@@ -1,4 +1,4 @@
-// Progi kolorów (decyzja autora 2026-12-02), jednolite w całej aplikacji: pokrycia i pewność.
+// Progi kolorów (decyzja autora 2026-12-02, kolory 2026-12-04), jednolite w całej aplikacji: pokrycia i pewność.
 // Kolor nigdy nie jest jedynym nośnikiem informacji: liczba zostaje obok. Złoto tylko dla value i akcji.
 export type Poziom = 'dobry' | 'sredni' | 'slaby';
 
@@ -7,14 +7,15 @@ export type Poziom = 'dobry' | 'sredni' | 'slaby';
  * 14/20 czy 7/10 to nie jest „złe” pokrycie, więc bez pomarańczu i czerwieni: skala idzie od mocnej zieleni do neutralnej
  * szarości. Kolory (styl/tokeny.css), kontrast tekstu „x/y” wg WCAG na --color-bg / --color-surface / --color-surface2:
  *   - dobry:  --color-win #2FD67B (10,4 / 9,7 / 8,7 : 1),
- *   - sredni: --color-pokr-sredni #70B394 = 40% --color-win + 60% --color-mute (8,1 / 7,5 / 6,8 : 1),
+ *   - sredni: --color-sredni #70B394 = 40% --color-win + 60% --color-mute (8,1 / 7,5 / 6,8 : 1),
  *   - slaby:  tekst --color-mute #9B9BA5 (7,2 / 6,7 / 6,0 : 1), pasek --color-draw #8A8A94.
  * Wszystkie spełniają AA (≥ 4,5:1). Złota (--color-accent) celowo nie używamy: jest zarezerwowane dla value i akcji.
  */
 export const PROGI_POKRYC = { dobry: 0.8, sredni: 0.6 } as const;
 /**
- * Pewność: ≥ 80% zielony, 70–79% pomarańczowy, < 70% szary. Szary zamiast czerwonego, bo pewność 65% to nie jest
- * „źle” (np. kupony z wyższego przedziału), a czerwień sugerowałaby przegraną.
+ * Pewność: ≥ 80% zielony, 70–79% przygaszona zieleń, < 70% szary, w tych samych kolorach co pokrycia (decyzja autora
+ * 2026-12-04, wcześniej 70–79% był pomarańczowy). Szary zamiast czerwonego, bo pewność 65% to nie jest „źle”
+ * (np. kupony z wyższego przedziału), a czerwień sugerowałaby przegraną. Inne są tylko progi (70% zamiast 60%).
  */
 export const PROGI_PEWNOSCI = { dobry: 0.8, sredni: 0.7 } as const;
 
