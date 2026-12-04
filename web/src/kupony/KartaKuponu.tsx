@@ -15,7 +15,7 @@ function Zdarzenie({ z }: { z: ZdarzenieKuponu }) {
       <span class="nazwa">{z.etykieta}</span>
       <span class="pew-zd"><Pewnosc p={z.pewnosc} /></span>
       <KursZPokryc class="kurs-zd" k={z.kurs} zPokryc={z.kursZPokryc} uczciwy={1 / z.pewnosc} />
-      <PokryciaZwijane id={`pp-${z.i}`} okna={z.okna ?? null} srednia={z.sredniaPokryc} />
+      <PokryciaZwijane id={`pp-${z.i}`} okna={z.okna ?? null} />
     </li>
   );
 }

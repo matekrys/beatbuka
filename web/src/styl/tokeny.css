@@ -47,8 +47,10 @@
 /* Uzupełnienia strony (spec: Ekrany i wygląd) */
 :root {
   --color-series: #4DA3FF;
-  /* progi pokryć i pewności (logika/progi.ts): pomarańczowy dla poziomu średniego, kontrast ~9:1 na --color-surface */
+  /* próg pewności (logika/progi.ts): pomarańczowy dla poziomu średniego, kontrast ~9:1 na --color-surface */
   --color-mid: #FF9F1C;
+  /* pokrycia 60–79% (logika/progi.ts): przygaszona zieleń = 40% --color-win + 60% --color-mute, kontrast 6,8:1 na --color-surface2 */
+  --color-pokr-sredni: #70B394;
   --color-series-soft: rgba(77, 163, 255, .16);
   --color-accent-soft: rgba(255, 214, 10, .12);
   --color-ink-soft: rgba(245, 245, 246, .08);

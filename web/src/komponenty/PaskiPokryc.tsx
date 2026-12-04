@@ -1,16 +1,16 @@
 // Paski pokryć: wspólny komponent Modelu pokryć (ekrany Kupony, Typy i Mecz).
 //
 // Użycie:
-//   <PaskiPokryc okna={typ.pokrycia_okna} srednia={typ.srednia_pokryc} />
+//   <PaskiPokryc okna={typ.pokrycia_okna} />
 //   - okna: int[12] z kontraktu Etapu 3 (pole `pokrycia_okna`): [traf, n] × (f5, f10, dw5, dw10, h2h, górna),
-//   - srednia: `srednia_pokryc` (0–1); null = kolumna „Średnia” pokazuje „—”,
 //   - kompakt: mniejsze odstępy (karta kuponu na telefonie, wiersz tabeli).
 // Każda kolumna to „x/y” i cienki pasek wypełniony w proporcji x/y, w kolorze progu pokryć z logika/progi.ts
-// (≥ 80% zielony, 60–79% pomarańczowy, < 60% czerwony). Okno bez meczów: „—” i pusty pasek.
+// (≥ 80% zielony, 60–79% przygaszona zieleń, < 60% szary). Okno bez meczów: „—” i pusty pasek.
 // H2H wchodzi do średniej dopiero od 3 meczów (kontrakt), więc przy 1–2 meczach jest przygaszone.
+// Średnia pokryć (`srednia_pokryc`) nie ma własnej kolumny (decyzja autora 2026-12-04): zostaje w danych,
+// bo z niej liczy się kurs z pokryć i pewność modelu „Same pokrycia”.
 import { useState } from 'preact/hooks';
 import { poziomPokryc, type Poziom } from '../logika/progi';
-import { procent } from '../logika/format';
 import { T } from '../teksty';
 
 const P = T.pokrycia;
@@ -25,13 +25,11 @@ export interface KolumnaPaska {
   udzial: number | null;
   poziom: Poziom | null;
   przygaszona?: boolean;
-  /** Napis zamiast „x/y” (kolumna Średnia). */
-  napis?: string;
 }
 
-/** Okna pokryć (int[12]) i średnia → kolumny pasków. Osobno od widoku, żeby dało się to przetestować. */
-export function kolumnyPokryc(okna: number[] | null | undefined, srednia: number | null | undefined): KolumnaPaska[] {
-  const kol: KolumnaPaska[] = P.okna.map((o, j) => {
+/** Okna pokryć (int[12]) → kolumny pasków. Osobno od widoku, żeby dało się to przetestować. */
+export function kolumnyPokryc(okna: number[] | null | undefined): KolumnaPaska[] {
+  return P.okna.map((o, j) => {
     const traf = okna && okna.length >= 12 ? okna[2 * j]! : null;
     const n = okna && okna.length >= 12 ? okna[2 * j + 1]! : null;
     const jest = n != null && n > 0 && traf != null;
@@ -45,28 +43,17 @@ export function kolumnyPokryc(okna: number[] | null | undefined, srednia: number
       przygaszona: o.id === 'h2h' && jest && n! < MIN_H2H,
     };
   });
-  const s = srednia ?? null;
-  kol.push({
-    nazwa: P.srednia,
-    opis: P.sredniaOpis,
-    traf: null,
-    n: null,
-    udzial: s,
-    poziom: s == null ? null : poziomPokryc(s * 1000, 1000),
-    napis: s == null ? '—' : procent(s),
-  });
-  return kol;
 }
 
-export function PaskiPokryc({ okna, srednia, kompakt }: { okna: number[] | null | undefined; srednia: number | null | undefined; kompakt?: boolean }) {
-  const kol = kolumnyPokryc(okna, srednia);
+export function PaskiPokryc({ okna, kompakt }: { okna: number[] | null | undefined; kompakt?: boolean }) {
+  const kol = kolumnyPokryc(okna);
   if (kol.every((k) => k.udzial == null)) return <p class="paski-pokryc-brak mute">{P.brak}</p>;
   return (
     <dl class={`paski-pokryc${kompakt ? ' kompakt' : ''}`} title={P.legenda}>
       {kol.map((k) => {
-        const wartosc = k.napis ?? (k.n == null ? '—' : `${k.traf}/${k.n}`);
+        const wartosc = k.n == null ? '—' : `${k.traf}/${k.n}`;
         return (
-          <div key={k.nazwa} class={`pp-kol ${k.poziom ?? 'brak'}${k.przygaszona ? ' przygaszona' : ''}${k.napis ? ' srednia' : ''}`} title={`${k.opis}${k.przygaszona ? `\n${P.h2hMalo}` : ''}`}>
+          <div key={k.nazwa} class={`pp-kol ${k.poziom ?? 'brak'}${k.przygaszona ? ' przygaszona' : ''}`} title={`${k.opis}${k.przygaszona ? `\n${P.h2hMalo}` : ''}`}>
             <dt>{k.nazwa}</dt>
             <dd>
               <b class="num">{wartosc}</b>
@@ -83,9 +70,9 @@ export function PaskiPokryc({ okna, srednia, kompakt }: { okna: number[] | null 
 
 /** Jedna kolumna pasków jako komórka tabeli (Typy na komputerze, wiersz zdarzenia meczu). */
 export function KomorkaPokryc({ k }: { k: KolumnaPaska }) {
-  const wartosc = k.napis ?? (k.n == null ? '—' : `${k.traf}/${k.n}`);
+  const wartosc = k.n == null ? '—' : `${k.traf}/${k.n}`;
   return (
-    <span class={`pp-kol pp-komorka ${k.poziom ?? 'brak'}${k.przygaszona ? ' przygaszona' : ''}${k.napis ? ' srednia' : ''}`} title={`${k.nazwa}: ${k.opis}${k.przygaszona ? `\n${P.h2hMalo}` : ''}\n${P.legenda}`}>
+    <span class={`pp-kol pp-komorka ${k.poziom ?? 'brak'}${k.przygaszona ? ' przygaszona' : ''}`} title={`${k.nazwa}: ${k.opis}${k.przygaszona ? `\n${P.h2hMalo}` : ''}\n${P.legenda}`}>
       <b class="num">{wartosc}</b>
       <span class="pp-tor" aria-hidden="true">
         <i style={{ width: `${k.udzial == null ? 0 : Math.round(k.udzial * 100)}%` }} />
@@ -94,9 +81,12 @@ export function KomorkaPokryc({ k }: { k: KolumnaPaska }) {
   );
 }
 
-/** Skrót pokryć w wierszu zwiniętym: Forma 10, D/W 10 i H2H (od 3 meczów, jak w średniej), w kolorach progów. */
+/**
+ * Skrót pokryć w wierszu zwiniętym: Forma 5, D/W 5 i H2H (od 3 meczów, jak w średniej), w kolorach progów
+ * (decyzja autora 2026-12-04). Forma 10, D/W 10 i Górna ½ są w rozwinięciu.
+ */
 export function SkrotPokryc({ okna }: { okna: number[] }) {
-  const pozycje: [string, number, number][] = [['F10', 1, 1], ['D/W10', 3, 1], ['H2H', 4, MIN_H2H]];
+  const pozycje: [string, number, number][] = [['Forma 5', 0, 1], ['D/W 5', 2, 1], ['H2H', 4, MIN_H2H]];
   const el = pozycje.filter(([, j, min]) => (okna[2 * j + 1] ?? 0) >= min);
   return (
     <span class="skrot-pokryc num">
@@ -111,10 +101,10 @@ export function SkrotPokryc({ okna }: { okna: number[] }) {
 }
 
 /**
- * Pokrycia zwinięte: przycisk ze skrótem (F10 · D/W10 · H2H) i rozwinięcie z pełnymi paskami.
+ * Pokrycia zwinięte: przycisk ze skrótem (Forma 5 · D/W 5 · H2H) i rozwinięcie z pełnymi paskami.
  * Zwraca dwa elementy (przycisk i panel), żeby rodzic mógł je ułożyć w swojej siatce (grid-area pokr i rozw).
  */
-export function PokryciaZwijane({ id, okna, srednia }: { id: string; okna: number[] | null | undefined; srednia: number | null | undefined }) {
+export function PokryciaZwijane({ id, okna }: { id: string; okna: number[] | null | undefined }) {
   const [otwarte, setOtwarte] = useState(false);
   if (!okna) return null;
   return (
@@ -136,7 +126,7 @@ export function PokryciaZwijane({ id, okna, srednia }: { id: string; okna: numbe
       </button>
       {otwarte && (
         <div class="pokrycia-rozwiniete" id={id} onClick={(e) => e.stopPropagation()}>
-          <PaskiPokryc okna={okna} srednia={srednia} kompakt />
+          <PaskiPokryc okna={okna} kompakt />
         </div>
       )}
     </>

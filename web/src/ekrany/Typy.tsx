@@ -143,7 +143,6 @@ const KOLUMNY: Kolumna[] = [
   { id: 'start', nazwa: KK.mecz },
   { id: null, nazwa: KK.zdarzenie },
   ...P.okna.map((o): Kolumna => ({ id: o.id as Sort, nazwa: o.nazwa, klasa: 'kol-pp', opis: o.opis })),
-  { id: 'srednia', nazwa: P.srednia, klasa: 'kol-pp', opis: P.sredniaOpis },
   { id: 'pewnosc', nazwa: KK.pewnosc, klasa: 'kol-pew' },
   { id: 'kurs', nazwa: KK.kurs, klasa: 'prawo kol-kurs' },
   { id: 'value', nazwa: KK.value, klasa: 'prawo kol-value' },
@@ -180,7 +179,7 @@ function Tabela({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
                 </div>
               </td>
               <td class="zdarzenie">{etykieta(t, ind.rynki, t.m)}</td>
-              {kolumnyPokryc(t.pokrycia_okna, t.srednia_pokryc).map((k) => (
+              {kolumnyPokryc(t.pokrycia_okna).map((k) => (
                 <td key={k.nazwa} class="kol-pp"><KomorkaPokryc k={k} /></td>
               ))}
               <td><Pewnosc p={t.pm} /></td>
@@ -216,7 +215,7 @@ function Karty({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
               <Value v={t.value} v12={t.v12} />
             </div>
             <div class="karta-pokrycia">
-              <PokryciaZwijane id={`ppt-${klucz}`} okna={t.pokrycia_okna} srednia={t.srednia_pokryc} />
+              <PokryciaZwijane id={`ppt-${klucz}`} okna={t.pokrycia_okna} />
             </div>
           </div>
         );

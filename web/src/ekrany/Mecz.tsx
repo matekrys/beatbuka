@@ -100,7 +100,6 @@ type TypMeczu = Typ & { pm: number; v: number; v12: number | null };
 const PK = T.pokrycia;
 const KOL_MECZU: { id: Sort; nazwa: string; opis?: string; klasa?: string }[] = [
   ...PK.okna.map((o) => ({ id: o.id as Sort, nazwa: o.nazwa, opis: o.opis, klasa: 'kol-pp' })),
-  { id: 'srednia', nazwa: PK.srednia, opis: PK.sredniaOpis, klasa: 'kol-pp' },
   { id: 'pewnosc', nazwa: T.zdarzenie.naglowki.pewnosc },
   { id: 'kurs', nazwa: T.zdarzenie.naglowki.kurs, klasa: 'prawo' },
   { id: 'value', nazwa: T.zdarzenie.naglowki.value, klasa: 'prawo' },
@@ -170,10 +169,10 @@ function ZakladkaTypy({ d }: { d: PlikMeczu }) {
                 return (
                   <div class="wiersz-typu" key={klucz}>
                     <span class="nazwa">{etykieta(t, d.rynki, d.mecz)}</span>
-                    {kolumnyPokryc(t.pokrycia_okna, t.srednia_pokryc).map((k) => (
+                    {kolumnyPokryc(t.pokrycia_okna).map((k) => (
                       <span key={k.nazwa} class="kol-pp"><KomorkaPokryc k={k} /></span>
                     ))}
-                    <PokryciaZwijane id={`ppm-${klucz}`} okna={t.pokrycia_okna} srednia={t.srednia_pokryc} />
+                    <PokryciaZwijane id={`ppm-${klucz}`} okna={t.pokrycia_okna} />
                     <span class="pew-zd"><small class="et-tel">{T.zdarzenie.naglowki.pewnosc}</small><Pewnosc p={t.pm} /></span>
                     <KursZPokryc class="kurs-kol" k={t.kurs} zPokryc={t.kurs_z_pokryc} uczciwy={1 / t.pm} zrodlo={t.zrodlo_kursu} />
                     <span class="value-kol">

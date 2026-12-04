@@ -625,8 +625,8 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .skrot-pokryc { white-space: nowrap; }
 .skrot-pokryc b { font-family: 'Inter Tight Variable', var(--font-numeric); font-weight: 750; color: var(--color-ink); }
 .skrot-pokryc b.dobry { color: var(--color-win); }
-.skrot-pokryc b.sredni { color: var(--color-mid); }
-.skrot-pokryc b.slaby { color: var(--color-loss); }
+.skrot-pokryc b.sredni { color: var(--color-pokr-sredni); }
+.skrot-pokryc b.slaby { color: var(--color-mute); }
 .skrot-pokryc .sep { color: #6a6a74; }
 .pokrycia-rozwiniete { grid-area: rozw; margin-top: 6px; padding: 10px; border-radius: var(--radius-control); background: var(--color-bg); border: 1px solid var(--color-line); }
 
@@ -644,8 +644,8 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .pole-min-kursu input[aria-invalid='true'] { border-color: var(--color-loss); }
 
 /* paski pokryć (komponenty/PaskiPokryc.tsx): okno = „x/y” i cienki pasek w kolorze progu */
-.paski-pokryc { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px 12px; margin: 0; cursor: help; }
-.paski-pokryc.kompakt { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px 10px; }
+.paski-pokryc { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 12px; margin: 0; cursor: help; }
+.paski-pokryc.kompakt { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px 10px; }
 .pp-kol { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .pp-kol dt { font-size: 11px; color: var(--color-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pp-kol dd { margin: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -654,12 +654,11 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .pp-tor i { display: block; height: 100%; border-radius: 2px; background: var(--color-mute); }
 .pp-kol.dobry b { color: var(--color-win); }
 .pp-kol.dobry .pp-tor i { background: var(--color-win); }
-.pp-kol.sredni b { color: var(--color-mid); }
-.pp-kol.sredni .pp-tor i { background: var(--color-mid); }
-.pp-kol.slaby b { color: var(--color-loss); }
-.pp-kol.slaby .pp-tor i { background: var(--color-loss); }
+.pp-kol.sredni b { color: var(--color-pokr-sredni); }
+.pp-kol.sredni .pp-tor i { background: var(--color-pokr-sredni); }
+.pp-kol.slaby b { color: var(--color-mute); }
+.pp-kol.slaby .pp-tor i { background: var(--color-draw); }
 .pp-kol.przygaszona { opacity: .55; }
-.pp-kol.srednia dt { color: var(--color-ink); font-weight: 650; }
 .paski-pokryc-brak { font-size: 12.5px; margin: 0; }
 
 /* okno zapisu kuponu */
@@ -782,12 +781,8 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
 .pp-komorka { display: flex; flex-direction: column; gap: 4px; min-width: 0; cursor: help; }
 .pp-komorka b { font-size: 13.5px; }
 .pp-komorka.brak b { color: #6a6a74; font-weight: 600; }
-.pp-komorka.srednia b { color: var(--color-ink); }
-.pp-komorka.srednia.dobry b { color: var(--color-win); }
-.pp-komorka.srednia.sredni b { color: var(--color-mid); }
-.pp-komorka.srednia.slaby b { color: var(--color-loss); }
 
-/* Typy, komputer: Mecz · Zdarzenie · 7 kolumn pokryć · Pewność · Kurs · Value */
+/* Typy, komputer: Mecz · Zdarzenie · 6 kolumn pokryć · Pewność · Kurs · Value */
 .tabela-typow th:nth-child(1) { width: auto; }
 .tabela-typow th:nth-child(2) { width: auto; }
 .tabela-typow th.kol-pp { width: 64px; padding-left: 4px; padding-right: 4px; font-size: 10.5px; letter-spacing: .02em; white-space: nowrap; }
@@ -829,7 +824,7 @@ dialog.okno[open] { animation: wejscie .18s var(--ease); }
   .wiersz-typu .et-tel { display: none; }
 }
 @media (min-width: 1024px) {
-  .wiersz-typu, .naglowek-zdarzen.mecz-kol { display: grid; grid-template-columns: minmax(0, 1fr) repeat(7, 62px) 116px 84px 84px; grid-template-areas: none; gap: 6px 10px; }
+  .wiersz-typu, .naglowek-zdarzen.mecz-kol { display: grid; grid-template-columns: minmax(0, 1fr) repeat(6, 62px) 116px 84px 84px; grid-template-areas: none; gap: 6px 10px; }
   .naglowek-zdarzen.mecz-kol { padding: 10px 14px 8px; align-items: end; }
   .naglowek-zdarzen.mecz-kol > span { grid-area: auto; }
   .naglowek-zdarzen.mecz-kol .kol-pp .sort-naglowek { font-size: 10.5px; letter-spacing: .02em; }
