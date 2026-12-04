@@ -13,6 +13,8 @@ interface Jwk extends JsonWebKey {
 export interface TozsamoscGoogle {
   email: string;
   imie: string | null;
+  /** given_name z Google (samo imię): z niego powstaje ksywka nowego konta. */
+  imie_wlasne: string | null;
 }
 
 function b64url(s: string): Uint8Array {
@@ -75,5 +77,9 @@ export async function sprawdzTokenGoogle(
   if (dane.email_verified !== true && dane.email_verified !== "true") {
     throw new BladHttp(403, "email_niepotwierdzony", "Adres e-mail konta Google nie jest potwierdzony.");
   }
-  return { email: dane.email.trim().toLowerCase(), imie: typeof dane.name === "string" ? dane.name.slice(0, 80) : null };
+  return {
+    email: dane.email.trim().toLowerCase(),
+    imie: typeof dane.name === "string" ? dane.name.slice(0, 80) : null,
+    imie_wlasne: typeof dane.given_name === "string" && dane.given_name.trim() ? dane.given_name.trim().slice(0, 40) : null,
+  };
 }

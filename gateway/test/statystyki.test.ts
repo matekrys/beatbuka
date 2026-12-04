@@ -6,11 +6,12 @@ import { ACTIONS, ADMIN, nowyKod, wywolaj, zaleznosci } from "./pomoc";
 function k(id: number, nad: Partial<KuponWyjscie>): KuponWyjscie {
   return {
     id, osoba_id: 1, kto: "x", zlecenie_id: null, przedzial: null, utworzono: "2026-12-01T10:00:00Z", pierwszy_start: "2026-12-01T18:00:00Z",
-    kurs: 3, kurs_wyliczony: 3, kurs_efektywny: 3, stawka_j: 1, podatek: 0.12, zagrany: true, status: "otwarty", rozliczono: null, edytowalny: false, zdarzenia: [], ...nad,
+    kurs: 3, kurs_wyliczony: 3, kurs_efektywny: 3, stawka_j: 1, podatek: 0.12, zagrany: true, status: "otwarty", rozliczono: null, edytowalny: false,
+    model: null, prog: null, szansa: null, status_reczny: null, uwagi: null, zdarzenia: [], ...nad,
   };
 }
 const ev = (wynik: any, pewnosc: number | null, kategoria = "gole", liga = "polska-1") => ({
-  id: 1, klucz: "k", mecz_id: "m", mecz: "A – B", liga, start_utc: "", rynek: "r", typ: "t", linia: null, kategoria, kurs: 1.7, pewnosc, betbuilder: false, wynik, uwagi: null,
+  id: 1, klucz: "k", mecz_id: "m", mecz: "A – B", liga, start_utc: "", rynek: "r", typ: "t", linia: null, kategoria, kurs: 1.7, pewnosc, betbuilder: false, wynik, uwagi: null, rozliczyl: null,
 });
 
 describe("policzStatystyki", () => {

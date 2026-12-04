@@ -1,7 +1,7 @@
 import { chwilaPL, dodajDni, dzienPL, dzienTygodniaPL, godzinaPL } from "./czas";
 import { uruchomWorkflow } from "./github";
 import { BladHttp } from "./http";
-import { czytajKupon, czytajPodatek, KATEGORIE, zapiszKupon } from "./kupony";
+import { czytajKupon, czytajPodatek, KATEGORIE, MODELE, PROGI, zapiszKupon } from "./kupony";
 import type { Env } from "./typy";
 
 export const DNI = ["pn", "wt", "sr", "cz", "pt", "so", "nd"] as const;
@@ -164,32 +164,98 @@ export async function usunZlecenie(db: D1Database, id: number, teraz: Date): Pro
   return "usuniete";
 }
 
-/** Kupony apki z przebiegu Actions. `idem` czyni ponowne wysłanie bezpiecznym. */
-export async function zapiszKuponyApki(db: D1Database, d: Record<string, unknown>, teraz: Date): Promise<{ zapisane: number; pominiete: number }> {
+function idemApki(v: unknown): string | null {
+  return typeof v === "string" && v ? `apka:${v.slice(0, 100)}` : null;
+}
+
+/** Kombinacja z kuponu apki: model stat/pokrycia i próg 0,7/0,8/0,9 (brak = kupon bez kombinacji, np. zlecenie). */
+function kombinacja(o: Record<string, unknown>, i: number, pole: string): { model: string | null; prog: number | null } {
+  const model = o.model == null ? null : String(o.model);
+  if (model !== null && !MODELE.includes(model as never)) throw new BladHttp(400, "zla_kombinacja", `${pole}[${i}].model: ${MODELE.join(" albo ")}.`);
+  const prog = o.prog == null ? null : Number(o.prog);
+  if (prog !== null && !PROGI.some((p) => Math.abs(p - prog) < 0.001)) throw new BladHttp(400, "zla_kombinacja", `${pole}[${i}].prog: ${PROGI.join(", ")}.`);
+  return { model, prog };
+}
+
+/**
+ * Kupony apki z przebiegu Actions. `idem` czyni ponowne wysłanie bezpiecznym. Kupony dzienne mają kombinację
+ * (`przedzial`, `model`, `prog`) i szansę zapowiedzianą (`szansa`); kombinacja bez kuponu przychodzi w `braki`
+ * (zapis „brak kuponu” bez stawki). Kupon i brak z tym samym `idem` wykluczają się: pierwszy zapis dnia wygrywa.
+ * BetBuilder (kilka zdarzeń z meczu, kurs orientacyjny) jest dozwolony od 2026-12-04 (rodzaj kuponu „Dowolny”).
+ */
+export async function zapiszKuponyApki(db: D1Database, d: Record<string, unknown>, teraz: Date): Promise<{ zapisane: number; pominiete: number; braki: number }> {
   const apka = await db.prepare("SELECT id FROM osoby WHERE znacznik = 'apka'").first<{ id: number }>();
   const kupony = Array.isArray(d.kupony) ? d.kupony : [];
+  const braki = Array.isArray(d.braki) ? d.braki : [];
   if (kupony.length > 100) throw new BladHttp(400, "za_duzo", "Najwyżej 100 kuponów naraz.");
+  if (braki.length > 100) throw new BladHttp(400, "za_duzo", "Najwyżej 100 braków naraz.");
+  // Najpierw sprawdzenie wszystkiego, potem zapis: zła pozycja nie zostawia połowy partii.
+  const doZapisu = kupony.map((k, i) => {
+    const o = (k ?? {}) as Record<string, unknown>;
+    const szansa = o.szansa == null ? null : Number(o.szansa);
+    if (szansa !== null && !(Number.isFinite(szansa) && szansa >= 0 && szansa <= 1)) throw new BladHttp(400, "zly_kupon", `kupony[${i}].szansa: od 0 do 1.`);
+    return {
+      wejscie: czytajKupon({ ...o, zagrany: true, stawka_j: 1 }, teraz),
+      zlecenie_id: o.zlecenie_id == null ? null : Number(o.zlecenie_id),
+      idem: idemApki(o.idem),
+      szansa,
+      ...kombinacja(o, i, "kupony"),
+    };
+  });
+  const brakiDoZapisu = braki.map((b, i) => {
+    const o = (b ?? {}) as Record<string, unknown>;
+    const idem = idemApki(o.idem);
+    const kb = kombinacja(o, i, "braki");
+    if (!idem || !kb.model || kb.prog === null || typeof o.przedzial !== "string" || !o.przedzial || o.przedzial.length > 20) {
+      throw new BladHttp(400, "zla_kombinacja", `braki[${i}]: wymagane idem, przedzial, model i prog.`);
+    }
+    const dzien = typeof o.dzien === "string" && /^\d{4}-\d{2}-\d{2}$/.test(o.dzien) ? o.dzien : dzienPL(teraz);
+    const zdarzen = o.zdarzen == null ? null : Math.max(0, Math.round(Number(o.zdarzen)) || 0);
+    return { idem, dzien, przedzial: o.przedzial, model: kb.model, prog: kb.prog, zdarzen };
+  });
+
   let zapisane = 0;
   let pominiete = 0;
-  for (const [i, k] of kupony.entries()) {
-    const o = (k ?? {}) as Record<string, unknown>;
-    if (o.zdarzenia && Array.isArray(o.zdarzenia) && o.zdarzenia.some((z: any) => z?.kurs_orientacyjny === true)) {
-      throw new BladHttp(400, "kurs_orientacyjny", `kupony[${i}]: kupony apki nie mogą stać na kursie orientacyjnym betbuildera.`);
+  for (const k of doZapisu) {
+    if (k.idem && (await db.prepare("SELECT 1 FROM apka_braki WHERE idem = ?").bind(k.idem).first())) {
+      pominiete++;
+      continue;
     }
-    const wejscie = czytajKupon({ ...o, zagrany: true, stawka_j: 1 }, teraz);
-    const zlecenie_id = o.zlecenie_id == null ? null : Number(o.zlecenie_id);
-    const idem = typeof o.idem === "string" && o.idem ? `apka:${o.idem.slice(0, 100)}` : null;
-    const id = await zapiszKupon(db, apka!, wejscie, teraz, { zlecenie_id, idem });
+    const id = await zapiszKupon(db, apka!, k.wejscie, teraz, { zlecenie_id: k.zlecenie_id, idem: k.idem, model: k.model, prog: k.prog, szansa: k.szansa });
     id === null ? pominiete++ : zapisane++;
   }
+  let zapisaneBraki = 0;
+  for (const b of brakiDoZapisu) {
+    const r = await db
+      .prepare(
+        `INSERT INTO apka_braki (idem, dzien, przedzial, model, prog, zdarzen, utworzono)
+         SELECT ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM kupony WHERE idem = ?)
+         ON CONFLICT (idem) DO NOTHING`,
+      )
+      .bind(b.idem, b.dzien, b.przedzial, b.model, b.prog, b.zdarzen, teraz.toISOString(), b.idem)
+      .run();
+    if (r.meta.changes) zapisaneBraki++;
+    else pominiete++;
+  }
   const wykonane = new Set<number>();
-  for (const k of kupony) if ((k as any)?.zlecenie_id != null) wykonane.add(Number((k as any).zlecenie_id));
+  for (const k of doZapisu) if (k.zlecenie_id != null) wykonane.add(k.zlecenie_id);
   if (Array.isArray(d.wykonane_zlecenia)) for (const x of d.wykonane_zlecenia) wykonane.add(Number(x));
   const ids = [...wykonane].filter(Number.isInteger);
   if (ids.length) {
     await db.batch(ids.map((id) => db.prepare("UPDATE zlecenia SET ostatnio_wykonane = ? WHERE id = ?").bind(teraz.toISOString(), id)));
   }
-  return { zapisane, pominiete };
+  return { zapisane, pominiete, braki: zapisaneBraki };
+}
+
+/** Kombinacje dnia już zapisane (kupon albo „brak kuponu”): skrypt nie liczy ich drugi raz. Zwraca `idem` bez przedrostka. */
+export async function kuponyDnia(db: D1Database, dzien: string): Promise<string[]> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dzien)) throw new BladHttp(400, "zly_dzien", "dzien: RRRR-MM-DD.");
+  const wzor = `apka:dzien:${dzien}:%`;
+  const { results } = await db
+    .prepare("SELECT idem FROM kupony WHERE idem LIKE ? UNION SELECT idem FROM apka_braki WHERE idem LIKE ?")
+    .bind(wzor, wzor)
+    .all<{ idem: string }>();
+  return results.map((r) => r.idem.slice("apka:".length)).sort();
 }
 
 // ---------- Zużycie limitów API ----------

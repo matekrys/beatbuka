@@ -172,3 +172,71 @@ export function policzStatystyki(kupony: KuponWyjscie[], tryb: TrybPodatku) {
       .map(([kosz, k]) => ({ od: kosz / 10, do: (kosz + 1) / 10, zdarzenia: k.n, deklarowana: r4(k.suma / k.n), faktyczna: r4(k.trafione / k.n) })),
   };
 }
+
+// ---------- Zestawienie kombinacji kuponów apki (przedział × model × próg) ----------
+
+export interface BrakApki {
+  przedzial: string;
+  model: string;
+  prog: number;
+}
+
+/**
+ * 24 wiersze kombinacji (także puste, żeby było widać, które nie dały kuponu). Szansa zapowiedziana = średnia
+ * szansa algorytmu z rozliczonych kuponów (wygrane i przegrane), faktyczna = odsetek wygranych w tych samych kuponach.
+ */
+export function kombinacjeApki(
+  kupony: KuponWyjscie[],
+  braki: BrakApki[],
+  tryb: TrybPodatku,
+  wymiary: { przedzialy: readonly string[]; modele: readonly string[]; progi: readonly number[] },
+) {
+  const klucz = (p: string, m: string, g: number) => `${p}|${m}|${Math.round(g * 100)}`;
+  const wiersze = new Map<string, { przedzial: string; model: string; prog: number; g: Grupa; otwarte: number; braki: number; sumaKursow: number; sumaSzans: number; zSzansa: number }>();
+  for (const p of wymiary.przedzialy)
+    for (const m of wymiary.modele)
+      for (const g of wymiary.progi) wiersze.set(klucz(p, m, g), { przedzial: p, model: m, prog: g, g: pustaGrupa(), otwarte: 0, braki: 0, sumaKursow: 0, sumaSzans: 0, zSzansa: 0 });
+  let bezKombinacji = 0;
+  for (const k of kupony) {
+    const w = k.przedzial && k.model && k.prog != null ? wiersze.get(klucz(k.przedzial, k.model, k.prog)) : undefined;
+    if (!w) {
+      bezKombinacji++;
+      continue;
+    }
+    w.g.kupony++;
+    w.sumaKursow += k.kurs;
+    if (k.status === "otwarty" || k.status === "reczne") {
+      w.otwarte++;
+      continue;
+    }
+    const b = bilansKuponu(k, tryb)!;
+    w.g.rozliczone++;
+    w.g.stawki += k.stawka_j;
+    w.g.bilans += b;
+    if (k.status === "wygrany") w.g.wygrane++;
+    else if (k.status === "przegrany") w.g.przegrane++;
+    else w.g.zwroty++;
+    if ((k.status === "wygrany" || k.status === "przegrany") && k.szansa != null) {
+      w.sumaSzans += k.szansa;
+      w.zSzansa++;
+    }
+  }
+  for (const b of braki) {
+    const w = wiersze.get(klucz(b.przedzial, b.model, b.prog));
+    if (w) w.braki++;
+  }
+  return {
+    kombinacje: [...wiersze.values()].map((w) => ({
+      przedzial: w.przedzial,
+      model: w.model,
+      prog: w.prog,
+      ...wynikGrupy(w.g),
+      otwarte: w.otwarte,
+      braki: w.braki,
+      sredni_kurs: w.g.kupony ? r2(w.sumaKursow / w.g.kupony) : null,
+      szansa_zapowiedziana: w.zSzansa ? r4(w.sumaSzans / w.zSzansa) : null,
+      szansa_faktyczna: w.g.wygrane + w.g.przegrane ? r4(w.g.wygrane / (w.g.wygrane + w.g.przegrane)) : null,
+    })),
+    bez_kombinacji: bezKombinacji,
+  };
+}

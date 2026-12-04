@@ -9,8 +9,9 @@ Cloudflare Worker w TypeScript z bazą D1. Jedyne miejsce z kluczami i jedyna dr
 
 ## Logowanie
 
-- **Google (podstawowe).** Strona pokazuje przycisk Google Identity Services i wysyła otrzymany token do `POST /auth/google`. Bramka sprawdza podpis Google, adresata (`GOOGLE_CLIENT_ID`) i potwierdzony e-mail. Adres z listy osób dostaje sesję na 30 dni (`bb_s_…`). Nieznany adres trafia do kolejki „prosi o dostęp” w panelu admina.
-- **Kod (zapas dla osób bez Gmaila).** Kod w stylu `TOMEK-7K2Q9M` nadaje admin. W bazie jest tylko jego skrót SHA-256.
+- **Google (jedyna droga w interfejsie).** Strona pokazuje przycisk Google Identity Services i wysyła otrzymany token do `POST /auth/google`. Bramka sprawdza podpis Google, adresata (`GOOGLE_CLIENT_ID`) i potwierdzony e-mail, a potem daje sesję na 30 dni (`bb_s_…`).
+- **Konta otwarte (od 2026-12-04).** Bez zaproszeń: nieznany adres przy pierwszym logowaniu od razu dostaje konto roli `gracz`. Ksywka powstaje z imienia w Google (`given_name`, samo imię, bez nazwiska); gdy jest zajęta, dostaje kolejny numer („Paweł 2”), a bez imienia „Gracz”. Użytkownik zmienia ją sam (`PUT /auth/ja`). Dawne prośby o dostęp (także odrzucone) nie blokują logowania i znikają z kolejki przy założeniu konta. Ochrona przed masowym zakładaniem kont: najwyżej 30 nowych kont na godzinę (łącznie), potem 503 `rejestracja_wstrzymana`. Zablokowane konto (`/admin/osoby/:id/zablokuj`) nie wchodzi, dopóki admin go nie odblokuje.
+- **Kod (zapas dla admina, bez przycisku na stronie).** Kod w stylu `TOMEK-7K2Q9M` nadaje admin z PowerShella (`POST /admin/osoby` bez e-maila albo `POST /admin/osoby/:id/kod`). W bazie jest tylko jego skrót SHA-256. Okno logowania na stronie ma od 2026-12-04 wyłącznie przycisk Google.
 - **Admin.** Gmail autora z sekretu `BRAMKA_ADMIN_EMAIL` loguje przez Google prosto do konta admina (adres nie trafia do repo). Kod admina z sekretu `BRAMKA_KOD_ADMINA` działa zawsze, także bez Google. Kolejnych adminów nadaje się rolą `admin` w `/admin/osoby`.
 - **Adresy e-mail** są tylko w D1 i w odpowiedziach `/admin/*`; nie trafiają do logów, dziennika ani statystyk. Na zewnątrz widać ksywkę.
 - Sesję albo kod strona wysyła w nagłówku `Authorization: Bearer …`. Wielkość liter w kodzie nie ma znaczenia; w tokenie sesji ma.
@@ -66,7 +67,7 @@ Client ID nie jest tajny (widać go w kodzie strony), więc to **zmienna**, nie 
 3. Menu ☰ → **Google Auth Platform** (w starszym wyglądzie: **APIs & Services** → **OAuth consent screen**) → **Get started**. App name `BeatBuka`, User support email: Twój Gmail → **Next** → Audience: **External** → **Next** → Contact: Twój Gmail → **Next** → zaznacz zgodę → **Create**.
 4. **Data Access** (albo **Scopes**): **nie dodawaj żadnych zakresów**. Logowanie Google Identity Services korzysta tylko z podstawowych `openid`, `email` i `profile`, które są „non-sensitive”.
 5. **Branding** → uzupełnij wymagane pola, bo bez nich Google nie pozwoli opublikować aplikacji: **App homepage** `https://matekrys.github.io/beatbuka/`, **Application privacy policy link** `https://matekrys.github.io/beatbuka/prywatnosc.html`, a w **Authorized domains** dodaj `matekrys.github.io` → **Save**. Strona z polityką prywatności jest w repo (`web/public/prywatnosc.html`).
-5a. **Audience** → przy **Publishing status: Testing** kliknij **Publish app** → **Confirm**. Status zmieni się na **In production**. Nie dopisuj nikogo do „Test users”: znajomi logują się bez tego, a dostęp i tak kontroluje bramka (lista osób i prośby).
+5a. **Audience** → przy **Publishing status: Testing** kliknij **Publish app** → **Confirm**. Status zmieni się na **In production**. Nie dopisuj nikogo do „Test users”: konta są otwarte, a blokadę konta ustawia admin w panelu.
 6. **Weryfikacja.** Przy samych zakresach podstawowych Google nie wymaga weryfikacji aplikacji, a znajomi nie zobaczą ekranu „Google nie zweryfikował tej aplikacji” (ten pojawia się dla zakresów wrażliwych). Na ekranie logowania zobaczą zwykłe okno „Zaloguj się w BeatBuka przez Google”. Sprawdzenie: **Verification Center** pokazuje, że weryfikacja nie jest wymagana. Jeśli pokaże coś innego, napisz, zanim cokolwiek tam klikniesz.
 7. **Clients** (albo **Credentials** → **Create credentials** → **OAuth client ID**) → **Create client** → Application type **Web application** → Name `BeatBuka strona`.
 8. **Authorized JavaScript origins** → **Add URI** → `https://matekrys.github.io`, i drugi → `http://localhost:5173` (podgląd lokalny). **Authorized redirect URIs** zostaw puste → **Create**.
@@ -77,18 +78,18 @@ Client ID nie jest tajny (widać go w kodzie strony), więc to **zmienna**, nie 
 
 1. Repo → zakładka **Actions** → po lewej **Bramka — testy i wdrożenie** → po prawej **Run workflow** → **Run workflow**.
 2. Po 2–3 minutach przebieg ma zielony znaczek. Kliknij go: w **Summary** tabelka „Sekrety Workera” ma pięć „tak”, a sekcja „Bramka” pokazuje wynik testu SofaScore.
-3. W przeglądarce otwórz https://beatbuka-bramka.matekrys.workers.dev/zdrowie. Powinieneś zobaczyć `{"ok":true,"wersja":"1.2.0"}`.
+3. W przeglądarce otwórz https://beatbuka-bramka.matekrys.workers.dev/zdrowie. Powinieneś zobaczyć `{"ok":true,"wersja":"1.3.0"}`.
 4. Test kodu admina w PowerShellu (wpisz swój kod zamiast `TWOJ-KOD`):
    ```powershell
    Invoke-RestMethod https://beatbuka-bramka.matekrys.workers.dev/admin/przeglad -Headers @{ Authorization = 'Bearer TWOJ-KOD' }
    ```
    W `sekrety` zobaczysz pięć `True`. Błąd 401 oznacza literówkę w kodzie.
-5. Znajomych dodajesz w panelu admina na stronie (Etap 4). Do tego czasu z PowerShella:
+5. Znajomych nie trzeba dodawać: logują się przyciskiem Google i od razu mają konto gracza. Zapas dla osoby bez Gmaila (tylko z PowerShella, na stronie nie ma pola kodu):
    ```powershell
    $h = @{ Authorization = 'Bearer TWOJ-KOD' }
-   Invoke-RestMethod https://beatbuka-bramka.matekrys.workers.dev/admin/osoby -Method Post -Headers $h -ContentType 'application/json' -Body '{"ksywka":"Tomek","email":"tomek@gmail.com"}'
+   Invoke-RestMethod https://beatbuka-bramka.matekrys.workers.dev/admin/osoby -Method Post -Headers $h -ContentType 'application/json' -Body '{"ksywka":"Tomek"}'
    ```
-   Bez `email` bramka wygeneruje kod (pole `kod` w odpowiedzi, widoczne tylko raz, np. `TOMEK-7K2Q9M`).
+   Bramka wygeneruje kod (pole `kod` w odpowiedzi, widoczne tylko raz, np. `TOMEK-7K2Q9M`). Logowanie kodem z PowerShella (sprawdzenie): `Invoke-RestMethod https://beatbuka-bramka.matekrys.workers.dev/kod/sprawdz -Method Post -Headers @{ Authorization = 'Bearer TOMEK-7K2Q9M' }`.
 
 ## Endpointy
 
@@ -99,12 +100,13 @@ Odpowiedzi to JSON; błąd ma postać `{"blad": "kod_bledu", "komunikat": "zdani
 | Metoda i ścieżka | Kto | Co robi |
 | --- | --- | --- |
 | `GET /zdrowie` | każdy | `{ok, wersja}` |
-| `POST /auth/google` | każdy | `{"credential": "<token ID z Google>"}` → `{token, wygasa, osoba, limity}`; nieznany adres: 403 `brak_dostepu` z `prosba: true` |
+| `POST /auth/google` | każdy | `{"credential": "<token ID z Google>"}` → `{token, wygasa, osoba, limity}`; nieznany adres dostaje nowe konto gracza; zablokowany: 403 `konto_zablokowane` |
 | `POST /kod/sprawdz` | kod | logowanie kodem (zapis w dzienniku) → `{osoba, limity}`; wywoływać raz, przy wpisaniu kodu |
 | `GET /auth/ja` | zalogowany | `{osoba, limity}` bez wpisu w dzienniku (do odświeżenia stanu strony) |
+| `PUT /auth/ja` | zalogowany | `{"ksywka": "…"}` zmiana własnej ksywki (1–40 znaków, unikalna bez względu na wielkość liter; 409 `ksywka_zajeta`) → `{osoba, limity}` |
 | `POST /auth/wyloguj` | zalogowany | usuwa bieżącą sesję Google |
 | `GET /stan` | każdy, zalogowany widzi więcej | świeżość danych, ostatnie odświeżenie (godzina, ile minut temu, ksywka albo „automat”), podpowiedź „czy warto”; zalogowany: limity; admin: licznik ręcznych |
-| `POST /odswiez` | zalogowany | `wynik`: `swieze` (bez limitu), `w_toku` (przebieg już trwa: z przycisku, o 5:00 albo ręczny w Actions; bramka pyta GitHuba) albo `uruchomiono` (zużywa 1 z limitu); `kod`: `dane_aktualne`, `aktualizacja_w_toku`, `aktualizacja_uruchomiona`, `aktualizacja_bez_statystyk` (budżet API-Football wyczerpany: odświeży się tylko oferta i kursy) |
+| `POST /odswiez` | admin | gracz: 403 `odswiezanie_tylko_admin` („Odświeżanie danych jest dostępne wyłącznie dla administratora…”). `wynik`: `swieze` (bez limitu), `w_toku` (przebieg już trwa: z przycisku, o 5:00 albo ręczny w Actions; bramka pyta GitHuba) albo `uruchomiono` (zużywa 1 z limitu); `kod`: `dane_aktualne`, `aktualizacja_w_toku`, `aktualizacja_uruchomiona`, `aktualizacja_bez_statystyk` (budżet API-Football wyczerpany: odświeży się tylko oferta i kursy) |
 
 `osoba` = `{id, nazwa (ksywka), rola: "gracz" | "admin", limit_odswiezen, limit_kuponow}`. `limity` = `{odswiezenie: {limit, zuzyte, zostalo}, kupon: {…}}` (dla admina `limit: null`).
 
@@ -118,8 +120,11 @@ Podpowiedź: `{ocena: "warto" | "nie_warto" | "mozna", kod, tekst, powody[], pow
 | --- | --- | --- |
 | `POST /kupony` | zalogowany | zapis kuponu (niżej) |
 | `PATCH /kupony/:id` | właściciel | poprawka `kurs`, `stawka_j`, `podatek`, `zagrany` do startu pierwszego meczu |
-| `GET /kupony` | zalogowany | `zakres` = `moje` (domyślnie), `apka`, `zlecenie:ID`; admin też `wszystkie`, `osoba:ID`. Parametry: `podatek` = `jak`/`12`/`0`, `filtr` = `wszystkie`/`zagrane`/`zapisane`, `status`, `limit` (≤ 200), `przed` (stronicowanie: wartość `dalej`) |
-| `GET /statystyki` | zalogowany | `zakres` jak wyżej plus `wszyscy` (zbiorczo i anonimowo); `podatek`; `filtr` (domyślnie `zagrane`, dla apki `wszystkie`) |
+| `GET /kupony` | zalogowany | `zakres` = `moje` (domyślnie), `apka`, `zlecenie:ID`; admin też `wszystkie`, `osoba:ID`. Parametry: `podatek` = `jak`/`12`/`0`, `filtr` = `wszystkie`/`zagrane`/`zapisane`, `status`, `limit` (≤ 200), `przed` (stronicowanie: wartość `dalej`), filtr kombinacji: `przedzial` (np. `2,5–3,5`), `model` (`stat`/`pokrycia`), `prog` (`70`/`80`/`90` albo `0.7`…) |
+| `GET /statystyki` | zalogowany | `zakres` jak wyżej plus `wszyscy` (zbiorczo i anonimowo); `podatek`; `filtr` (domyślnie `zagrane`, dla apki `wszystkie`); filtr kombinacji jak w `/kupony`. Zakres `apka` ma też `braki` (ile kombinacji dało „brak kuponu”) |
+| `GET /statystyki/kombinacje` | zalogowany | zestawienie kuponów apki po kombinacjach: 24 wiersze (4 przedziały × 2 modele × 3 progi, także puste) `{przedzial, model, prog, kupony, rozliczone, wygrane, przegrane, zwroty, otwarte, braki, skutecznosc, stawki, bilans, roi, sredni_kurs, szansa_zapowiedziana, szansa_faktyczna}` i `bez_kombinacji` (starsze kupony apki); `podatek` |
+
+Każdy kupon w odpowiedzi ma też `model`, `prog`, `szansa` (kombinacja kuponu apki, `null` u graczy), `status_reczny` i `uwagi` (ręczne rozliczenie całego kuponu), a każde zdarzenie `rozliczyl` (`actions` = automat, `admin`, `null` = otwarte).
 
 Statystyki: `kupony` (liczba, rozliczone, wygrane, przegrane, zwroty, otwarte, ręczne, skuteczność, stawki, bilans, ROI), `zdarzenia` (skuteczność), `serie`, `bilans_w_czasie` (dzień, bilans dnia, narastająco), `przedzialy`, `rynki`, `ligi`, `kalibracja` (koszyki pewności po 10 punktów: deklarowana i faktyczna).
 
@@ -130,7 +135,8 @@ Statystyki: `kupony` (liczba, rozliczone, wygrane, przegrane, zwroty, otwarte, r
 | `GET /actions/do-rozliczenia` | otwarte zdarzenia po starcie meczu, jeden wpis na klucz |
 | `POST /actions/wyniki` | `{"wyniki":[{"klucz","wynik","uwagi"}]}`; `wynik` = `wygrane`/`przegrane`/`zwrot`/`reczne` |
 | `GET /actions/zlecenia` | aktywne zlecenia kuponów apki z `do_wykonania` i `okno_utc` |
-| `POST /actions/kupony-apki` | `{"kupony":[{...kupon, "zlecenie_id", "idem"}], "wykonane_zlecenia":[ID]}` |
+| `GET /actions/kupony-dnia?dzien=RRRR-MM-DD` | `idem` kombinacji dnia już zapisanych (kupon albo „brak kuponu”); skrypt liczy tylko brakujące |
+| `POST /actions/kupony-apki` | `{"kupony":[{...kupon, "zlecenie_id", "idem", "model", "prog", "szansa"}], "braki":[{"idem","dzien","przedzial","model","prog","zdarzen"}], "wykonane_zlecenia":[ID]}` → `{zapisane, pominiete, braki}`. Kupon i brak z tym samym `idem` wykluczają się (pierwszy zapis dnia wygrywa). BetBuilder z kursem orientacyjnym dozwolony (rodzaj „Dowolny”) |
 | `POST /actions/zuzycie-api` | `{"wpisy":[{"zrodlo","dzien","zapytania","limit_dzienny","miesiac","limit_miesieczny","szczegoly"}]}` |
 
 ### Admin
@@ -138,16 +144,18 @@ Statystyki: `kupony` (liczba, rozliczone, wygrane, przegrane, zwroty, otwarte, r
 | Metoda i ścieżka | Co robi |
 | --- | --- |
 | `GET /admin/przeglad` | sekrety ustawione?, konfiguracja, liczniki osób i kuponów, prośby czekające, ręczne do rozliczenia, ostatnie odświeżenia i błąd GitHuba, zużycie API dziś |
-| `GET /admin/osoby`, `POST /admin/osoby` | lista (ksywka, e-mail, końcówka kodu, rola, status, własne limity, ostatnia aktywność) / nowa osoba `{ksywka, email?, rola?, limit_odswiezen?, limit_kuponow?, kod?}` |
+| `GET /admin/osoby`, `POST /admin/osoby` | lista (ksywka, e-mail, końcówka kodu, rola, status, własne limity, data dołączenia `utworzono`, ostatnia aktywność, `kupony`, a z kuponów zagranych: `zagrane`, `bilans` (podatek jak zagrane), `skutecznosc`) / nowa osoba `{ksywka, email?, rola?, limit_odswiezen?, limit_kuponow?, kod?}` |
 | `GET /admin/osoby/:id` | widok osoby: dane, limity dziś, statystyki, ostatnie 50 wpisów dziennika |
 | `PUT /admin/osoby/:id` | zmiana ksywki, e-maila, roli, własnych limitów (`null` = domyślne) |
 | `POST /admin/osoby/:id/zablokuj`, `/odblokuj` | blokada (kasuje sesje) / odblokowanie |
 | `POST /admin/osoby/:id/reset` | reset dostępu: wylogowanie ze wszystkich urządzeń i nowy kod, jeśli osoba miała kod |
 | `POST /admin/osoby/:id/kod`, `DELETE /admin/osoby/:id/kod` | nowy kod (stary przestaje działać) / usunięcie kodu (tylko gdy jest e-mail) |
-| `GET /admin/prosby`, `POST /admin/prosby/:id/akceptuj`, `/odrzuc`, `DELETE /admin/prosby/:id` | kolejka „prosi o dostęp”; akceptacja przyjmuje te same pola co nowa osoba |
+| `GET /admin/prosby`, `POST /admin/prosby/:id/akceptuj`, `/odrzuc`, `DELETE /admin/prosby/:id` | dawna kolejka „prosi o dostęp” (konta są otwarte, nowe prośby nie powstają; strona jej nie pokazuje) |
 | `GET /admin/dziennik?osoba=&akcja=&limit=&przed=` | dziennik: logowania, wylogowania, odświeżenia, zapisy i poprawki kuponów, prośby, działania admina (180 dni) |
 | `GET /admin/ustawienia`, `PUT /admin/ustawienia` | limity i progi (niżej) |
-| `GET /admin/reczne`, `POST /admin/reczne` | kolejka do ręcznego rozliczenia / rozstrzygnięcie (format jak `/actions/wyniki`; admin może też poprawić już rozliczone) |
+| `GET /admin/reczne`, `POST /admin/reczne` | lista „Do ręcznego rozliczenia”: zdarzenia oznaczone przez automat (`stan: reczne`) i otwarte ponad 72 h po starcie meczu (`stan: zalegle`) / rozstrzygnięcie zdarzenia (format jak `/actions/wyniki`, z `uwagi`); admin może też poprawić wynik automatu, a `wynik: "otwarte"` cofa jego decyzję (zdarzenie wraca do automatu) |
+| `POST /admin/kupony/:id/rozlicz` | `{"wynik": "wygrany" | "przegrany" | "zwrot" | "auto", "uwagi": "…"}`: ręczny wynik całego kuponu (np. Superbet unieważnił kupon), ma pierwszeństwo przed zdarzeniami; `auto` cofa → `{status, kupon}` |
+| `GET /admin/rozliczenia?limit=&przed=` | dziennik ręcznych rozliczeń (zdarzenia i kupony): kto, kiedy, opis, `z_wyniku` (z dopiskiem „automat” albo „admin”), `na_wynik`, uwagi; bez sprzątania |
 | `GET/POST /admin/zlecenia`, `PUT/DELETE /admin/zlecenia/:id` | zlecenia kuponów apki; usunięcie zlecenia z kuponami tylko je wyłącza |
 | `GET /admin/zuzycie-api?dni=14`, `GET /admin/odswiezenia` | zużycie limitów API, ostatnie 100 odświeżeń |
 | `DELETE /admin/kupony/:id`, `POST /admin/kupony/:id/przelicz` | usunięcie / ponowne przeliczenie kuponu |
@@ -158,14 +166,25 @@ Statystyki: `kupony` (liczba, rozliczone, wygrane, przegrane, zwroty, otwarte, r
 | Klucz | Domyślnie | Znaczenie |
 | --- | --- | --- |
 | `limit_odswiezen` | 3 | odświeżeń z przycisku na osobę dziennie (dzień w czasie polskim) |
-| `limit_kuponow` | 30 | zapisów kuponów na osobę dziennie |
+| `limit_kuponow` | 500 | techniczna ochrona przed botami: zapisów kuponów na osobę na dobę (dzień w czasie polskim) |
 | `prog_swieze_min` | 30 | dane młodsze = „nie warto”, przycisk wczytuje je bez limitu |
 | `prog_warto_h` | 3 | po tylu godzinach od odświeżenia „warto” |
 | `prog_mecz_min` | 90 | mecz z listy typów startuje w tym czasie… |
 | `prog_dane_przed_meczem_min` | 60 | …a dane są starsze niż tyle minut → „warto” |
 | `w_toku_min` | 20 | tak długo po uruchomieniu przebieg uznajemy za trwający |
 
-Własne limity osoby (`limit_odswiezen`, `limit_kuponow` w `PUT /admin/osoby/:id`) mają pierwszeństwo. Admin nie ma limitów.
+Własne limity osoby (`limit_odswiezen`, `limit_kuponow` w `PUT /admin/osoby/:id`) mają pierwszeństwo. Admin nie ma limitów. Od 2026-12-04 odświeża tylko admin, więc `limit_odswiezen` nie ma praktycznego znaczenia.
+
+### Ochrona przed botami (zapis kuponów)
+
+Decyzja autora z 2026-12-04: bez dziennego limitu zapisów dla ludzi, im więcej danych do analizy, tym lepiej. Zostaje ochrona techniczna, której normalny użytkownik nie zauważy:
+
+- **dobowo:** 500 zapisów na konto (`limit_kuponow`, migracja `0003` podniosła starą wartość 30 do 500), po przekroczeniu 429 `limit_kuponow`;
+- **tempo:** najwyżej 15 zapisów na minutę na konto (stała `TEMPO_KUPONOW_NA_MINUTE` w `src/limity.ts`), po przekroczeniu 429 `za_szybko` „Zbyt wiele zapisów w krótkim czasie. Spróbuj ponownie za minutę.”;
+- **nowe konta:** najwyżej 30 na godzinę łącznie (`MAKS_NOWYCH_KONT_NA_GODZINE` w `src/osoby.ts`);
+- **logowanie:** 20 nieudanych prób z jednego IP na godzinę (bez zmian).
+
+Admin nie ma żadnego z tych ograniczeń poza logowaniem. Nadużycie widać w panelu (lista użytkowników, dziennik), a konto blokuje się przyciskiem **Zablokuj**.
 
 ### Zapis kuponu (`POST /kupony`)
 
@@ -195,7 +214,8 @@ Własne limity osoby (`limit_odswiezen`, `limit_kuponow` w `PUT /admin/osoby/:id
 
 - Kupon jest przegrany od pierwszego przegranego zdarzenia; wygrany, gdy wszystkie są wygrane albo zwrotem; zwrotem, gdy wszystkie są zwrotem; „do ręcznego”, gdy któreś czeka na admina, a żadne nie przegrało.
 - Wypłata = stawka × (1 − podatek) × kurs efektywny, gdzie zdarzenie ze zwrotem ma kurs 1,00. Bilans = wypłata − stawka.
-- Skrypt Actions nie nadpisuje rozstrzygnięć admina.
+- Skrypt Actions nie nadpisuje rozstrzygnięć admina (zdarzenia z `rozliczyl = admin`, kupony ze `status_reczny`). Ręczny wynik kuponu ma pierwszeństwo przed wynikami zdarzeń. Każda ręczna zmiana trafia do `rozliczenia_reczne` (`GET /admin/rozliczenia`).
+- Zdarzenie otwarte ponad 72 h po starcie meczu trafia na listę „Do ręcznego rozliczenia” także wtedy, gdy automat go nie oznaczył.
 
 ## Interfejs z danymi (Etap 2 i 4)
 
@@ -213,7 +233,7 @@ Bramka czyta publiczne pliki spod adresów z `DANE_URL` (`wrangler.toml`): najpi
 
 Przycisk uruchamia `WORKFLOW_DANYCH` (`pobierz-dane.yml`) na `main` z `inputs.migawka = auto`.
 
-**Zlecenia kuponów apki:** bramka co godzinę (cron Workera, minuta 7) sprawdza zlecenia do wykonania i uruchamia workflow z `WORKFLOW_KUPONOW_APKI` (`kupony-apki.yml`, Etap 5) z wejściem `zlecenia: "1,2"`. Ten workflow bierze `typy.json` z gałęzi `dane` i składa kupony tym samym algorytmem co strona. Dodatkowo każdy przebieg „Pobierz dane” sam pyta `GET /actions/zlecenia` i wykonuje zaległe zlecenia, a po 5:00 zapisuje kupony dzienne apki (2,5–3,5 / 3,5–5 / 5–10 / 100+, `idem` = `dzien:RRRR-MM-DD:<przedział>`). Ten sam cron sprząta wygasłe sesje i dziennik starszy niż 180 dni.
+**Zlecenia kuponów apki:** bramka co godzinę (cron Workera, minuta 7) sprawdza zlecenia do wykonania i uruchamia workflow z `WORKFLOW_KUPONOW_APKI` (`kupony-apki.yml`, Etap 5) z wejściem `zlecenia: "1,2"`. Ten workflow bierze `typy.json` z gałęzi `dane` i składa kupony tym samym algorytmem co strona. Dodatkowo każdy przebieg „Pobierz dane” sam pyta `GET /actions/zlecenia` i wykonuje zaległe zlecenia, a po 5:00 zapisuje kupony dzienne apki: najlepszy kupon z każdej kombinacji 4 przedziały (2,5–3,5 / 3,5–5 / 5–10 / 100+) × 2 modele (`stat` = „Siła drużyn i rynek”, `pokrycia` = „Same pokrycia”) × 3 progi pewności (70, 80, 90%), czyli 24 kombinacje dziennie, `idem` = `dzien:RRRR-MM-DD:<przedział>:<model>:<próg>`. Kombinacja bez kuponu zapisuje się jako „brak kuponu”. Skrypt pyta najpierw `GET /actions/kupony-dnia` i liczy tylko kombinacje, których jeszcze nie ma (kolejne przebiegi tego dnia niczego nie dublują). Do 2026-12-04 były 4 kupony dziennie z `idem` = `dzien:RRRR-MM-DD:<przedział>` (bez kombinacji, w zestawieniu jako `bez_kombinacji`). Ten sam cron sprząta wygasłe sesje i dziennik starszy niż 180 dni.
 
 **Z Actions do bramki** (Python, sekret jako zmienna środowiskowa `BRAMKA_SEKRET_ACTIONS`):
 

@@ -74,13 +74,12 @@ describe("zlecenia kuponów apki", () => {
     expect((await wywolaj(z, "DELETE", `/admin/zlecenia/${nowe.json.id}`, { kod: ADMIN })).json.wynik).toBe("usuniete");
   });
 
-  it("kupony apki nie przyjmują kursu orientacyjnego betbuildera", async () => {
+  it("kupony apki przyjmują BetBuilder z kursem orientacyjnym (rodzaj „Dowolny”, od 2026-12-04)", async () => {
     const z = zaleznosci("2026-12-04T10:00:00Z");
-    const r = await wywolaj(z, "POST", "/actions/kupony-apki", {
-      naglowki: akcje,
-      body: { kupony: [{ kurs: 3, zdarzenia: [{ mecz_id: "x", mecz: "x", start_utc: "2026-12-04T18:00:00Z", rynek: "r", typ: "t", kurs: 3, kurs_orientacyjny: true }] }] },
-    });
-    expect(r.status).toBe(400);
+    const zd = (n: number) => ({ mecz_id: "bb1", mecz: "A – B", start_utc: "2026-12-04T18:00:00Z", rynek: `r${n}`, typ: `70${n}:pow`, kurs: 1.5, betbuilder: true, kurs_orientacyjny: true });
+    const r = await wywolaj(z, "POST", "/actions/kupony-apki", { naglowki: akcje, body: { kupony: [{ kurs: 2.1, zdarzenia: [zd(1), zd(2)], idem: "bb-test" }] } });
+    expect(r.status).toBe(201);
+    expect(r.json.zapisane).toBe(1);
   });
 
   it("cron uruchamia workflow kuponów apki raz na termin (gdy skonfigurowany)", async () => {

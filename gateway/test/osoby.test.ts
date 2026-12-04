@@ -157,31 +157,70 @@ describe("logowanie Google", () => {
     expect((await wywolaj(z, "POST", "/auth/google", { body: { credential: await tokenGoogle("sesja@gmail.com") } })).json.blad).toBe("konto_zablokowane");
   });
 
-  it("nieznany adres trafia do próśb; admin akceptuje i osoba może się zalogować", async () => {
+  it("konta otwarte: nieznany adres dostaje od razu konto gracza z ksywką z imienia", async () => {
     const z = zG();
-    const r = await wywolaj(z, "POST", "/auth/google", { body: { credential: await tokenGoogle("nowy@gmail.com", { name: "Paweł Nowak" }) } });
-    expect(r.status).toBe(403);
-    expect(r.json).toMatchObject({ blad: "brak_dostepu", prosba: true });
-    await wywolaj(z, "POST", "/auth/google", { body: { credential: await tokenGoogle("nowy@gmail.com", { name: "Paweł Nowak" }) } });
-    const p = (await wywolaj(z, "GET", "/admin/prosby", { kod: ADMIN })).json.prosby.find((x: any) => x.email === "nowy@gmail.com");
-    expect(p).toMatchObject({ imie: "Paweł Nowak", status: "czeka", proby: 2 });
-    expect((await wywolaj(z, "GET", "/admin/przeglad", { kod: ADMIN })).json.prosby_czekajace).toBeGreaterThanOrEqual(1);
-    const a = await wywolaj(z, "POST", `/admin/prosby/${p.id}/akceptuj`, { kod: ADMIN, body: { limit_kuponow: 10 } });
-    expect(a.status).toBe(201);
-    expect(a.json).toMatchObject({ ksywka: "Paweł", email: "nowy@gmail.com", kod: null });
-    expect((await wywolaj(z, "GET", "/admin/prosby", { kod: ADMIN })).json.prosby.some((x: any) => x.email === "nowy@gmail.com")).toBe(false);
-    const ok = await wywolaj(z, "POST", "/auth/google", { body: { credential: await tokenGoogle("nowy@gmail.com") } });
-    expect(ok.json.limity.kupon.limit).toBe(10);
+    const r = await wywolaj(z, "POST", "/auth/google", { body: { credential: await tokenGoogle("nowy@gmail.com", { name: "Paweł Nowak", given_name: "Paweł" }) } });
+    expect(r.status).toBe(200);
+    expect(r.json.osoba).toMatchObject({ nazwa: "Paweł", rola: "gracz" });
+    expect(r.json.token).toMatch(/^bb_s_/);
+    // Drugie logowanie: to samo konto, bez nowej osoby.
+    const r2 = await wywolaj(z, "POST", "/auth/google", { body: { credential: await tokenGoogle("nowy@gmail.com", { name: "Paweł Nowak" }) } });
+    expect(r2.json.osoba.id).toBe(r.json.osoba.id);
+    // Ta sama ksywka u innej osoby: kolejny numer. Bez imienia: „Gracz”.
+    const r3 = await wywolaj(z, "POST", "/auth/google", { body: { credential: await tokenGoogle("inny.pawel@gmail.com", { name: "Paweł Kowalski" }) } });
+    expect(r3.json.osoba.nazwa).toBe("Paweł 2");
+    const r4 = await wywolaj(z, "POST", "/auth/google", { body: { credential: await tokenGoogle("bezimienny@gmail.com", { name: undefined }) } });
+    expect(r4.json.osoba.nazwa).toMatch(/^Gracz/);
+    // Gracz zapisuje kupony bez akceptacji admina, a adres jest tylko w panelu admina.
+    const lista = (await wywolaj(z, "GET", "/admin/osoby", { kod: ADMIN })).json.osoby;
+    expect(lista.find((o: any) => o.id === r.json.osoba.id)).toMatchObject({ email: "nowy@gmail.com", rola: "gracz", aktywny: true });
+    const dz = (await wywolaj(z, "GET", `/admin/dziennik?osoba=${r.json.osoba.id}`, { kod: ADMIN })).json.wpisy;
+    expect(JSON.stringify(dz)).not.toContain("nowy@gmail.com");
   });
 
-  it("odrzucona prośba: czytelny komunikat; usunięcie prośby pozwala poprosić ponownie", async () => {
+  it("dawna prośba o dostęp (także odrzucona) nie blokuje logowania i znika z kolejki", async () => {
     const z = zG();
-    await wywolaj(z, "POST", "/auth/google", { body: { credential: await tokenGoogle("obcy@gmail.com") } });
-    const p = (await wywolaj(z, "GET", "/admin/prosby", { kod: ADMIN })).json.prosby.find((x: any) => x.email === "obcy@gmail.com");
-    await wywolaj(z, "POST", `/admin/prosby/${p.id}/odrzuc`, { kod: ADMIN });
-    expect((await wywolaj(z, "POST", "/auth/google", { body: { credential: await tokenGoogle("obcy@gmail.com") } })).json.blad).toBe("prosba_odrzucona");
-    await wywolaj(z, "DELETE", `/admin/prosby/${p.id}`, { kod: ADMIN });
-    expect((await wywolaj(z, "POST", "/auth/google", { body: { credential: await tokenGoogle("obcy@gmail.com") } })).json.blad).toBe("brak_dostepu");
+    await env.DB.prepare("INSERT INTO prosby (email, imie, status, utworzono, ostatnio) VALUES ('obcy@gmail.com', 'Obcy', 'odrzucona', ?, ?)").bind(T, T).run();
+    const r = await wywolaj(z, "POST", "/auth/google", { body: { credential: await tokenGoogle("obcy@gmail.com", { given_name: "Obcy" }) } });
+    expect(r.status).toBe(200);
+    expect((await wywolaj(z, "GET", "/admin/prosby", { kod: ADMIN })).json.prosby.some((x: any) => x.email === "obcy@gmail.com")).toBe(false);
+  });
+
+  it("zablokowane konto otwarte nie wchodzi, odblokowane wchodzi", async () => {
+    const z = zG();
+    const r = await wywolaj(z, "POST", "/auth/google", { body: { credential: await tokenGoogle("blok@gmail.com", { given_name: "Blok" }) } });
+    await wywolaj(z, "POST", `/admin/osoby/${r.json.osoba.id}/zablokuj`, { kod: ADMIN });
+    expect((await wywolaj(z, "GET", "/auth/ja", { kod: r.json.token })).status).toBe(401);
+    expect((await wywolaj(z, "POST", "/auth/google", { body: { credential: await tokenGoogle("blok@gmail.com") } })).json.blad).toBe("konto_zablokowane");
+    await wywolaj(z, "POST", `/admin/osoby/${r.json.osoba.id}/odblokuj`, { kod: ADMIN });
+    expect((await wywolaj(z, "POST", "/auth/google", { body: { credential: await tokenGoogle("blok@gmail.com") } })).status).toBe(200);
+  });
+
+  it("użytkownik zmienia własną ksywkę; zajęta i pusta odrzucona", async () => {
+    const z = zG();
+    const r = await wywolaj(z, "POST", "/auth/google", { body: { credential: await tokenGoogle("ksywka@gmail.com", { given_name: "Marek" }) } });
+    const t = r.json.token;
+    const zm = await wywolaj(z, "PUT", "/auth/ja", { kod: t, body: { ksywka: "Marek z Poznania" } });
+    expect(zm.status).toBe(200);
+    expect(zm.json.osoba.nazwa).toBe("Marek z Poznania");
+    expect((await wywolaj(z, "GET", "/auth/ja", { kod: t })).json.osoba.nazwa).toBe("Marek z Poznania");
+    await wywolaj(z, "POST", "/admin/osoby", { kod: ADMIN, body: { ksywka: "Zajety", email: "zajety@gmail.com" } });
+    expect((await wywolaj(z, "PUT", "/auth/ja", { kod: t, body: { ksywka: "zajety" } })).json.blad).toBe("ksywka_zajeta");
+    expect((await wywolaj(z, "PUT", "/auth/ja", { kod: t, body: { ksywka: "  " } })).status).toBe(400);
+    expect((await wywolaj(z, "PUT", "/auth/ja", { body: { ksywka: "X" } })).status).toBe(401);
+  });
+
+  it("lista osób dla admina: bilans i skuteczność zagranych kuponów", async () => {
+    const z = zG();
+    const { id } = await nowyKod(z, "Bilansowy");
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO kupony (osoba_id, utworzono, pierwszy_start, kurs, kurs_efektywny, stawka_j, podatek, zagrany, status) VALUES (?, ?, ?, 3, 3, 1, 0.12, 1, 'wygrany')").bind(id, T, T),
+      env.DB.prepare("INSERT INTO kupony (osoba_id, utworzono, pierwszy_start, kurs, stawka_j, podatek, zagrany, status) VALUES (?, ?, ?, 2, 1, 0, 1, 'przegrany')").bind(id, T, T),
+      env.DB.prepare("INSERT INTO kupony (osoba_id, utworzono, pierwszy_start, kurs, stawka_j, podatek, zagrany, status) VALUES (?, ?, ?, 2, 1, 0, 0, 'przegrany')").bind(id, T, T),
+    ]);
+    const o = (await wywolaj(z, "GET", "/admin/osoby", { kod: ADMIN })).json.osoby.find((x: any) => x.id === id);
+    // 0,88 × 3 − 1 = 1,64; −1 → 0,64; zapisany (niezagrany) się nie liczy
+    expect(o).toMatchObject({ kupony: 3, zagrane: 2, bilans: 0.64, skutecznosc: 0.5 });
   });
 
   it("admin podpina swój Gmail do konta admina i loguje się Google jako admin", async () => {
@@ -255,7 +294,7 @@ describe("widok osoby i ustawienia", () => {
     const { id } = await nowyKod(z, "Widok");
     const r = await wywolaj(z, "GET", `/admin/osoby/${id}`, { kod: ADMIN });
     expect(r.json.osoba.ksywka).toBe("Widok");
-    expect(r.json.limity.kupon.limit).toBe(30);
+    expect(r.json.limity.kupon.limit).toBe(500);
     expect(r.json.statystyki.kupony.kupony).toBe(0);
     expect(r.json.dziennik).toEqual([]);
     expect((await wywolaj(z, "GET", "/admin/osoby/99999", { kod: ADMIN })).status).toBe(404);
@@ -264,7 +303,7 @@ describe("widok osoby i ustawienia", () => {
   it("domyślne progi i zmiana z walidacją", async () => {
     const z = zaleznosci();
     const r = await wywolaj(z, "GET", "/admin/ustawienia", { kod: ADMIN });
-    expect(r.json.ustawienia).toMatchObject({ limit_odswiezen: 3, limit_kuponow: 30, prog_swieze_min: 30, prog_warto_h: 3, prog_mecz_min: 90, prog_dane_przed_meczem_min: 60 });
+    expect(r.json.ustawienia).toMatchObject({ limit_odswiezen: 3, limit_kuponow: 500, prog_swieze_min: 30, prog_warto_h: 3, prog_mecz_min: 90, prog_dane_przed_meczem_min: 60 });
     expect((await wywolaj(z, "PUT", "/admin/ustawienia", { kod: ADMIN, body: { limit_odswiezen: 5 } })).json.ustawienia.limit_odswiezen).toBe(5);
     expect((await wywolaj(z, "PUT", "/admin/ustawienia", { kod: ADMIN, body: { limit_odswiezen: -1 } })).status).toBe(400);
     expect((await wywolaj(z, "PUT", "/admin/ustawienia", { kod: ADMIN, body: { cos: 1 } })).status).toBe(400);

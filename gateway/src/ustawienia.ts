@@ -3,7 +3,7 @@ import { BladHttp } from "./http";
 /** Progi i limity edytowalne przez admina. Wartości wyjściowe z dokumentu projektu. */
 export const DOMYSLNE = {
   limit_odswiezen: 3, // na kod dziennie
-  limit_kuponow: 30, // zapisów na kod dziennie
+  limit_kuponow: 500, // techniczna ochrona przed botami: zapisów na osobę na dobę (od 2026-12-04 bez limitu dla ludzi)
   prog_swieze_min: 30, // dane młodsze = „nie warto”, przycisk nie zużywa limitu
   prog_warto_h: 3, // ponad tyle godzin od odświeżenia = „warto”
   prog_mecz_min: 90, // mecz z listy typów startuje w tym czasie…
@@ -15,7 +15,7 @@ export type Ustawienia = { -readonly [K in keyof typeof DOMYSLNE]: number };
 
 const ZAKRESY: Record<keyof Ustawienia, [number, number]> = {
   limit_odswiezen: [0, 50],
-  limit_kuponow: [0, 500],
+  limit_kuponow: [0, 5000],
   prog_swieze_min: [1, 600],
   prog_warto_h: [1, 48],
   prog_mecz_min: [10, 360],

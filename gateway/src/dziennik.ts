@@ -5,6 +5,7 @@ export type AkcjaDziennika =
   | "kupon"
   | "poprawka_kuponu"
   | "prosba"
+  | "konto"
   | "admin";
 
 /** Wpis do dziennika aktywności i znacznik „ostatnio aktywny”. Zapisuje się obok akcji, w tej samej partii. */
@@ -54,5 +55,6 @@ export async function sprzataj(db: D1Database, teraz: Date): Promise<void> {
     db.prepare("DELETE FROM sesje WHERE wygasa < ?").bind(teraz.toISOString()),
     db.prepare("DELETE FROM bledne_proby WHERE godzina < ?").bind(dni(1).slice(0, 13)),
     db.prepare("DELETE FROM zuzycie WHERE dzien < ?").bind(dni(60).slice(0, 10)),
+    db.prepare("DELETE FROM zuzycie WHERE akcja = 'kupon_tempo' AND dzien < ?").bind(dni(1).slice(0, 16)),
   ]);
 }

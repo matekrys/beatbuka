@@ -62,7 +62,9 @@ export async function stan(env: Env, z: Zaleznosci, ktos: Ktos | null): Promise<
   };
   if (ktos) wynik.limity = await stanLimitow(env.DB, ktos, u, teraz);
   if (ktos?.rola === "admin") {
-    const r = await env.DB.prepare("SELECT COUNT(DISTINCT klucz) AS n FROM zdarzenia WHERE wynik = 'reczne'").first<{ n: number }>();
+    const r = await env.DB.prepare("SELECT COUNT(DISTINCT klucz) AS n FROM zdarzenia WHERE wynik = 'reczne' OR (wynik = 'otwarte' AND start_utc <= ?)")
+      .bind(new Date(teraz.getTime() - 72 * 3_600_000).toISOString())
+      .first<{ n: number }>();
     wynik.reczne_zalegle = r?.n ?? 0;
   }
   return wynik;

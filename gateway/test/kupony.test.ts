@@ -35,7 +35,7 @@ describe("zapis kuponu", () => {
     expect(r.json.kupon).toMatchObject({ kurs: 2.3, kurs_wyliczony: 2.25, stawka_j: 2, podatek: 0, zagrany: false, status: "otwarty", kto: "Gracz", edytowalny: true });
     expect(r.json.kupon.zdarzenia).toHaveLength(2);
     expect(r.json.kupon.zdarzenia[0].klucz).toBe("m1|Gole powyżej/poniżej|powyżej|2.5");
-    expect(r.json.limity.kupon).toEqual({ limit: 30, zuzyte: 1, zostalo: 29 });
+    expect(r.json.limity.kupon).toEqual({ limit: 500, zuzyte: 1, zostalo: 499 });
   });
 
   it("walidacja: kurs, puste zdarzenia, podatek, kategoria, duplikat", async () => {
@@ -64,7 +64,27 @@ describe("zapis kuponu", () => {
     expect(r.json.blad).toBe("mecz_rozpoczety");
   });
 
-  it("limit 30 zapisów dziennie", async () => {
+  it("bez dziennego limitu dla ludzi: 40 zapisów w ciągu dnia przechodzi", async () => {
+    const z = zaleznosci(TERAZ);
+    const { kod } = await nowyKod(z, "Analityk");
+    for (let i = 0; i < 40; i++) {
+      z.ustawCzas(new Date(new Date(TERAZ).getTime() + i * 5 * 60_000).toISOString());
+      expect((await wywolaj(z, "POST", "/kupony", { kod, body: kupon() })).status).toBe(201);
+    }
+  });
+
+  it("ochrona tempa: najwyżej 15 zapisów na minutę, potem czytelny błąd", async () => {
+    const z = zaleznosci(TERAZ);
+    const { kod } = await nowyKod(z, "Bot");
+    for (let i = 0; i < 15; i++) expect((await wywolaj(z, "POST", "/kupony", { kod, body: kupon() })).status).toBe(201);
+    const r = await wywolaj(z, "POST", "/kupony", { kod, body: kupon() });
+    expect(r.status).toBe(429);
+    expect(r.json.blad).toBe("za_szybko");
+    z.ustawCzas(new Date(new Date(TERAZ).getTime() + 61_000).toISOString());
+    expect((await wywolaj(z, "POST", "/kupony", { kod, body: kupon() })).status).toBe(201);
+  });
+
+  it("techniczny limit dobowy (ustawienie limit_kuponow)", async () => {
     const z = zaleznosci(TERAZ);
     await wywolaj(z, "PUT", "/admin/ustawienia", { kod: ADMIN, body: { limit_kuponow: 2 } });
     const { kod } = await nowyKod(z, "Spamer");
@@ -73,7 +93,7 @@ describe("zapis kuponu", () => {
     const r = await wywolaj(z, "POST", "/kupony", { kod, body: kupon() });
     expect(r.status).toBe(429);
     expect(r.json.blad).toBe("limit_kuponow");
-    await wywolaj(z, "PUT", "/admin/ustawienia", { kod: ADMIN, body: { limit_kuponow: 30 } });
+    await wywolaj(z, "PUT", "/admin/ustawienia", { kod: ADMIN, body: { limit_kuponow: 500 } });
   });
 
   it("poprawka tylko właściciela i tylko przed pierwszym meczem", async () => {

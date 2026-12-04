@@ -9,7 +9,8 @@ const DLUGOSC_KONCOWKI = 6;
 const LIMIT_BLEDOW_NA_GODZINE = 20;
 const PREFIKS_SESJI = "bb_s_";
 const SESJA_DNI = 30;
-const MAKS_PROSB = 200;
+/** Ochrona przed masowym zakładaniem kont: najwyżej tyle nowych kont na godzinę (wszystkie razem). */
+const MAKS_NOWYCH_KONT_NA_GODZINE = 30;
 
 // ---------- Kody ----------
 
@@ -197,25 +198,8 @@ export async function logowanieGoogle(env: Env, req: Request, credential: unknow
   } else {
     w = await env.DB.prepare(`SELECT ${KOLUMNY} FROM osoby o WHERE o.email = ? AND o.rola IN ('gracz', 'admin')`).bind(ja.email).first<WierszOsoby>();
   }
-  if (!w) {
-    const p = await env.DB.prepare("SELECT status FROM prosby WHERE email = ?").bind(ja.email).first<{ status: string }>();
-    if (p?.status === "odrzucona") {
-      await env.DB.prepare("UPDATE prosby SET proby = proby + 1, ostatnio = ? WHERE email = ?").bind(teraz.toISOString(), ja.email).run();
-      throw new BladHttp(403, "prosba_odrzucona", "Prośba o dostęp została odrzucona przez administratora.");
-    }
-    if (!p) {
-      const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM prosby").first<{ n: number }>();
-      if ((n?.n ?? 0) >= MAKS_PROSB) throw new BladHttp(503, "za_duzo_prosb", "Kolejka próśb o dostęp jest pełna. Skontaktuj się z administratorem.");
-    }
-    await env.DB.batch([
-      env.DB.prepare(
-        `INSERT INTO prosby (email, imie, utworzono, ostatnio) VALUES (?, ?, ?, ?)
-         ON CONFLICT (email) DO UPDATE SET proby = proby + 1, ostatnio = excluded.ostatnio, imie = COALESCE(excluded.imie, imie)`,
-      ).bind(ja.email, ja.imie, teraz.toISOString(), teraz.toISOString()),
-      ...(p ? [] : wpisy(env.DB, null, "prosba", ja.imie ?? "bez imienia", teraz)),
-    ]);
-    throw new BladHttp(403, "brak_dostepu", "Dostęp wymaga zatwierdzenia przez administratora. Prośba o dostęp została przekazana.", { prosba: true });
-  }
+  // Konta otwarte (decyzja autora z 2026-12-04): nieznany adres od razu dostaje konto gracza. Prośby o dostęp nie blokują.
+  if (!w) w = await noweKontoGoogle(env, ja.email, ja.imie_wlasne ?? ja.imie, teraz);
   if (!w.aktywny) zablokowany();
   const token = tokenSesji();
   const wygasa = new Date(teraz.getTime() + SESJA_DNI * 86_400_000).toISOString();
@@ -224,6 +208,54 @@ export async function logowanieGoogle(env: Env, req: Request, credential: unknow
     ...wpisy(env.DB, w.id, "logowanie", "Google", teraz),
   ]);
   return { token, wygasa, osoba: ktosZ(w) };
+}
+
+/** Ksywka z imienia w Google: pierwsze słowo, a gdy zajęta, z kolejnym numerem („Jan 2”). */
+async function wolnaKsywka(env: Env, imie: string | null): Promise<string> {
+  const pierwsze = (imie ?? "").trim().split(/\s+/)[0] ?? "";
+  const baza = pierwsze && normalizujNazwe(pierwsze) ? pierwsze.slice(0, 30) : "Gracz";
+  for (let n = 1; n < 1000; n++) {
+    const k = n === 1 ? baza : `${baza} ${n}`;
+    if (!(await env.DB.prepare("SELECT 1 FROM osoby WHERE ksywka = ? COLLATE NOCASE").bind(k).first())) return k;
+  }
+  return `${baza} ${losowaKoncowka()}`;
+}
+
+async function noweKontoGoogle(env: Env, email: string, imie: string | null, teraz: Date): Promise<WierszOsoby> {
+  const godzinaTemu = new Date(teraz.getTime() - 3_600_000).toISOString();
+  const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM osoby WHERE utworzono > ? AND znacznik IS NULL").bind(godzinaTemu).first<{ n: number }>();
+  if ((n?.n ?? 0) >= MAKS_NOWYCH_KONT_NA_GODZINE) {
+    throw new BladHttp(503, "rejestracja_wstrzymana", "Zakładanie nowych kont jest chwilowo wstrzymane. Spróbuj ponownie za godzinę.");
+  }
+  const ksywka = await wolnaKsywka(env, imie);
+  try {
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO osoby (ksywka, email, rola, utworzono) VALUES (?, ?, 'gracz', ?)").bind(ksywka, email, teraz.toISOString()),
+      env.DB.prepare("DELETE FROM prosby WHERE email = ?").bind(email),
+    ]);
+  } catch (e) {
+    if (!String(e).includes("UNIQUE")) throw e; // dwa logowania naraz: konto już powstało
+  }
+  const w = await env.DB.prepare(`SELECT ${KOLUMNY} FROM osoby o WHERE o.email = ?`).bind(email).first<WierszOsoby>();
+  if (!w) throw new BladHttp(500, "konto", "Nie udało się utworzyć konta. Spróbuj ponownie.");
+  await wpisz(env.DB, w.id, "konto", "nowe konto Google", teraz);
+  return w;
+}
+
+/** Zmiana własnej ksywki przez użytkownika (PUT /auth/ja). */
+export async function zmienWlasnaKsywke(env: Env, ktos: Ktos, d: Record<string, unknown>, teraz: Date): Promise<string> {
+  const o = await env.DB.prepare("SELECT ksywka, znacznik FROM osoby WHERE id = ?").bind(ktos.id).first<{ ksywka: string; znacznik: string | null }>();
+  if (!o) throw new BladHttp(404, "nie_ma_osoby", "Nie znaleziono konta.");
+  if (o.znacznik === "apka") throw new BladHttp(400, "konto_systemowe", "Konta Apka nie można zmieniać.");
+  const ksywka = sprawdzKsywke(d.ksywka);
+  if (ksywka === o.ksywka) return ksywka;
+  const zajeta = await env.DB.prepare("SELECT 1 FROM osoby WHERE ksywka = ? COLLATE NOCASE AND id != ?").bind(ksywka, ktos.id).first();
+  if (zajeta || ksywka.toLowerCase() === "apka" || ksywka.toLowerCase() === "automat") throw new BladHttp(409, "ksywka_zajeta", "Ta ksywka jest już zajęta.");
+  await env.DB.batch([
+    env.DB.prepare("UPDATE osoby SET ksywka = ?, zmieniono = ? WHERE id = ?").bind(ksywka, teraz.toISOString(), ktos.id),
+    ...wpisy(env.DB, ktos.id, "konto", `zmiana ksywki: ${o.ksywka} → ${ksywka}`, teraz),
+  ]);
+  return ksywka;
 }
 
 export async function wyloguj(env: Env, req: Request, ktos: Ktos, teraz: Date): Promise<boolean> {
@@ -270,8 +302,17 @@ export async function listaOsob(env: Env) {
     `SELECT o.id, o.ksywka, o.email, o.koncowka, o.kod_hash IS NOT NULL AS ma_kod, o.rola, o.aktywny, o.limit_odswiezen, o.limit_kuponow,
             o.znacznik, o.utworzono, o.zmieniono, o.ostatnio_aktywny,
             (SELECT COUNT(*) FROM kupony c WHERE c.osoba_id = o.id) AS kupony,
-            (SELECT COUNT(*) FROM sesje s WHERE s.osoba_id = o.id) AS sesje
-     FROM osoby o ORDER BY o.rola = 'apka', o.ksywka COLLATE NOCASE`,
+            (SELECT COUNT(*) FROM sesje s WHERE s.osoba_id = o.id) AS sesje,
+            b.zagrane, b.wygrane, b.przegrane, b.bilans
+     FROM osoby o
+     LEFT JOIN (
+       SELECT osoba_id, COUNT(*) AS zagrane, SUM(status = 'wygrany') AS wygrane, SUM(status = 'przegrany') AS przegrane,
+              SUM(CASE status WHEN 'wygrany' THEN stawka_j * (1 - podatek) * COALESCE(kurs_efektywny, kurs) - stawka_j
+                              WHEN 'zwrot' THEN stawka_j * (1 - podatek) - stawka_j
+                              WHEN 'przegrany' THEN -stawka_j ELSE 0 END) AS bilans
+       FROM kupony WHERE zagrany = 1 GROUP BY osoba_id
+     ) b ON b.osoba_id = o.id
+     ORDER BY o.rola = 'apka', o.ksywka COLLATE NOCASE`,
   ).all<Record<string, unknown>>();
   return results.map((r) => ({
     id: r.id as number,
@@ -288,6 +329,10 @@ export async function listaOsob(env: Env) {
     ostatnio_aktywny: r.ostatnio_aktywny ?? null,
     kupony: r.kupony,
     sesje: r.sesje,
+    // Zagrane kupony (jak domyślny widok Historii), podatek jak zagrane.
+    zagrane: (r.zagrane as number | null) ?? 0,
+    bilans: Math.round(((r.bilans as number | null) ?? 0) * 100) / 100,
+    skutecznosc: (r.wygrane as number) + (r.przegrane as number) ? Math.round(((r.wygrane as number) / ((r.wygrane as number) + (r.przegrane as number))) * 10_000) / 10_000 : null,
   }));
 }
 

@@ -29,24 +29,36 @@ describe("stan i odświeżanie", () => {
 
   it("dane świeże: przycisk nie zużywa limitu i nie woła GitHuba", async () => {
     const z = swiat("2026-12-01T12:00:00Z", "2026-12-01T11:50:00Z");
-    const { kod } = await nowyKod(z, "Swiezy");
+    const { kod } = await nowyKod(z, "Swiezy", { rola: "admin" });
     const r = await wywolaj(z, "POST", "/odswiez", { kod });
     expect(r.json).toMatchObject({ wynik: "swieze", zuzyto_limit: false });
     expect(z.wywolania.some((q) => q.url.startsWith("https://api.github.com"))).toBe(false);
     expect(r.json.stan.limity.odswiezenie.zuzyte).toBe(0);
   });
 
-  it("dane stare: uruchamia workflow z tokenem i zużywa limit", async () => {
+  it("odświeżanie tylko dla admina: gracz dostaje czytelny błąd z kodem, bez wywołania GitHuba", async () => {
     const z = swiat("2026-12-01T12:00:00Z", "2026-12-01T07:00:00Z");
-    const { kod } = await nowyKod(z, "Stary");
+    const { kod } = await nowyKod(z, "Gracz");
+    const r = await wywolaj(z, "POST", "/odswiez", { kod });
+    expect(r.status).toBe(403);
+    expect(r.json).toMatchObject({ blad: "odswiezanie_tylko_admin" });
+    expect(r.json.komunikat).toContain("wyłącznie dla administratora");
+    expect(z.wywolania.some((q) => q.url.startsWith("https://api.github.com"))).toBe(false);
+    // Stan i „Ostatnia aktualizacja” widzi każdy.
+    expect((await wywolaj(z, "GET", "/stan", { kod })).json.ostatnie_odswiezenie).toMatchObject({ kto: "automat" });
+  });
+
+  it("dane stare: uruchamia workflow z tokenem (admin bez limitu)", async () => {
+    const z = swiat("2026-12-01T12:00:00Z", "2026-12-01T07:00:00Z");
+    const { kod } = await nowyKod(z, "Stary", { rola: "admin" });
     const r = await wywolaj(z, "POST", "/odswiez", { kod });
     expect(r.status).toBe(200);
-    expect(r.json).toMatchObject({ wynik: "uruchomiono", zuzyto_limit: true });
+    expect(r.json).toMatchObject({ wynik: "uruchomiono", zuzyto_limit: false });
     const gh = z.wywolania.find((q) => q.url === GH)!;
     expect(gh.method).toBe("POST");
     expect(gh.headers.get("Authorization")).toBe("Bearer gh-token-testowy");
     expect(await gh.json()).toEqual({ ref: "main", inputs: { migawka: "auto" } });
-    expect(r.json.stan.limity.odswiezenie).toEqual({ limit: 3, zuzyte: 1, zostalo: 2 });
+    expect(r.json.stan.limity.odswiezenie).toEqual({ limit: null, zuzyte: 1, zostalo: null });
     expect(r.json.stan.podpowiedz).toMatchObject({ ocena: "nie_warto", w_toku: true });
     // Widać, który kod odświeżył (nazwa, nie kod).
     const s = await wywolaj(z, "GET", "/stan", { kod });
@@ -56,8 +68,8 @@ describe("stan i odświeżanie", () => {
 
   it("drugi kod tuż po pierwszym nie odpala drugiego przebiegu", async () => {
     const z = swiat("2026-12-01T12:00:00Z", "2026-12-01T07:00:00Z");
-    const a = await nowyKod(z, "PierwszyA");
-    const b = await nowyKod(z, "DrugiB");
+    const a = await nowyKod(z, "PierwszyA", { rola: "admin" });
+    const b = await nowyKod(z, "DrugiB", { rola: "admin" });
     await wywolaj(z, "POST", "/odswiez", { kod: a.kod });
     z.ustawCzas("2026-12-01T12:05:00Z");
     const r = await wywolaj(z, "POST", "/odswiez", { kod: b.kod });
@@ -67,34 +79,15 @@ describe("stan i odświeżanie", () => {
 
   it("dwa kliknięcia jednocześnie: jeden przebieg", async () => {
     const z = swiat("2026-12-01T12:00:00Z", "2026-12-01T07:00:00Z");
-    const a = await nowyKod(z, "Rownolegly");
+    const a = await nowyKod(z, "Rownolegly", { rola: "admin" });
     const [r1, r2] = await Promise.all([wywolaj(z, "POST", "/odswiez", { kod: a.kod }), wywolaj(z, "POST", "/odswiez", { kod: a.kod })]);
     expect([r1.json.wynik, r2.json.wynik].sort()).toEqual(["uruchomiono", "w_toku"]);
     expect(z.wywolania.filter((q) => q.url === GH)).toHaveLength(1);
   });
 
-  it("limit 3 dziennie, reset o północy czasu polskiego", async () => {
-    const z = swiat("2026-12-01T08:00:00Z", "2026-12-01T03:00:00Z");
-    const { kod } = await nowyKod(z, "Limitowy");
-    for (const t of ["08:00", "09:00", "10:00"]) {
-      z.ustawCzas(`2026-12-01T${t}:00Z`);
-      expect((await wywolaj(z, "POST", "/odswiez", { kod })).json.wynik).toBe("uruchomiono");
-    }
-    z.ustawCzas("2026-12-01T11:00:00Z");
-    const r = await wywolaj(z, "POST", "/odswiez", { kod });
-    expect(r.status).toBe(429);
-    expect(r.json.blad).toBe("limit_odswiezen");
-    expect(r.json.komunikat).toBe("Dzienny limit odświeżeń został wykorzystany. Kolejne odświeżenie będzie dostępne jutro.");
-    // Odrzucone przez limit nie blokuje innych na 30 min.
-    const inny = await nowyKod(z, "Inny");
-    expect((await wywolaj(z, "POST", "/odswiez", { kod: inny.kod })).json.wynik).toBe("uruchomiono");
-    z.ustawCzas("2026-12-01T23:30:00Z"); // 00:30 w Polsce, nowy dzień
-    expect((await wywolaj(z, "POST", "/odswiez", { kod })).json.wynik).toBe("uruchomiono");
-  });
-
   it("błąd GitHuba nie zjada limitu i zostaje w logu admina", async () => {
     const z = swiat("2026-12-01T12:00:00Z", "2026-12-01T07:00:00Z", () => new Response("Bad credentials", { status: 401 }));
-    const { kod } = await nowyKod(z, "Pech");
+    const { kod } = await nowyKod(z, "Pech", { rola: "admin" });
     const r = await wywolaj(z, "POST", "/odswiez", { kod });
     expect(r.status).toBe(502);
     expect(r.json.komunikat).toBe("Nie udało się uruchomić aktualizacji danych. Limit nie został wykorzystany. Spróbuj ponownie później.");
@@ -154,7 +147,7 @@ describe("przebieg w toku na GitHubie i budżet API-Football", () => {
         Response.json({ workflow_runs: [{ status: "in_progress" }, { status: "completed" }] }),
       [GH]: () => new Response(null, { status: 204 }),
     });
-    const { kod } = await nowyKod(z, "Czekajacy");
+    const { kod } = await nowyKod(z, "Czekajacy", { rola: "admin" });
     const r = await wywolaj(z, "POST", "/odswiez", { kod });
     expect(r.json).toMatchObject({ wynik: "w_toku", kod: "aktualizacja_w_toku", zuzyto_limit: false });
     expect(z.wywolania.some((q) => q.url === GH)).toBe(false);
@@ -167,7 +160,7 @@ describe("przebieg w toku na GitHubie i budżet API-Football", () => {
       [`${DANE}przebieg.json`]: () => Response.json({ czas_utc: "2026-12-01T07:00:00+00:00", apif: { limit_dzienny: 100, limit_po: 92 } }),
       [GH]: () => new Response(null, { status: 204 }),
     });
-    const { kod } = await nowyKod(z, "Budzet");
+    const { kod } = await nowyKod(z, "Budzet", { rola: "admin" });
     const s = await wywolaj(z, "GET", "/stan", { kod });
     expect(s.json.api_football).toEqual({ zuzyte: 92, limit: 100, rezerwa: 10, dostepne: 0 });
     const r = await wywolaj(z, "POST", "/odswiez", { kod });

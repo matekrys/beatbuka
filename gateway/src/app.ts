@@ -1,5 +1,5 @@
 import { dzienPL } from "./czas";
-import { listaZlecen, uruchomNalezneZlecenia, usunZlecenie, utworzZlecenie, zapiszKuponyApki, zapiszZuzycieApi, zmienZlecenie, zuzycieApi } from "./apka";
+import { kuponyDnia, listaZlecen, uruchomNalezneZlecenia, usunZlecenie, utworzZlecenie, zapiszKuponyApki, zapiszZuzycieApi, zmienZlecenie, zuzycieApi } from "./apka";
 import { testSofascore } from "./diag";
 import { BladHttp, blad, cialo, dodajNaglowki, json } from "./http";
 import { czytajDziennik, sprzataj, wpisz } from "./dziennik";
@@ -22,16 +22,17 @@ import {
   wymagajKodu,
   zablokuj,
   zmienOsobe,
+  zmienWlasnaKsywke,
 } from "./osoby";
 import { stanLimitow } from "./limity";
-import { filtrSql, poprawKupon, wczytajKupony, zakres, zapiszKuponKodu, type TrybPodatku } from "./kupony";
+import { filtrSql, kombinacjaZ, MODELE, PROGI, PRZEDZIALY_APKI, poprawKupon, wczytajKupony, zakres, zapiszKuponKodu, type TrybPodatku } from "./kupony";
 import { odswiez, stan } from "./odswiez";
-import { czytajWyniki, doRozliczenia, kolejkaReczna, przeliczKupony, zapiszWyniki } from "./rozliczanie";
-import { bilansKuponu, policzStatystyki } from "./statystyki";
+import { czytajWyniki, doRozliczenia, dziennikRozliczen, GODZ_DO_RECZNEGO, kolejkaReczna, przeliczKupony, rozliczKupon, zapiszWyniki } from "./rozliczanie";
+import { bilansKuponu, kombinacjeApki, policzStatystyki, type BrakApki } from "./statystyki";
 import type { Env } from "./typy";
 import { czytajUstawienia, DOMYSLNE, zapiszUstawienia } from "./ustawienia";
 
-export const WERSJA = "1.2.0";
+export const WERSJA = "1.3.0";
 
 export interface Zaleznosci {
   teraz: () => Date;
@@ -70,6 +71,13 @@ async function ja({ req, env, z }: Kontekst): Promise<Response> {
   return json({ ok: true, osoba: k, nazwa: k.nazwa, rola: k.rola, limity: await stanLimitow(env.DB, k, await czytajUstawienia(env.DB), teraz) });
 }
 trasa("GET", "/auth/ja", ja);
+trasa("PUT", "/auth/ja", async ({ req, env, z }) => {
+  const teraz = z.teraz();
+  const k = await wymagajKodu(env, req, teraz);
+  const ksywka = await zmienWlasnaKsywke(env, k, await cialo(req), teraz);
+  const osoba = { ...k, nazwa: ksywka };
+  return json({ ok: true, osoba, nazwa: ksywka, rola: k.rola, limity: await stanLimitow(env.DB, osoba, await czytajUstawienia(env.DB), teraz) });
+});
 trasa("POST", "/kod/sprawdz", async (k) => {
   const r = await ja(k);
   const kto = await ktoPyta(k.env, k.req, k.z.teraz());
@@ -97,6 +105,8 @@ trasa("GET", "/stan", async ({ req, env, z }) => {
 
 trasa("POST", "/odswiez", async ({ req, env, z }) => {
   const k = await wymagajKodu(env, req, z.teraz());
+  // Decyzja autora z 2026-12-04: przebieg danych uruchamia tylko administrator.
+  if (k.rola !== "admin") throw new BladHttp(403, "odswiezanie_tylko_admin", "Odświeżanie danych jest dostępne wyłącznie dla administratora. Dane aktualizują się automatycznie.");
   return json(await odswiez(env, z, k));
 });
 
@@ -126,7 +136,7 @@ trasa("GET", "/kupony", async ({ req, env, z, url }) => {
   const limit = Math.min(Math.max(Number(url.searchParams.get("limit") ?? 50) || 50, 1), 200);
   const przed = url.searchParams.get("przed") ? idZ(url.searchParams.get("przed")!) : null;
   const filtr = filtrSql(url.searchParams.get("filtr"), "wszystkie");
-  const kupony = await wczytajKupony(env.DB, zak, filtr, teraz, { limit: limit + 1, przed, status: url.searchParams.get("status") });
+  const kupony = await wczytajKupony(env.DB, zak, filtr, teraz, { limit: limit + 1, przed, status: url.searchParams.get("status"), kombinacja: kombinacjaZ(url.searchParams) });
   const strona = kupony.slice(0, limit).map((c) => ({ ...c, edytowalny: c.edytowalny && c.osoba_id === k.id, bilans: bilansKuponu(c, t) }));
   return json({ kupony: strona, podatek: t, dalej: kupony.length > limit ? strona[strona.length - 1]!.id : null });
 });
@@ -137,9 +147,36 @@ trasa("GET", "/statystyki", async ({ req, env, z, url }) => {
   const zakresTekst = url.searchParams.get("zakres") ?? "moje";
   const zak = zakres(k, zakresTekst);
   const domyslnyFiltr = zakresTekst === "apka" || zakresTekst.startsWith("zlecenie:") ? "wszystkie" : "zagrane";
-  const kupony = await wczytajKupony(env.DB, zak, filtrSql(url.searchParams.get("filtr"), domyslnyFiltr), teraz);
+  const kb = kombinacjaZ(url.searchParams);
+  const kupony = await wczytajKupony(env.DB, zak, filtrSql(url.searchParams.get("filtr"), domyslnyFiltr), teraz, { kombinacja: kb });
   const s = policzStatystyki(kupony, tryb(url.searchParams.get("podatek")));
-  return json({ zakres: zakresTekst, filtr: url.searchParams.get("filtr") ?? domyslnyFiltr, ...s, ...(zak.anonimowy ? { osoby: new Set(kupony.map((c) => c.osoba_id)).size } : {}) });
+  const braki = zakresTekst === "apka" ? (await brakiApki(env.DB, kb)).length : undefined;
+  return json({
+    zakres: zakresTekst,
+    filtr: url.searchParams.get("filtr") ?? domyslnyFiltr,
+    ...s,
+    ...(zak.anonimowy ? { osoby: new Set(kupony.map((c) => c.osoba_id)).size } : {}),
+    ...(braki !== undefined ? { braki } : {}),
+  });
+});
+
+async function brakiApki(db: D1Database, kb: ReturnType<typeof kombinacjaZ>): Promise<BrakApki[]> {
+  const w = ["1 = 1"];
+  const p: unknown[] = [];
+  if (kb.przedzial) (w.push("przedzial = ?"), p.push(kb.przedzial));
+  if (kb.model) (w.push("model = ?"), p.push(kb.model));
+  if (kb.prog != null) (w.push("ABS(prog - ?) < 0.001"), p.push(kb.prog));
+  const { results } = await db.prepare(`SELECT przedzial, model, prog FROM apka_braki WHERE ${w.join(" AND ")}`).bind(...p).all<BrakApki>();
+  return results;
+}
+
+/** Zestawienie 24 kombinacji kuponów apki (przedział × model × próg pewności). Kupony apki widzi każdy zalogowany. */
+trasa("GET", "/statystyki/kombinacje", async ({ req, env, z, url }) => {
+  const teraz = z.teraz();
+  const k = await wymagajKodu(env, req, teraz);
+  const kupony = await wczytajKupony(env.DB, zakres(k, "apka"), "1 = 1", teraz);
+  const t = tryb(url.searchParams.get("podatek"));
+  return json({ podatek: t, ...kombinacjeApki(kupony, await brakiApki(env.DB, {}), t, { przedzialy: PRZEDZIALY_APKI, modele: MODELE, progi: PROGI }) });
 });
 
 // ---------- GitHub Actions (sekret X-Actions-Sekret) ----------
@@ -166,6 +203,12 @@ trasa("POST", "/actions/kupony-apki", async ({ req, env, z }) => {
   return json({ ok: true, ...(await zapiszKuponyApki(env.DB, await cialo(req), teraz)) }, 201);
 });
 
+trasa("GET", "/actions/kupony-dnia", async ({ req, env, z, url }) => {
+  await wymagajActions(env, req, z.teraz());
+  const dzien = url.searchParams.get("dzien") ?? dzienPL(z.teraz());
+  return json({ dzien, idem: await kuponyDnia(env.DB, dzien) });
+});
+
 trasa("POST", "/actions/zuzycie-api", async ({ req, env, z }) => {
   const teraz = z.teraz();
   await wymagajActions(env, req, teraz);
@@ -181,7 +224,9 @@ trasa("GET", "/admin/przeglad", async ({ req, env, z }) => {
   const [osoby, kupony, reczne, odsw, blad_, api, prosby] = await db.batch([
     db.prepare("SELECT SUM(aktywny = 1) AS aktywne, COUNT(*) AS wszystkie, SUM(email IS NOT NULL) AS z_google, SUM(kod_hash IS NOT NULL) AS z_kodem FROM osoby WHERE znacznik IS NULL"),
     db.prepare("SELECT COUNT(*) AS wszystkie, SUM(status = 'otwarty') AS otwarte, SUM(utworzono >= ?) AS ostatnie_24h FROM kupony").bind(new Date(teraz.getTime() - 86_400_000).toISOString()),
-    db.prepare("SELECT COUNT(DISTINCT klucz) AS zdarzenia, COUNT(DISTINCT kupon_id) AS kupony FROM zdarzenia WHERE wynik = 'reczne'"),
+    db
+      .prepare("SELECT COUNT(DISTINCT klucz) AS zdarzenia, COUNT(DISTINCT kupon_id) AS kupony FROM zdarzenia WHERE wynik = 'reczne' OR (wynik = 'otwarte' AND start_utc <= ?)")
+      .bind(new Date(teraz.getTime() - GODZ_DO_RECZNEGO * 3_600_000).toISOString()),
     db.prepare("SELECT o.czas, o.wynik, o.szczegol, k.ksywka FROM odswiezenia o JOIN osoby k ON k.id = o.osoba_id ORDER BY o.czas DESC LIMIT 10"),
     db.prepare("SELECT czas, szczegol FROM odswiezenia WHERE wynik = 'blad' ORDER BY czas DESC LIMIT 1"),
     db.prepare("SELECT zrodlo, dzien, zapytania, limit_dzienny, miesiac, limit_miesieczny FROM api_zuzycie WHERE dzien = ?").bind(dzienPL(teraz)),
@@ -324,14 +369,32 @@ trasa("PUT", "/admin/ustawienia", async ({ req, env, z }) => {
 
 trasa("GET", "/admin/reczne", async ({ req, env, z }) => {
   await wymagajAdmina(env, req, z.teraz());
-  return json({ zdarzenia: await kolejkaReczna(env.DB) });
+  return json({ zdarzenia: await kolejkaReczna(env.DB, z.teraz()) });
 });
 
 trasa("POST", "/admin/reczne", async ({ req, env, z }) => {
   const teraz = z.teraz();
-  await wymagajAdmina(env, req, teraz);
-  const wpisy = czytajWyniki(await cialo(req));
-  return json({ ok: true, ...(await zapiszWyniki(env.DB, wpisy, "admin", teraz)) });
+  const a = await wymagajAdmina(env, req, teraz);
+  const wpisy = czytajWyniki(await cialo(req), true);
+  const w = await zapiszWyniki(env.DB, wpisy, "admin", teraz, a.id);
+  await wpisz(env.DB, a.id, "admin", `ręczne rozliczenie: ${wpisy.length} ${wpisy.length === 1 ? "zdarzenie" : "zdarzeń"}`, teraz);
+  return json({ ok: true, ...w });
+});
+
+trasa("POST", "/admin/kupony/:id/rozlicz", async ({ req, env, z, p }) => {
+  const teraz = z.teraz();
+  const a = await wymagajAdmina(env, req, teraz);
+  const id = idZ(p[0]);
+  const w = await rozliczKupon(env.DB, id, await cialo(req), a.id, teraz);
+  await wpisz(env.DB, a.id, "admin", `ręczne rozliczenie kuponu #${id}`, teraz);
+  const [kupon] = await wczytajKupony(env.DB, { sql: "c.id = ?", parametry: [id], anonimowy: false }, "1 = 1", teraz);
+  return json({ ok: true, ...w, kupon });
+});
+
+trasa("GET", "/admin/rozliczenia", async ({ req, env, z, url }) => {
+  await wymagajAdmina(env, req, z.teraz());
+  const przed = url.searchParams.get("przed");
+  return json(await dziennikRozliczen(env.DB, Number(url.searchParams.get("limit") ?? 100) || 100, przed ? idZ(przed) : null));
 });
 
 trasa("DELETE", "/admin/kupony/:id", async ({ req, env, z, p }) => {

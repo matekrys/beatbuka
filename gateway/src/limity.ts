@@ -27,6 +27,22 @@ export async function zuzyj(db: D1Database, ktos: Ktos, akcja: Akcja, u: Ustawie
   return r.meta.changes > 0;
 }
 
+/** Ochrona tempa zapisów kuponów (boty): najwyżej tyle zapisów na minutę na osobę. Normalny użytkownik tego nie zauważy. */
+export const TEMPO_KUPONOW_NA_MINUTE = 15;
+
+/** Atomowo liczy zapis w bieżącej minucie (UTC). false = za szybko. Admin bez ograniczenia. */
+export async function zuzyjTempo(db: D1Database, ktos: Ktos, teraz: Date): Promise<boolean> {
+  if (ktos.rola === "admin") return true;
+  const r = await db
+    .prepare(
+      `INSERT INTO zuzycie (osoba_id, dzien, akcja, ile) VALUES (?, ?, 'kupon_tempo', 1)
+       ON CONFLICT (osoba_id, dzien, akcja) DO UPDATE SET ile = ile + 1 WHERE ile < ?`,
+    )
+    .bind(ktos.id, teraz.toISOString().slice(0, 16), TEMPO_KUPONOW_NA_MINUTE)
+    .run();
+  return r.meta.changes > 0;
+}
+
 export async function oddaj(db: D1Database, ktos: Ktos, akcja: Akcja, teraz: Date): Promise<void> {
   await db
     .prepare("UPDATE zuzycie SET ile = MAX(ile - 1, 0) WHERE osoba_id = ? AND dzien = ? AND akcja = ?")

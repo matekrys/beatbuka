@@ -1,6 +1,6 @@
 import { BladHttp } from "./http";
 import { wpisy } from "./dziennik";
-import { zuzyj } from "./limity";
+import { zuzyj, zuzyjTempo } from "./limity";
 import type { Env, Ktos } from "./typy";
 import { czytajUstawienia } from "./ustawienia";
 
@@ -112,16 +112,19 @@ export async function zapiszKupon(
   wlasciciel: { id: number },
   k: KuponWejscie,
   teraz: Date,
-  extra: { zlecenie_id?: number | null; idem?: string | null } = {},
+  extra: { zlecenie_id?: number | null; idem?: string | null; model?: string | null; prog?: number | null; szansa?: number | null } = {},
 ): Promise<number | null> {
   const pierwszy = k.zdarzenia.map((z) => z.start_utc).sort()[0]!;
   const wyliczony = zaokr(k.zdarzenia.reduce((a, z) => a * z.kurs, 1));
   const r = await db
     .prepare(
-      `INSERT INTO kupony (osoba_id, zlecenie_id, przedzial, utworzono, pierwszy_start, kurs, kurs_wyliczony, stawka_j, podatek, zagrany, idem)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (idem) DO NOTHING RETURNING id`,
+      `INSERT INTO kupony (osoba_id, zlecenie_id, przedzial, utworzono, pierwszy_start, kurs, kurs_wyliczony, stawka_j, podatek, zagrany, idem, model, prog, szansa)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (idem) DO NOTHING RETURNING id`,
     )
-    .bind(wlasciciel.id, extra.zlecenie_id ?? null, k.przedzial, teraz.toISOString(), pierwszy, k.kurs, wyliczony, k.stawka_j, k.podatek, k.zagrany ? 1 : 0, extra.idem ?? null)
+    .bind(
+      wlasciciel.id, extra.zlecenie_id ?? null, k.przedzial, teraz.toISOString(), pierwszy, k.kurs, wyliczony, k.stawka_j, k.podatek, k.zagrany ? 1 : 0,
+      extra.idem ?? null, extra.model ?? null, extra.prog ?? null, extra.szansa ?? null,
+    )
     .first<{ id: number }>();
   if (!r) return null; // duplikat idem
   await db.batch(
@@ -140,8 +143,12 @@ export async function zapiszKupon(
 export async function zapiszKuponKodu(env: Env, ktos: Ktos, d: Record<string, unknown>, teraz: Date): Promise<number> {
   const k = czytajKupon(d, teraz);
   const u = await czytajUstawienia(env.DB);
+  // Techniczna ochrona przed botami (decyzja autora z 2026-12-04: bez dziennego limitu dla ludzi).
+  if (!(await zuzyjTempo(env.DB, ktos, teraz))) {
+    throw new BladHttp(429, "za_szybko", "Zbyt wiele zapisów w krótkim czasie. Spróbuj ponownie za minutę.");
+  }
   if (!(await zuzyj(env.DB, ktos, "kupon", u, teraz))) {
-    throw new BladHttp(429, "limit_kuponow", "Dzienny limit zapisów kuponów został wykorzystany. Kolejny zapis będzie dostępny jutro.", {
+    throw new BladHttp(429, "limit_kuponow", "Osiągnięto dobowy limit zapisów kuponów. Kolejny zapis będzie dostępny jutro.", {
       limit: ktos.limit_kuponow ?? u.limit_kuponow,
     });
   }
@@ -190,6 +197,8 @@ export interface ZdarzenieWyjscie {
   betbuilder: boolean;
   wynik: WynikZdarzenia;
   uwagi: string | null;
+  /** Kto ostatnio rozliczył: actions (automat) albo admin; null = otwarte. */
+  rozliczyl: string | null;
 }
 
 export interface KuponWyjscie {
@@ -209,6 +218,13 @@ export interface KuponWyjscie {
   status: StatusKuponu;
   rozliczono: string | null;
   edytowalny: boolean;
+  /** Kombinacja kuponu apki (null w kuponach graczy i starszych kuponach apki). */
+  model: string | null;
+  prog: number | null;
+  szansa: number | null;
+  /** Ręczne rozliczenie całego kuponu przez admina (ma pierwszeństwo) i uwagi. */
+  status_reczny: "wygrany" | "przegrany" | "zwrot" | null;
+  uwagi: string | null;
   zdarzenia: ZdarzenieWyjscie[];
 }
 
@@ -234,6 +250,34 @@ export function zakres(ktos: Ktos, z: string | null, domyslny = "moje"): Zakres 
   throw new BladHttp(ktos.rola === "admin" ? 400 : 403, "zly_zakres", "Dostępne zakresy: moje, wszyscy (zbiorczo), apka, zlecenie:ID; administrator także wszystkie i osoba:ID.");
 }
 
+// ---------- Kombinacje kuponów apki (przedział × model × próg pewności) ----------
+
+export const MODELE = ["stat", "pokrycia"] as const;
+export const PROGI = [0.7, 0.8, 0.9] as const;
+export const PRZEDZIALY_APKI = ["2,5–3,5", "3,5–5", "5–10", "100+"] as const;
+
+export interface Kombinacja {
+  przedzial?: string | null;
+  model?: string | null;
+  prog?: number | null;
+}
+
+/** Filtr kombinacji z parametrów adresu: przedzial, model (stat/pokrycia), prog (0.7 albo 70). */
+export function kombinacjaZ(q: URLSearchParams): Kombinacja {
+  const przedzial = q.get("przedzial");
+  const model = q.get("model");
+  const progT = q.get("prog");
+  if (model && !MODELE.includes(model as never)) throw new BladHttp(400, "zly_model", "Model: stat albo pokrycia.");
+  let prog: number | null = null;
+  if (progT) {
+    const n = Number(progT.replace(",", "."));
+    prog = n > 1 ? n / 100 : n;
+    if (!PROGI.some((p) => Math.abs(p - prog!) < 0.001)) throw new BladHttp(400, "zly_prog", "Próg pewności: 70, 80 albo 90.");
+  }
+  if (przedzial && przedzial.length > 20) throw new BladHttp(400, "zly_przedzial", "Nieprawidłowy przedział.");
+  return { przedzial: przedzial || null, model: model || null, prog };
+}
+
 export function filtrSql(f: string | null, domyslny: Filtr = "zagrane"): string {
   const w = (f ?? domyslny) as Filtr;
   if (w === "zagrane") return "c.zagrany = 1";
@@ -247,10 +291,23 @@ export async function wczytajKupony(
   z: Zakres,
   filtr: string,
   teraz: Date,
-  opcje: { limit?: number; przed?: number | null; status?: string | null } = {},
+  opcje: { limit?: number; przed?: number | null; status?: string | null; kombinacja?: Kombinacja } = {},
 ): Promise<KuponWyjscie[]> {
   const warunki = [z.sql, filtr];
   const parametry = [...z.parametry];
+  const kb = opcje.kombinacja ?? {};
+  if (kb.przedzial) {
+    warunki.push("c.przedzial = ?");
+    parametry.push(kb.przedzial);
+  }
+  if (kb.model) {
+    warunki.push("c.model = ?");
+    parametry.push(kb.model);
+  }
+  if (kb.prog != null) {
+    warunki.push("ABS(c.prog - ?) < 0.001");
+    parametry.push(kb.prog);
+  }
   if (opcje.przed) {
     warunki.push("c.id < ?");
     parametry.push(opcje.przed);
@@ -298,6 +355,7 @@ export async function wczytajKupony(
       betbuilder: !!e.betbuilder,
       wynik: e.wynik as WynikZdarzenia,
       uwagi: (e.uwagi as string | null) ?? null,
+      rozliczyl: (e.rozliczyl as string | null) ?? null,
     });
     wgKuponu.set(e.kupon_id as number, lista);
   }
@@ -318,6 +376,11 @@ export async function wczytajKupony(
     status: c.status as StatusKuponu,
     rozliczono: (c.rozliczono as string | null) ?? null,
     edytowalny: new Date(c.pierwszy_start as string) > teraz,
+    model: (c.model as string | null) ?? null,
+    prog: (c.prog as number | null) ?? null,
+    szansa: (c.szansa as number | null) ?? null,
+    status_reczny: (c.status_reczny as KuponWyjscie["status_reczny"]) ?? null,
+    uwagi: (c.uwagi as string | null) ?? null,
     zdarzenia: wgKuponu.get(c.id as number) ?? [],
   }));
 }
