@@ -1,0 +1,100 @@
+{
+ "mecze": 166,
+ "typy": 88621,
+ "z_pewnoscia": 78627,
+ "z_rynkiem": 17887,
+ "bez_druzyny": [
+  "czechy-1: SK Artis Brno",
+  "czechy-1: Zbrojovka Brno",
+  "polska-2: Unia Skierniewice",
+  "polska-2: Pogoń Grodzisk Mazowiecki",
+  "anglia-2: Queens Park Rangers",
+  "polska-2: Podbeskidzie Bielsko-Biała",
+  "czechy-1: Zlin",
+  "polska-2: Stal Rzeszów"
+ ],
+ "staty": {
+  "gole": 166,
+  "rozne": 121,
+  "kartki": 121,
+  "strzaly": 121,
+  "celne": 121,
+  "faule": 121,
+  "czerwone": 121,
+  "spalone": 9,
+  "obrony": 9
+ },
+ "migawki": 166,
+ "podejrzane": 1263,
+ "mala_proba_usuniete": 11678,
+ "z_rynkiem_mecze": 165,
+ "czas_s": 45.0,
+ "rozmiar": {
+  "typy_kb": 25589,
+  "typy_gzip_kb": 3941,
+  "mecze_kb": 1178
+ },
+ "kalibracja": {
+  "rozliczone_mecze": 0,
+  "rozliczone_typy": 0,
+  "czekaja": 2,
+  "bez_wyniku_usuniete": 0
+ },
+ "korekta": {
+  "celne": {
+   "a": 0.0099,
+   "b": 0.9987,
+   "typow": 41930
+  },
+  "faule": {
+   "a": -0.0384,
+   "b": 1.1278,
+   "typow": 17862
+  },
+  "gole": {
+   "a": 0.0354,
+   "b": 1.0071,
+   "typow": 94536
+  },
+  "gole+rynek": {
+   "a": -0.0167,
+   "b": 0.9193,
+   "typow": 34020
+  },
+  "kartki": {
+   "a": -0.2691,
+   "b": 1.1331,
+   "typow": 54356
+  },
+  "kartki+rynek": {
+   "a": -0.0045,
+   "b": 0.9508,
+   "typow": 1356
+  },
+  "rozne": {
+   "a": -0.0074,
+   "b": 0.9611,
+   "typow": 119647
+  },
+  "rozne+rynek": {
+   "a": -0.0058,
+   "b": 0.6953,
+   "typow": 3645
+  },
+  "strzaly": {
+   "a": 0.0543,
+   "b": 1.0033,
+   "typow": 59591
+  },
+  "wynik": {
+   "a": 0.004,
+   "b": 1.0371,
+   "typow": 86772
+  },
+  "wynik+rynek": {
+   "a": -0.006,
+   "b": 0.9919,
+   "typow": 21957
+  }
+ }
+}
