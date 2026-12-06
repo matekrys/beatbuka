@@ -1167,6 +1167,14 @@
 "liga": "hiszpania-1",
 "start_utc": "2026-12-05T17:30:00Z"
 },
+"14919639": {
+"a": "Juve Stabia",
+"g": "Ascoli",
+"gosc": "Juve Stabia",
+"gospodarz": "Ascoli Calcio",
+"liga": "wlochy-2",
+"start_utc": "2026-12-08T16:15:00Z"
+},
 "14919640": {
 "a": "Padova",
 "g": "Benevento",
@@ -1174,6 +1182,166 @@
 "gospodarz": "Benevento",
 "liga": "wlochy-2",
 "start_utc": "2026-12-08T11:30:00Z"
+},
+"14919641": {
+"a": "Pisa",
+"g": "Carrarese",
+"gosc": "Pisa",
+"gospodarz": "Carrarese",
+"liga": "wlochy-2",
+"start_utc": "2026-12-08T14:00:00Z"
+},
+"14919645": {
+"a": "Mantova",
+"g": "Vicenza",
+"gosc": "Mantova",
+"gospodarz": "Vicenza",
+"liga": "wlochy-2",
+"start_utc": "2026-12-08T14:00:00Z"
+},
+"14919647": {
+"a": "Modena",
+"g": "Sampdoria",
+"gosc": "Modena",
+"gospodarz": "Sampdoria",
+"liga": "wlochy-2",
+"start_utc": "2026-12-08T18:30:00Z"
+},
+"14919648": {
+"a": "Norwich",
+"g": "Blackburn",
+"gosc": "Norwich City",
+"gospodarz": "Blackburn Rovers",
+"liga": "anglia-2",
+"start_utc": "2026-12-08T19:45:00Z"
+},
+"14919649": {
+"a": "Sheffield United",
+"g": "Millwall",
+"gosc": "Sheffield United",
+"gospodarz": "Millwall",
+"liga": "anglia-2",
+"start_utc": "2026-12-08T19:45:00Z"
+},
+"14919650": {
+"a": "Wolverhampton Casuals",
+"g": null,
+"gosc": "Wolverhampton",
+"gospodarz": "Queens Park Rangers",
+"liga": "anglia-2",
+"start_utc": "2026-12-08T19:45:00Z"
+},
+"14919651": {
+"a": "Bolton",
+"g": "Swansea",
+"gosc": "Bolton Wanderers",
+"gospodarz": "Swansea City",
+"liga": "anglia-2",
+"start_utc": "2026-12-08T19:45:00Z"
+},
+"14919652": {
+"a": "Cardiff",
+"g": "West Brom",
+"gosc": "Cardiff City",
+"gospodarz": "West Bromwich Albion",
+"liga": "anglia-2",
+"start_utc": "2026-12-08T19:45:00Z"
+},
+"14919653": {
+"a": "Charlton",
+"g": "Wrexham",
+"gosc": "Charlton Athletic",
+"gospodarz": "Wrexham",
+"liga": "anglia-2",
+"start_utc": "2026-12-08T19:45:00Z"
+},
+"14919654": {
+"a": "Watford",
+"g": "Birmingham",
+"gosc": "Watford",
+"gospodarz": "Birmingham City",
+"liga": "anglia-2",
+"start_utc": "2026-12-08T20:00:00Z"
+},
+"14919655": {
+"a": "Middlesbrough",
+"g": "West Ham",
+"gosc": "Middlesbrough",
+"gospodarz": "West Ham",
+"liga": "anglia-2",
+"start_utc": "2026-12-08T20:00:00Z"
+},
+"15004558": {
+"a": null,
+"g": "Aston Villa",
+"gosc": "Sabah Baku",
+"gospodarz": "Villarreal",
+"liga": "uefa-lm",
+"start_utc": "2026-12-08T17:45:00Z"
+},
+"15005088": {
+"a": "Feyenoord",
+"g": null,
+"gosc": "Feyenoord Rotterdam",
+"gospodarz": "Viking",
+"liga": "uefa-lm",
+"start_utc": "2026-12-08T17:45:00Z"
+},
+"15005952": {
+"a": "Sp Lisbon",
+"g": "Roma",
+"gosc": "Sporting Lizbona",
+"gospodarz": "AS Roma",
+"liga": "uefa-lm",
+"start_utc": "2026-12-08T20:00:00Z"
+},
+"15005953": {
+"a": null,
+"g": "Aston Villa",
+"gosc": "PSG",
+"gospodarz": "Aston Villa",
+"liga": "uefa-lm",
+"start_utc": "2026-12-08T20:00:00Z"
+},
+"15005954": {
+"a": "Club Brugge",
+"g": null,
+"gosc": "Club Brugge",
+"gospodarz": "Napoli",
+"liga": "uefa-lm",
+"start_utc": "2026-12-08T20:00:00Z"
+},
+"15005955": {
+"a": "RB Leipzig",
+"g": "Man United",
+"gosc": "RB Lipsk",
+"gospodarz": "Manchester United",
+"liga": "uefa-lm",
+"start_utc": "2026-12-08T20:00:00Z"
+},
+"15005956": {
+"a": "Galatasaray",
+"g": "AEK",
+"gosc": "Galatasaray",
+"gospodarz": "AEK Ateny",
+"liga": "uefa-lm",
+"start_utc": "2026-12-08T20:00:00Z"
+},
+"15005957": {
+"a": "Man City",
+"g": "Barcelona",
+"gosc": "Manchester City",
+"gospodarz": "Barcelona",
+"liga": "uefa-lm",
+"start_utc": "2026-12-08T20:00:00Z"
+},
+"15005958": {
+"a": "Slavia Praha",
+"g": "Bayern Munich",
+"gosc": "Slavia Praga",
+"gospodarz": "Bayern Monachium",
+"liga": "uefa-lm",
+"start_utc": "2026-12-08T20:00:00Z"
 },
 "15340600": {
 "a": "Cremonese",
