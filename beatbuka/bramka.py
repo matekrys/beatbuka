@@ -229,7 +229,8 @@ def _iso(t: datetime) -> str:
 
 
 def filtr_kombinacji(p: dict, model: str, prog: float, teraz: datetime) -> dict:
-    """Filtr algorytmu jak na stronie (web/src/kupony/filtr.ts: filtrAlgorytmu) przy rodzaju „Dowolny”."""
+    """Filtr algorytmu jak na stronie (web/src/kupony/filtr.ts: filtrAlgorytmu) przy rodzaju „Dowolny”.
+    Zdarzenia bez kontroli rynkiem wyklucza sam algorytm (kupony/kupony.ts, lista kupony/bez-rynku.json), w obu modelach."""
     return {"od": p["od"], "do": p["do"], "okno": {"od": _iso(teraz), "do": _iso(koniec_dnia_pl(teraz))},
             "minPewnosc": prog, "tylkoValue": False,
             # kontrola rynkiem w modelu statystycznym; w Modelu pokryć brak_rynku nie wyklucza (jak na stronie)

@@ -119,7 +119,7 @@ export function filtrAlgorytmu(f: FiltryKuponow, teraz: Date, model: Model = 'st
     bezBrakuRynku: model === 'stat',
     betbuilder: f.rodzaj !== 'bez',
     superbets: f.rodzaj,
-    // BetBuilder: zdarzenia bez kontroli rynkiem dozwolone w grupie meczu, gdy wszystkie okna pokryć ≥ 70% (decyzja 2026-12-03)
+    // zdarzenia bez kontroli rynkiem wypadają w algorytmie w obu modelach (decyzja 2026-12-09; kupony/bez-rynku.json)
     sbBezRynku: true,
     model,
     minKurs: f.minKurs,

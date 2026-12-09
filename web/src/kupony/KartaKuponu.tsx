@@ -76,7 +76,8 @@ function Mecz({ m, ligi }: { m: MeczKuponu; ligi: Record<string, { nazwa: string
               <Objasnienie tekst={K.bbLiniaOpis(opisBb, !!m.bezKorekty)} etykieta={K.bbLiniaEtykieta} />
             </span>
             <span class="pew-przelacznik bez" title={m.bezKorekty ? K.bbSzansaBezKorekty : K.bbSzansa}>
-              <b class={`pew-liczba num ${poziomPewnosci(m.szansa)}`}>{procent(m.szansa)}</b>
+              {/* bez kolorów progu: łączna szansa kilku zdarzeń jest z natury niższa od pewności pojedynczego */}
+              <b class="pew-liczba num">{procent(m.szansa)}</b>
             </span>
             <span class="kurs-zp kurs-zd" title={K.bbKurs}>
               <b class="kurs num">{kurs(m.kurs)}</b>

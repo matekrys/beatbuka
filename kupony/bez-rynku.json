@@ -1,0 +1,4 @@
+{
+  "opis": "Statystyki, których zdarzenia bez kontroli rynkiem (flaga brak_rynku) mogą wejść do kuponów. Od 2026-12-09 żadna (decyzja autora po kalibracji na żywo 2–8.12). Statystyka wraca, gdy kalibracja na żywo ma co najmniej 500 rozliczonych typów bez rynku tej statystyki i trafialność trzyma zapowiedź w ±3 pp. Klucze jak pole stat rynku (np. strzaly, celne, faule, obrony, spalone, rozne, kartki, gole).",
+  "statystyki": []
+}

@@ -307,7 +307,7 @@ export const T = {
     maksBBOd: (n: number) => `BetBuilder: do ${n}`,
     tylkoValue: 'Tylko z value',
     betbuilder: 'BetBuilder',
-    betbuilderOpis: 'Kilka zdarzeń z jednego meczu na kuponie. Łączna szansa liczona symulacją meczu. Zdarzenia bez kontroli rynkiem są dopuszczone tylko w BetBuilderze i tylko wtedy, gdy wszystkie okna pokryć mają co najmniej 70%.',
+    betbuilderOpis: 'Kilka zdarzeń z jednego meczu na kuponie. Łączna szansa liczona symulacją meczu. Zdarzenia bez kontroli rynkiem nie wchodzą do kuponów, także do BetBuildera.',
     model: 'Model',
     modele: { stat: 'Siła drużyn i rynek', pokrycia: 'Same pokrycia' },
     zalecany: 'Zalecany',

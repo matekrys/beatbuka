@@ -5,6 +5,14 @@
 // Zdarzenia z różnych meczów: iloczyn pewności. Kilka zdarzeń z jednego meczu (betbuilder): pewności
 // poprawione o zależność zmierzoną na wspólnej próbce symulatora (wzór z docs/kontrakty/typy.md).
 import { rozlicz, symuluj, type Rozklad, type Wspolne, type Zdarzenie } from "../symulator/symulator.ts";
+import BEZ_RYNKU from "./bez-rynku.json" with { type: "json" };
+
+/**
+ * Statystyki, których zdarzenia bez kontroli rynkiem (flaga brak_rynku) mogą wejść do kuponów (kupony/bez-rynku.json).
+ * Od 2026-12-09 lista jest pusta: kalibracja na żywo 2–8.12 pokazała, że bez rynku zapowiedź jest zawyżona
+ * (80–90% weszło w 71%), więc takie zdarzenia wypadają z kuponów obu modeli, także z BetBuildera. Typy i Mecz je pokazują.
+ */
+export const STATYSTYKI_BEZ_RYNKU: readonly string[] = BEZ_RYNKU.statystyki;
 
 export const WERSJA = 1;
 
@@ -188,7 +196,10 @@ export interface Filtr {
   tylkoValue?: boolean;
   /** Próg value pojedynczego zdarzenia (spec: −5%). */
   minValue?: number;
-  /** Kupony apki: bez zdarzeń z flagą brak_rynku. */
+  /**
+   * Dawniej: kupony bez zdarzeń z flagą brak_rynku. Od 2026-12-09 te zdarzenia wypadają zawsze (oba modele, BetBuilder też),
+   * chyba że ich statystyka jest w STATYSTYKI_BEZ_RYNKU; pole zostaje dla zgodności zadań apki.
+   */
   bezBrakuRynku?: boolean;
   /** Czy wolno łączyć kilka zdarzeń z jednego meczu (betbuilder). Kupony apki: nie. */
   betbuilder?: boolean;
@@ -197,10 +208,12 @@ export interface Filtr {
   /** Minimalny kurs pojedynczego zdarzenia (np. 1,10); brak = bez progu. */
   minKurs?: number | null;
   /**
-   * BetBuilder: zdarzenia bez kontroli rynkiem (flaga brak_rynku) dozwolone wyłącznie w grupie kilku zdarzeń z meczu,
-   * gdy wszystkie dostępne okna pokryć mają ≥ 70% (DOP_SB_BEZ_RYNKU). Działa tylko z betbuilder i modelem statystycznym.
+   * Odwołane 2026-12-09 (decyzja autora): dawny wyjątek dopuszczał zdarzenia bez kontroli rynkiem w grupie BetBuilder,
+   * gdy wszystkie okna pokryć miały ≥ 70%. Pole nic już nie zmienia; zostaje dla zgodności zapisanych zadań.
    */
   sbBezRynku?: boolean;
+  /** Statystyki dopuszczone bez kontroli rynkiem; brak = STATYSTYKI_BEZ_RYNKU (kupony/bez-rynku.json). Do testów. */
+  bezRynku?: readonly string[] | null;
   /**
    * Rodzaj kuponu na stronie: „tylko” = wyłącznie grupy ≥ 2 zdarzeń z jednego meczu (BetBuilder; jeden lub kilka meczów),
    * „bez” = jedno zdarzenie na mecz (jak betbuilder: false), „dowolny” (domyślnie) = jedno i drugie.
@@ -483,27 +496,24 @@ export function filtrujZdarzenia(we: WejscieK, f: Filtr, teraz: Date): number[] 
   we.zdarzenia.forEach((w, i) => {
     if (!okMecz[w[0]] || w[6] < minP - 1e-9 || w[7] < minV || w[4] < minK - 1e-9) return;
     const dop = dopuszczenie(w);
+    const r = we.rynki[String(w[1])];
+    if (!r) return;
+    // bez kontroli rynkiem: poza kuponami w obu modelach, chyba że statystyka wróciła na listę (decyzja 2026-12-09)
+    if (w[8].includes("brak_rynku") && !(f.bezRynku ?? STATYSTYKI_BEZ_RYNKU).includes(r.stat)) return;
     if (pokr) {
       if (!(dop & DOP_POKRYCIA)) return;
       // „podejrzane” (nietypowo wysoka pewność lub value bez kontroli rynkiem) wykluczone w obu modelach
       if (w[8].includes("podejrzane")) return;
     } else {
       if (!(dop & DOP_STAT)) return;
-      if (f.bezBrakuRynku && w[8].includes("brak_rynku") && !(tylkoWBetBuilder(w, f))) return;
       if (w[8].some((x) => FLAGI_WYKLUCZONE.includes(x))) return;
     }
-    const r = we.rynki[String(w[1])];
-    if (!r) return;
     if (f.grupy?.length && !f.grupy.includes(r.grupa ?? "")) return;
     out.push(i);
   });
   return out;
 }
 
-/** Zdarzenie bez kontroli rynkiem dopuszczone tylko w grupie BetBuilder (nie jako pojedyncze zdarzenie meczu). */
-function tylkoWBetBuilder(w: WierszK, f: Filtr): boolean {
-  return Boolean(f.sbBezRynku && f.betbuilder !== false && f.superbets !== "bez" && f.model !== "pokrycia" && f.bezBrakuRynku && w[8].includes("brak_rynku") && (dopuszczenie(w) & DOP_SB_BEZ_RYNKU || oknaPowyzej(w[13])));
-}
 
 /** Sprawność zdarzenia: ile ln szansy kosztuje ln kursu (mniej = lepiej; 1 = kurs uczciwy). */
 const sprawnosc = (w: WierszK) => -Math.log(w[6]) / Math.log(w[4]);
@@ -703,7 +713,8 @@ function przeszukaj(f: Filtr, teraz: Date, o: Required<Opcje>, pr: Probki, we: W
   const kand = kandydaci(we, zdarzen, o);
   const rodz = kand.map((i) => rodzina(we.rynki[String(we.zdarzenia[i]![1])]!));
   const meczeK = new Set(zdarzen.map((i) => we.zdarzenia[i]![0]));
-  const tylkoSb = new Set(tylkoGrupy ? zdarzen : zdarzen.filter((i) => tylkoWBetBuilder(we.zdarzenia[i]!, f)));
+  // zdarzenia, które muszą być w grupie BetBuilder: przy „Tylko BetBuilder” wszystkie (dawny wyjątek bez rynku odwołany)
+  const tylkoSb = new Set(tylkoGrupy ? zdarzen : []);
   const naMecz = Math.min(o.maksNaMecz, maksBB(f));
   const start = pula.length;
   // ocena częściowa: ln szansy na jednostkę ln kursu (mniej straty szansy na kurs = lepiej)

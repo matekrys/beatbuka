@@ -12,6 +12,7 @@ import {
   wejscieZTypow,
   zlozKupony,
   type Filtr,
+  type Kupon,
   type WejscieK,
   type WierszK,
 } from "./kupony.ts";
@@ -40,6 +41,8 @@ const w = (m: number, r: number, wy: string, l: number | null, k: number, p: num
 function dane(zdarzenia: WierszK[], mecze = [mecz("1", 2), mecz("2", 3), mecz("3", 4), mecz("4", 5)]): WejscieK {
   return { format: 1, wygenerowano: TERAZ.toISOString(), rynki: RYNKI, symulator: WSPOLNE, mecze, zdarzenia };
 }
+/** Fixture'y sprzed 2026-12-09 mają mało zdarzeń z kontrolą rynkiem: testy innych reguł dopuszczają wszystkie statystyki bez rynku. */
+const WSZYSTKIE_BEZ_RYNKU = ["gole", "rozne", "kartki", "kartki_sb", "strzaly", "celne", "faule", "spalone", "obrony"];
 const filtr = (od: number, do_: number | null, reszta: Partial<Filtr> = {}): Filtr => ({ od, do: do_, okno: oknoCzasu("72h", TERAZ), ...reszta });
 
 test("zdarzenia z różnych meczów: kurs i szansa to iloczyny, kurs w przedziale", () => {
@@ -152,11 +155,13 @@ test("filtry: flagi, value, min. pewność, okno, ligi", () => {
   ];
   const we = dane(zd);
   const ids = (f: Partial<Filtr>) => zlozKupony(we, filtr(1.5, 2, f), TERAZ).kupony.map((k) => k.mecze[0]!.id).sort();
-  assert.deepEqual(ids({}), ["1", "4"]);
+  // bez kontroli rynkiem (mecz 1): poza kuponami zawsze (2026-12-09), wraca tylko ze statystyką z listy bez-rynku.json
+  assert.deepEqual(ids({}), ["4"]);
   assert.deepEqual(ids({ bezBrakuRynku: true }), ["4"]);
-  assert.deepEqual(ids({ minPewnosc: 0.65 }), ["1"]);
-  assert.deepEqual(ids({ tylkoValue: true }), ["1", "4"].filter((id) => (id === "1" ? 0.66 * 1.6 > 1 : 0.61 * 1.65 > 1)));
-  assert.deepEqual(ids({ okno: { od: TERAZ.toISOString(), do: new Date(TERAZ.getTime() + 2.5 * 3_600_000).toISOString() } }), ["1"]);
+  assert.deepEqual(ids({ bezRynku: ["gole"] }), ["1", "4"]);
+  assert.deepEqual(ids({ minPewnosc: 0.65, bezRynku: ["gole"] }), ["1"]);
+  assert.deepEqual(ids({ tylkoValue: true, bezRynku: ["gole"] }), ["1", "4"].filter((id) => (id === "1" ? 0.66 * 1.6 > 1 : 0.61 * 1.65 > 1)));
+  assert.deepEqual(ids({ okno: { od: TERAZ.toISOString(), do: new Date(TERAZ.getTime() + 2.5 * 3_600_000).toISOString() }, bezRynku: ["gole"] }), ["1"]);
   assert.deepEqual(ids({ ligi: ["polska-1"] }), []);
 });
 
@@ -299,7 +304,7 @@ test("minimalny kurs zdarzenia: zdarzenia poniżej progu nie wchodzą do kuponu"
   for (const k of z110.kupony) for (const m of k.mecze) for (const x of m.zdarzenia) assert.ok(x.kurs >= 1.1);
 });
 
-test("SuperBets: zdarzenie bez kontroli rynkiem tylko w grupie z meczu, nigdy samo", () => {
+test("bez kontroli rynkiem: poza kuponami w obu modelach, także w BetBuilderze (decyzja 2026-12-09)", () => {
   const z: WierszK[] = [
     wp(0, 547, "1", null, 1.5, 0.72, 0.7, DOP_STAT | DOP_POKRYCIA),
     wp(0, 526, "pon", 4.5, 1.6, 0.9, 0.9, DOP_STAT | DOP_POKRYCIA | DOP_SB_BEZ_RYNKU, ["brak_rynku"]),
@@ -307,21 +312,18 @@ test("SuperBets: zdarzenie bez kontroli rynkiem tylko w grupie z meczu, nigdy sa
     wp(2, 547, "1", null, 1.55, 0.7, 0.7, DOP_STAT | DOP_POKRYCIA),
     wp(3, 547, "1", null, 1.6, 0.7, 0.7, DOP_STAT | DOP_POKRYCIA),
   ];
-  const f = filtr(2.0, 6, { bezBrakuRynku: true, betbuilder: true, sbBezRynku: true });
-  const r = zlozKupony(dane(z), f, TERAZ);
-  assert.ok(r.kupony.length > 0);
-  let wSb = 0;
-  for (const k of r.kupony) for (const m of k.mecze) for (const x of m.zdarzenia) {
-    if (!x.flagi.includes("brak_rynku")) continue;
-    assert.ok(m.zdarzenia.length >= 2 && m.betbuilder, `${m.id}: zdarzenie bez rynku poza SuperBets`);
-    wSb++;
+  const bezRynku = (k: Kupon) => k.mecze.some((m) => m.zdarzenia.some((e) => e.flagi.includes("brak_rynku")));
+  for (const model of ["stat", "pokrycia"] as const) {
+    for (const superbets of ["dowolny", "tylko", "bez"] as const) {
+      // dawny wyjątek (sbBezRynku, okna pokryć ≥ 70%) już nie działa
+      const f = filtr(2.0, 6, { bezBrakuRynku: model === "stat", betbuilder: true, sbBezRynku: true, model, superbets });
+      const r = zlozKupony(dane(z), f, TERAZ);
+      assert.ok(r.kupony.every((k) => !bezRynku(k)), `${model} ${superbets}: zdarzenie bez rynku w kuponie`);
+    }
   }
-  assert.ok(wSb > 0, "SuperBets ze zdarzeniem bez rynku powinien wygrać (wyższa pewność)");
-  // bez sbBezRynku albo bez betbuildera: zdarzeń bez rynku nie ma wcale
-  for (const g of [{ sbBezRynku: false }, { betbuilder: false }]) {
-    const x = zlozKupony(dane(z), { ...f, ...g }, TERAZ);
-    assert.ok(x.kupony.every((k) => k.mecze.every((m) => m.zdarzenia.every((e) => !e.flagi.includes("brak_rynku")))));
-  }
+  // statystyka z listy bez-rynku.json wraca jak zwykłe zdarzenie (wyższa pewność wygrywa)
+  const r = zlozKupony(dane(z), filtr(2.0, 6, { bezBrakuRynku: true, bezRynku: ["gole"] }), TERAZ);
+  assert.ok(r.kupony.some(bezRynku));
 });
 
 test("SuperBets na ofercie z 2026-12-03: bez sprzecznych i nakładających się zdarzeń w grupie meczu", () => {
@@ -382,7 +384,7 @@ test("Rodzaj kuponu: „Tylko BetBuilder” składa wyłącznie grupy ≥ 2 zdar
   const sprzeczne = (k: { mecze: { zdarzenia: { i: number }[] }[] }) =>
     k.mecze.some((m) => m.zdarzenia.length > 1 && grupaMeczu(we, pr, m.zdarzenia.map((z) => z.i)) === null);
   for (const model of ["stat", "pokrycia"] as const) {
-    const baza: Filtr = { od: 1.5, do: 5, okno: oknoCzasu("72h", teraz), minPewnosc: 0, bezBrakuRynku: model === "stat", sbBezRynku: true, model, minKurs: 1.1 };
+    const baza: Filtr = { od: 1.5, do: 5, okno: oknoCzasu("72h", teraz), minPewnosc: 0, bezBrakuRynku: model === "stat", sbBezRynku: true, model, minKurs: 1.1, bezRynku: WSZYSTKIE_BEZ_RYNKU };
     const tylko = zlozKupony(we, { ...baza, superbets: "tylko" }, teraz, {}, pr);
     if (model === "stat") assert.ok(tylko.kupony.length > 0, "fixture daje kupon Tylko BetBuilder");
     for (const k of tylko.kupony) {
@@ -399,12 +401,14 @@ test("Rodzaj kuponu: „Tylko BetBuilder” składa wyłącznie grupy ≥ 2 zdar
 test("BetBuilder, przypadek autora (oferta 2026-12-03): CD Nacional – Benfica, gole poniżej 5,5 + każda drużyna powyżej 5,5 strzałów", () => {
   const we = JSON.parse(readFileSync(new URL("./test/nacional-benfica-2026-12-03.json", import.meta.url), "utf8")) as WejscieK;
   const teraz = new Date("2026-12-03T19:40:00Z");
-  // oba bez tagu Combinable; strzały bez kontroli rynkiem, wszystkie okna pokryć ≥ 70% → dopuszczone tylko w BetBuilderze
+  // oba bez tagu Combinable; strzały bez kontroli rynkiem: do 2026-12-09 dopuszczone w BetBuilderze (okna pokryć ≥ 70%),
+  // od tej decyzji poza kuponami; para wraca, gdy strzały trafią na listę bez-rynku.json
   assert.ok(we.zdarzenia.every((x) => x[5] === 0));
   const pr = new Probki(we);
   const g = grupaMeczu(we, pr, [0, 1]);
   assert.ok(g && !g.bezKorekty, "para z symulacji meczu");
-  const f: Filtr = { od: 1.3, do: 1.5, okno: oknoCzasu("72h", teraz), minPewnosc: 0.7, bezBrakuRynku: true, betbuilder: true, sbBezRynku: true, model: "stat", minKurs: 1.1, superbets: "tylko" };
+  const f: Filtr = { od: 1.3, do: 1.5, okno: oknoCzasu("72h", teraz), minPewnosc: 0.7, bezBrakuRynku: true, betbuilder: true, sbBezRynku: true, model: "stat", minKurs: 1.1, superbets: "tylko", bezRynku: ["strzaly"] };
+  assert.equal(zlozKupony(we, { ...f, bezRynku: undefined }, teraz, {}, pr).kupony.length, 0, "bez listy: strzały bez rynku poza kuponem");
   const r = zlozKupony(we, f, teraz, {}, pr);
   const k = r.kupony[0]!;
   assert.ok(k, "kupon Tylko BetBuilder");
@@ -435,7 +439,7 @@ test("Alternatywy bez wspólnych meczów (decyzja 2026-12-04; oferta 2026-12-03:
   for (const superbets of ["dowolny", "tylko"] as const) {
     for (const [od, do_] of [[2.5, 3.5], [3.5, 5], [5, 10]] as const) {
       // grupy do 4 zdarzeń: przy domyślnych 2 (od 2026-12-09) w 5–10 starcza rozłącznych meczów tylko na jedną alternatywę
-      const f: Filtr = { od, do: do_, okno: oknoCzasu("72h", teraz), minPewnosc: 0.7, bezBrakuRynku: true, betbuilder: true, sbBezRynku: true, model: "stat", minKurs: 1.1, superbets, maksBB: 4 };
+      const f: Filtr = { od, do: do_, okno: oknoCzasu("72h", teraz), minPewnosc: 0.7, bezBrakuRynku: true, betbuilder: true, sbBezRynku: true, model: "stat", minKurs: 1.1, superbets, maksBB: 4, bezRynku: WSZYSTKIE_BEZ_RYNKU };
       const k = zlozKupony(we, f, teraz, {}, pr).kupony;
       assert.equal(k.length, 3, `${superbets} ${od}: najlepszy i 2 alternatywy`);
       const [n, a1, a2] = k.map(mecze);

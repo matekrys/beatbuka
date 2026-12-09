@@ -73,3 +73,43 @@ Wnioski:
   BetBuildera (osobna decyzja).
 
 Zrzuty: `docs/zrzuty/test-konta/kupony-filtry-1440.webp`, `kupony-filtry-390.webp`.
+
+## Bez kontroli rynkiem poza kuponami (decyzja autora 2026-12-09)
+
+Zdarzenia z flagą „brak_rynku” nie wchodzą do kuponów w obu modelach, także do BetBuildera (strona i kupony apki,
+ten sam kod). Odwołany wyjątek z 2026-12-03 (BetBuilder, gdy wszystkie okna pokryć ≥ 70%). Typy i Mecz bez zmian.
+Powrót statystyki: wpis w `kupony/bez-rynku.json` (dziś pusta lista), gdy kalibracja na żywo ma ≥ 500 rozliczonych
+typów bez rynku tej statystyki i trzyma zapowiedź w ±3 pp. (README).
+
+Uzasadnienie (kalibracja na żywo 2–8.12, `data/kalibracja/rozliczone/2026-12.csv` na main, liczby od kierownika):
+bez rynku zapowiedź 80–90% weszła w 71%, 70–80% w 65,8%; strzały 77→66,5%, faule 82→55%, obrony 80→70%;
+z rynkiem wszystko w ±3 pp.
+
+**Pula kuponowa** (ta sama oferta, Dziś, od 70%, min. kurs 1,20):
+
+| Model | Zdarzeń przed | w tym bez rynku | Zdarzeń po |
+|---|---|---|---|
+| Siła drużyn i rynek | 232 | 52 (celne 16, strzaly 28, czerwone 2, kartki 3, gole 3) | 180 |
+| Same pokrycia | 732 | 203 (kartki 14, celne 54, strzaly 95, czerwone 5, faule 8, gole 21, rozne 6) | 529 |
+
+**Najlepszy kupon przed i po** (przed = poprzedni commit tej gałęzi: monotoniczność, BB do 2; szansa po korekcie;
+„bez r.” = zdarzeń bez kontroli rynkiem na kuponie):
+
+| Model | Przedział | Kurs przed | Szansa przed | Zdarzeń | BB | bez r. | Czas [ms] | Kurs po | Szansa po | Zdarzeń | BB | bez r. | Czas [ms] |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Siła drużyn i rynek | 2,5–3,5 | 2,61 | 48,5% | 4 | 2 | 4 | 151 | 2,53 | 40,0% | 4 | 1 | 0 | 154 |
+| Siła drużyn i rynek | 3,5–5 | 3,57 | 37,0% | 5 | 2 | 4 | 196 | 3,52 | 29,3% | 5 | 1 | 0 | 215 |
+| Siła drużyn i rynek | 5–10 | 5,00 | 27,7% | 7 | 3 | 6 | 314 | 5,01 | 21,2% | 7 | 2 | 0 | 347 |
+| Siła drużyn i rynek | 100+ | 103,02 | 1,5% | 20 | 10 | 9 | 513 | 100,07 | 1,2% | 20 | 6 | 0 | 421 |
+| Same pokrycia | 2,5–3,5 | 2,66 | 78,8% | 4 | 2 | 0 | 233 | 2,66 | 78,8% | 4 | 2 | 0 | 220 |
+| Same pokrycia | 3,5–5 | 3,94 | 74,1% | 6 | 3 | 0 | 526 | 3,94 | 74,1% | 6 | 3 | 0 | 433 |
+| Same pokrycia | 5–10 | 5,07 | 70,1% | 6 | 3 | 0 | 553 | 5,07 | 70,1% | 6 | 3 | 0 | 546 |
+| Same pokrycia | 100+ | 101,38 | 20,6% | 14 | 0 | 2 | 1613 | 100,05 | 21,0% | 20 | 9 | 0 | 1353 |
+
+Wnioski:
+- „Siła drużyn i rynek” traci najwięcej: najlepsze kupony stały na BetBuilderach ze strzałami i celnymi bez rynku.
+  Szansa po korekcie spada o 6–8 pp. (2,5–3,5: 48,5 → 40,0%, 3,5–5: 37,0 → 29,3%, 5–10: 27,7 → 21,2%, 100+: 1,5 → 1,2%).
+  To spadek zapowiedzi, nie realnej szansy: wcześniejsze kupony liczyły na zawyżone pewności bez rynku.
+- „Same pokrycia”: 2,5–10 bez zmian (najlepsze kupony i tak nie miały zdarzeń bez rynku); 100+ 20,6 → 21,0%. Lepszy
+  wynik przy mniejszej puli to szum przeszukiwania (beam), gwarancja monotoniczności dotyczy progów, BB i rodzaju kuponu.
+- Czasy bez istotnej zmiany (mniejsza pula).

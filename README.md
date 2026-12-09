@@ -65,6 +65,12 @@ Podgląd: https://matekrys.github.io/beatbuka/test/ (obok wersji głównej, te s
   w BetBuilderze: 2 (domyślnie) | 3 | 4**, ten sam limit (2) w kuponach apki (`maksBB` w filtrze `beatbuka/bramka.py`).
   **Monotoniczność:** luźniejszy filtr nigdy nie daje gorszego najlepszego kuponu niż ostrzejszy (próg pewności,
   rozmiar grupy BetBuilder, „Dowolny” wobec „Bez” i „Tylko BetBuilder”); test własności w `kupony/kupony.test.ts`.
+- **Bez kontroli rynkiem poza kuponami** (decyzja autora 2026-12-09, kalibracja na żywo 2–8.12: bez rynku zapowiedź
+  80–90% weszła w 71%, 70–80% w 65,8%; z rynkiem ±3 pp.): zdarzenia z flagą „brak_rynku” nie wchodzą do kuponów
+  w obu modelach, także do BetBuildera, na stronie i w kuponach apki. Odwołany wyjątek z 2026-12-03 (BetBuilder przy
+  oknach pokryć ≥ 70%). Typy i Mecz dalej je pokazują. Powrót statystyki: wpis w `kupony/bez-rynku.json`
+  (`statystyki`, dziś pusta), gdy kalibracja na żywo ma co najmniej 500 rozliczonych typów bez rynku tej statystyki
+  i trafialność trzyma zapowiedź w ±3 pp.
 - Odporność na starą wersję z pamięci przeglądarki: `wersja.json` z identyfikatorem buildu (przy starcie inna wersja =
   jedno przeładowanie, w trakcie pracy pasek „Odśwież”), dane pobierane z `?v=<build>`, Worker kuponów z limitem
   czasu i ponownym startem, filtry z pamięci przeglądarki naprawiane przy odczycie, wersja testowa ma własne klucze
