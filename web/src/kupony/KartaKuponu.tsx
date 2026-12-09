@@ -13,7 +13,8 @@ import { jedenNa } from './filtr';
 const K = T.kupony;
 
 /**
- * Wiersz zdarzenia: nazwa | pewność (sama liczba w kolorze progu) z ptaszkiem pokryć | kurs z „z pokryć” pod spodem.
+ * Wiersz zdarzenia: nazwa | pewność (sama liczba w kolorze progu) z ptaszkiem pokryć | kurs. Bez dopisków małym drukiem
+ * (decyzja autora 2026-12-09): kurs uczciwy w podpowiedzi kursu.
  * Ptaszek rozwija pod zdarzeniem jedną linię pokryć (LiniaPokryc).
  */
 function Zdarzenie({ z, m }: { z: ZdarzenieKuponu; m: MeczKuponu }) {
@@ -46,7 +47,7 @@ function Zdarzenie({ z, m }: { z: ZdarzenieKuponu; m: MeczKuponu }) {
       ) : (
         <span class="pew-przelacznik bez">{pew}</span>
       )}
-      <KursZPokryc class="kurs-zd" k={z.kurs} zPokryc={z.kursZPokryc} uczciwy={1 / z.pewnosc} />
+      <KursZPokryc class="kurs-zd" k={z.kurs} uczciwy={1 / z.pewnosc} />
       {otwarte && z.okna && (
         <div class="kupon-pokrycia" onClick={(e) => e.stopPropagation()}>
           <LiniaPokryc id={id} okna={z.okna} kontekst={{ gospodarz: m.gospodarz, gosc: m.gosc, gosp: z.oknaGosp, stat: z.stat, podmiot: z.podmiot }} />
@@ -67,13 +68,22 @@ function Mecz({ m, ligi }: { m: MeczKuponu; ligi: Record<string, { nazwa: string
       <div class="kiedy num">{kiedy(m.start_utc)} · {nazwaLigi(ligi, m.liga)}</div>
       <ul class="kupon-zdarzenia">
         {m.zdarzenia.map((z) => <Zdarzenie key={z.i} z={z} m={m} />)}
+        {/* BetBuilder: łączna szansa i kurs orientacyjny pod kursami zdarzeń, pogrubione (decyzja autora 2026-12-09) */}
+        {m.betbuilder && (
+          <li class="kupon-zdarzenie bb-razem">
+            <span class="nazwa">
+              {K.bbRazem}
+              <Objasnienie tekst={K.bbLiniaOpis(opisBb, !!m.bezKorekty)} etykieta={K.bbLiniaEtykieta} />
+            </span>
+            <span class="pew-przelacznik bez" title={m.bezKorekty ? K.bbSzansaBezKorekty : K.bbSzansa}>
+              <b class={`pew-liczba num ${poziomPewnosci(m.szansa)}`}>{procent(m.szansa)}</b>
+            </span>
+            <span class="kurs-zp kurs-zd" title={K.bbKurs}>
+              <b class="kurs num">{kurs(m.kurs)}</b>
+            </span>
+          </li>
+        )}
       </ul>
-      {m.betbuilder && (
-        <div class="bb-stopka num">
-          <span>{K.bbLinia(kurs(m.kurs), procent(m.szansa, 1))}</span>
-          <Objasnienie tekst={K.bbLiniaOpis(opisBb, !!m.bezKorekty)} etykieta={K.bbLiniaEtykieta} />
-        </div>
-      )}
     </li>
   );
 }

@@ -353,7 +353,7 @@ export const T = {
     bbZnacznik: 'BetBuilder',
     bbKurs: 'Kurs orientacyjny: sprawdź w Superbecie',
     bbOpis: (ilo: string, wsp: string) => `Iloczyn kursów ${ilo}. Zdarzenia są powiązane (współczynnik ${wsp}), dlatego Superbet poda inny kurs niż iloczyn.`,
-    bbLinia: (k: string, sz: string) => `Kurs orientacyjny ${k} · szansa łączna ${sz}`,
+    bbRazem: 'BetBuilder łącznie',
     bbLiniaOpis: (opis: string, bezKorekty: boolean) => `Sprawdź kurs w Superbecie. ${opis} ${bezKorekty ? 'Szansa łączna bez korekty zależności (mecz bez symulacji).' : 'Szansa łączna z symulacji meczu.'}`,
     bbLiniaEtykieta: 'O kursie BetBuildera',
     bbSzansa: 'Łączna szansa z symulacji meczu',

@@ -670,11 +670,15 @@ button.pew-przelacznik:hover { background: var(--color-ink-soft); }
 .linia-pokryc .pp-tor { height: 2px; border-radius: 1px; }
 .linia-pokryc .pp-tor i { border-radius: 1px; }
 
-.bb-stopka { display: flex; align-items: center; gap: 2px; margin-top: 2px; padding-left: 12px; font-size: 12px; color: var(--color-mute); min-width: 0; }
-.bb-stopka > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bb-stopka .objasnienie { margin-left: 0; }
-.bb-stopka .objasnienie-i { width: 24px; height: 24px; }
-.bb-stopka .objasnienie-i svg { width: 13px; height: 13px; }
+/* wiersz „Razem” BetBuildera: łączna szansa i kurs orientacyjny pod kursami zdarzeń, pogrubione i większe */
+.kupon-zdarzenie.bb-razem { border-top: 1px solid var(--color-line); padding-top: 4px; }
+.bb-razem .nazwa { display: flex; align-items: center; gap: 2px; font-weight: 600; color: var(--color-ink); }
+.bb-razem .objasnienie { margin-left: 0; }
+.bb-razem .objasnienie-i { width: 24px; height: 24px; }
+.bb-razem .objasnienie-i svg { width: 13px; height: 13px; }
+.bb-razem .pew-przelacznik.bez { padding-right: 17px; }
+.bb-razem .pew-liczba { font-size: 15px; font-weight: 700; }
+.kupon-zdarzenie.bb-razem .kurs-zd .kurs { font-size: 18px; font-weight: 750; }
 .kupon-stopka { display: flex; padding-top: 2px; margin-top: auto; }
 .kupon-stopka .przycisk { width: 100%; }
 
