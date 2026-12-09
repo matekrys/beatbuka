@@ -8,6 +8,7 @@ import {
   oknoCzasu,
   rodzina,
   rozneOdSiebie,
+  warianty,
   wejscieZTypow,
   zlozKupony,
   type Filtr,
@@ -433,7 +434,8 @@ test("Alternatywy bez wspólnych meczów (decyzja 2026-12-04; oferta 2026-12-03:
   const rozlaczne = (a: Set<string>, b: Set<string>) => [...a].every((m) => !b.has(m));
   for (const superbets of ["dowolny", "tylko"] as const) {
     for (const [od, do_] of [[2.5, 3.5], [3.5, 5], [5, 10]] as const) {
-      const f: Filtr = { od, do: do_, okno: oknoCzasu("72h", teraz), minPewnosc: 0.7, bezBrakuRynku: true, betbuilder: true, sbBezRynku: true, model: "stat", minKurs: 1.1, superbets };
+      // grupy do 4 zdarzeń: przy domyślnych 2 (od 2026-12-09) w 5–10 starcza rozłącznych meczów tylko na jedną alternatywę
+      const f: Filtr = { od, do: do_, okno: oknoCzasu("72h", teraz), minPewnosc: 0.7, bezBrakuRynku: true, betbuilder: true, sbBezRynku: true, model: "stat", minKurs: 1.1, superbets, maksBB: 4 };
       const k = zlozKupony(we, f, teraz, {}, pr).kupony;
       assert.equal(k.length, 3, `${superbets} ${od}: najlepszy i 2 alternatywy`);
       const [n, a1, a2] = k.map(mecze);
@@ -441,4 +443,68 @@ test("Alternatywy bez wspólnych meczów (decyzja 2026-12-04; oferta 2026-12-03:
       assert.ok(rozlaczne(a1!, a2!), `${superbets} ${od}: alternatywy nie mają wspólnego meczu`);
     }
   }
+});
+
+// ------------------------------------------------------------------ monotoniczność (2026-12-09)
+
+/** Szansa najlepszego kuponu (0 = brak kuponu). */
+// wąski beam (10 zamiast 200): gwarancja nie zależy od szerokości, a wąski łatwiej gubi kupony, więc test jest ostrzejszy
+const najlepsza = (we: WejscieK, f: Filtr, teraz: Date, pr: Probki) => zlozKupony(we, f, teraz, { szerokosc: 10, alternatyw: 0 }, pr).kupony[0]?.szansa ?? 0;
+/** Tolerancja: remis szansy do 0,05 pp. rozstrzyga value (tak wybiera algorytm), więc „najlepszy” może mieć szansę niższą o tyle. */
+const TOL = 0.0005;
+
+function sprawdzMonotonicznosc(we: WejscieK, teraz: Date, opis: string, przedzialy: [number, number | null][], model: "stat" | "pokrycia" = "stat") {
+  const pr = new Probki(we);
+  for (const [od, do_] of przedzialy) {
+    const baza: Filtr = { od, do: do_, okno: oknoCzasu("72h", teraz), minPewnosc: 0.7, bezBrakuRynku: model === "stat", betbuilder: true, sbBezRynku: true, model, minKurs: 1.2, superbets: "dowolny" };
+    const progi = [0.7, 0.75, 0.8, 0.85, 0.9].map((p) => najlepsza(we, { ...baza, minPewnosc: p }, teraz, pr));
+    for (let j = 0; j + 1 < progi.length; j++) {
+      assert.ok(progi[j]! >= progi[j + 1]! - TOL, `${opis} ${od}: od ${70 + 5 * j}% ${progi[j]} < od ${75 + 5 * j}% ${progi[j + 1]}`);
+    }
+    const dowolny = progi[0]!;
+    for (const r of ["bez", "tylko"] as const) {
+      const x = najlepsza(we, { ...baza, superbets: r, ...(r === "bez" ? { betbuilder: false } : {}) }, teraz, pr);
+      assert.ok(dowolny >= x - TOL, `${opis} ${od}: Dowolny ${dowolny} < ${r} ${x}`);
+    }
+    const bb = [2, 3, 4].map((n) => najlepsza(we, { ...baza, maksBB: n }, teraz, pr));
+    assert.ok(bb[2]! >= bb[1]! - TOL && bb[1]! >= bb[0]! - TOL, `${opis} ${od}: BetBuilder 2/3/4 ${bb}`);
+  }
+}
+
+test("warianty: ostrzejsze progi, mniejsze grupy BetBuilder i rodzaje kuponu w filtrze Dowolny", () => {
+  const v = warianty(filtr(2.5, 3.5, { minPewnosc: 0.8, maksBB: 3, superbets: "dowolny" }));
+  // progi 80, 85, 90 × (Dowolny 3 i 2, Tylko 3 i 2, Bez)
+  assert.equal(v.length, 3 * 5);
+  assert.deepEqual(v[0], { ...filtr(2.5, 3.5), minPewnosc: 0.8, maksBB: 3, superbets: "dowolny" }, "pierwszy przebieg = filtr użytkownika");
+  assert.ok(v.every((x) => x.minPewnosc! >= 0.8 && x.maksBB! <= 3));
+  assert.equal(warianty(filtr(2.5, 3.5, { minPewnosc: 0.9, betbuilder: false })).length, 1);
+});
+
+test("monotoniczność na losowych ofertach: luźniejszy filtr nie daje gorszego najlepszego kuponu", () => {
+  let ziarno = 12345;
+  const los = () => ((ziarno = (Math.imul(ziarno, 1103515245) + 12345) >>> 0) / 2 ** 32);
+  const rynki: [number, string, number | null][] = [
+    [547, "1", null], [547, "2", null], [531, "1X", null], [531, "X2", null], [526, "pow", 1.5], [526, "pow", 2.5],
+    [526, "pon", 3.5], [540, "tak", null], [540, "nie", null], [704, "pow", 7.5], [704, "pon", 11.5],
+  ];
+  for (let oferta = 0; oferta < 12; oferta++) {
+    const meczow = 5 + Math.floor(los() * 5);
+    const mecze = Array.from({ length: meczow }, (_, m) => mecz(String(m + 1), 2 + m));
+    const z: WierszK[] = [];
+    for (let m = 0; m < meczow; m++) {
+      for (const [r, wy, l] of rynki) {
+        if (los() < 0.45) continue;
+        const k = Math.round((1.2 + los() * 0.7) * 100) / 100;
+        const p = Math.min(0.96, Math.round((1 / k) * (0.97 + los() * 0.2) * 1000) / 1000);
+        z.push(w(m, r, wy, l, k, p));
+      }
+    }
+    sprawdzMonotonicznosc(dane(z, mecze), TERAZ, `oferta ${oferta}`, [[2.5, 3.5], [3.5, 5], [5, 10]]);
+  }
+});
+
+test("monotoniczność na prawdziwej ofercie (2026-12-03), oba modele", () => {
+  const we = JSON.parse(readFileSync(new URL("./test/alternatywy-2026-12-03.json", import.meta.url), "utf8")) as WejscieK;
+  const teraz = new Date("2026-12-03T19:40:00Z");
+  for (const model of ["stat", "pokrycia"] as const) sprawdzMonotonicznosc(we, teraz, `2026-12-03 ${model}`, [[2.5, 3.5], [3.5, 5], [5, 10]], model);
 });

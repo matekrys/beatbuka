@@ -95,6 +95,11 @@ export const FLAGI_WYKLUCZONE = ["podejrzane", "brak_statystyk", "mala_proba"];
 export const MIN_HISTORII = 5;
 /** Domyślna minimalna pewność zdarzenia w kuponie (decyzja autora, 2026-12-02). */
 export const MIN_PEWNOSC = 0.7;
+/** Progi pewności zdarzenia na ekranie Kupony (oba modele, decyzja autora 2026-12-09; bez „dowolna”). */
+export const PROGI_PEWNOSCI = [0.7, 0.75, 0.8, 0.85, 0.9] as const;
+/** Domyślna i dozwolone liczby zdarzeń w jednej grupie BetBuilder (decyzja autora 2026-12-09: domyślnie 2). */
+export const MAKS_BB = 2;
+export const OPCJE_BB = [2, 3, 4] as const;
 
 /** Czy pokrycia (kontrakt Etapu 3, int[14]) mają historię obu drużyn: n z ostatnich 10 ≥ MIN_HISTORII. */
 export function maHistorie(pokrycia: unknown): boolean {
@@ -201,6 +206,8 @@ export interface Filtr {
    * „bez” = jedno zdarzenie na mecz (jak betbuilder: false), „dowolny” (domyślnie) = jedno i drugie.
    */
   superbets?: RodzajKuponu;
+  /** Najwięcej zdarzeń w jednej grupie BetBuilder (2–4); brak = MAKS_BB (2). */
+  maksBB?: number | null;
 }
 export type RodzajKuponu = "dowolny" | "tylko" | "bez";
 
@@ -383,6 +390,33 @@ export class Probki {
   get n() {
     return this.losowania;
   }
+
+  private wspolne = new Map<string, { razem: number; pKazde: number[]; pokrywaSie: boolean } | null>();
+  /**
+   * Wspólne trafienia zdarzeń z jednego meczu na próbce (zależą tylko od zdarzeń, nie od modelu pewności), z pamięcią:
+   * te same pary i trójki wracają w każdym kroku przeszukiwania i w każdym przebiegu. null = któreś bez maski.
+   */
+  wspolneTrafienia(idx: number[]): { razem: number; pKazde: number[]; pokrywaSie: boolean } | null {
+    const k = idx.join(",");
+    let x = this.wspolne.get(k);
+    if (x !== undefined) return x;
+    const maski = idx.map((i) => this.maska(i));
+    if (maski.some((m) => !m)) x = null;
+    else {
+      const n = this.losowania;
+      const pKazde = maski.map((m) => licz([m!]) / n);
+      let pokrywaSie = false;
+      // para pokrywająca się: jedno prawie zawsze wynika z drugiego (powyżej 1,5 i powyżej 0,5 drużyny itp.)
+      for (let a = 0; a < maski.length && !pokrywaSie; a++) {
+        for (let b = a + 1; b < maski.length; b++) {
+          if (licz([maski[a]!, maski[b]!]) / n >= 0.99 * Math.min(pKazde[a]!, pKazde[b]!)) { pokrywaSie = true; break; }
+        }
+      }
+      x = { razem: licz(maski as Uint32Array[]), pKazde, pokrywaSie };
+    }
+    this.wspolne.set(k, x);
+    return x;
+  }
 }
 
 /** Łączna szansa i kurs zdarzeń z jednego meczu. null = połączenie niedozwolone. */
@@ -391,8 +425,8 @@ export function grupaMeczu(we: WejscieK, probki: Probki, idx: number[]): { szans
   const iloczyn = w.reduce((a, x) => a * x[4], 1);
   const pIl = w.reduce((a, x) => a * x[6], 1);
   if (idx.length === 1) return { szansa: pIl, kurs: iloczyn, iloczyn, wsp: 1 };
-  const maski = idx.map((i) => probki.maska(i));
-  if (maski.some((m) => !m)) {
+  const wsp0 = probki.wspolneTrafienia(idx);
+  if (!wsp0) {
     // Brak wspólnej próbki symulatora (np. mecz bez modelu statystyk): nie da się sprawdzić sprzeczności ani zmierzyć
     // zależności. Dopuszczamy tylko zdarzenia z różnych statystyk (gole, rożne, kartki…), bo w jednej statystyce
     // sprzeczność jest możliwa (gole w meczu i w połowie); szansa = iloczyn, bez korekty zależności.
@@ -401,16 +435,9 @@ export function grupaMeczu(we: WejscieK, probki: Probki, idx: number[]): { szans
     return { szansa: pIl, kurs: iloczyn, iloczyn, wsp: 1, bezKorekty: true };
   }
   const n = probki.n;
-  const pKazde = maski.map((m) => licz([m!]) / n);
-  const razem = licz(maski as Uint32Array[]);
+  const { pKazde, razem } = wsp0;
   if (razem < 10) return null; // wykluczają się (albo prawie)
-  // para pokrywająca się: jedno prawie zawsze wynika z drugiego (powyżej 1,5 i powyżej 0,5 drużyny itp.)
-  for (let a = 0; a < maski.length; a++) {
-    for (let b = a + 1; b < maski.length; b++) {
-      const ab = licz([maski[a]!, maski[b]!]) / n;
-      if (ab >= 0.99 * Math.min(pKazde[a]!, pKazde[b]!)) return null;
-    }
-  }
+  if (wsp0.pokrywaSie) return null;
   const wsp = razem / n / pKazde.reduce((a, x) => a * x, 1);
   const szansa = Math.min(pIl * wsp, Math.min(...w.map((x) => x[6])));
   // kurs orientacyjny: iloczyn kursów poprawiony o zależność (value betbuildera = Π value zdarzeń)
@@ -592,12 +619,79 @@ export function zlozKupony(weWejscie: WejscieK, f: Filtr, teraz: Date, opcje: Op
 type WynikRaz = WynikK & { idx: number[][] };
 const bezIdx = ({ idx: _, ...w }: WynikRaz): WynikK => w;
 
-function zlozRaz(f: Filtr, teraz: Date, opcje: Opcje, probki: Probki, weModelu: WejscieK, bezMeczow?: Set<number>): WynikRaz {
-  const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
-  const we = weModelu;
-  const o = { ...DOMYSLNE, ...opcje };
-  const pr = probki;
-  const sym0 = pr.symulacji;
+/** Liczba zdarzeń w grupie BetBuilder z filtra: 2–4, domyślnie MAKS_BB. */
+export const maksBB = (f: Filtr): number => Math.min(Math.max(Math.round(f.maksBB ?? MAKS_BB), 2), 4);
+
+/**
+ * Przebiegi przeszukiwania dla filtra (monotoniczność, 2026-12-09). Beam search jest heurystyką: przy luźniejszym filtrze
+ * (więcej zdarzeń, większe grupy BetBuilder) potrafił zgubić kupon, który znajdował przy ostrzejszym, więc najlepszy kupon
+ * „od 70%” wychodził gorszy niż „od 80%”. Dlatego obok przebiegu z filtrem użytkownika liczymy przebiegi z każdym
+ * ostrzejszym wariantem: wyższe progi pewności z PROGI_PEWNOSCI, mniejsze grupy BetBuilder, a przy „Dowolny” też „Bez”
+ * i „Tylko BetBuilder”. Każdy kupon ostrzejszego wariantu spełnia filtr użytkownika, a wynik to najlepszy kupon ze
+ * wszystkich przebiegów, więc luźniejszy filtr nigdy nie da gorszego najlepszego kuponu niż ostrzejszy.
+ */
+export function warianty(f: Filtr): Filtr[] {
+  const minP = f.minPewnosc ?? 0;
+  const progi = [minP, ...PROGI_PEWNOSCI.filter((p) => p > minP + 1e-9)];
+  const bb = f.betbuilder !== false && f.superbets !== "bez";
+  const rodzaje: RodzajKuponu[] = !bb ? [f.superbets ?? "dowolny"] : f.superbets === "tylko" ? ["tylko"] : ["dowolny", "bez", "tylko"];
+  const out: Filtr[] = [];
+  for (const p of progi) {
+    for (const r of rodzaje) {
+      const rozmiary = !bb || r === "bez" ? [maksBB(f)] : Array.from({ length: maksBB(f) - 1 }, (_, j) => maksBB(f) - j);
+      for (const n of rozmiary) out.push({ ...f, minPewnosc: p || null, superbets: r, ...(r === "bez" ? { betbuilder: false } : {}), maksBB: n });
+    }
+  }
+  return out;
+}
+
+/** Kupon w przedziale znaleziony w przeszukiwaniu: stan + ostatnie zdarzenie (indeksy składane dopiero przy wyborze). */
+type Wpis = { s: Stan; i: number; lnP: number; value: number; idx?: number[] };
+/** Najwięcej kuponów z jednego przebiegu, które czekają na wybór najlepszego i alternatyw (najwyższa szansa). */
+const MAKS_PULI = 5000;
+
+/** Kopiec „najgorszy na górze” o stałej pojemności: wybór najlepszych stanów bez sortowania wszystkich potomków. */
+class Najlepsze<T> {
+  readonly el: T[] = [];
+  private pojemnosc: number;
+  private lepszy: (a: T, b: T) => number;
+  constructor(pojemnosc: number, lepszy: (a: T, b: T) => number) {
+    this.pojemnosc = pojemnosc;
+    this.lepszy = lepszy;
+  }
+  /** Czy x ma szansę wejść (pełny kopiec: x lepszy niż najgorszy). */
+  wejdzie(x: T): boolean {
+    return this.el.length < this.pojemnosc || this.lepszy(x, this.el[0]!) < 0;
+  }
+  dodaj(x: T) {
+    const h = this.el;
+    const gorszy = (a: number, b: number) => this.lepszy(h[a]!, h[b]!) > 0;
+    if (h.length < this.pojemnosc) {
+      h.push(x);
+      for (let j = h.length - 1; j > 0; ) {
+        const r = (j - 1) >> 1;
+        if (!gorszy(j, r)) break;
+        [h[j], h[r]] = [h[r]!, h[j]!];
+        j = r;
+      }
+      return;
+    }
+    if (!(this.lepszy(x, h[0]!) < 0)) return;
+    h[0] = x;
+    for (let j = 0; ; ) {
+      const a = 2 * j + 1;
+      const b = a + 1;
+      let n = j;
+      if (a < h.length && gorszy(a, n)) n = a;
+      if (b < h.length && gorszy(b, n)) n = b;
+      if (n === j) break;
+      [h[j], h[n]] = [h[n]!, h[j]!];
+      j = n;
+    }
+  }
+}
+/** Jedno przeszukiwanie (beam search) dla jednego wariantu filtra: dopisuje kupony w przedziale do puli. */
+function przeszukaj(f: Filtr, teraz: Date, o: Required<Opcje>, pr: Probki, we: WejscieK, pula: Wpis[], bezMeczow?: Set<number>) {
   const lo = Math.log(f.od);
   const hi = f.do == null ? Infinity : Math.log(f.do);
   const maks = Math.min(f.maksZdarzen ?? MAKS_ZDARZEN, MAKS_ZDARZEN);
@@ -610,17 +704,22 @@ function zlozRaz(f: Filtr, teraz: Date, opcje: Opcje, probki: Probki, weModelu: 
   const rodz = kand.map((i) => rodzina(we.rynki[String(we.zdarzenia[i]![1])]!));
   const meczeK = new Set(zdarzen.map((i) => we.zdarzenia[i]![0]));
   const tylkoSb = new Set(tylkoGrupy ? zdarzen : zdarzen.filter((i) => tylkoWBetBuilder(we.zdarzenia[i]!, f)));
-
-  const pula = new Map<string, { idx: number[]; lnP: number; value: number }>();
-  const dodajDoPuli = (nieposortowane: number[], lnK: number, lnP: number) => {
-    const idx = nieposortowane.sort((a, b) => a - b);
-    const k = idx.join(",");
-    if (!pula.has(k)) pula.set(k, { idx, lnP, value: Math.exp(lnP + lnK) - 1 });
-  };
+  const naMecz = Math.min(o.maksNaMecz, maksBB(f));
+  const start = pula.length;
+  // ocena częściowa: ln szansy na jednostkę ln kursu (mniej straty szansy na kurs = lepiej)
+  const ocena = (x: Potomek) => (x.lnK > 0 ? x.lnP / x.lnK : -Infinity);
+  const remis = (x: Potomek) => (x.klucz ||= [...x.s.idx, x.i].join(","));
+  // remis oceny (np. pewność 100% w Modelu pokryć: ocena 0 przy każdym kursie) → wyższy kurs, bo nic nie kosztuje
+  const lepszy = (a: Potomek, b: Potomek) => ocena(b) - ocena(a) || b.lnK - a.lnK || b.lnP - a.lnP || remis(a).localeCompare(remis(b));
+  // stany z niedomkniętą grupą BetBuilder (nie mogą jeszcze być kuponem) zajmują najwyżej 1/4 szerokości
+  // („Tylko BetBuilder”: co drugi krok każdy stan ma otwartą grupę, więc bez limitu)
+  const limitSamotnych = tylkoGrupy ? o.szerokosc : Math.floor(o.szerokosc / 4);
 
   let beam: Stan[] = [{ idx: [], poz: -1, lnK: 0, lnP: 0, mecze: new Map(), rodziny: new Set(), samotne: 0 }];
   for (let krok = 0; krok < maks && beam.length; krok++) {
-    const nowe: Potomek[] = [];
+    // najlepsze stany osobno bez i z niedomkniętą grupą: z ich sumy wybór jest taki sam jak z sortowania wszystkich
+    const pelne = new Najlepsze<Potomek>(o.szerokosc, lepszy);
+    const otwarte = new Najlepsze<Potomek>(limitSamotnych, lepszy);
     for (const s of beam) {
       for (let p = s.poz + 1; p < kand.length; p++) {
         const i = kand[p]!;
@@ -639,7 +738,7 @@ function zlozRaz(f: Filtr, teraz: Date, opcje: Opcje, probki: Probki, weModelu: 
           // zdarzenie tylko do BetBuilder otwiera grupę meczu; naraz najwyżej jedna niedomknięta grupa
           if (tylkoSb.has(i) && ++samotne > 1) continue;
         } else {
-          if (!bb || wMeczu.length >= o.maksNaMecz) continue;
+          if (!bb || wMeczu.length >= naMecz) continue;
           rodzinaKlucz = `${m}|${rodz[p]}`;
           if (s.rodziny.has(rodzinaKlucz)) continue;
           const stara = grupaMeczu(we, pr, wMeczu)!;
@@ -650,19 +749,13 @@ function zlozRaz(f: Filtr, teraz: Date, opcje: Opcje, probki: Probki, weModelu: 
           lnP = s.lnP - Math.log(stara.szansa) + Math.log(nowa.szansa);
           if (wMeczu.length === 1 && tylkoSb.has(wMeczu[0]!)) samotne--;
         }
+        if (lnK >= lo - 1e-12 && samotne === 0) pula.push({ s, i, lnP, value: Math.exp(lnP + lnK) - 1 });
         const kandydat: Potomek = { s, p, i, lnK, lnP, rodzina: rodzinaKlucz || `${m}|${rodz[p]}`, klucz: "", samotne };
-        if (lnK >= lo - 1e-12 && samotne === 0) dodajDoPuli([...s.idx, i], lnK, lnP);
-        nowe.push(kandydat);
+        const cel = samotne > 0 ? otwarte : pelne;
+        if (cel.wejdzie(kandydat)) cel.dodaj(kandydat);
       }
     }
-    // ocena częściowa: ln szansy na jednostkę ln kursu (mniej straty szansy na kurs = lepiej)
-    const ocena = (x: Potomek) => (x.lnK > 0 ? x.lnP / x.lnK : -Infinity);
-    const remis = (x: Potomek) => (x.klucz ||= [...x.s.idx, x.i].join(","));
-    // remis oceny (np. pewność 100% w Modelu pokryć: ocena 0 przy każdym kursie) → wyższy kurs, bo nic nie kosztuje
-    nowe.sort((a, b) => ocena(b) - ocena(a) || b.lnK - a.lnK || b.lnP - a.lnP || remis(a).localeCompare(remis(b)));
-    // stany z niedomkniętą grupą BetBuilder (nie mogą jeszcze być kuponem) zajmują najwyżej 1/4 szerokości
-    // („Tylko BetBuilder”: co drugi krok każdy stan ma otwartą grupę, więc bez limitu)
-    const limitSamotnych = tylkoGrupy ? o.szerokosc : Math.floor(o.szerokosc / 4);
+    const nowe = [...pelne.el, ...otwarte.el].sort(lepszy);
     let samotnych = 0;
     const wybraneStany: Potomek[] = [];
     for (const x of nowe) {
@@ -678,23 +771,56 @@ function zlozRaz(f: Filtr, teraz: Date, opcje: Opcje, probki: Probki, weModelu: 
       rodziny.add(x.rodzina);
       return { idx: [...x.s.idx, x.i], poz: x.p, lnK: x.lnK, lnP: x.lnP, mecze, rodziny, samotne: x.samotne };
     });
-    if (pula.size > 4000) break;
+    if (pula.length - start > 4000) break;
   }
+  if (pula.length > MAKS_PULI) {
+    pula.sort((a, b) => b.lnP - a.lnP || b.value - a.value);
+    pula.length = MAKS_PULI;
+  }
+  return { zdarzen: zdarzen.length, kandydatow: kand.length, meczow: meczeK.size };
+}
 
-  const posortowane = [...pula.values()].sort((a, b) => {
+function zlozRaz(f: Filtr, teraz: Date, opcje: Opcje, probki: Probki, weModelu: WejscieK, bezMeczow?: Set<number>): WynikRaz {
+  const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
+  const we = weModelu;
+  const o = { ...DOMYSLNE, ...opcje };
+  const pr = probki;
+  const sym0 = pr.symulacji;
+  const pula: Wpis[] = [];
+  // przebiegi z ostrzejszymi wariantami tylko dla najlepszego kuponu; brakujące alternatywy (bezMeczow) jednym przebiegiem
+  const [glowny, ...reszta] = bezMeczow ? [f] : warianty(f);
+  const staty = przeszukaj(glowny!, teraz, o, pr, we, pula, bezMeczow);
+  for (const v of reszta) przeszukaj(v, teraz, o, pr, we, pula);
+
+  const klucze = new Map<Wpis, string>();
+  const klucz = (x: Wpis) => {
+    let k = klucze.get(x);
+    if (k === undefined) {
+      x.idx = [...x.s.idx, x.i].sort((a, b) => a - b);
+      klucze.set(x, (k = x.idx.join(",")));
+    }
+    return k;
+  };
+  const posortowane = pula.sort((a, b) => {
     const dp = Math.exp(b.lnP) - Math.exp(a.lnP);
     if (Math.abs(dp) >= 0.0005) return dp;
-    return b.value - a.value || b.lnP - a.lnP || a.idx.join(",").localeCompare(b.idx.join(","));
+    return b.value - a.value || b.lnP - a.lnP || klucz(a).localeCompare(klucz(b));
   });
   const wybrane: number[][] = [];
   const meczeWybranych: Set<number>[] = [];
+  const widziane = new Set<string>();
   for (const k of posortowane) {
     if (wybrane.length > o.alternatyw) break;
-    const mk = meczeKuponu(we, k.idx);
+    // ten sam kupon z kilku przebiegów: liczy się raz
+    const kk = klucz(k);
+    if (widziane.has(kk)) continue;
+    widziane.add(kk);
+    const idx = k.idx!;
+    const mk = meczeKuponu(we, idx);
     // każdy kupon gra inne mecze: alternatywa nie ma żadnego meczu najlepszego kuponu ani drugiej alternatywy
-    const ok = wybrane.every((x, j) => rozneOdSiebie(x, k.idx) && bezWspolnychMeczow(mk, meczeWybranych[j]!));
+    const ok = wybrane.every((x, j) => rozneOdSiebie(x, idx) && bezWspolnychMeczow(mk, meczeWybranych[j]!));
     if (ok) {
-      wybrane.push(k.idx);
+      wybrane.push(idx);
       meczeWybranych.push(mk);
     }
   }
@@ -711,9 +837,7 @@ function zlozRaz(f: Filtr, teraz: Date, opcje: Opcje, probki: Probki, weModelu: 
   return {
     idx: wybrane,
     kupony: wybrane.map((idx) => zbudujKupon(we, pr, idx)),
-    zdarzen: zdarzen.length,
-    kandydatow: kand.length,
-    meczow: meczeK.size,
+    ...staty,
     symulacji: pr.symulacji - sym0,
     czas_ms: Math.round(t1 - t0),
   };

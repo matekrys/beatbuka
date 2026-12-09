@@ -114,6 +114,7 @@ def test_zadania_apki_domyslne_po_5_i_zlecenia():
         f = x["filtr"]
         assert f["betbuilder"] is True and f["superbets"] == "dowolny" and f["sbBezRynku"] is True
         assert f["minKurs"] == 1.2 and f["minPewnosc"] == x["prog"] and f["model"] == x["model"]
+        assert f["maksBB"] == 2  # BetBuilder do 2 zdarzeń (decyzja 2026-12-09)
         assert f["bezBrakuRynku"] is (x["model"] == "stat")
         assert f["okno"] == {"od": "2026-12-02T07:00:00Z", "do": "2026-12-02T22:59:59Z"}
     zl = z[-1]

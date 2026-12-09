@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FILTRY_KUPONOW, czytajLiczbe, filtrAlgorytmu, jedenNa, minKursPoprawny, naprawFiltryKuponow, przedzialKursu } from './filtr';
+import { FILTRY_KUPONOW, PROGI_KUPONOW, czytajLiczbe, naprawProg, filtrAlgorytmu, jedenNa, minKursPoprawny, naprawFiltryKuponow, przedzialKursu } from './filtr';
 
 const TERAZ = new Date('2026-12-05T10:00:00Z');
 
@@ -20,10 +20,10 @@ describe('filtr kuponów', () => {
   });
 
   it('filtr algorytmu: grupy strony na grupy kontraktu, kontrola rynkiem, okno', () => {
-    const f = filtrAlgorytmu({ ...FILTRY_KUPONOW, grupy: ['strzaly', 'inne'], okno: '24h', minPewnosc: 0.6 }, TERAZ)!;
+    const f = filtrAlgorytmu({ ...FILTRY_KUPONOW, grupy: ['strzaly', 'inne'], okno: '24h', minPewnosc: 0.8 }, TERAZ)!;
     expect(f.grupy).toEqual(['strzaly', 'celne', 'faule', 'spalone', 'obrony']);
     expect(f.bezBrakuRynku).toBe(true);
-    expect(f.minPewnosc).toBe(0.6);
+    expect(f.minPewnosc).toBe(0.8);
     expect(f.okno).toEqual({ od: '2026-12-05T10:00:00.000Z', do: '2026-12-06T10:00:00.000Z' });
     expect(filtrAlgorytmu(FILTRY_KUPONOW, TERAZ)!.grupy).toBeNull();
   });
@@ -34,7 +34,7 @@ describe('filtr kuponów', () => {
     expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, rodzaj: 'tylko' }, TERAZ)).toMatchObject({ betbuilder: true, superbets: 'tylko' });
     expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, rodzaj: 'bez' }, TERAZ)).toMatchObject({ betbuilder: false, superbets: 'bez' });
     const p = filtrAlgorytmu({ ...FILTRY_KUPONOW, minPewnosc: 0 }, TERAZ, 'pokrycia')!;
-    expect(p).toMatchObject({ model: 'pokrycia', bezBrakuRynku: false, minPewnosc: 0.6 });
+    expect(p).toMatchObject({ model: 'pokrycia', bezBrakuRynku: false, minPewnosc: 0.7, maksBB: 2 }); // „dowolna” → 70% w obu modelach
     expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, minKurs: 1.25 }, TERAZ)!.minKurs).toBe(1.25);
     expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, minKurs: NaN }, TERAZ)).toBeNull();
     expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, minKurs: 5.5 }, TERAZ)).toBeNull();
@@ -73,5 +73,22 @@ describe('filtr kuponów', () => {
     expect(naprawFiltryKuponow({ rodzaj: 'tylko', minKurs: 1.3, przedzial: '100+' })).toMatchObject({ rodzaj: 'tylko', minKurs: 1.3, przedzial: '100+' });
     // własny przedział zapisany jako błędny zostaje (komunikat przy polu), ale ekran pokazuje „Popraw filtry”, nie wczytywanie
     expect(filtrAlgorytmu(naprawFiltryKuponow({ przedzial: 'wlasny', wlasnyOd: 0.5 }), TERAZ)).toBeNull();
+  });
+
+  it('progi pewności 70–90% w obu modelach, stare „dowolna” i < 70% → 70%; BetBuilder domyślnie do 2 zdarzeń (2026-12-09)', () => {
+    expect(PROGI_KUPONOW).toEqual([0.7, 0.75, 0.8, 0.85, 0.9]);
+    expect(naprawFiltryKuponow({ minPewnosc: 0 }).minPewnosc).toBe(0.7);
+    expect(naprawFiltryKuponow({ minPewnosc: 0.5 }).minPewnosc).toBe(0.7);
+    expect(naprawFiltryKuponow({ minPewnosc: 0.6 }).minPewnosc).toBe(0.7);
+    expect(naprawFiltryKuponow({ minPewnosc: 0.8 }).minPewnosc).toBe(0.8);
+    expect(naprawFiltryKuponow({ minPewnosc: 0.82 }).minPewnosc).toBe(0.8);
+    expect(naprawProg(0.95)).toBe(0.9);
+    expect(FILTRY_KUPONOW.maksBB).toBe(2);
+    expect(naprawFiltryKuponow({}).maksBB).toBe(2);
+    expect(naprawFiltryKuponow({ maksBB: 4 }).maksBB).toBe(4);
+    expect(naprawFiltryKuponow({ maksBB: 7 }).maksBB).toBe(2);
+    for (const model of ['stat', 'pokrycia'] as const) {
+      expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, minPewnosc: 0, maksBB: 3 }, TERAZ, model)).toMatchObject({ minPewnosc: 0.7, maksBB: 3 });
+    }
   });
 });

@@ -10,7 +10,7 @@ import { nazwaLigi } from '../logika/etykieta';
 import { GRUPY, procent, type Grupa } from '../logika/format';
 import type { Okno } from '../logika/filtry';
 import { KartaKuponu } from '../kupony/KartaKuponu';
-import { MIN_P_POKRYC, czytajLiczbe, filtrAlgorytmu, jedenNa, minKursPoprawny, przedzialKursu } from '../kupony/filtr';
+import { OPCJE_MAKS_BB, PROGI_KUPONOW, czytajLiczbe, filtrAlgorytmu, jedenNa, minKursPoprawny, naprawProg, przedzialKursu } from '../kupony/filtr';
 import { licz } from '../kupony/klient';
 import { OknoZapisu, type CelZapisu } from '../kupony/OknoZapisu';
 import { FILTRY_KUPONOW, filtryKuponow, kupony, modelKuponow, ustawienia, zaladujKupony, type FiltryKuponow, type ModelKuponow } from '../stan';
@@ -21,7 +21,6 @@ const K = T.kupony;
 const PRZ: { id: FiltryKuponow['przedzial']; nazwa: string }[] = [...PRZEDZIALY.map((p) => ({ id: p.id, nazwa: p.nazwa })), { id: 'wlasny', nazwa: K.wlasny }];
 const OKNA: { id: Okno; nazwa: string }[] = (['dzis', '24h', '72h'] as const).map((id) => ({ id, nazwa: T.typy.okna[id] }));
 const RODZAJE: { id: FiltryKuponow['rodzaj']; nazwa: string }[] = (['dowolny', 'tylko', 'bez'] as const).map((id) => ({ id, nazwa: K.rodzaje[id], ...(id === 'dowolny' ? { plakietka: K.zalecany } : {}) }));
-const MIN_P = [0, 0.5, 0.6, 0.7, 0.8];
 const MAKS = [null, 2, 3, 4, 5, 6, 8, 10, 12];
 
 const zmien = (z: Partial<FiltryKuponow>) => (filtryKuponow.value = { ...filtryKuponow.value, ...z });
@@ -132,9 +131,7 @@ function PrzelacznikPodatku() {
 
 function PanelFiltrow({ dane }: { dane: PlikKuponow }) {
   const f = filtryKuponow.value;
-  const pokr = modelKuponow.value === 'pokrycia';
-  const minP = pokr ? MIN_P.filter((p) => p >= MIN_P_POKRYC) : MIN_P;
-  const minPWartosc = pokr ? Math.max(f.minPewnosc, MIN_P_POKRYC) : f.minPewnosc;
+  const minPWartosc = naprawProg(f.minPewnosc);
   const grupy = new Set(f.grupy);
   const zmienione = (Object.keys(FILTRY_KUPONOW) as (keyof FiltryKuponow)[]).some(
     (k) => !['przedzial', 'wlasnyOd', 'wlasnyDo'].includes(k) && JSON.stringify(f[k]) !== JSON.stringify(FILTRY_KUPONOW[k]),
@@ -167,11 +164,21 @@ function PanelFiltrow({ dane }: { dane: PlikKuponow }) {
         <span class="pole">
           <label class="sr-only" for="k-minp">{K.minPewnosc}</label>
           <select id="k-minp" value={String(minPWartosc)} onChange={(e) => zmien({ minPewnosc: Number((e.target as HTMLSelectElement).value) })}>
-            {minP.map((p) => (
-              <option key={p} value={String(p)}>{p === 0 ? K.minDowolna : K.minOd(procent(p))}</option>
+            {PROGI_KUPONOW.map((p) => (
+              <option key={p} value={String(p)}>{K.minOd(procent(p))}</option>
             ))}
           </select>
         </span>
+        {f.rodzaj !== 'bez' && (
+          <span class="pole">
+            <label class="sr-only" for="k-bb">{K.maksBB}</label>
+            <select id="k-bb" title={K.maksBB} value={String(f.maksBB)} onChange={(e) => zmien({ maksBB: Number((e.target as HTMLSelectElement).value) })}>
+              {OPCJE_MAKS_BB.map((n) => (
+                <option key={n} value={String(n)}>{K.maksBBOd(n)}</option>
+              ))}
+            </select>
+          </span>
+        )}
         <span class="pole">
           <label class="sr-only" for="k-maks">{K.maksZdarzen}</label>
           <select id="k-maks" value={String(f.maksZdarzen ?? '')} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; zmien({ maksZdarzen: v ? Number(v) : null }); }}>

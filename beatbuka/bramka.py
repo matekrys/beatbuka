@@ -52,6 +52,7 @@ MIN_PEWNOSC = 0.7  # domyślna minimalna pewność zdarzenia w kuponach (decyzja
 MODELE_APKI = [("stat", "Siła drużyn i rynek"), ("pokrycia", "Same pokrycia")]
 PROGI_APKI = [0.7, 0.8, 0.9]
 MIN_KURS_ZDARZENIA = 1.2  # jak MIN_KURS_ZDARZENIA w kupony/kupony.ts (domyślne „Min. kurs zdarzenia” na stronie)
+MAKS_BB_APKI = 2  # najwięcej zdarzeń w grupie BetBuilder kuponów apki (jak MAKS_BB w kupony/kupony.ts, decyzja 2026-12-09)
 
 
 def ostrzez(tekst: str) -> None:
@@ -233,7 +234,7 @@ def filtr_kombinacji(p: dict, model: str, prog: float, teraz: datetime) -> dict:
             "minPewnosc": prog, "tylkoValue": False,
             # kontrola rynkiem w modelu statystycznym; w Modelu pokryć brak_rynku nie wyklucza (jak na stronie)
             "bezBrakuRynku": model == "stat", "betbuilder": True, "superbets": "dowolny", "sbBezRynku": True,
-            "model": model, "minKurs": MIN_KURS_ZDARZENIA}
+            "model": model, "minKurs": MIN_KURS_ZDARZENIA, "maksBB": MAKS_BB_APKI}
 
 
 def zadania_apki(zlecenia: list[dict], teraz: datetime, domyslne: bool, gotowe: set[str] | frozenset[str] = frozenset()

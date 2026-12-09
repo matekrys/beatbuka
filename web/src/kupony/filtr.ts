@@ -1,5 +1,5 @@
 // Filtry ekranu Kupony → filtr algorytmu (kupony/kupony.ts).
-import { MIN_KURS_ZDARZENIA, MIN_PEWNOSC, PRZEDZIALY, oknoCzasu, type Filtr, type Model, type RodzajKuponu } from '../../../kupony/kupony.ts';
+import { MAKS_BB, MIN_KURS_ZDARZENIA, MIN_PEWNOSC, OPCJE_BB, PROGI_PEWNOSCI, PRZEDZIALY, oknoCzasu, type Filtr, type Model, type RodzajKuponu } from '../../../kupony/kupony.ts';
 import { MIN_KURS_DO, MIN_KURS_OD, minKursPoprawny } from '../logika/minKurs';
 
 export { MIN_KURS_DO, MIN_KURS_OD, minKursPoprawny };
@@ -21,14 +21,24 @@ export interface FiltryKuponow {
   rodzaj: RodzajKuponu;
   /** Minimalny kurs zdarzenia (1,01–5,00); NaN = błędny wpis (kupony się nie liczą). */
   minKurs: number;
+  /** Najwięcej zdarzeń w jednej grupie BetBuilder: 2 (domyślnie), 3 albo 4. */
+  maksBB: number;
 }
 export const FILTRY_KUPONOW: FiltryKuponow = {
   przedzial: '2.5-3.5', wlasnyOd: 2, wlasnyDo: 2.5, okno: '72h', ligi: [], grupy: [], maksZdarzen: null, minPewnosc: MIN_PEWNOSC,
-  tylkoValue: false, rodzaj: 'dowolny', minKurs: MIN_KURS_ZDARZENIA,
+  tylkoValue: false, rodzaj: 'dowolny', minKurs: MIN_KURS_ZDARZENIA, maksBB: MAKS_BB,
 };
 
-/** Minimalna pewność w Modelu pokryć: kupony.json ma jego zdarzenia od 60% (PROG_DANYCH_POKRYC). */
-export const MIN_P_POKRYC = 0.6;
+/** Progi pewności na Kuponach, te same w obu modelach (decyzja autora 2026-12-09): od 70% do 90%, bez „dowolna”. */
+export const PROGI_KUPONOW: readonly number[] = PROGI_PEWNOSCI;
+/** Opcje pola „Zdarzeń w BetBuilderze”. */
+export const OPCJE_MAKS_BB: readonly number[] = OPCJE_BB;
+
+/** Próg pewności z pamięci przeglądarki → próg z listy: „dowolna” (0) i wszystko poniżej 70% → 70%, inne w dół do progu. */
+export function naprawProg(x: unknown): number {
+  const p = typeof x === 'number' && Number.isFinite(x) ? x : MIN_PEWNOSC;
+  return [...PROGI_KUPONOW].reverse().find((g) => p >= g - 1e-9) ?? PROGI_KUPONOW[0]!;
+}
 
 /** Grupy filtra strony → grupy rynków z kontraktu Etapu 3. */
 const GRUPY_KONTRAKTU: Record<Grupa, string[]> = {
@@ -48,7 +58,8 @@ const liczbaLub = <T,>(x: unknown, dom: T): number | T => (typeof x === 'number'
 /**
  * Filtry Kuponów z pamięci przeglądarki → poprawny stan. Każde pole spoza dozwolonych wartości (stara wersja strony,
  * „null” po zapisaniu NaN z niedokończonego wpisu, obcy klucz) wraca do wartości domyślnej, żeby ekran nie utknął
- * bez możliwości policzenia kuponów. Stare `betbuilder: false` → „Bez BetBuildera”.
+ * bez możliwości policzenia kuponów. Stare `betbuilder: false` → „Bez BetBuildera”. Pewność „dowolna” i poniżej 70%
+ * (do 2026-12-09) → od 70%.
  */
 export function naprawFiltryKuponow(x: unknown): FiltryKuponow {
   const d = FILTRY_KUPONOW;
@@ -66,10 +77,11 @@ export function naprawFiltryKuponow(x: unknown): FiltryKuponow {
     ligi: Array.isArray(o.ligi) ? o.ligi.filter((l): l is string => typeof l === 'string') : d.ligi,
     grupy: Array.isArray(o.grupy) ? o.grupy.filter((g): g is Grupa => GRUPY_KUP.includes(g as Grupa)) : d.grupy,
     maksZdarzen: maks,
-    minPewnosc: liczbaLub(o.minPewnosc, d.minPewnosc),
+    minPewnosc: naprawProg(o.minPewnosc),
     tylkoValue: typeof o.tylkoValue === 'boolean' ? o.tylkoValue : d.tylkoValue,
     rodzaj: RODZAJE.includes(o.rodzaj as RodzajKuponu) ? (o.rodzaj as RodzajKuponu) : o.betbuilder === false ? 'bez' : d.rodzaj,
     minKurs: minKursPoprawny(minKurs) ? minKurs : d.minKurs,
+    maksBB: OPCJE_MAKS_BB.includes(o.maksBB as number) ? (o.maksBB as number) : d.maksBB,
   };
 }
 
@@ -99,7 +111,8 @@ export function filtrAlgorytmu(f: FiltryKuponow, teraz: Date, model: Model = 'st
     ligi: f.ligi.length ? f.ligi : null,
     grupy: f.grupy.length ? f.grupy.flatMap((g) => GRUPY_KONTRAKTU[g] ?? []) : null,
     maksZdarzen: f.maksZdarzen,
-    minPewnosc: model === 'pokrycia' ? Math.max(f.minPewnosc, MIN_P_POKRYC) : f.minPewnosc || null,
+    // ten sam próg w obu modelach; naprawProg chroni przed starym „dowolna” także tu (np. stan sprzed odczytu)
+    minPewnosc: naprawProg(f.minPewnosc),
     tylkoValue: f.tylkoValue,
     // kontrola rynkiem zawsze włączona w kuponach (decyzja autora); historia obu drużyn: już w kupony.json
     // Model pokryć: kontroli rynkiem nie ma (pewność nie pochodzi z modelu ani z rynku), więc flaga brak_rynku nie wyklucza
@@ -110,6 +123,7 @@ export function filtrAlgorytmu(f: FiltryKuponow, teraz: Date, model: Model = 'st
     sbBezRynku: true,
     model,
     minKurs: f.minKurs,
+    maksBB: f.maksBB,
   };
 }
 
