@@ -1343,6 +1343,150 @@
 "liga": "anglia-2",
 "start_utc": "2026-12-09T20:00:00Z"
 },
+"14966680": {
+"a": "Rodez",
+"g": "Boulogne",
+"gosc": "Rodez",
+"gospodarz": "Boulogne",
+"liga": "francja-2",
+"start_utc": "2026-12-11T19:00:00Z"
+},
+"14966682": {
+"a": "Dijon",
+"g": "Guingamp",
+"gosc": "Dijon",
+"gospodarz": "Guingamp",
+"liga": "francja-2",
+"start_utc": "2026-12-11T19:00:00Z"
+},
+"14966684": {
+"a": "Dunkerque",
+"g": "Laval",
+"gosc": "Dunkerque",
+"gospodarz": "Laval",
+"liga": "francja-2",
+"start_utc": "2026-12-11T19:00:00Z"
+},
+"14966687": {
+"a": "Clermont",
+"g": "Nancy",
+"gosc": "Clermont",
+"gospodarz": "Nancy",
+"liga": "francja-2",
+"start_utc": "2026-12-11T19:00:00Z"
+},
+"14966689": {
+"a": "Annecy",
+"g": "Nantes",
+"gosc": "Annecy",
+"gospodarz": "Nantes",
+"liga": "francja-2",
+"start_utc": "2026-12-11T19:00:00Z"
+},
+"14966698": {
+"a": "Oud-Heverlee Leuven",
+"g": "Genk",
+"gosc": "Leuven",
+"gospodarz": "Genk",
+"liga": "belgia-1",
+"start_utc": "2026-12-11T19:45:00Z"
+},
+"14966702": {
+"a": "Wrexham",
+"g": "Bolton",
+"gosc": "Wrexham",
+"gospodarz": "Bolton Wanderers",
+"liga": "anglia-2",
+"start_utc": "2026-12-11T20:00:00Z"
+},
+"14980442": {
+"a": "Schalke 04",
+"g": "Hamburg",
+"gosc": "Schalke",
+"gospodarz": "Hamburger",
+"liga": "niemcy-1",
+"start_utc": "2026-12-11T19:30:00Z"
+},
+"14980460": {
+"a": "Kaiserslautern",
+"g": "Bielefeld",
+"gosc": "Kaiserslautern",
+"gospodarz": "Arminia Bielefeld",
+"liga": "niemcy-2",
+"start_utc": "2026-12-11T17:30:00Z"
+},
+"14980461": {
+"a": "Nurnberg",
+"g": "Magdeburg",
+"gosc": "Nurnberg",
+"gospodarz": "Magdeburg",
+"liga": "niemcy-2",
+"start_utc": "2026-12-11T17:30:00Z"
+},
+"14980477": {
+"a": "Frosinone",
+"g": "Udinese",
+"gosc": "Frosinone",
+"gospodarz": "Udinese",
+"liga": "wlochy-1",
+"start_utc": "2026-12-11T19:45:00Z"
+},
+"14980490": {
+"a": "Pogon Szczecin",
+"g": "Legia",
+"gosc": "Pogoń Szczecin",
+"gospodarz": "Legia Warszawa",
+"liga": "polska-1",
+"start_utc": "2026-12-11T19:30:00Z"
+},
+"14980494": {
+"a": "Rakow",
+"g": "Wisla Plock",
+"gosc": "Raków Częstochowa",
+"gospodarz": "Wisła Płock",
+"liga": "polska-1",
+"start_utc": "2026-12-11T17:00:00Z"
+},
+"14980536": {
+"a": "Toulouse",
+"g": "Auxerre",
+"gosc": "Toulouse",
+"gospodarz": "Auxerre",
+"liga": "francja-1",
+"start_utc": "2026-12-11T19:45:00Z"
+},
+"14995678": {
+"a": "Arouca",
+"g": "Academico Viseu",
+"gosc": "Arouca",
+"gospodarz": "Academico Viseu",
+"liga": "portugalia-1",
+"start_utc": "2026-12-11T20:15:00Z"
+},
+"14995717": {
+"a": "Amedspor",
+"g": "Corum",
+"gosc": "Amedspor",
+"gospodarz": "Corum FK",
+"liga": "turcja-1",
+"start_utc": "2026-12-11T17:00:00Z"
+},
+"14995745": {
+"a": "Albacete",
+"g": "Almeria",
+"gosc": "Albacete",
+"gospodarz": "Almeria",
+"liga": "hiszpania-2",
+"start_utc": "2026-12-11T19:30:00Z"
+},
+"14995764": {
+"a": "Sevilla",
+"g": "Elche",
+"gosc": "Sevilla",
+"gospodarz": "Elche",
+"liga": "hiszpania-1",
+"start_utc": "2026-12-11T20:00:00Z"
+},
 "15004558": {
 "a": "Sabah FA",
 "g": "Villarreal",
@@ -1496,7 +1640,7 @@
 "start_utc": "2026-12-10T15:30:00Z"
 },
 "15034794": {
-"a": null,
+"a": "Nijmegen",
 "g": "Ararat-Armenia",
 "gosc": "NEC Nijmegen",
 "gospodarz": "Ararat Armenia",
@@ -1504,7 +1648,7 @@
 "start_utc": "2026-12-10T17:45:00Z"
 },
 "15034795": {
-"a": null,
+"a": "Crystal Palace",
 "g": "Jagiellonia",
 "gosc": "Crystal Palace",
 "gospodarz": "Jagiellonia Białystok",
@@ -1513,7 +1657,7 @@
 },
 "15034796": {
 "a": "Celtic",
-"g": null,
+"g": "Omonia Nicosia",
 "gosc": "Celtic",
 "gospodarz": "Omonia Nikozja",
 "liga": "uefa-le",
@@ -1529,7 +1673,7 @@
 },
 "15034798": {
 "a": "Panathinaikos",
-"g": null,
+"g": "Freiburg",
 "gosc": "Panathinaikos",
 "gospodarz": "Freiburg",
 "liga": "uefa-lk",
@@ -1544,8 +1688,8 @@
 "start_utc": "2026-12-10T17:45:00Z"
 },
 "15034800": {
-"a": null,
-"g": null,
+"a": "Celta",
+"g": "Marseille",
 "gosc": "Celta Vigo",
 "gospodarz": "Olympique Marsylia",
 "liga": "uefa-le",
@@ -1585,15 +1729,15 @@
 },
 "15034805": {
 "a": "Dinamo Zagreb",
-"g": null,
+"g": "Rennes",
 "gosc": "Dinamo Zagreb",
 "gospodarz": "Rennes",
 "liga": "uefa-le",
 "start_utc": "2026-12-10T17:45:00Z"
 },
 "15034806": {
-"a": null,
-"g": null,
+"a": "Inter",
+"g": "Getafe",
 "gosc": "Inter Escaldes",
 "gospodarz": "Getafe",
 "liga": "uefa-lk",
@@ -1616,7 +1760,7 @@
 "start_utc": "2026-12-10T17:45:00Z"
 },
 "15034809": {
-"a": null,
+"a": "FK Jablonec",
 "g": "Trabzonspor",
 "gosc": "Jablonec",
 "gospodarz": "Trabzonspor",
@@ -1632,7 +1776,7 @@
 "start_utc": "2026-12-10T17:45:00Z"
 },
 "15036084": {
-"a": null,
+"a": "St. Gilloise",
 "g": "Lyon",
 "gosc": "Royale Union SG",
 "gospodarz": "Olympique Lyon",
@@ -1640,7 +1784,7 @@
 "start_utc": "2026-12-10T20:00:00Z"
 },
 "15036085": {
-"a": null,
+"a": "OFI Crete",
 "g": "Benfica",
 "gosc": "OFI Crete",
 "gospodarz": "Benfica",
@@ -1649,7 +1793,7 @@
 },
 "15036086": {
 "a": "Gent",
-"g": null,
+"g": "Thun",
 "gosc": "Gent",
 "gospodarz": "Thun",
 "liga": "uefa-lk",
@@ -1657,7 +1801,7 @@
 },
 "15036087": {
 "a": "Borac Banja Luka",
-"g": null,
+"g": "Hearts",
 "gosc": "Borac Banja Luka",
 "gospodarz": "Hearts",
 "liga": "uefa-lk",
@@ -1673,7 +1817,7 @@
 },
 "15036089": {
 "a": "Twente",
-"g": null,
+"g": "Aarhus",
 "gosc": "Twente",
 "gospodarz": "AGF Aarhus",
 "liga": "uefa-lk",
@@ -1681,7 +1825,7 @@
 },
 "15036090": {
 "a": "Monaco",
-"g": null,
+"g": "Brighton",
 "gosc": "Monaco",
 "gospodarz": "Brighton",
 "liga": "uefa-lk",
@@ -1697,7 +1841,7 @@
 },
 "15036092": {
 "a": "Ferencvarosi TC",
-"g": null,
+"g": "Lech Poznan",
 "gosc": "Ferencvaros",
 "gospodarz": "Lech Poznań",
 "liga": "uefa-le",
@@ -1721,14 +1865,14 @@
 },
 "15036095": {
 "a": "Sparta Praha",
-"g": null,
+"g": "Salzburg",
 "gosc": "Sparta Praga",
 "gospodarz": "RB Salzburg",
 "liga": "uefa-le",
 "start_utc": "2026-12-10T20:00:00Z"
 },
 "15036096": {
-"a": null,
+"a": "Olympiakos",
 "g": "Celje",
 "gosc": "Olympiacos",
 "gospodarz": "Celje",
@@ -1744,7 +1888,7 @@
 "start_utc": "2026-12-10T20:00:00Z"
 },
 "15036098": {
-"a": null,
+"a": "Nordsjaelland",
 "g": "HNK Hajduk Split",
 "gosc": "Nordsjalland",
 "gospodarz": "Hajduk Split",
@@ -1760,15 +1904,15 @@
 "start_utc": "2026-12-10T20:00:00Z"
 },
 "15036100": {
-"a": null,
-"g": null,
+"a": "Plzen",
+"g": "Bournemouth",
 "gosc": "Viktoria Plzen",
 "gospodarz": "Bournemouth",
 "liga": "uefa-le",
 "start_utc": "2026-12-10T20:00:00Z"
 },
 "15036102": {
-"a": null,
+"a": "Sunderland",
 "g": "Milan",
 "gosc": "Sunderland",
 "gospodarz": "AC Milan",
@@ -2391,6 +2535,22 @@
 "liga": "grecja-1",
 "start_utc": "2026-12-06T17:30:00Z"
 },
+"16050684": {
+"a": "Odra Opole",
+"g": "Arka Gdynia",
+"gosc": "Odra Opole",
+"gospodarz": "Arka Gdynia",
+"liga": "polska-2",
+"start_utc": "2026-12-11T19:30:00Z"
+},
+"16050685": {
+"a": "Miedz Legnica",
+"g": "Podbeskidzie",
+"gosc": "Miedź Legnica",
+"gospodarz": "Podbeskidzie Bielsko-Biała",
+"liga": "polska-2",
+"start_utc": "2026-12-11T17:00:00Z"
+},
 "16063349": {
 "a": "Atromitos",
 "g": "Panetolikos",
@@ -2486,6 +2646,14 @@
 "gospodarz": "Leicester",
 "liga": "anglia-3",
 "start_utc": "2026-12-10T20:00:00Z"
+},
+"16124956": {
+"a": "Hartberg",
+"g": null,
+"gosc": "TSV Hartberg",
+"gospodarz": "Austria Lustenau",
+"liga": "austria-1",
+"start_utc": "2026-12-11T18:30:00Z"
 },
 "16214173": {
 "a": "Stal Rzeszów",

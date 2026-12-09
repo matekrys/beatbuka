@@ -41,14 +41,19 @@
    "pobrano_dnia": "2026-12-08"
   },
   "2026-12-08": {
-   "kompletna": false,
+   "kompletna": true,
    "mecze": 22,
-   "pobrano_dnia": "2026-12-08"
+   "pobrano_dnia": "2026-12-09"
   },
   "2026-12-09": {
    "kompletna": false,
    "mecze": 24,
-   "pobrano_dnia": "2026-12-08"
+   "pobrano_dnia": "2026-12-09"
+  },
+  "2026-12-10": {
+   "kompletna": false,
+   "mecze": 37,
+   "pobrano_dnia": "2026-12-09"
   }
  },
  "mecze": {
@@ -2122,27 +2127,6 @@
    "wstecz": true,
    "zalogowano_nazwy": true
   },
-  "1203021": {
-   "a": "Stal Mielec",
-   "aid": 3493,
-   "data": "2024-10-23",
-   "g": "Slask Wroclaw",
-   "gid": 337,
-   "gole": [
-    2,
-    1
-   ],
-   "gole_1p": [
-    2,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2024-10-23T16:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
   "1203022": {
    "a": "GKS Katowice",
    "aid": 3484,
@@ -2871,373 +2855,6 @@
    ],
    "liga": "polska-1",
    "start": "2024-10-20T15:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203058": {
-   "a": "Motor Lublin",
-   "aid": 14562,
-   "data": "2024-10-26",
-   "g": "Cracovia Krakow",
-   "gid": 350,
-   "gole": [
-    6,
-    2
-   ],
-   "gole_1p": [
-    2,
-    2
-   ],
-   "liga": "polska-1",
-   "start": "2024-10-26T12:45:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203059": {
-   "a": "Korona Kielce",
-   "aid": 346,
-   "data": "2024-10-27",
-   "g": "Jagiellonia",
-   "gid": 336,
-   "gole": [
-    3,
-    1
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2024-10-27T13:45:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203060": {
-   "a": "Radomiak Radom",
-   "aid": 4248,
-   "data": "2024-10-26",
-   "g": "Lech Poznan",
-   "gid": 347,
-   "gole": [
-    2,
-    1
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2024-10-26T18:15:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203061": {
-   "a": "GKS Katowice",
-   "aid": 3484,
-   "data": "2024-10-27",
-   "g": "Legia Warszawa",
-   "gid": 339,
-   "gole": [
-    4,
-    1
-   ],
-   "gole_1p": [
-    2,
-    1
-   ],
-   "liga": "polska-1",
-   "start": "2024-10-27T19:15:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203062": {
-   "a": "Lechia Gdansk",
-   "aid": 343,
-   "data": "2024-10-25",
-   "g": "Piast Gliwice",
-   "gid": 349,
-   "gole": [
-    3,
-    3
-   ],
-   "gole_1p": [
-    1,
-    1
-   ],
-   "liga": "polska-1",
-   "start": "2024-10-25T16:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203063": {
-   "a": "Puszcza Niepołomice",
-   "aid": 3490,
-   "data": "2024-10-25",
-   "g": "Pogon Szczecin",
-   "gid": 348,
-   "gole": [
-    2,
-    1
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2024-10-25T18:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203064": {
-   "a": "Zaglebie Lubin",
-   "aid": 345,
-   "data": "2024-10-27",
-   "g": "Stal Mielec",
-   "gid": 3493,
-   "gole": [
-    2,
-    2
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2024-10-27T11:15:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203065": {
-   "a": "Gornik Zabrze",
-   "aid": 340,
-   "data": "2024-10-27",
-   "g": "Widzew Łódź",
-   "gid": 6962,
-   "gole": [
-    0,
-    2
-   ],
-   "gole_1p": [
-    0,
-    1
-   ],
-   "liga": "polska-1",
-   "start": "2024-10-27T16:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203066": {
-   "a": "Raków Częstochowa",
-   "aid": 3491,
-   "data": "2024-10-26",
-   "g": "Slask Wroclaw",
-   "gid": 337,
-   "gole": [
-    0,
-    0
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2024-10-26T15:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203067": {
-   "a": "Korona Kielce",
-   "aid": 346,
-   "data": "2024-11-04",
-   "g": "GKS Katowice",
-   "gid": 3484,
-   "gole": [
-    1,
-    2
-   ],
-   "gole_1p": [
-    1,
-    1
-   ],
-   "liga": "polska-1",
-   "start": "2024-11-04T17:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203068": {
-   "a": "Jagiellonia",
-   "aid": 336,
-   "data": "2024-11-03",
-   "g": "Gornik Zabrze",
-   "gid": 340,
-   "gole": [
-    0,
-    2
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2024-11-03T13:45:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203069": {
-   "a": "Slask Wroclaw",
-   "aid": 337,
-   "data": "2024-11-04",
-   "g": "Zaglebie Lubin",
-   "gid": 345,
-   "gole": [
-    3,
-    0
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2024-11-04T19:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203070": {
-   "a": "Cracovia Krakow",
-   "aid": 350,
-   "data": "2024-11-03",
-   "g": "Lechia Gdansk",
-   "gid": 343,
-   "gole": [
-    1,
-    2
-   ],
-   "gole_1p": [
-    0,
-    2
-   ],
-   "liga": "polska-1",
-   "start": "2024-11-03T16:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203071": {
-   "a": "Widzew Łódź",
-   "aid": 6962,
-   "data": "2024-11-03",
-   "g": "Legia Warszawa",
-   "gid": 339,
-   "gole": [
-    2,
-    1
-   ],
-   "gole_1p": [
-    1,
-    1
-   ],
-   "liga": "polska-1",
-   "start": "2024-11-03T19:15:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203072": {
-   "a": "Pogon Szczecin",
-   "aid": 348,
-   "data": "2024-11-02",
-   "g": "Motor Lublin",
-   "gid": 14562,
-   "gole": [
-    4,
-    2
-   ],
-   "gole_1p": [
-    3,
-    1
-   ],
-   "liga": "polska-1",
-   "start": "2024-11-02T16:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203073": {
-   "a": "Lech Poznan",
-   "aid": 347,
-   "data": "2024-11-02",
-   "g": "Puszcza Niepołomice",
-   "gid": 3490,
-   "gole": [
-    2,
-    0
-   ],
-   "gole_1p": [
-    2,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2024-11-02T19:15:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1203074": {
-   "a": "Piast Gliwice",
-   "aid": 349,
-   "data": "2024-11-03",
-   "g": "Radomiak Radom",
-   "gid": 4248,
-   "gole": [
-    1,
-    1
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2024-11-03T11:15:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1203075": {
-   "a": "Stal Mielec",
-   "aid": 3493,
-   "data": "2024-11-02",
-   "g": "Raków Częstochowa",
-   "gid": 3491,
-   "gole": [
-    1,
-    0
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "polska-1",
-   "start": "2024-11-02T13:45:00+00:00",
    "status": "FT",
    "w_magazynie_v": "FT|None",
    "wstecz": true,
@@ -36588,106 +36205,6 @@
    "w_magazynie_v": "FT|None",
    "wstecz": true
   },
-  "1299020": {
-   "a": "Club Brugge KV",
-   "aid": 569,
-   "data": "2024-10-22",
-   "g": "AC Milan",
-   "gid": 489,
-   "gole": [
-    3,
-    1
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "uefa-lm",
-   "start": "2024-10-22T16:45:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299021": {
-   "a": "FK Crvena Zvezda",
-   "aid": 598,
-   "data": "2024-10-22",
-   "g": "Monaco",
-   "gid": 91,
-   "gole": [
-    5,
-    1
-   ],
-   "gole_1p": [
-    2,
-    1
-   ],
-   "liga": "uefa-lm",
-   "start": "2024-10-22T16:45:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299022": {
-   "a": "Bologna",
-   "aid": 500,
-   "data": "2024-10-22",
-   "g": "Aston Villa",
-   "gid": 66,
-   "gole": [
-    2,
-    0
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "uefa-lm",
-   "start": "2024-10-22T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299023": {
-   "a": "Slovan Bratislava",
-   "aid": 656,
-   "data": "2024-10-22",
-   "g": "Girona",
-   "gid": 547,
-   "gole": [
-    2,
-    0
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "uefa-lm",
-   "start": "2024-10-22T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299024": {
-   "a": "VfB Stuttgart",
-   "aid": 172,
-   "data": "2024-10-22",
-   "g": "Juventus",
-   "gid": 496,
-   "gole": [
-    0,
-    1
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "uefa-lm",
-   "start": "2024-10-22T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
   "1299025": {
    "a": "PSV Eindhoven",
    "aid": 197,
@@ -36764,306 +36281,6 @@
    ],
    "liga": "uefa-lm",
    "start": "2024-10-22T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299029": {
-   "a": "Celtic",
-   "aid": 247,
-   "data": "2024-10-23",
-   "g": "Atalanta",
-   "gid": 499,
-   "gole": [
-    0,
-    0
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "uefa-lm",
-   "start": "2024-10-23T16:45:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299030": {
-   "a": "Bayer Leverkusen",
-   "aid": 168,
-   "data": "2024-10-23",
-   "g": "Stade Brestois 29",
-   "gid": 106,
-   "gole": [
-    1,
-    1
-   ],
-   "gole_1p": [
-    1,
-    1
-   ],
-   "liga": "uefa-lm",
-   "start": "2024-10-23T16:45:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299031": {
-   "a": "Lille",
-   "aid": 79,
-   "data": "2024-10-23",
-   "g": "Atletico Madrid",
-   "gid": 530,
-   "gole": [
-    1,
-    3
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "uefa-lm",
-   "start": "2024-10-23T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299032": {
-   "a": "Bayern München",
-   "aid": 157,
-   "data": "2024-10-23",
-   "g": "Barcelona",
-   "gid": 529,
-   "gole": [
-    4,
-    1
-   ],
-   "gole_1p": [
-    3,
-    1
-   ],
-   "liga": "uefa-lm",
-   "start": "2024-10-23T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299033": {
-   "a": "Feyenoord",
-   "aid": 209,
-   "data": "2024-10-23",
-   "g": "Benfica",
-   "gid": 211,
-   "gole": [
-    1,
-    3
-   ],
-   "gole_1p": [
-    0,
-    2
-   ],
-   "liga": "uefa-lm",
-   "start": "2024-10-23T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299034": {
-   "a": "Dinamo Zagreb",
-   "aid": 620,
-   "data": "2024-10-23",
-   "g": "Red Bull Salzburg",
-   "gid": 571,
-   "gole": [
-    0,
-    2
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "uefa-lm",
-   "start": "2024-10-23T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299035": {
-   "a": "Sparta Praha",
-   "aid": 628,
-   "data": "2024-10-23",
-   "g": "Manchester City",
-   "gid": 50,
-   "gole": [
-    5,
-    0
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "uefa-lm",
-   "start": "2024-10-23T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299036": {
-   "a": "Liverpool",
-   "aid": 40,
-   "data": "2024-10-23",
-   "g": "RB Leipzig",
-   "gid": 173,
-   "gole": [
-    0,
-    1
-   ],
-   "gole_1p": [
-    0,
-    1
-   ],
-   "liga": "uefa-lm",
-   "start": "2024-10-23T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299037": {
-   "a": "Inter",
-   "aid": 505,
-   "data": "2024-10-23",
-   "g": "BSC Young Boys",
-   "gid": 565,
-   "gole": [
-    0,
-    1
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "uefa-lm",
-   "start": "2024-10-23T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299041": {
-   "a": "Sturm Graz",
-   "aid": 637,
-   "data": "2024-11-05",
-   "g": "Borussia Dortmund",
-   "gid": 165,
-   "gole": [
-    1,
-    0
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "uefa-lm",
-   "start": "2024-11-05T20:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299042": {
-   "a": "RB Leipzig",
-   "aid": 173,
-   "data": "2024-11-05",
-   "g": "Celtic",
-   "gid": 247,
-   "gole": [
-    3,
-    1
-   ],
-   "gole_1p": [
-    2,
-    1
-   ],
-   "liga": "uefa-lm",
-   "start": "2024-11-05T20:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299043": {
-   "a": "Juventus",
-   "aid": 496,
-   "data": "2024-11-05",
-   "g": "Lille",
-   "gid": 79,
-   "gole": [
-    1,
-    1
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "uefa-lm",
-   "start": "2024-11-05T20:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299044": {
-   "a": "Bayer Leverkusen",
-   "aid": 168,
-   "data": "2024-11-05",
-   "g": "Liverpool",
-   "gid": 40,
-   "gole": [
-    4,
-    0
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "uefa-lm",
-   "start": "2024-11-05T20:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299045": {
-   "a": "Manchester City",
-   "aid": 50,
-   "data": "2024-11-05",
-   "g": "Sporting CP",
-   "gid": 228,
-   "gole": [
-    4,
-    1
-   ],
-   "gole_1p": [
-    1,
-    1
-   ],
-   "liga": "uefa-lm",
-   "start": "2024-11-05T20:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299046": {
-   "a": "AC Milan",
-   "aid": 489,
-   "data": "2024-11-05",
-   "g": "Real Madrid",
-   "gid": 541,
-   "gole": [
-    1,
-    3
-   ],
-   "gole_1p": [
-    1,
-    2
-   ],
-   "liga": "uefa-lm",
-   "start": "2024-11-05T20:00:00+00:00",
    "status": "FT",
    "w_magazynie_v": "FT|None",
    "wstecz": true
@@ -37784,366 +37001,6 @@
    ],
    "liga": "uefa-le",
    "start": "2024-10-03T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299164": {
-   "a": "IF Elfsborg",
-   "aid": 372,
-   "data": "2024-10-23",
-   "g": "Galatasaray",
-   "gid": 645,
-   "gole": [
-    4,
-    3
-   ],
-   "gole_1p": [
-    3,
-    0
-   ],
-   "liga": "uefa-le",
-   "start": "2024-10-23T14:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299165": {
-   "a": "Bodo/Glimt",
-   "aid": 327,
-   "data": "2024-10-23",
-   "g": "SC Braga",
-   "gid": 217,
-   "gole": [
-    1,
-    2
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "uefa-le",
-   "start": "2024-10-23T14:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299166": {
-   "a": "Rīgas FS",
-   "aid": 4160,
-   "data": "2024-10-24",
-   "g": "Eintracht Frankfurt",
-   "gid": 169,
-   "gole": [
-    1,
-    0
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "uefa-le",
-   "start": "2024-10-24T16:45:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299167": {
-   "a": "Union St. Gilloise",
-   "aid": 1393,
-   "data": "2024-10-24",
-   "g": "FC Midtjylland",
-   "gid": 397,
-   "gole": [
-    1,
-    0
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "uefa-le",
-   "start": "2024-10-24T16:45:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299168": {
-   "a": "Nice",
-   "aid": 84,
-   "data": "2024-10-24",
-   "g": "Ferencvarosi TC",
-   "gid": 651,
-   "gole": [
-    1,
-    0
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "uefa-le",
-   "start": "2024-10-24T16:45:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299169": {
-   "a": "Real Sociedad",
-   "aid": 548,
-   "data": "2024-10-24",
-   "g": "Maccabi Tel Aviv",
-   "gid": 604,
-   "gole": [
-    1,
-    2
-   ],
-   "gole_1p": [
-    0,
-    1
-   ],
-   "liga": "uefa-le",
-   "start": "2024-10-24T16:45:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299170": {
-   "a": "Plzen",
-   "aid": 567,
-   "data": "2024-10-24",
-   "g": "PAOK",
-   "gid": 619,
-   "gole": [
-    2,
-    2
-   ],
-   "gole_1p": [
-    0,
-    2
-   ],
-   "liga": "uefa-le",
-   "start": "2024-10-24T16:45:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299171": {
-   "a": "Ajax",
-   "aid": 194,
-   "data": "2024-10-24",
-   "g": "Qarabag",
-   "gid": 556,
-   "gole": [
-    0,
-    3
-   ],
-   "gole_1p": [
-    0,
-    1
-   ],
-   "liga": "uefa-le",
-   "start": "2024-10-24T16:45:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299172": {
-   "a": "Dynamo Kyiv",
-   "aid": 572,
-   "data": "2024-10-24",
-   "g": "AS Roma",
-   "gid": 497,
-   "gole": [
-    1,
-    0
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "uefa-le",
-   "start": "2024-10-24T16:45:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299173": {
-   "a": "Slavia Praha",
-   "aid": 560,
-   "data": "2024-10-24",
-   "g": "Athletic Club",
-   "gid": 531,
-   "gole": [
-    1,
-    0
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "uefa-le",
-   "start": "2024-10-24T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299174": {
-   "a": "1899 Hoffenheim",
-   "aid": 167,
-   "data": "2024-10-24",
-   "g": "FC Porto",
-   "gid": 212,
-   "gole": [
-    2,
-    0
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "uefa-le",
-   "start": "2024-10-24T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299175": {
-   "a": "Lazio",
-   "aid": 487,
-   "data": "2024-10-24",
-   "g": "Twente",
-   "gid": 415,
-   "gole": [
-    0,
-    2
-   ],
-   "gole_1p": [
-    0,
-    1
-   ],
-   "liga": "uefa-le",
-   "start": "2024-10-24T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299176": {
-   "a": "Manchester United",
-   "aid": 33,
-   "data": "2024-10-24",
-   "g": "Fenerbahçe",
-   "gid": 611,
-   "gole": [
-    1,
-    1
-   ],
-   "gole_1p": [
-    0,
-    1
-   ],
-   "liga": "uefa-le",
-   "start": "2024-10-24T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299177": {
-   "a": "Beşiktaş",
-   "aid": 549,
-   "data": "2024-10-24",
-   "g": "Lyon",
-   "gid": 80,
-   "gole": [
-    0,
-    1
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "uefa-le",
-   "start": "2024-10-24T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299178": {
-   "a": "Olympiakos Piraeus",
-   "aid": 553,
-   "data": "2024-10-24",
-   "g": "Malmo FF",
-   "gid": 375,
-   "gole": [
-    0,
-    1
-   ],
-   "gole_1p": [
-    0,
-    1
-   ],
-   "liga": "uefa-le",
-   "start": "2024-10-24T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299179": {
-   "a": "FCSB",
-   "aid": 559,
-   "data": "2024-10-24",
-   "g": "Rangers",
-   "gid": 257,
-   "gole": [
-    4,
-    0
-   ],
-   "gole_1p": [
-    2,
-    0
-   ],
-   "liga": "uefa-le",
-   "start": "2024-10-24T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299180": {
-   "a": "Ludogorets",
-   "aid": 566,
-   "data": "2024-10-24",
-   "g": "Anderlecht",
-   "gid": 554,
-   "gole": [
-    2,
-    0
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "uefa-le",
-   "start": "2024-10-24T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1299181": {
-   "a": "AZ Alkmaar",
-   "aid": 201,
-   "data": "2024-10-24",
-   "g": "Tottenham",
-   "gid": 47,
-   "gole": [
-    1,
-    0
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "uefa-le",
-   "start": "2024-10-24T19:00:00+00:00",
    "status": "FT",
    "w_magazynie_v": "FT|None",
    "wstecz": true
@@ -65409,16 +64266,17 @@
    "g": "Birmingham",
    "gid": 54,
    "gole": [
-    null,
-    null
+    3,
+    3
    ],
    "gole_1p": [
-    null,
-    null
+    2,
+    0
    ],
    "liga": "anglia-2",
    "start": "2026-12-08T20:00:00+00:00",
-   "status": "NS"
+   "status": "FT",
+   "w_magazynie_v": "FT|None"
   },
   "1563312": {
    "a": "Norwich",
@@ -65427,16 +64285,17 @@
    "g": "Blackburn",
    "gid": 67,
    "gole": [
-    null,
-    null
+    2,
+    2
    ],
    "gole_1p": [
-    null,
-    null
+    0,
+    1
    ],
    "liga": "anglia-2",
    "start": "2026-12-08T19:45:00+00:00",
-   "status": "NS"
+   "status": "FT",
+   "w_magazynie_v": "FT|None"
   },
   "1563313": {
    "a": "Sheffield Utd",
@@ -65445,16 +64304,16 @@
    "g": "Millwall",
    "gid": 58,
    "gole": [
-    null,
-    null
+    2,
+    2
    ],
    "gole_1p": [
-    null,
-    null
+    1,
+    0
    ],
    "liga": "anglia-2",
    "start": "2026-12-08T19:45:00+00:00",
-   "status": "NS"
+   "status": "FT"
   },
   "1563314": {
    "a": "Wolves",
@@ -65463,16 +64322,17 @@
    "g": "QPR",
    "gid": 72,
    "gole": [
-    null,
-    null
+    0,
+    1
    ],
    "gole_1p": [
-    null,
-    null
+    0,
+    0
    ],
    "liga": "anglia-2",
    "start": "2026-12-08T19:45:00+00:00",
-   "status": "NS"
+   "status": "FT",
+   "w_magazynie_v": "FT|None"
   },
   "1563315": {
    "a": "Bolton",
@@ -65481,16 +64341,17 @@
    "g": "Swansea",
    "gid": 76,
    "gole": [
-    null,
-    null
+    1,
+    2
    ],
    "gole_1p": [
-    null,
-    null
+    0,
+    1
    ],
    "liga": "anglia-2",
    "start": "2026-12-08T19:45:00+00:00",
-   "status": "NS"
+   "status": "FT",
+   "w_magazynie_v": "FT|None"
   },
   "1563316": {
    "a": "Cardiff",
@@ -65499,16 +64360,17 @@
    "g": "West Brom",
    "gid": 60,
    "gole": [
-    null,
-    null
+    1,
+    1
    ],
    "gole_1p": [
-    null,
-    null
+    1,
+    0
    ],
    "liga": "anglia-2",
    "start": "2026-12-08T19:45:00+00:00",
-   "status": "NS"
+   "status": "FT",
+   "w_magazynie_v": "FT|None"
   },
   "1563317": {
    "a": "Middlesbrough",
@@ -65517,16 +64379,17 @@
    "g": "West Ham",
    "gid": 48,
    "gole": [
-    null,
-    null
+    0,
+    2
    ],
    "gole_1p": [
-    null,
-    null
+    0,
+    1
    ],
    "liga": "anglia-2",
    "start": "2026-12-08T20:00:00+00:00",
-   "status": "NS"
+   "status": "FT",
+   "w_magazynie_v": "FT|None"
   },
   "1563318": {
    "a": "Charlton",
@@ -65535,16 +64398,17 @@
    "g": "Wrexham",
    "gid": 1837,
    "gole": [
-    null,
-    null
+    2,
+    0
    ],
    "gole_1p": [
-    null,
-    null
+    0,
+    0
    ],
    "liga": "anglia-2",
    "start": "2026-12-08T19:45:00+00:00",
-   "status": "NS"
+   "status": "FT",
+   "w_magazynie_v": "FT|None"
   },
   "1563319": {
    "a": "Bristol City",
@@ -65864,6 +64728,24 @@
    "start": "2026-12-01T20:00:00+00:00",
    "status": "FT",
    "w_magazynie_v": "FT|None"
+  },
+  "1564455": {
+   "a": "Sheffield Wednesday",
+   "aid": 74,
+   "data": "2026-12-10",
+   "g": "Leicester",
+   "gid": 46,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "anglia-3",
+   "start": "2026-12-10T20:00:00+00:00",
+   "status": "NS"
   },
   "1570003": {
    "a": "Mallorca",
@@ -68383,16 +67265,17 @@
    "g": "Ascoli",
    "gid": 507,
    "gole": [
-    null,
-    null
+    3,
+    3
    ],
    "gole_1p": [
-    null,
-    null
+    1,
+    1
    ],
    "liga": "wlochy-2",
    "start": "2026-12-08T16:15:00+00:00",
-   "status": "NS"
+   "status": "FT",
+   "w_magazynie_v": "FT|None"
   },
   "1601645": {
    "a": "Padova",
@@ -68401,16 +67284,17 @@
    "g": "Benevento",
    "gid": 506,
    "gole": [
-    null,
-    null
+    3,
+    1
    ],
    "gole_1p": [
-    null,
-    null
+    1,
+    1
    ],
    "liga": "wlochy-2",
    "start": "2026-12-08T11:30:00+00:00",
-   "status": "NS"
+   "status": "FT",
+   "w_magazynie_v": "FT|None"
   },
   "1601646": {
    "a": "Pisa",
@@ -68419,16 +67303,17 @@
    "g": "Carrarese",
    "gid": 1581,
    "gole": [
-    null,
-    null
+    2,
+    0
    ],
    "gole_1p": [
-    null,
-    null
+    0,
+    0
    ],
    "liga": "wlochy-2",
    "start": "2026-12-08T14:00:00+00:00",
-   "status": "NS"
+   "status": "FT",
+   "w_magazynie_v": "FT|None"
   },
   "1601647": {
    "a": "Virtus Entella",
@@ -68473,16 +67358,17 @@
    "g": "Vicenza Virtus",
    "gid": 1584,
    "gole": [
-    null,
-    null
+    1,
+    4
    ],
    "gole_1p": [
-    null,
-    null
+    0,
+    4
    ],
    "liga": "wlochy-2",
    "start": "2026-12-08T14:00:00+00:00",
-   "status": "NS"
+   "status": "FT",
+   "w_magazynie_v": "FT|None"
   },
   "1601650": {
    "a": "Cremonese",
@@ -68509,16 +67395,17 @@
    "g": "Sampdoria",
    "gid": 498,
    "gole": [
-    null,
-    null
+    1,
+    0
    ],
    "gole_1p": [
-    null,
-    null
+    0,
+    0
    ],
    "liga": "wlochy-2",
    "start": "2026-12-08T18:30:00+00:00",
-   "status": "NS"
+   "status": "FT",
+   "w_magazynie_v": "FT|None"
   },
   "1601652": {
    "a": "Avellino",
@@ -68545,16 +67432,158 @@
    "g": "AEK Athens FC",
    "gid": 575,
    "gole": [
-    null,
-    null
+    3,
+    3
    ],
    "gole_1p": [
-    null,
-    null
+    1,
+    1
    ],
    "liga": "uefa-lm",
    "start": "2026-12-08T20:00:00+00:00",
-   "status": "NS"
+   "status": "FT",
+   "staty": "ok",
+   "staty_dane": {
+    "af_ball_possession_a": 52,
+    "af_ball_possession_a_1p": 61,
+    "af_ball_possession_a_2p": 43,
+    "af_ball_possession_g": 48,
+    "af_ball_possession_g_1p": 39,
+    "af_ball_possession_g_2p": 57,
+    "af_blocked_shots_a": 8,
+    "af_blocked_shots_a_1p": 5,
+    "af_blocked_shots_a_2p": 3,
+    "af_blocked_shots_g": 2,
+    "af_blocked_shots_g_1p": 1,
+    "af_blocked_shots_g_2p": 1,
+    "af_corner_kicks_a": 5,
+    "af_corner_kicks_a_1p": 4,
+    "af_corner_kicks_a_2p": 1,
+    "af_corner_kicks_g": 5,
+    "af_corner_kicks_g_1p": 3,
+    "af_corner_kicks_g_2p": 2,
+    "af_expected_goals_a": 1.38,
+    "af_expected_goals_a_1p": 0.98,
+    "af_expected_goals_a_2p": 0.4,
+    "af_expected_goals_g": 2.61,
+    "af_expected_goals_g_1p": 1.03,
+    "af_expected_goals_g_2p": 1.58,
+    "af_fouls_a": 14,
+    "af_fouls_a_1p": 11,
+    "af_fouls_a_2p": 3,
+    "af_fouls_g": 9,
+    "af_fouls_g_1p": 5,
+    "af_fouls_g_2p": 4,
+    "af_free_kicks_a": 9,
+    "af_free_kicks_a_1p": 5,
+    "af_free_kicks_a_2p": 4,
+    "af_free_kicks_g": 13,
+    "af_free_kicks_g_1p": 10,
+    "af_free_kicks_g_2p": 3,
+    "af_goalkeeper_saves_a": 1,
+    "af_goalkeeper_saves_a_1p": 0,
+    "af_goalkeeper_saves_a_2p": 1,
+    "af_goalkeeper_saves_g": 3,
+    "af_goalkeeper_saves_g_1p": 2,
+    "af_goalkeeper_saves_g_2p": 1,
+    "af_offsides_a": 2,
+    "af_offsides_a_1p": 2,
+    "af_offsides_a_2p": 0,
+    "af_offsides_g": 2,
+    "af_offsides_g_1p": 1,
+    "af_offsides_g_2p": 1,
+    "af_passes_accurate_a": 379,
+    "af_passes_accurate_a_1p": 197,
+    "af_passes_accurate_a_2p": 182,
+    "af_passes_accurate_g": 337,
+    "af_passes_accurate_g_1p": 113,
+    "af_passes_accurate_g_2p": 224,
+    "af_red_cards_a": 1,
+    "af_red_cards_a_1p": 0,
+    "af_red_cards_a_2p": 1,
+    "af_red_cards_g": 1,
+    "af_red_cards_g_1p": 0,
+    "af_red_cards_g_2p": 1,
+    "af_shots_insidebox_a": 15,
+    "af_shots_insidebox_a_1p": 10,
+    "af_shots_insidebox_a_2p": 5,
+    "af_shots_insidebox_g": 12,
+    "af_shots_insidebox_g_1p": 5,
+    "af_shots_insidebox_g_2p": 7,
+    "af_shots_off_goal_a": 8,
+    "af_shots_off_goal_a_1p": 6,
+    "af_shots_off_goal_a_2p": 2,
+    "af_shots_off_goal_g": 7,
+    "af_shots_off_goal_g_1p": 2,
+    "af_shots_off_goal_g_2p": 5,
+    "af_shots_on_goal_a": 6,
+    "af_shots_on_goal_a_1p": 3,
+    "af_shots_on_goal_a_2p": 3,
+    "af_shots_on_goal_g": 5,
+    "af_shots_on_goal_g_1p": 2,
+    "af_shots_on_goal_g_2p": 3,
+    "af_shots_outsidebox_a": 7,
+    "af_shots_outsidebox_a_1p": 4,
+    "af_shots_outsidebox_a_2p": 3,
+    "af_shots_outsidebox_g": 2,
+    "af_shots_outsidebox_g_1p": 0,
+    "af_shots_outsidebox_g_2p": 2,
+    "af_total_passes_a": 452,
+    "af_total_passes_a_1p": 224,
+    "af_total_passes_a_2p": 228,
+    "af_total_passes_g": 411,
+    "af_total_passes_g_1p": 146,
+    "af_total_passes_g_2p": 265,
+    "af_total_shots_a": 22,
+    "af_total_shots_a_1p": 14,
+    "af_total_shots_a_2p": 8,
+    "af_total_shots_g": 14,
+    "af_total_shots_g_1p": 5,
+    "af_total_shots_g_2p": 9,
+    "af_yellow_cards_a": 4,
+    "af_yellow_cards_a_1p": 2,
+    "af_yellow_cards_a_2p": 2,
+    "af_yellow_cards_g": 4,
+    "af_yellow_cards_g_1p": 1,
+    "af_yellow_cards_g_2p": 3,
+    "celne_a": 6,
+    "celne_a_1p": 3,
+    "celne_g": 5,
+    "celne_g_1p": 2,
+    "czerwone_a": 1,
+    "czerwone_a_1p": 0,
+    "czerwone_g": 1,
+    "czerwone_g_1p": 0,
+    "faule_a": 14,
+    "faule_a_1p": 11,
+    "faule_g": 9,
+    "faule_g_1p": 5,
+    "kartki_sb_a": 6,
+    "kartki_sb_a_1p": 2,
+    "kartki_sb_g": 5,
+    "kartki_sb_g_1p": 1,
+    "obrony_a": 1,
+    "obrony_a_1p": 0,
+    "obrony_g": 3,
+    "obrony_g_1p": 2,
+    "rozne_a": 5,
+    "rozne_a_1p": 4,
+    "rozne_g": 5,
+    "rozne_g_1p": 3,
+    "spalone_a": 2,
+    "spalone_a_1p": 2,
+    "spalone_g": 2,
+    "spalone_g_1p": 1,
+    "strzaly_a": 22,
+    "strzaly_a_1p": 14,
+    "strzaly_g": 14,
+    "strzaly_g_1p": 5,
+    "zolte_a": 4,
+    "zolte_a_1p": 2,
+    "zolte_g": 4,
+    "zolte_g_1p": 1
+   },
+   "w_magazynie_v": "FT|ok"
   },
   "1635610": {
    "a": "Real Madrid",
@@ -68581,16 +67610,158 @@
    "g": "AS Roma",
    "gid": 497,
    "gole": [
-    null,
-    null
+    0,
+    0
    ],
    "gole_1p": [
-    null,
-    null
+    0,
+    0
    ],
    "liga": "uefa-lm",
    "start": "2026-12-08T20:00:00+00:00",
-   "status": "NS"
+   "status": "FT",
+   "staty": "ok",
+   "staty_dane": {
+    "af_ball_possession_a": 43,
+    "af_ball_possession_a_1p": 44,
+    "af_ball_possession_a_2p": 42,
+    "af_ball_possession_g": 57,
+    "af_ball_possession_g_1p": 56,
+    "af_ball_possession_g_2p": 58,
+    "af_blocked_shots_a": 6,
+    "af_blocked_shots_a_1p": 5,
+    "af_blocked_shots_a_2p": 1,
+    "af_blocked_shots_g": 5,
+    "af_blocked_shots_g_1p": 1,
+    "af_blocked_shots_g_2p": 4,
+    "af_corner_kicks_a": 4,
+    "af_corner_kicks_a_1p": 1,
+    "af_corner_kicks_a_2p": 3,
+    "af_corner_kicks_g": 6,
+    "af_corner_kicks_g_1p": 3,
+    "af_corner_kicks_g_2p": 3,
+    "af_expected_goals_a": 1.54,
+    "af_expected_goals_a_1p": 0.69,
+    "af_expected_goals_a_2p": 0.85,
+    "af_expected_goals_g": 0.96,
+    "af_expected_goals_g_1p": 0.42,
+    "af_expected_goals_g_2p": 0.54,
+    "af_fouls_a": 15,
+    "af_fouls_a_1p": 10,
+    "af_fouls_a_2p": 5,
+    "af_fouls_g": 21,
+    "af_fouls_g_1p": 11,
+    "af_fouls_g_2p": 10,
+    "af_free_kicks_a": 19,
+    "af_free_kicks_a_1p": 11,
+    "af_free_kicks_a_2p": 8,
+    "af_free_kicks_g": 14,
+    "af_free_kicks_g_1p": 9,
+    "af_free_kicks_g_2p": 5,
+    "af_goalkeeper_saves_a": 3,
+    "af_goalkeeper_saves_a_1p": 2,
+    "af_goalkeeper_saves_a_2p": 1,
+    "af_goalkeeper_saves_g": 4,
+    "af_goalkeeper_saves_g_1p": 2,
+    "af_goalkeeper_saves_g_2p": 2,
+    "af_offsides_a": 2,
+    "af_offsides_a_1p": 0,
+    "af_offsides_a_2p": 2,
+    "af_offsides_g": 5,
+    "af_offsides_g_1p": 3,
+    "af_offsides_g_2p": 2,
+    "af_passes_accurate_a": 290,
+    "af_passes_accurate_a_1p": 161,
+    "af_passes_accurate_a_2p": 129,
+    "af_passes_accurate_g": 437,
+    "af_passes_accurate_g_1p": 229,
+    "af_passes_accurate_g_2p": 208,
+    "af_red_cards_a": 0,
+    "af_red_cards_a_1p": 0,
+    "af_red_cards_a_2p": 0,
+    "af_red_cards_g": 0,
+    "af_red_cards_g_1p": 0,
+    "af_red_cards_g_2p": 0,
+    "af_shots_insidebox_a": 11,
+    "af_shots_insidebox_a_1p": 6,
+    "af_shots_insidebox_a_2p": 5,
+    "af_shots_insidebox_g": 6,
+    "af_shots_insidebox_g_1p": 3,
+    "af_shots_insidebox_g_2p": 3,
+    "af_shots_off_goal_a": 3,
+    "af_shots_off_goal_a_1p": 1,
+    "af_shots_off_goal_a_2p": 2,
+    "af_shots_off_goal_g": 5,
+    "af_shots_off_goal_g_1p": 2,
+    "af_shots_off_goal_g_2p": 3,
+    "af_shots_on_goal_a": 4,
+    "af_shots_on_goal_a_1p": 2,
+    "af_shots_on_goal_a_2p": 2,
+    "af_shots_on_goal_g": 3,
+    "af_shots_on_goal_g_1p": 2,
+    "af_shots_on_goal_g_2p": 1,
+    "af_shots_outsidebox_a": 2,
+    "af_shots_outsidebox_a_1p": 2,
+    "af_shots_outsidebox_a_2p": 0,
+    "af_shots_outsidebox_g": 7,
+    "af_shots_outsidebox_g_1p": 2,
+    "af_shots_outsidebox_g_2p": 5,
+    "af_total_passes_a": 390,
+    "af_total_passes_a_1p": 208,
+    "af_total_passes_a_2p": 182,
+    "af_total_passes_g": 513,
+    "af_total_passes_g_1p": 266,
+    "af_total_passes_g_2p": 247,
+    "af_total_shots_a": 13,
+    "af_total_shots_a_1p": 8,
+    "af_total_shots_a_2p": 5,
+    "af_total_shots_g": 13,
+    "af_total_shots_g_1p": 5,
+    "af_total_shots_g_2p": 8,
+    "af_yellow_cards_a": 5,
+    "af_yellow_cards_a_1p": 2,
+    "af_yellow_cards_a_2p": 3,
+    "af_yellow_cards_g": 4,
+    "af_yellow_cards_g_1p": 1,
+    "af_yellow_cards_g_2p": 3,
+    "celne_a": 4,
+    "celne_a_1p": 2,
+    "celne_g": 3,
+    "celne_g_1p": 2,
+    "czerwone_a": 0,
+    "czerwone_a_1p": 0,
+    "czerwone_g": 0,
+    "czerwone_g_1p": 0,
+    "faule_a": 15,
+    "faule_a_1p": 10,
+    "faule_g": 21,
+    "faule_g_1p": 11,
+    "kartki_sb_a": 5,
+    "kartki_sb_a_1p": 2,
+    "kartki_sb_g": 4,
+    "kartki_sb_g_1p": 1,
+    "obrony_a": 3,
+    "obrony_a_1p": 2,
+    "obrony_g": 4,
+    "obrony_g_1p": 2,
+    "rozne_a": 4,
+    "rozne_a_1p": 1,
+    "rozne_g": 6,
+    "rozne_g_1p": 3,
+    "spalone_a": 2,
+    "spalone_a_1p": 0,
+    "spalone_g": 5,
+    "spalone_g_1p": 3,
+    "strzaly_a": 13,
+    "strzaly_a_1p": 8,
+    "strzaly_g": 13,
+    "strzaly_g_1p": 5,
+    "zolte_a": 5,
+    "zolte_a_1p": 2,
+    "zolte_g": 4,
+    "zolte_g_1p": 1
+   },
+   "w_magazynie_v": "FT|ok"
   },
   "1635618": {
    "a": "Paris Saint Germain",
@@ -68599,16 +67770,158 @@
    "g": "Aston Villa",
    "gid": 66,
    "gole": [
-    null,
-    null
+    1,
+    1
    ],
    "gole_1p": [
-    null,
-    null
+    1,
+    0
    ],
    "liga": "uefa-lm",
    "start": "2026-12-08T20:00:00+00:00",
-   "status": "NS"
+   "status": "FT",
+   "staty": "ok",
+   "staty_dane": {
+    "af_ball_possession_a": 59,
+    "af_ball_possession_a_1p": 66,
+    "af_ball_possession_a_2p": 52,
+    "af_ball_possession_g": 41,
+    "af_ball_possession_g_1p": 34,
+    "af_ball_possession_g_2p": 48,
+    "af_blocked_shots_a": 5,
+    "af_blocked_shots_a_1p": 2,
+    "af_blocked_shots_a_2p": 3,
+    "af_blocked_shots_g": 8,
+    "af_blocked_shots_g_1p": 5,
+    "af_blocked_shots_g_2p": 3,
+    "af_corner_kicks_a": 5,
+    "af_corner_kicks_a_1p": 3,
+    "af_corner_kicks_a_2p": 2,
+    "af_corner_kicks_g": 7,
+    "af_corner_kicks_g_1p": 1,
+    "af_corner_kicks_g_2p": 6,
+    "af_expected_goals_a": 1.74,
+    "af_expected_goals_a_1p": 0.35,
+    "af_expected_goals_a_2p": 1.39,
+    "af_expected_goals_g": 1.86,
+    "af_expected_goals_g_1p": 1.19,
+    "af_expected_goals_g_2p": 0.67,
+    "af_fouls_a": 10,
+    "af_fouls_a_1p": 5,
+    "af_fouls_a_2p": 5,
+    "af_fouls_g": 10,
+    "af_fouls_g_1p": 3,
+    "af_fouls_g_2p": 7,
+    "af_free_kicks_a": 10,
+    "af_free_kicks_a_1p": 3,
+    "af_free_kicks_a_2p": 7,
+    "af_free_kicks_g": 9,
+    "af_free_kicks_g_1p": 5,
+    "af_free_kicks_g_2p": 4,
+    "af_goalkeeper_saves_a": 6,
+    "af_goalkeeper_saves_a_1p": 3,
+    "af_goalkeeper_saves_a_2p": 3,
+    "af_goalkeeper_saves_g": 0,
+    "af_goalkeeper_saves_g_1p": 0,
+    "af_goalkeeper_saves_g_2p": 0,
+    "af_offsides_a": 6,
+    "af_offsides_a_1p": 4,
+    "af_offsides_a_2p": 2,
+    "af_offsides_g": 4,
+    "af_offsides_g_1p": 1,
+    "af_offsides_g_2p": 3,
+    "af_passes_accurate_a": 517,
+    "af_passes_accurate_a_1p": 283,
+    "af_passes_accurate_a_2p": 234,
+    "af_passes_accurate_g": 271,
+    "af_passes_accurate_g_1p": 139,
+    "af_passes_accurate_g_2p": 132,
+    "af_red_cards_a": 0,
+    "af_red_cards_a_1p": 0,
+    "af_red_cards_a_2p": 0,
+    "af_red_cards_g": 0,
+    "af_red_cards_g_1p": 0,
+    "af_red_cards_g_2p": 0,
+    "af_shots_insidebox_a": 7,
+    "af_shots_insidebox_a_1p": 2,
+    "af_shots_insidebox_a_2p": 5,
+    "af_shots_insidebox_g": 16,
+    "af_shots_insidebox_g_1p": 8,
+    "af_shots_insidebox_g_2p": 8,
+    "af_shots_off_goal_a": 7,
+    "af_shots_off_goal_a_1p": 4,
+    "af_shots_off_goal_a_2p": 3,
+    "af_shots_off_goal_g": 5,
+    "af_shots_off_goal_g_1p": 2,
+    "af_shots_off_goal_g_2p": 3,
+    "af_shots_on_goal_a": 1,
+    "af_shots_on_goal_a_1p": 0,
+    "af_shots_on_goal_a_2p": 1,
+    "af_shots_on_goal_g": 7,
+    "af_shots_on_goal_g_1p": 4,
+    "af_shots_on_goal_g_2p": 3,
+    "af_shots_outsidebox_a": 6,
+    "af_shots_outsidebox_a_1p": 4,
+    "af_shots_outsidebox_a_2p": 2,
+    "af_shots_outsidebox_g": 4,
+    "af_shots_outsidebox_g_1p": 3,
+    "af_shots_outsidebox_g_2p": 1,
+    "af_total_passes_a": 591,
+    "af_total_passes_a_1p": 319,
+    "af_total_passes_a_2p": 272,
+    "af_total_passes_g": 340,
+    "af_total_passes_g_1p": 174,
+    "af_total_passes_g_2p": 166,
+    "af_total_shots_a": 13,
+    "af_total_shots_a_1p": 6,
+    "af_total_shots_a_2p": 7,
+    "af_total_shots_g": 20,
+    "af_total_shots_g_1p": 11,
+    "af_total_shots_g_2p": 9,
+    "af_yellow_cards_a": 2,
+    "af_yellow_cards_a_1p": 0,
+    "af_yellow_cards_a_2p": 2,
+    "af_yellow_cards_g": 2,
+    "af_yellow_cards_g_1p": 0,
+    "af_yellow_cards_g_2p": 2,
+    "celne_a": 1,
+    "celne_a_1p": 0,
+    "celne_g": 7,
+    "celne_g_1p": 4,
+    "czerwone_a": 0,
+    "czerwone_a_1p": 0,
+    "czerwone_g": 0,
+    "czerwone_g_1p": 0,
+    "faule_a": 10,
+    "faule_a_1p": 5,
+    "faule_g": 10,
+    "faule_g_1p": 3,
+    "kartki_sb_a": 2,
+    "kartki_sb_a_1p": 0,
+    "kartki_sb_g": 2,
+    "kartki_sb_g_1p": 0,
+    "obrony_a": 6,
+    "obrony_a_1p": 3,
+    "obrony_g": 0,
+    "obrony_g_1p": 0,
+    "rozne_a": 5,
+    "rozne_a_1p": 3,
+    "rozne_g": 7,
+    "rozne_g_1p": 1,
+    "spalone_a": 6,
+    "spalone_a_1p": 4,
+    "spalone_g": 4,
+    "spalone_g_1p": 1,
+    "strzaly_a": 13,
+    "strzaly_a_1p": 6,
+    "strzaly_g": 20,
+    "strzaly_g_1p": 11,
+    "zolte_a": 2,
+    "zolte_a_1p": 0,
+    "zolte_g": 2,
+    "zolte_g_1p": 0
+   },
+   "w_magazynie_v": "FT|ok"
   },
   "1635626": {
    "a": "Manchester City",
@@ -68617,16 +67930,158 @@
    "g": "Barcelona",
    "gid": 529,
    "gole": [
-    null,
-    null
+    2,
+    1
    ],
    "gole_1p": [
-    null,
-    null
+    1,
+    0
    ],
    "liga": "uefa-lm",
    "start": "2026-12-08T20:00:00+00:00",
-   "status": "NS"
+   "status": "FT",
+   "staty": "ok",
+   "staty_dane": {
+    "af_ball_possession_a": 47,
+    "af_ball_possession_a_1p": 48,
+    "af_ball_possession_a_2p": 46,
+    "af_ball_possession_g": 53,
+    "af_ball_possession_g_1p": 52,
+    "af_ball_possession_g_2p": 54,
+    "af_blocked_shots_a": 0,
+    "af_blocked_shots_a_1p": 0,
+    "af_blocked_shots_a_2p": 0,
+    "af_blocked_shots_g": 4,
+    "af_blocked_shots_g_1p": 3,
+    "af_blocked_shots_g_2p": 1,
+    "af_corner_kicks_a": 4,
+    "af_corner_kicks_a_1p": 3,
+    "af_corner_kicks_a_2p": 1,
+    "af_corner_kicks_g": 5,
+    "af_corner_kicks_g_1p": 3,
+    "af_corner_kicks_g_2p": 2,
+    "af_expected_goals_a": 1.03,
+    "af_expected_goals_a_1p": 0.14,
+    "af_expected_goals_a_2p": 0.89,
+    "af_expected_goals_g": 1.38,
+    "af_expected_goals_g_1p": 0.8,
+    "af_expected_goals_g_2p": 0.58,
+    "af_fouls_a": 18,
+    "af_fouls_a_1p": 9,
+    "af_fouls_a_2p": 9,
+    "af_fouls_g": 14,
+    "af_fouls_g_1p": 7,
+    "af_fouls_g_2p": 7,
+    "af_free_kicks_a": 14,
+    "af_free_kicks_a_1p": 7,
+    "af_free_kicks_a_2p": 7,
+    "af_free_kicks_g": 17,
+    "af_free_kicks_g_1p": 9,
+    "af_free_kicks_g_2p": 8,
+    "af_goalkeeper_saves_a": 4,
+    "af_goalkeeper_saves_a_1p": 3,
+    "af_goalkeeper_saves_a_2p": 1,
+    "af_goalkeeper_saves_g": 5,
+    "af_goalkeeper_saves_g_1p": 2,
+    "af_goalkeeper_saves_g_2p": 3,
+    "af_offsides_a": 2,
+    "af_offsides_a_1p": 2,
+    "af_offsides_a_2p": 0,
+    "af_offsides_g": 2,
+    "af_offsides_g_1p": 1,
+    "af_offsides_g_2p": 1,
+    "af_passes_accurate_a": 339,
+    "af_passes_accurate_a_1p": 145,
+    "af_passes_accurate_a_2p": 194,
+    "af_passes_accurate_g": 491,
+    "af_passes_accurate_g_1p": 218,
+    "af_passes_accurate_g_2p": 273,
+    "af_red_cards_a": 0,
+    "af_red_cards_a_1p": 0,
+    "af_red_cards_a_2p": 0,
+    "af_red_cards_g": 0,
+    "af_red_cards_g_1p": 0,
+    "af_red_cards_g_2p": 0,
+    "af_shots_insidebox_a": 6,
+    "af_shots_insidebox_a_1p": 2,
+    "af_shots_insidebox_a_2p": 4,
+    "af_shots_insidebox_g": 13,
+    "af_shots_insidebox_g_1p": 8,
+    "af_shots_insidebox_g_2p": 5,
+    "af_shots_off_goal_a": 2,
+    "af_shots_off_goal_a_1p": 0,
+    "af_shots_off_goal_a_2p": 2,
+    "af_shots_off_goal_g": 6,
+    "af_shots_off_goal_g_1p": 3,
+    "af_shots_off_goal_g_2p": 3,
+    "af_shots_on_goal_a": 6,
+    "af_shots_on_goal_a_1p": 2,
+    "af_shots_on_goal_a_2p": 4,
+    "af_shots_on_goal_g": 6,
+    "af_shots_on_goal_g_1p": 4,
+    "af_shots_on_goal_g_2p": 2,
+    "af_shots_outsidebox_a": 2,
+    "af_shots_outsidebox_a_1p": 0,
+    "af_shots_outsidebox_a_2p": 2,
+    "af_shots_outsidebox_g": 3,
+    "af_shots_outsidebox_g_1p": 2,
+    "af_shots_outsidebox_g_2p": 1,
+    "af_total_passes_a": 402,
+    "af_total_passes_a_1p": 174,
+    "af_total_passes_a_2p": 228,
+    "af_total_passes_g": 555,
+    "af_total_passes_g_1p": 250,
+    "af_total_passes_g_2p": 305,
+    "af_total_shots_a": 8,
+    "af_total_shots_a_1p": 2,
+    "af_total_shots_a_2p": 6,
+    "af_total_shots_g": 16,
+    "af_total_shots_g_1p": 10,
+    "af_total_shots_g_2p": 6,
+    "af_yellow_cards_a": 2,
+    "af_yellow_cards_a_1p": 2,
+    "af_yellow_cards_a_2p": 0,
+    "af_yellow_cards_g": 0,
+    "af_yellow_cards_g_1p": 0,
+    "af_yellow_cards_g_2p": 0,
+    "celne_a": 6,
+    "celne_a_1p": 2,
+    "celne_g": 6,
+    "celne_g_1p": 4,
+    "czerwone_a": 0,
+    "czerwone_a_1p": 0,
+    "czerwone_g": 0,
+    "czerwone_g_1p": 0,
+    "faule_a": 18,
+    "faule_a_1p": 9,
+    "faule_g": 14,
+    "faule_g_1p": 7,
+    "kartki_sb_a": 2,
+    "kartki_sb_a_1p": 2,
+    "kartki_sb_g": 0,
+    "kartki_sb_g_1p": 0,
+    "obrony_a": 4,
+    "obrony_a_1p": 3,
+    "obrony_g": 5,
+    "obrony_g_1p": 2,
+    "rozne_a": 4,
+    "rozne_a_1p": 3,
+    "rozne_g": 5,
+    "rozne_g_1p": 3,
+    "spalone_a": 2,
+    "spalone_a_1p": 2,
+    "spalone_g": 2,
+    "spalone_g_1p": 1,
+    "strzaly_a": 8,
+    "strzaly_a_1p": 2,
+    "strzaly_g": 16,
+    "strzaly_g_1p": 10,
+    "zolte_a": 2,
+    "zolte_a_1p": 2,
+    "zolte_g": 0,
+    "zolte_g_1p": 0
+   },
+   "w_magazynie_v": "FT|ok"
   },
   "1635633": {
    "a": "Slavia Praha",
@@ -68635,16 +68090,158 @@
    "g": "Bayern München",
    "gid": 157,
    "gole": [
-    null,
-    null
+    3,
+    5
    ],
    "gole_1p": [
-    null,
-    null
+    1,
+    3
    ],
    "liga": "uefa-lm",
    "start": "2026-12-08T20:00:00+00:00",
-   "status": "NS"
+   "status": "FT",
+   "staty": "ok",
+   "staty_dane": {
+    "af_ball_possession_a": 29,
+    "af_ball_possession_a_1p": 29,
+    "af_ball_possession_a_2p": 29,
+    "af_ball_possession_g": 71,
+    "af_ball_possession_g_1p": 71,
+    "af_ball_possession_g_2p": 71,
+    "af_blocked_shots_a": 0,
+    "af_blocked_shots_a_1p": 0,
+    "af_blocked_shots_a_2p": 0,
+    "af_blocked_shots_g": 7,
+    "af_blocked_shots_g_1p": 4,
+    "af_blocked_shots_g_2p": 3,
+    "af_corner_kicks_a": 1,
+    "af_corner_kicks_a_1p": 1,
+    "af_corner_kicks_a_2p": 0,
+    "af_corner_kicks_g": 13,
+    "af_corner_kicks_g_1p": 5,
+    "af_corner_kicks_g_2p": 8,
+    "af_expected_goals_a": 0.98,
+    "af_expected_goals_a_1p": 0.28,
+    "af_expected_goals_a_2p": 0.7,
+    "af_expected_goals_g": 1.73,
+    "af_expected_goals_g_1p": 0.85,
+    "af_expected_goals_g_2p": 0.88,
+    "af_fouls_a": 2,
+    "af_fouls_a_1p": 1,
+    "af_fouls_a_2p": 1,
+    "af_fouls_g": 6,
+    "af_fouls_g_1p": 3,
+    "af_fouls_g_2p": 3,
+    "af_free_kicks_a": 5,
+    "af_free_kicks_a_1p": 3,
+    "af_free_kicks_a_2p": 2,
+    "af_free_kicks_g": 2,
+    "af_free_kicks_g_1p": 1,
+    "af_free_kicks_g_2p": 1,
+    "af_goalkeeper_saves_a": 6,
+    "af_goalkeeper_saves_a_1p": 3,
+    "af_goalkeeper_saves_a_2p": 3,
+    "af_goalkeeper_saves_g": 0,
+    "af_goalkeeper_saves_g_1p": 0,
+    "af_goalkeeper_saves_g_2p": 0,
+    "af_offsides_a": 0,
+    "af_offsides_a_1p": 0,
+    "af_offsides_a_2p": 0,
+    "af_offsides_g": 1,
+    "af_offsides_g_1p": 0,
+    "af_offsides_g_2p": 1,
+    "af_passes_accurate_a": 221,
+    "af_passes_accurate_a_1p": 122,
+    "af_passes_accurate_a_2p": 99,
+    "af_passes_accurate_g": 651,
+    "af_passes_accurate_g_1p": 328,
+    "af_passes_accurate_g_2p": 323,
+    "af_red_cards_a": 0,
+    "af_red_cards_a_1p": 0,
+    "af_red_cards_a_2p": 0,
+    "af_red_cards_g": 0,
+    "af_red_cards_g_1p": 0,
+    "af_red_cards_g_2p": 0,
+    "af_shots_insidebox_a": 5,
+    "af_shots_insidebox_a_1p": 3,
+    "af_shots_insidebox_a_2p": 2,
+    "af_shots_insidebox_g": 14,
+    "af_shots_insidebox_g_1p": 6,
+    "af_shots_insidebox_g_2p": 8,
+    "af_shots_off_goal_a": 2,
+    "af_shots_off_goal_a_1p": 1,
+    "af_shots_off_goal_a_2p": 1,
+    "af_shots_off_goal_g": 7,
+    "af_shots_off_goal_g_1p": 3,
+    "af_shots_off_goal_g_2p": 4,
+    "af_shots_on_goal_a": 5,
+    "af_shots_on_goal_a_1p": 3,
+    "af_shots_on_goal_a_2p": 2,
+    "af_shots_on_goal_g": 9,
+    "af_shots_on_goal_g_1p": 4,
+    "af_shots_on_goal_g_2p": 5,
+    "af_shots_outsidebox_a": 2,
+    "af_shots_outsidebox_a_1p": 1,
+    "af_shots_outsidebox_a_2p": 1,
+    "af_shots_outsidebox_g": 9,
+    "af_shots_outsidebox_g_1p": 5,
+    "af_shots_outsidebox_g_2p": 4,
+    "af_total_passes_a": 297,
+    "af_total_passes_a_1p": 164,
+    "af_total_passes_a_2p": 133,
+    "af_total_passes_g": 734,
+    "af_total_passes_g_1p": 386,
+    "af_total_passes_g_2p": 348,
+    "af_total_shots_a": 7,
+    "af_total_shots_a_1p": 4,
+    "af_total_shots_a_2p": 3,
+    "af_total_shots_g": 23,
+    "af_total_shots_g_1p": 11,
+    "af_total_shots_g_2p": 12,
+    "af_yellow_cards_a": 0,
+    "af_yellow_cards_a_1p": 0,
+    "af_yellow_cards_a_2p": 0,
+    "af_yellow_cards_g": 0,
+    "af_yellow_cards_g_1p": 0,
+    "af_yellow_cards_g_2p": 0,
+    "celne_a": 5,
+    "celne_a_1p": 3,
+    "celne_g": 9,
+    "celne_g_1p": 4,
+    "czerwone_a": 0,
+    "czerwone_a_1p": 0,
+    "czerwone_g": 0,
+    "czerwone_g_1p": 0,
+    "faule_a": 2,
+    "faule_a_1p": 1,
+    "faule_g": 6,
+    "faule_g_1p": 3,
+    "kartki_sb_a": 0,
+    "kartki_sb_a_1p": 0,
+    "kartki_sb_g": 0,
+    "kartki_sb_g_1p": 0,
+    "obrony_a": 6,
+    "obrony_a_1p": 3,
+    "obrony_g": 0,
+    "obrony_g_1p": 0,
+    "rozne_a": 1,
+    "rozne_a_1p": 1,
+    "rozne_g": 13,
+    "rozne_g_1p": 5,
+    "spalone_a": 0,
+    "spalone_a_1p": 0,
+    "spalone_g": 1,
+    "spalone_g_1p": 0,
+    "strzaly_a": 7,
+    "strzaly_a_1p": 4,
+    "strzaly_g": 23,
+    "strzaly_g_1p": 11,
+    "zolte_a": 0,
+    "zolte_a_1p": 0,
+    "zolte_g": 0,
+    "zolte_g_1p": 0
+   },
+   "w_magazynie_v": "FT|ok"
   },
   "1635637": {
    "a": "Como",
@@ -68743,16 +68340,158 @@
    "g": "Manchester United",
    "gid": 33,
    "gole": [
-    null,
-    null
+    1,
+    1
    ],
    "gole_1p": [
-    null,
-    null
+    1,
+    0
    ],
    "liga": "uefa-lm",
    "start": "2026-12-08T20:00:00+00:00",
-   "status": "NS"
+   "status": "FT",
+   "staty": "ok",
+   "staty_dane": {
+    "af_ball_possession_a": 53,
+    "af_ball_possession_a_1p": 61,
+    "af_ball_possession_a_2p": 45,
+    "af_ball_possession_g": 47,
+    "af_ball_possession_g_1p": 39,
+    "af_ball_possession_g_2p": 55,
+    "af_blocked_shots_a": 9,
+    "af_blocked_shots_a_1p": 5,
+    "af_blocked_shots_a_2p": 4,
+    "af_blocked_shots_g": 1,
+    "af_blocked_shots_g_1p": 0,
+    "af_blocked_shots_g_2p": 1,
+    "af_corner_kicks_a": 5,
+    "af_corner_kicks_a_1p": 4,
+    "af_corner_kicks_a_2p": 1,
+    "af_corner_kicks_g": 2,
+    "af_corner_kicks_g_1p": 0,
+    "af_corner_kicks_g_2p": 2,
+    "af_expected_goals_a": 2.41,
+    "af_expected_goals_a_1p": 1.59,
+    "af_expected_goals_a_2p": 0.82,
+    "af_expected_goals_g": 1.26,
+    "af_expected_goals_g_1p": 0.37,
+    "af_expected_goals_g_2p": 0.89,
+    "af_fouls_a": 16,
+    "af_fouls_a_1p": 9,
+    "af_fouls_a_2p": 7,
+    "af_fouls_g": 17,
+    "af_fouls_g_1p": 7,
+    "af_fouls_g_2p": 10,
+    "af_free_kicks_a": 17,
+    "af_free_kicks_a_1p": 7,
+    "af_free_kicks_a_2p": 10,
+    "af_free_kicks_g": 15,
+    "af_free_kicks_g_1p": 8,
+    "af_free_kicks_g_2p": 7,
+    "af_goalkeeper_saves_a": 4,
+    "af_goalkeeper_saves_a_1p": 2,
+    "af_goalkeeper_saves_a_2p": 2,
+    "af_goalkeeper_saves_g": 6,
+    "af_goalkeeper_saves_g_1p": 3,
+    "af_goalkeeper_saves_g_2p": 3,
+    "af_offsides_a": 2,
+    "af_offsides_a_1p": 2,
+    "af_offsides_a_2p": 0,
+    "af_offsides_g": 4,
+    "af_offsides_g_1p": 3,
+    "af_offsides_g_2p": 1,
+    "af_passes_accurate_a": 388,
+    "af_passes_accurate_a_1p": 196,
+    "af_passes_accurate_a_2p": 193,
+    "af_passes_accurate_g": 402,
+    "af_passes_accurate_g_1p": 201,
+    "af_passes_accurate_g_2p": 201,
+    "af_red_cards_a": 0,
+    "af_red_cards_a_1p": 0,
+    "af_red_cards_a_2p": 0,
+    "af_red_cards_g": 0,
+    "af_red_cards_g_1p": 0,
+    "af_red_cards_g_2p": 0,
+    "af_shots_insidebox_a": 20,
+    "af_shots_insidebox_a_1p": 12,
+    "af_shots_insidebox_a_2p": 8,
+    "af_shots_insidebox_g": 7,
+    "af_shots_insidebox_g_1p": 2,
+    "af_shots_insidebox_g_2p": 5,
+    "af_shots_off_goal_a": 12,
+    "af_shots_off_goal_a_1p": 6,
+    "af_shots_off_goal_a_2p": 6,
+    "af_shots_off_goal_g": 2,
+    "af_shots_off_goal_g_1p": 0,
+    "af_shots_off_goal_g_2p": 2,
+    "af_shots_on_goal_a": 7,
+    "af_shots_on_goal_a_1p": 3,
+    "af_shots_on_goal_a_2p": 4,
+    "af_shots_on_goal_g": 5,
+    "af_shots_on_goal_g_1p": 3,
+    "af_shots_on_goal_g_2p": 2,
+    "af_shots_outsidebox_a": 8,
+    "af_shots_outsidebox_a_1p": 2,
+    "af_shots_outsidebox_a_2p": 6,
+    "af_shots_outsidebox_g": 1,
+    "af_shots_outsidebox_g_1p": 1,
+    "af_shots_outsidebox_g_2p": 0,
+    "af_total_passes_a": 450,
+    "af_total_passes_a_1p": 231,
+    "af_total_passes_a_2p": 220,
+    "af_total_passes_g": 479,
+    "af_total_passes_g_1p": 245,
+    "af_total_passes_g_2p": 234,
+    "af_total_shots_a": 28,
+    "af_total_shots_a_1p": 14,
+    "af_total_shots_a_2p": 14,
+    "af_total_shots_g": 8,
+    "af_total_shots_g_1p": 3,
+    "af_total_shots_g_2p": 5,
+    "af_yellow_cards_a": 3,
+    "af_yellow_cards_a_1p": 0,
+    "af_yellow_cards_a_2p": 3,
+    "af_yellow_cards_g": 2,
+    "af_yellow_cards_g_1p": 0,
+    "af_yellow_cards_g_2p": 2,
+    "celne_a": 7,
+    "celne_a_1p": 3,
+    "celne_g": 5,
+    "celne_g_1p": 3,
+    "czerwone_a": 0,
+    "czerwone_a_1p": 0,
+    "czerwone_g": 0,
+    "czerwone_g_1p": 0,
+    "faule_a": 16,
+    "faule_a_1p": 9,
+    "faule_g": 17,
+    "faule_g_1p": 7,
+    "kartki_sb_a": 3,
+    "kartki_sb_a_1p": 0,
+    "kartki_sb_g": 2,
+    "kartki_sb_g_1p": 0,
+    "obrony_a": 4,
+    "obrony_a_1p": 2,
+    "obrony_g": 6,
+    "obrony_g_1p": 3,
+    "rozne_a": 5,
+    "rozne_a_1p": 4,
+    "rozne_g": 2,
+    "rozne_g_1p": 0,
+    "spalone_a": 2,
+    "spalone_a_1p": 2,
+    "spalone_g": 4,
+    "spalone_g_1p": 3,
+    "strzaly_a": 28,
+    "strzaly_a_1p": 14,
+    "strzaly_g": 8,
+    "strzaly_g_1p": 3,
+    "zolte_a": 3,
+    "zolte_a_1p": 0,
+    "zolte_g": 2,
+    "zolte_g_1p": 0
+   },
+   "w_magazynie_v": "FT|ok"
   },
   "1635699": {
    "a": "Club Brugge KV",
@@ -68761,16 +68500,158 @@
    "g": "Napoli",
    "gid": 492,
    "gole": [
-    null,
-    null
+    2,
+    1
    ],
    "gole_1p": [
-    null,
-    null
+    1,
+    1
    ],
    "liga": "uefa-lm",
    "start": "2026-12-08T20:00:00+00:00",
-   "status": "NS"
+   "status": "FT",
+   "staty": "ok",
+   "staty_dane": {
+    "af_ball_possession_a": 57,
+    "af_ball_possession_a_1p": 62,
+    "af_ball_possession_a_2p": 52,
+    "af_ball_possession_g": 43,
+    "af_ball_possession_g_1p": 38,
+    "af_ball_possession_g_2p": 48,
+    "af_blocked_shots_a": 7,
+    "af_blocked_shots_a_1p": 4,
+    "af_blocked_shots_a_2p": 3,
+    "af_blocked_shots_g": 4,
+    "af_blocked_shots_g_1p": 1,
+    "af_blocked_shots_g_2p": 3,
+    "af_corner_kicks_a": 6,
+    "af_corner_kicks_a_1p": 4,
+    "af_corner_kicks_a_2p": 2,
+    "af_corner_kicks_g": 4,
+    "af_corner_kicks_g_1p": 1,
+    "af_corner_kicks_g_2p": 3,
+    "af_expected_goals_a": 1.35,
+    "af_expected_goals_a_1p": 0.53,
+    "af_expected_goals_a_2p": 0.82,
+    "af_expected_goals_g": 2.13,
+    "af_expected_goals_g_1p": 0.75,
+    "af_expected_goals_g_2p": 1.38,
+    "af_fouls_a": 7,
+    "af_fouls_a_1p": 3,
+    "af_fouls_a_2p": 4,
+    "af_fouls_g": 9,
+    "af_fouls_g_1p": 3,
+    "af_fouls_g_2p": 6,
+    "af_free_kicks_a": 7,
+    "af_free_kicks_a_1p": 2,
+    "af_free_kicks_a_2p": 5,
+    "af_free_kicks_g": 6,
+    "af_free_kicks_g_1p": 3,
+    "af_free_kicks_g_2p": 3,
+    "af_goalkeeper_saves_a": 4,
+    "af_goalkeeper_saves_a_1p": 0,
+    "af_goalkeeper_saves_a_2p": 4,
+    "af_goalkeeper_saves_g": 6,
+    "af_goalkeeper_saves_g_1p": 3,
+    "af_goalkeeper_saves_g_2p": 3,
+    "af_offsides_a": 0,
+    "af_offsides_a_1p": 0,
+    "af_offsides_a_2p": 0,
+    "af_offsides_g": 3,
+    "af_offsides_g_1p": 2,
+    "af_offsides_g_2p": 1,
+    "af_passes_accurate_a": 554,
+    "af_passes_accurate_a_1p": 324,
+    "af_passes_accurate_a_2p": 230,
+    "af_passes_accurate_g": 409,
+    "af_passes_accurate_g_1p": 197,
+    "af_passes_accurate_g_2p": 212,
+    "af_red_cards_a": 0,
+    "af_red_cards_a_1p": 0,
+    "af_red_cards_a_2p": 0,
+    "af_red_cards_g": 0,
+    "af_red_cards_g_1p": 0,
+    "af_red_cards_g_2p": 0,
+    "af_shots_insidebox_a": 13,
+    "af_shots_insidebox_a_1p": 7,
+    "af_shots_insidebox_a_2p": 6,
+    "af_shots_insidebox_g": 11,
+    "af_shots_insidebox_g_1p": 4,
+    "af_shots_insidebox_g_2p": 7,
+    "af_shots_off_goal_a": 5,
+    "af_shots_off_goal_a_1p": 2,
+    "af_shots_off_goal_a_2p": 3,
+    "af_shots_off_goal_g": 7,
+    "af_shots_off_goal_g_1p": 3,
+    "af_shots_off_goal_g_2p": 4,
+    "af_shots_on_goal_a": 7,
+    "af_shots_on_goal_a_1p": 4,
+    "af_shots_on_goal_a_2p": 3,
+    "af_shots_on_goal_g": 7,
+    "af_shots_on_goal_g_1p": 2,
+    "af_shots_on_goal_g_2p": 5,
+    "af_shots_outsidebox_a": 6,
+    "af_shots_outsidebox_a_1p": 3,
+    "af_shots_outsidebox_a_2p": 3,
+    "af_shots_outsidebox_g": 7,
+    "af_shots_outsidebox_g_1p": 2,
+    "af_shots_outsidebox_g_2p": 5,
+    "af_total_passes_a": 602,
+    "af_total_passes_a_1p": 345,
+    "af_total_passes_a_2p": 257,
+    "af_total_passes_g": 458,
+    "af_total_passes_g_1p": 216,
+    "af_total_passes_g_2p": 242,
+    "af_total_shots_a": 19,
+    "af_total_shots_a_1p": 10,
+    "af_total_shots_a_2p": 9,
+    "af_total_shots_g": 18,
+    "af_total_shots_g_1p": 6,
+    "af_total_shots_g_2p": 12,
+    "af_yellow_cards_a": 3,
+    "af_yellow_cards_a_1p": 1,
+    "af_yellow_cards_a_2p": 2,
+    "af_yellow_cards_g": 3,
+    "af_yellow_cards_g_1p": 0,
+    "af_yellow_cards_g_2p": 3,
+    "celne_a": 7,
+    "celne_a_1p": 4,
+    "celne_g": 7,
+    "celne_g_1p": 2,
+    "czerwone_a": 0,
+    "czerwone_a_1p": 0,
+    "czerwone_g": 0,
+    "czerwone_g_1p": 0,
+    "faule_a": 7,
+    "faule_a_1p": 3,
+    "faule_g": 9,
+    "faule_g_1p": 3,
+    "kartki_sb_a": 3,
+    "kartki_sb_a_1p": 1,
+    "kartki_sb_g": 3,
+    "kartki_sb_g_1p": 0,
+    "obrony_a": 4,
+    "obrony_a_1p": 0,
+    "obrony_g": 6,
+    "obrony_g_1p": 3,
+    "rozne_a": 6,
+    "rozne_a_1p": 4,
+    "rozne_g": 4,
+    "rozne_g_1p": 1,
+    "spalone_a": 0,
+    "spalone_a_1p": 0,
+    "spalone_g": 3,
+    "spalone_g_1p": 2,
+    "strzaly_a": 19,
+    "strzaly_a_1p": 10,
+    "strzaly_g": 18,
+    "strzaly_g_1p": 6,
+    "zolte_a": 3,
+    "zolte_a_1p": 1,
+    "zolte_g": 3,
+    "zolte_g_1p": 0
+   },
+   "w_magazynie_v": "FT|ok"
   },
   "1635706": {
    "a": "Atletico Madrid",
@@ -68833,16 +68714,158 @@
    "g": "Viking",
    "gid": 759,
    "gole": [
-    null,
-    null
+    3,
+    2
    ],
    "gole_1p": [
-    null,
-    null
+    2,
+    1
    ],
    "liga": "uefa-lm",
    "start": "2026-12-08T17:45:00+00:00",
-   "status": "NS"
+   "status": "FT",
+   "staty": "ok",
+   "staty_dane": {
+    "af_ball_possession_a": 58,
+    "af_ball_possession_a_1p": 54,
+    "af_ball_possession_a_2p": 62,
+    "af_ball_possession_g": 42,
+    "af_ball_possession_g_1p": 46,
+    "af_ball_possession_g_2p": 38,
+    "af_blocked_shots_a": 8,
+    "af_blocked_shots_a_1p": 2,
+    "af_blocked_shots_a_2p": 6,
+    "af_blocked_shots_g": 4,
+    "af_blocked_shots_g_1p": 3,
+    "af_blocked_shots_g_2p": 1,
+    "af_corner_kicks_a": 5,
+    "af_corner_kicks_a_1p": 1,
+    "af_corner_kicks_a_2p": 4,
+    "af_corner_kicks_g": 4,
+    "af_corner_kicks_g_1p": 3,
+    "af_corner_kicks_g_2p": 1,
+    "af_expected_goals_a": 2.21,
+    "af_expected_goals_a_1p": 0.57,
+    "af_expected_goals_a_2p": 1.64,
+    "af_expected_goals_g": 2.87,
+    "af_expected_goals_g_1p": 1.43,
+    "af_expected_goals_g_2p": 1.44,
+    "af_fouls_a": 14,
+    "af_fouls_a_1p": 5,
+    "af_fouls_a_2p": 9,
+    "af_fouls_g": 15,
+    "af_fouls_g_1p": 6,
+    "af_fouls_g_2p": 9,
+    "af_free_kicks_a": 14,
+    "af_free_kicks_a_1p": 6,
+    "af_free_kicks_a_2p": 8,
+    "af_free_kicks_g": 13,
+    "af_free_kicks_g_1p": 5,
+    "af_free_kicks_g_2p": 8,
+    "af_goalkeeper_saves_a": 4,
+    "af_goalkeeper_saves_a_1p": 0,
+    "af_goalkeeper_saves_a_2p": 4,
+    "af_goalkeeper_saves_g": 3,
+    "af_goalkeeper_saves_g_1p": 0,
+    "af_goalkeeper_saves_g_2p": 3,
+    "af_offsides_a": 2,
+    "af_offsides_a_1p": 1,
+    "af_offsides_a_2p": 1,
+    "af_offsides_g": 2,
+    "af_offsides_g_1p": 1,
+    "af_offsides_g_2p": 1,
+    "af_passes_accurate_a": 471,
+    "af_passes_accurate_a_1p": 230,
+    "af_passes_accurate_a_2p": 241,
+    "af_passes_accurate_g": 325,
+    "af_passes_accurate_g_1p": 193,
+    "af_passes_accurate_g_2p": 132,
+    "af_red_cards_a": 0,
+    "af_red_cards_a_1p": 0,
+    "af_red_cards_a_2p": 0,
+    "af_red_cards_g": 0,
+    "af_red_cards_g_1p": 0,
+    "af_red_cards_g_2p": 0,
+    "af_shots_insidebox_a": 18,
+    "af_shots_insidebox_a_1p": 6,
+    "af_shots_insidebox_a_2p": 12,
+    "af_shots_insidebox_g": 14,
+    "af_shots_insidebox_g_1p": 7,
+    "af_shots_insidebox_g_2p": 7,
+    "af_shots_off_goal_a": 7,
+    "af_shots_off_goal_a_1p": 3,
+    "af_shots_off_goal_a_2p": 4,
+    "af_shots_off_goal_g": 10,
+    "af_shots_off_goal_g_1p": 4,
+    "af_shots_off_goal_g_2p": 6,
+    "af_shots_on_goal_a": 6,
+    "af_shots_on_goal_a_1p": 2,
+    "af_shots_on_goal_a_2p": 4,
+    "af_shots_on_goal_g": 8,
+    "af_shots_on_goal_g_1p": 2,
+    "af_shots_on_goal_g_2p": 6,
+    "af_shots_outsidebox_a": 3,
+    "af_shots_outsidebox_a_1p": 1,
+    "af_shots_outsidebox_a_2p": 2,
+    "af_shots_outsidebox_g": 8,
+    "af_shots_outsidebox_g_1p": 2,
+    "af_shots_outsidebox_g_2p": 6,
+    "af_total_passes_a": 536,
+    "af_total_passes_a_1p": 259,
+    "af_total_passes_a_2p": 277,
+    "af_total_passes_g": 393,
+    "af_total_passes_g_1p": 228,
+    "af_total_passes_g_2p": 165,
+    "af_total_shots_a": 21,
+    "af_total_shots_a_1p": 7,
+    "af_total_shots_a_2p": 14,
+    "af_total_shots_g": 22,
+    "af_total_shots_g_1p": 9,
+    "af_total_shots_g_2p": 13,
+    "af_yellow_cards_a": 3,
+    "af_yellow_cards_a_1p": 0,
+    "af_yellow_cards_a_2p": 3,
+    "af_yellow_cards_g": 1,
+    "af_yellow_cards_g_1p": 0,
+    "af_yellow_cards_g_2p": 1,
+    "celne_a": 6,
+    "celne_a_1p": 2,
+    "celne_g": 8,
+    "celne_g_1p": 2,
+    "czerwone_a": 0,
+    "czerwone_a_1p": 0,
+    "czerwone_g": 0,
+    "czerwone_g_1p": 0,
+    "faule_a": 14,
+    "faule_a_1p": 5,
+    "faule_g": 15,
+    "faule_g_1p": 6,
+    "kartki_sb_a": 3,
+    "kartki_sb_a_1p": 0,
+    "kartki_sb_g": 1,
+    "kartki_sb_g_1p": 0,
+    "obrony_a": 4,
+    "obrony_a_1p": 0,
+    "obrony_g": 3,
+    "obrony_g_1p": 0,
+    "rozne_a": 5,
+    "rozne_a_1p": 1,
+    "rozne_g": 4,
+    "rozne_g_1p": 3,
+    "spalone_a": 2,
+    "spalone_a_1p": 1,
+    "spalone_g": 2,
+    "spalone_g_1p": 1,
+    "strzaly_a": 21,
+    "strzaly_a_1p": 7,
+    "strzaly_g": 22,
+    "strzaly_g_1p": 9,
+    "zolte_a": 3,
+    "zolte_a_1p": 0,
+    "zolte_g": 1,
+    "zolte_g_1p": 0
+   },
+   "w_magazynie_v": "FT|ok"
   },
   "1635749": {
    "a": "Sabah FA",
@@ -68851,6 +68874,166 @@
    "g": "Villarreal",
    "gid": 533,
    "gole": [
+    4,
+    2
+   ],
+   "gole_1p": [
+    2,
+    1
+   ],
+   "liga": "uefa-lm",
+   "start": "2026-12-08T17:45:00+00:00",
+   "status": "FT",
+   "staty": "ok",
+   "staty_dane": {
+    "af_ball_possession_a": 40,
+    "af_ball_possession_a_1p": 41,
+    "af_ball_possession_a_2p": 39,
+    "af_ball_possession_g": 60,
+    "af_ball_possession_g_1p": 59,
+    "af_ball_possession_g_2p": 61,
+    "af_blocked_shots_a": 3,
+    "af_blocked_shots_a_1p": 0,
+    "af_blocked_shots_a_2p": 3,
+    "af_blocked_shots_g": 8,
+    "af_blocked_shots_g_1p": 5,
+    "af_blocked_shots_g_2p": 3,
+    "af_corner_kicks_a": 3,
+    "af_corner_kicks_a_1p": 1,
+    "af_corner_kicks_a_2p": 2,
+    "af_corner_kicks_g": 7,
+    "af_corner_kicks_g_1p": 4,
+    "af_corner_kicks_g_2p": 3,
+    "af_expected_goals_a": 1.34,
+    "af_expected_goals_a_1p": 0.34,
+    "af_expected_goals_a_2p": 1,
+    "af_expected_goals_g": 4.93,
+    "af_expected_goals_g_1p": 4.28,
+    "af_expected_goals_g_2p": 0.65,
+    "af_fouls_a": 11,
+    "af_fouls_a_1p": 6,
+    "af_fouls_a_2p": 5,
+    "af_fouls_g": 12,
+    "af_fouls_g_1p": 6,
+    "af_fouls_g_2p": 6,
+    "af_free_kicks_a": 12,
+    "af_free_kicks_a_1p": 6,
+    "af_free_kicks_a_2p": 6,
+    "af_free_kicks_g": 10,
+    "af_free_kicks_g_1p": 6,
+    "af_free_kicks_g_2p": 4,
+    "af_goalkeeper_saves_a": 6,
+    "af_goalkeeper_saves_a_1p": 5,
+    "af_goalkeeper_saves_a_2p": 1,
+    "af_goalkeeper_saves_g": 4,
+    "af_goalkeeper_saves_g_1p": 1,
+    "af_goalkeeper_saves_g_2p": 3,
+    "af_offsides_a": 3,
+    "af_offsides_a_1p": 1,
+    "af_offsides_a_2p": 2,
+    "af_offsides_g": 5,
+    "af_offsides_g_1p": 3,
+    "af_offsides_g_2p": 2,
+    "af_passes_accurate_a": 308,
+    "af_passes_accurate_a_1p": 161,
+    "af_passes_accurate_a_2p": 147,
+    "af_passes_accurate_g": 518,
+    "af_passes_accurate_g_1p": 251,
+    "af_passes_accurate_g_2p": 267,
+    "af_red_cards_a": 1,
+    "af_red_cards_a_1p": 0,
+    "af_red_cards_a_2p": 1,
+    "af_red_cards_g": 1,
+    "af_red_cards_g_1p": 0,
+    "af_red_cards_g_2p": 1,
+    "af_shots_insidebox_a": 8,
+    "af_shots_insidebox_a_1p": 2,
+    "af_shots_insidebox_a_2p": 6,
+    "af_shots_insidebox_g": 19,
+    "af_shots_insidebox_g_1p": 13,
+    "af_shots_insidebox_g_2p": 6,
+    "af_shots_off_goal_a": 5,
+    "af_shots_off_goal_a_1p": 2,
+    "af_shots_off_goal_a_2p": 3,
+    "af_shots_off_goal_g": 7,
+    "af_shots_off_goal_g_1p": 5,
+    "af_shots_off_goal_g_2p": 2,
+    "af_shots_on_goal_a": 6,
+    "af_shots_on_goal_a_1p": 2,
+    "af_shots_on_goal_a_2p": 4,
+    "af_shots_on_goal_g": 10,
+    "af_shots_on_goal_g_1p": 7,
+    "af_shots_on_goal_g_2p": 3,
+    "af_shots_outsidebox_a": 6,
+    "af_shots_outsidebox_a_1p": 2,
+    "af_shots_outsidebox_a_2p": 4,
+    "af_shots_outsidebox_g": 6,
+    "af_shots_outsidebox_g_1p": 4,
+    "af_shots_outsidebox_g_2p": 2,
+    "af_total_passes_a": 373,
+    "af_total_passes_a_1p": 187,
+    "af_total_passes_a_2p": 186,
+    "af_total_passes_g": 577,
+    "af_total_passes_g_1p": 274,
+    "af_total_passes_g_2p": 303,
+    "af_total_shots_a": 14,
+    "af_total_shots_a_1p": 4,
+    "af_total_shots_a_2p": 10,
+    "af_total_shots_g": 25,
+    "af_total_shots_g_1p": 17,
+    "af_total_shots_g_2p": 8,
+    "af_yellow_cards_a": 0,
+    "af_yellow_cards_a_1p": 0,
+    "af_yellow_cards_a_2p": 0,
+    "af_yellow_cards_g": 4,
+    "af_yellow_cards_g_1p": 1,
+    "af_yellow_cards_g_2p": 3,
+    "celne_a": 6,
+    "celne_a_1p": 2,
+    "celne_g": 10,
+    "celne_g_1p": 7,
+    "czerwone_a": 1,
+    "czerwone_a_1p": 0,
+    "czerwone_g": 1,
+    "czerwone_g_1p": 0,
+    "faule_a": 11,
+    "faule_a_1p": 6,
+    "faule_g": 12,
+    "faule_g_1p": 6,
+    "kartki_sb_a": 2,
+    "kartki_sb_a_1p": 0,
+    "kartki_sb_g": 5,
+    "kartki_sb_g_1p": 1,
+    "obrony_a": 6,
+    "obrony_a_1p": 5,
+    "obrony_g": 4,
+    "obrony_g_1p": 1,
+    "rozne_a": 3,
+    "rozne_a_1p": 1,
+    "rozne_g": 7,
+    "rozne_g_1p": 4,
+    "spalone_a": 3,
+    "spalone_a_1p": 1,
+    "spalone_g": 5,
+    "spalone_g_1p": 3,
+    "strzaly_a": 14,
+    "strzaly_a_1p": 4,
+    "strzaly_g": 25,
+    "strzaly_g_1p": 17,
+    "zolte_a": 0,
+    "zolte_a_1p": 0,
+    "zolte_g": 4,
+    "zolte_g_1p": 1
+   },
+   "w_magazynie_v": "FT|ok"
+  },
+  "1636209": {
+   "a": "Sunderland",
+   "aid": 746,
+   "data": "2026-12-10",
+   "g": "AC Milan",
+   "gid": 489,
+   "gole": [
     null,
     null
    ],
@@ -68858,8 +69041,638 @@
     null,
     null
    ],
-   "liga": "uefa-lm",
-   "start": "2026-12-08T17:45:00+00:00",
+   "liga": "uefa-le",
+   "start": "2026-12-10T20:00:00+00:00",
+   "status": "NS"
+  },
+  "1636214": {
+   "a": "1899 Hoffenheim",
+   "aid": 167,
+   "data": "2026-12-10",
+   "g": "Anderlecht",
+   "gid": 554,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-le",
+   "start": "2026-12-10T17:45:00+00:00",
+   "status": "NS"
+  },
+  "1636216": {
+   "a": "NEC Nijmegen",
+   "aid": 413,
+   "data": "2026-12-10",
+   "g": "Ararat-Armenia",
+   "gid": 3683,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-le",
+   "start": "2026-12-10T17:45:00+00:00",
+   "status": "NS"
+  },
+  "1636221": {
+   "a": "Sturm Graz",
+   "aid": 637,
+   "data": "2026-12-10",
+   "g": "AZ Alkmaar",
+   "gid": 201,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-le",
+   "start": "2026-12-10T17:45:00+00:00",
+   "status": "NS"
+  },
+  "1636226": {
+   "a": "Beşiktaş",
+   "aid": 549,
+   "data": "2026-12-10",
+   "g": "Bayer Leverkusen",
+   "gid": 168,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-le",
+   "start": "2026-12-10T20:00:00+00:00",
+   "status": "NS"
+  },
+  "1636230": {
+   "a": "OFI",
+   "aid": 1124,
+   "data": "2026-12-10",
+   "g": "Benfica",
+   "gid": 211,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-le",
+   "start": "2026-12-10T20:00:00+00:00",
+   "status": "NS"
+  },
+  "1636237": {
+   "a": "Plzen",
+   "aid": 567,
+   "data": "2026-12-10",
+   "g": "Bournemouth",
+   "gid": 35,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-le",
+   "start": "2026-12-10T20:00:00+00:00",
+   "status": "NS"
+  },
+  "1636240": {
+   "a": "Olympiakos Piraeus",
+   "aid": 553,
+   "data": "2026-12-10",
+   "g": "Celje",
+   "gid": 4360,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-le",
+   "start": "2026-12-10T17:45:00+00:00",
+   "status": "NS"
+  },
+  "1636263": {
+   "a": "Juventus",
+   "aid": 496,
+   "data": "2026-12-10",
+   "g": "Hapoel Beer Sheva",
+   "gid": 563,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-le",
+   "start": "2026-12-10T17:45:00+00:00",
+   "status": "NS"
+  },
+  "1636271": {
+   "a": "Crystal Palace",
+   "aid": 52,
+   "data": "2026-12-10",
+   "g": "Jagiellonia",
+   "gid": 336,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-le",
+   "start": "2026-12-10T17:45:00+00:00",
+   "status": "NS"
+  },
+  "1636281": {
+   "a": "Ferencvarosi TC",
+   "aid": 651,
+   "data": "2026-12-10",
+   "g": "Lech Poznan",
+   "gid": 347,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-le",
+   "start": "2026-12-10T20:00:00+00:00",
+   "status": "NS"
+  },
+  "1636284": {
+   "a": "Lillestrom",
+   "aid": 321,
+   "data": "2026-12-10",
+   "g": "Levski Sofia",
+   "gid": 646,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-le",
+   "start": "2026-12-10T20:00:00+00:00",
+   "status": "NS"
+  },
+  "1636292": {
+   "a": "Union St. Gilloise",
+   "aid": 1393,
+   "data": "2026-12-10",
+   "g": "Lyon",
+   "gid": 80,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-le",
+   "start": "2026-12-10T20:00:00+00:00",
+   "status": "NS"
+  },
+  "1636297": {
+   "a": "Celta Vigo",
+   "aid": 538,
+   "data": "2026-12-10",
+   "g": "Marseille",
+   "gid": 81,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-le",
+   "start": "2026-12-10T17:45:00+00:00",
+   "status": "NS"
+  },
+  "1636313": {
+   "a": "Celtic",
+   "aid": 247,
+   "data": "2026-12-10",
+   "g": "Omonia Nicosia",
+   "gid": 3402,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-le",
+   "start": "2026-12-10T17:45:00+00:00",
+   "status": "NS"
+  },
+  "1636322": {
+   "a": "Torreense",
+   "aid": 4799,
+   "data": "2026-12-10",
+   "g": "Real Sociedad",
+   "gid": 548,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-le",
+   "start": "2026-12-10T20:00:00+00:00",
+   "status": "NS"
+  },
+  "1636323": {
+   "a": "Dinamo Zagreb",
+   "aid": 620,
+   "data": "2026-12-10",
+   "g": "Rennes",
+   "gid": 94,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-le",
+   "start": "2026-12-10T17:45:00+00:00",
+   "status": "NS"
+  },
+  "1636331": {
+   "a": "Sparta Praha",
+   "aid": 628,
+   "data": "2026-12-10",
+   "g": "Red Bull Salzburg",
+   "gid": 571,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-le",
+   "start": "2026-12-10T20:00:00+00:00",
+   "status": "NS"
+  },
+  "1636377": {
+   "a": "Twente",
+   "aid": 415,
+   "data": "2026-12-10",
+   "g": "Aarhus",
+   "gid": 406,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-lk",
+   "start": "2026-12-10T20:00:00+00:00",
+   "status": "NS"
+  },
+  "1636391": {
+   "a": "SC Braga",
+   "aid": 217,
+   "data": "2026-12-10",
+   "g": "Brann",
+   "gid": 319,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-lk",
+   "start": "2026-12-10T17:45:00+00:00",
+   "status": "NS"
+  },
+  "1636394": {
+   "a": "Monaco",
+   "aid": 91,
+   "data": "2026-12-10",
+   "g": "Brighton",
+   "gid": 51,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-lk",
+   "start": "2026-12-10T20:00:00+00:00",
+   "status": "NS"
+  },
+  "1636403": {
+   "a": "Kauno Žalgiris",
+   "aid": 3872,
+   "data": "2026-12-10",
+   "g": "Egnatia Rrogozhinë",
+   "gid": 3327,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-lk",
+   "start": "2026-12-10T20:00:00+00:00",
+   "status": "NS"
+  },
+  "1636407": {
+   "a": "FC Lugano",
+   "aid": 606,
+   "data": "2026-12-10",
+   "g": "FC Copenhagen",
+   "gid": 400,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-lk",
+   "start": "2026-12-10T17:45:00+00:00",
+   "status": "NS"
+  },
+  "1636409": {
+   "a": "Panathinaikos",
+   "aid": 617,
+   "data": "2026-12-10",
+   "g": "SC Freiburg",
+   "gid": 160,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-lk",
+   "start": "2026-12-10T17:45:00+00:00",
+   "status": "NS"
+  },
+  "1636417": {
+   "a": "Inter Club d'Escaldes",
+   "aid": 3342,
+   "data": "2026-12-10",
+   "g": "Getafe",
+   "gid": 546,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-lk",
+   "start": "2026-12-10T17:45:00+00:00",
+   "status": "NS"
+  },
+  "1636418": {
+   "a": "FC Nordsjaelland",
+   "aid": 398,
+   "data": "2026-12-10",
+   "g": "HNK Hajduk Split",
+   "gid": 608,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-lk",
+   "start": "2026-12-10T20:00:00+00:00",
+   "status": "NS"
+  },
+  "1636422": {
+   "a": "Borac Banja Luka",
+   "aid": 3364,
+   "data": "2026-12-10",
+   "g": "Heart Of Midlothian",
+   "gid": 254,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-lk",
+   "start": "2026-12-10T20:00:00+00:00",
+   "status": "NS"
+  },
+  "1636425": {
+   "a": "FK Crvena Zvezda",
+   "aid": 598,
+   "data": "2026-12-10",
+   "g": "FC Iberia 1999",
+   "gid": 3502,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-lk",
+   "start": "2026-12-10T17:45:00+00:00",
+   "status": "NS"
+  },
+  "1636433": {
+   "a": "Universitatea Craiova",
+   "aid": 632,
+   "data": "2026-12-10",
+   "g": "Kairat Almaty",
+   "gid": 664,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-lk",
+   "start": "2026-12-10T15:30:00+00:00",
+   "status": "NS"
+  },
+  "1636441": {
+   "a": "CSKA Sofia",
+   "aid": 853,
+   "data": "2026-12-10",
+   "g": "KuPS",
+   "gid": 1165,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-lk",
+   "start": "2026-12-10T17:45:00+00:00",
+   "status": "NS"
+  },
+  "1636443": {
+   "a": "FC Midtjylland",
+   "aid": 397,
+   "data": "2026-12-10",
+   "g": "Lincoln Red Imps FC",
+   "gid": 667,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-lk",
+   "start": "2026-12-10T17:45:00+00:00",
+   "status": "NS"
+  },
+  "1636451": {
+   "a": "Pafos",
+   "aid": 3403,
+   "data": "2026-12-10",
+   "g": "Mjallby AIF",
+   "gid": 2240,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-lk",
+   "start": "2026-12-10T20:00:00+00:00",
+   "status": "NS"
+  },
+  "1636467": {
+   "a": "Atalanta",
+   "aid": 499,
+   "data": "2026-12-10",
+   "g": "Riga",
+   "gid": 10124,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-lk",
+   "start": "2026-12-10T17:45:00+00:00",
+   "status": "NS"
+  },
+  "1636470": {
+   "a": "Ajax",
+   "aid": 194,
+   "data": "2026-12-10",
+   "g": "St. Truiden",
+   "gid": 735,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-lk",
+   "start": "2026-12-10T20:00:00+00:00",
+   "status": "NS"
+  },
+  "1636472": {
+   "a": "Gent",
+   "aid": 631,
+   "data": "2026-12-10",
+   "g": "FC Thun",
+   "gid": 1012,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-lk",
+   "start": "2026-12-10T20:00:00+00:00",
+   "status": "NS"
+  },
+  "1636477": {
+   "a": "FK Jablonec",
+   "aid": 1122,
+   "data": "2026-12-10",
+   "g": "Trabzonspor",
+   "gid": 998,
+   "gole": [
+    null,
+    null
+   ],
+   "gole_1p": [
+    null,
+    null
+   ],
+   "liga": "uefa-lk",
+   "start": "2026-12-10T17:45:00+00:00",
    "status": "NS"
   },
   "1637926": {
