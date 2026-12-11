@@ -485,7 +485,7 @@ export function EkranMecz({ t }: { t: Extract<Trasa, { ekran: 'mecz' }> }) {
   };
   useEffect(() => laduj(), [t.id]);
   useEffect(() => {
-    document.title = stan?.d ? `${stan.d.mecz.gospodarz} – ${stan.d.mecz.gosc} · BeatBuka` : `${M.zakladki.typy} · BeatBuka`;
+    document.title = stan?.d ? `${stan.d.mecz.gospodarz} – ${stan.d.mecz.gosc} · BeatBuka` : `${T.nawigacja.mecze} · BeatBuka`;
   }, [stan?.d]);
 
   const d = stan?.id === t.id ? stan.d : undefined;

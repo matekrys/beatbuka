@@ -1,4 +1,10 @@
-// Ikony liniowe 24×24 (styl Lucide), rysowane ręcznie, bez zależności.
+// Ikony liniowe 24×24 w stylu Lucide (obrys 1.9, zaokrąglone końce, jak bb-ico w design systemie), rysowane ręcznie, bez zależności.
+import logoCiemne from '../../../design/beatbuka/logo/beatbuka-logo-dark-bg.svg?url';
+import logoJasne from '../../../design/beatbuka/logo/beatbuka-logo-light-bg.svg?url';
+import znakCiemny from '../../../design/beatbuka/logo/beatbuka-mark-dark-bg.svg?url';
+import znakJasny from '../../../design/beatbuka/logo/beatbuka-mark-light-bg.svg?url';
+import { T } from '../teksty';
+
 const SCIEZKI: Record<string, string> = {
   typy: 'M3 6h4M3 12h4M3 18h4M11 6h10M11 12h10M11 18h10',
   kupony: 'M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4zM10 5v12',
@@ -22,11 +28,23 @@ const SCIEZKI: Record<string, string> = {
   filtr: 'M4 5h16l-6 8v6l-4-2v-4z',
   sygnal: 'M3 12h4l3-8 4 16 3-8h4',
   ksiazka: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7',
+  // ikony z wzorców design systemu (ScreenWeb, ScreenMobile, OddsButton)
+  mecze: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7l4 3-1.5 4.5h-5L8 10zM12 3v4M20.5 9.5L16 10M17.5 19.5l-3-5M6.5 19.5l3-5M3.5 9.5L8 10',
+  pokrycia: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  kupon: 'M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4zM13 6v2M13 11v2M13 16v2',
+  konto: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  plomien: 'M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 .2 2 1.2 3 2.5 3 0-4-1-6 0-9z',
+  klodka: 'M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 11V7a4 4 0 0 1 8 0v4',
+  slonce: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  ksiezyc: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
+  szukajDS: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
+  strzalkaGora: 'M6 15l6-6 6 6',
+  lista: 'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',
 };
 
 export function Ikona({ n, klasa }: { n: keyof typeof SCIEZKI | string; klasa?: string }) {
   return (
-    <svg class={klasa} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg class={klasa} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d={SCIEZKI[n] ?? ''} />
     </svg>
   );
@@ -43,19 +61,16 @@ export function IkonaGoogle() {
   );
 }
 
-export function Logo() {
-  // Znak z design/beatbuka/logo/beatbuka-mark-dark-bg.svg: litera B z dwóch pasków statystyk i linia bukmachera.
+/**
+ * Logo z plików design systemu (design/beatbuka/logo/), bez przerysowywania: wersja na ciemne i na jasne tło,
+ * widoczna zgodnie z motywem (CSS: .logo-c / .logo-j). `znak` = sam znak (nagłówek na telefonie).
+ */
+export function Logo({ znak = false, klasa = '' }: { znak?: boolean; klasa?: string }) {
+  const [c, j] = znak ? [znakCiemny, znakJasny] : [logoCiemne, logoJasne];
   return (
-    <a class="logo" href="#/" aria-label="BeatBuka, strona główna">
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-        <rect x="45" y="3" width="4" height="58" rx="2" style={{ fill: 'var(--hit)' }} />
-        <path
-          fill-rule="evenodd"
-          d="M15 10H31a9 9 0 0 1 0 18H22v4H42a11 11 0 0 1 0 22H15a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3ZM22 16.5h8.5a2.5 2.5 0 0 1 0 5H22ZM22 38.5h19.5a2.5 2.5 0 0 1 0 5H22Z"
-          style={{ fill: 'var(--brand)' }}
-        />
-      </svg>
-      <b>BeatBuka</b>
+    <a class={`logo${znak ? ' logo--znak' : ''}${klasa ? ` ${klasa}` : ''}`} href="#/" aria-label={T.aplikacja.logoEtykieta}>
+      <img class="logo-c" src={c} alt="" width={znak ? 28 : 161} height={znak ? 28 : 32} />
+      <img class="logo-j" src={j} alt="" width={znak ? 28 : 161} height={znak ? 28 : 32} />
     </a>
   );
 }

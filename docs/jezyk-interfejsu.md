@@ -8,7 +8,7 @@ Wszystkie teksty strony są w jednym pliku: [`web/src/teksty.ts`](../web/src/tek
 2. **Bez emoji, wykrzykników i entuzjazmu.** Nie piszemy „Świetnie!”, „Oto Twoje typy”, „Gotowe do akcji”, „Niestety…”. Bez metafor, żartów i opisów „AI”, „inteligentny”.
 3. **Zwrot do użytkownika** bezosobowy albo na „Ty” w trybie rozkazującym: „Wybierz przedział kursu”, „Zaloguj się, aby zobaczyć historię”. Nie „Możesz teraz wybrać…”.
 4. **Komunikat błędu mówi, co się stało i co zrobić**: „Nie udało się pobrać danych. Spróbuj ponownie za kilka minut.”
-5. **Liczby po polsku**: kurs `2,10` (zawsze dwa miejsca), pewność `86%`, value `+12,5%` i `−1,0%` (minus typograficzny), stawka i bilans w jednostkach `1 j`, `+3,42 j`. Czas zawsze polski: „dziś 20:30”, „jutro 18:00”, „czw 19:00”.
+5. **Liczby po polsku**: kurs bukmachera z kropką `2.10` (zawsze dwa miejsca, jak w design systemie; decyzja autora 2026-12-11, wersja testowa test/nowy-wyglad), pewność `86%`, value `+12,5%` i `−1,0%` (minus typograficzny), stawka i bilans w jednostkach `1 j`, `+3,42 j`. Czas zawsze polski: „dziś 20:30”, „jutro 18:00”, „czw 19:00”.
 6. **Bez długich myślników jako ozdobnika.** Półpauza (–) tylko między drużynami („Lech – Legia”) i w przedziałach („2,5–3,5”). Separator w wierszu informacji: kropka środkowa „·”.
 7. **Wielka litera** tylko na początku etykiety i w nazwach własnych. Bez kropki na końcu etykiet i przycisków; kropka na końcu pełnych zdań w komunikatach.
 8. **Wartość nieznana** to „—” albo jawny komunikat („Brak statystyk”), nigdy zero.

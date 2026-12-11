@@ -4,7 +4,7 @@ import type { Kupon, MeczKuponu, Model, ZdarzenieKuponu } from '../../../kupony/
 import { KursZPokryc, Objasnienie } from '../komponenty/Liczby';
 import { LiniaPokryc } from '../komponenty/PaskiPokryc';
 import { nazwaLigi } from '../logika/etykieta';
-import { kiedy, kurs, procent, value as fmtValue } from '../logika/format';
+import { kiedy, kurs, kwota, procent, value as fmtValue } from '../logika/format';
 import { poziomPewnosci } from '../logika/progi';
 import { uzytkownik } from '../stan';
 import { T } from '../teksty';
@@ -138,7 +138,7 @@ export function KartaKuponu(p: {
         </div>
         <div class="kl" title={`${K.wygrana}: ${K.wygranaWzor(p.podatek ? '0,88' : '1,00', kurs(k.kurs))} (${K.podatekWzor(p.podatek ? '12%' : '0%')})`}>
           <dt>{K.wygranaKrotko}</dt>
-          <dd class="num">{kurs(wygrana)} j</dd>
+          <dd class="num">{kwota(wygrana)} j</dd>
         </div>
       </dl>
       <ol class="kupon-mecze">

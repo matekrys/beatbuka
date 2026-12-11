@@ -11,7 +11,7 @@ import { Segment } from '../komponenty/Segment';
 import { Blad, Pusty, Szkielet } from '../komponenty/Stany';
 import { osie, Wykres } from '../komponenty/Wykres';
 import { pokaz } from '../komunikat';
-import { dataKrotka, dzienPL, jednostki, kiedy, kurs, liczba, procent, value } from '../logika/format';
+import { dataKrotka, dzienPL, jednostki, kiedy, kurs, kwota, liczba, procent, value } from '../logika/format';
 import { CELE_APKI, MIEJSCA_APKI, MODELE_APKI, PROGI_APKI, PRZEDZIALY_APKI, WARIANTY_APKI, wyplata } from '../logika/statystyki';
 import { OknoZapisu, type CelZapisu } from '../kupony/OknoZapisu';
 import { oknoLogowania, uzytkownik, ustawienia } from '../stan';
@@ -472,7 +472,7 @@ export function WidokHistorii({ zakres, zakresy }: { zakres: ZakresHistorii; zak
                         ))}
                       </ul>
                       <div class="pod num">
-                        {H.szczegoly(kurs(k.stawka).replace(/,00$/, ''), k.kursWyliczony ? kurs(k.kursWyliczony) : null)}
+                        {H.szczegoly(kwota(k.stawka).replace(/,00$/, ''), k.kursWyliczony ? kurs(k.kursWyliczony) : null)}
                         {k.szansa != null ? ` · ${T.kupony.szansa.toLowerCase()} ${procent(k.szansa, 1)}` : ''}
                       </div>
                       {k.statusReczny && <p class="komunikat maly">{H.recznieKupon(k.uwagi ?? null)}</p>}

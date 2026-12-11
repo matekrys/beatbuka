@@ -22,12 +22,13 @@ Teksty w interfejsie: `docs/jezyk-interfejsu.md`.
 2. **Nie wymyślaj nowych kolorów, fontów, promieni ani cieni.** Brakuje tokenu? Zapytaj autora, a po zgodzie dodaj go najpierw do
    `design/beatbuka/tokens/` (json + css + flat.json), potem do `web/src/styl/tokeny.css`.
 3. **Limonka `--brand`** = główna akcja, zaznaczenie, value. Tekst na niej zawsze `--on-brand` (ciemny). Nie używaj limonki do „trafione”: od tego jest `--hit`.
-4. **Progi kolorów pokryć i pewności są w `web/src/logika/progi.ts`** (decyzja autora: ≥ 80% zielony, potem zwykły tekst, niżej szary)
-   i mają pierwszeństwo przed przykładowymi progami z design systemu. Kolor nigdy nie jest jedynym nośnikiem informacji.
+4. **Progi kolorów pokryć i pewności są w `web/src/logika/progi.ts`** (decyzja autora 2026-12-11: ≥ 80% `--hit`, 60–79% `--mid`, < 60% `--miss`)
+   i mają pierwszeństwo przed przykładowymi progami z design systemu (70/40). Kolor nigdy nie jest jedynym nośnikiem informacji.
 5. **Fonty:** Archivo 800, `font-stretch: 112%` (`var(--font-display)`) do nagłówków i dużych liczb; Inter (`var(--font-sans)`) do reszty;
    liczby z `font-variant-numeric: tabular-nums`. Fonty idą z `@fontsource-variable`, bez Google Fonts.
-6. **Komponenty:** nowy element ma wyglądać jak odpowiedni komponent `bb-*` z `design/beatbuka/css/beatbuka-components.css`
-   (przycisk, chip, zakładki, kafel kursu, pasek pokrycia, kupon). Najpierw sprawdź, czy strona nie ma już takiej klasy w `app.css`.
+6. **Komponenty:** klasy `bb-*` z `design/beatbuka/css/beatbuka-components.css` są w stronie (`web/src/styl/bb.css`, kolory z tokenów);
+   nowy element budujesz na nich (przycisk, chip, zakładki, kafel kursu, pasek pokrycia, kupon), układ w `web/src/styl/szkielet.css`.
+   Stare klasy z `app.css` tylko na ekranach jeszcze nieprzebudowanych.
 7. **Logo:** tylko pliki z `design/beatbuka/logo/` (w stronie znak jest w `Logo()` w `web/src/komponenty/Ikona.tsx`). Nie przerysowuj.
 8. **Dostępność:** kontrast tekstu min. 4,5:1, cele dotykowe min. 44 px (`--tap-min`), widoczny fokus.
 9. **Stare nazwy** (`--color-bg`, `--color-accent`, `--color-win`…) to tylko aliasy dla istniejącego `app.css`. W nowym kodzie ich nie używaj.

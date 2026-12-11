@@ -1,0 +1,172 @@
+// Ekran Mecze (strona startowa): lista meczów z kursami 1X2, insight „Najlepsze pokrycie”, dni, ligi, filtry.
+// Czyste funkcje bez DOM (testy: mecze.test.ts).
+import type { Indeks, MeczNaglowek, TypWIndeksie } from '../typy';
+import { etykieta, nazwaLigi } from './etykieta';
+import { dzienPL } from './format';
+import { MIN_KURS_DOMYSLNY } from './minKurs';
+import { widokModelu, type Model } from './model';
+import { maHistorie } from '../../../kupony/kupony.ts';
+import { doSzukania, pasujeDoSzukania } from './filtry';
+
+/** Insight pokazujemy, gdy najlepsze zdarzenie meczu ma pewność od tego progu (decyzja autora: główna liczba = pewność). */
+export const PROG_INSIGHTU = 0.8;
+/** Filtr „Pokrycie ≥ 80%”: insight z pokryciem (Forma 5 obu drużyn) od tego udziału. */
+export const PROG_POKRYCIA = 0.8;
+/** Flagi, które wykluczają zdarzenie z insightu: bez kontroli rynkiem, podejrzane, bez statystyk (jak w kuponach). */
+const FLAGI_BEZ_INSIGHTU = ['brak_rynku', 'podejrzane', 'brak_statystyk', 'mala_proba'];
+
+export interface Insight {
+  typ: TypWIndeksie;
+  nazwa: string;
+  /** Pewność w wybranym modelu (0–1). */
+  pewnosc: number;
+  /** Pokrycie Forma 5 (ostatnie 5 meczów każdej drużyny): [trafienia, mecze]; null bez historii. */
+  pokrycie: [number, number] | null;
+  kurs: number;
+}
+
+/**
+ * „Najlepsze pokrycie” meczu: zdarzenie z najwyższą pewnością w wybranym modelu, z kontrolą rynkiem, bez zwrotu,
+ * z historią obu drużyn (reguła kuponów) i kursem od minimalnego (1.15). Przy równej pewności wyżej wyższy kurs. Null, gdy najlepsze ma pewność poniżej 80%.
+ */
+export function najlepszeZdarzenie(typy: TypWIndeksie[], ind: Pick<Indeks, 'rynki'>, m: MeczNaglowek, model: Model, minKurs = MIN_KURS_DOMYSLNY): Insight | null {
+  let best: { t: TypWIndeksie; p: number } | null = null;
+  for (const t of typy) {
+    if (t.kurs < minKurs - 1e-9 || t.zwrot > 0) continue;
+    if (t.flagi?.some((f) => FLAGI_BEZ_INSIGHTU.includes(f))) continue;
+    // jak w kuponach: historia obu drużyn (co najmniej 5 z ostatnich 10 meczów każdej), inaczej „2/2” udaje dowód
+    if (!maHistorie(t.pokrycia)) continue;
+    const w = widokModelu(t, model);
+    if (!w) continue;
+    if (!best || w.pewnosc > best.p + 1e-12 || (Math.abs(w.pewnosc - best.p) <= 1e-12 && t.kurs > best.t.kurs)) best = { t, p: w.pewnosc };
+  }
+  if (!best || best.p < PROG_INSIGHTU - 1e-9) return null;
+  const o = best.t.pokrycia_okna;
+  const pokrycie: [number, number] | null = o && (o[1] ?? 0) > 0 ? [o[0]!, o[1]!] : null;
+  return { typ: best.t, nazwa: etykieta(best.t, ind.rynki, m), pewnosc: best.p, pokrycie, kurs: best.t.kurs };
+}
+
+export type FiltrMeczow = 'wszystko' | 'pokrycie' | 'betbuilder';
+
+export interface WierszMeczu {
+  m: MeczNaglowek;
+  insight: Insight | null;
+  /** Mecz ma zdarzenia, które Superbet pozwala łączyć w BetBuilderze (pole `laczony`). */
+  betbuilder: boolean;
+  /** Liczba pozostałych zdarzeń z wyliczoną pewnością („+N”). */
+  wiecej: number;
+  dzien: string;
+}
+
+/** Zdarzenia indeksu pogrupowane po meczu (jeden przebieg po liście). */
+export function typyMeczow(ind: Pick<Indeks, 'typy'>): Map<string, TypWIndeksie[]> {
+  const out = new Map<string, TypWIndeksie[]>();
+  for (const t of ind.typy) {
+    const l = out.get(t.mecz);
+    if (l) l.push(t);
+    else out.set(t.mecz, [t]);
+  }
+  return out;
+}
+
+/** Wiersze listy: tylko mecze, które się jeszcze nie zaczęły, w kolejności startu. */
+export function wierszeMeczow(ind: Indeks, model: Model, teraz: Date = new Date(), poMeczu = typyMeczow(ind)): WierszMeczu[] {
+  const t0 = teraz.getTime();
+  return ind.mecze
+    .filter((m) => Date.parse(m.start_utc) > t0)
+    .map((m) => {
+      const typy = poMeczu.get(m.id) ?? [];
+      const pokazane = m.kursy_1x2.filter((k) => k != null).length;
+      return {
+        m,
+        insight: najlepszeZdarzenie(typy, ind, m, model),
+        betbuilder: typy.some((t) => t.laczony),
+        wiecej: Math.max(0, (m.typow ?? typy.length) - pokazane),
+        dzien: dzienPL(m.start_utc),
+      };
+    })
+    .sort((a, b) => a.m.start_utc.localeCompare(b.m.start_utc) || a.m.gospodarz.localeCompare(b.m.gospodarz, 'pl'));
+}
+
+export const maPokrycie = (w: WierszMeczu): boolean => !!w.insight?.pokrycie && w.insight.pokrycie[0] / w.insight.pokrycie[1] >= PROG_POKRYCIA - 1e-9;
+
+export function pasujeFiltr(w: WierszMeczu, f: FiltrMeczow): boolean {
+  if (f === 'pokrycie') return maPokrycie(w);
+  if (f === 'betbuilder') return w.betbuilder;
+  return true;
+}
+
+/** Dni z meczami (YYYY-MM-DD, rosnąco) z liczbą meczów. */
+export function dniMeczow(w: WierszMeczu[]): { dzien: string; n: number }[] {
+  const mapa = new Map<string, number>();
+  for (const x of w) mapa.set(x.dzien, (mapa.get(x.dzien) ?? 0) + 1);
+  return [...mapa].sort((a, b) => a[0].localeCompare(b[0])).map(([dzien, n]) => ({ dzien, n }));
+}
+
+// ---------------------------------------------------------------- ligi i kraje
+
+/** Kolejność krajów w menu: najpierw Polska i najpopularniejsze ligi, potem alfabetycznie. */
+const KRAJE_NAJPIERW = ['Polska', 'Anglia', 'Hiszpania', 'Niemcy', 'Włochy', 'Francja'];
+const alfabet = new Intl.Collator('pl', { sensitivity: 'base', numeric: true });
+
+/** „Polska – Ekstraklasa” → { kraj: 'Polska', liga: 'Ekstraklasa' }; nazwa bez kraju (puchary) → kraj „Inne”. */
+export function krajILiga(nazwa: string): { kraj: string; liga: string } {
+  const i = nazwa.indexOf(' – ');
+  return i > 0 ? { kraj: nazwa.slice(0, i), liga: nazwa.slice(i + 3) } : { kraj: 'Inne', liga: nazwa };
+}
+
+export interface LigaMenu {
+  id: string;
+  nazwa: string;
+  pelna: string;
+  n: number;
+}
+export interface KrajMenu {
+  kraj: string;
+  ligi: LigaMenu[];
+}
+
+/** Menu lig: kraje z ligami, które mają nadchodzące mecze (liczba meczów przy lidze). */
+export function menuLig(ind: Pick<Indeks, 'ligi'>, w: WierszMeczu[]): KrajMenu[] {
+  const ile = new Map<string, number>();
+  for (const x of w) ile.set(x.m.liga, (ile.get(x.m.liga) ?? 0) + 1);
+  const kraje = new Map<string, LigaMenu[]>();
+  for (const [id, n] of ile) {
+    const pelna = nazwaLigi(ind.ligi, id);
+    const { kraj, liga } = krajILiga(pelna);
+    const l = kraje.get(kraj) ?? [];
+    l.push({ id, nazwa: liga, pelna, n });
+    kraje.set(kraj, l);
+  }
+  const poz = (k: string) => {
+    const i = KRAJE_NAJPIERW.indexOf(k);
+    return i < 0 ? (k === 'Inne' ? 999 : 100) : i;
+  };
+  return [...kraje]
+    .sort((a, b) => poz(a[0]) - poz(b[0]) || alfabet.compare(a[0], b[0]))
+    .map(([kraj, ligi]) => ({ kraj, ligi: ligi.sort((a, b) => alfabet.compare(a.id, b.id)) }));
+}
+
+/** Grupy listy po lidze w kolejności menu lig (kraje), wewnątrz po starcie. */
+export function grupujPoLidze(w: WierszMeczu[], menu: KrajMenu[]): { liga: LigaMenu; kraj: string; mecze: WierszMeczu[] }[] {
+  const out: { liga: LigaMenu; kraj: string; mecze: WierszMeczu[] }[] = [];
+  for (const k of menu)
+    for (const l of k.ligi) {
+      const mecze = w.filter((x) => x.m.liga === l.id);
+      if (mecze.length) out.push({ liga: l, kraj: k.kraj, mecze });
+    }
+  return out;
+}
+
+// ---------------------------------------------------------------- wyszukiwarka meczów
+
+/** Mecze pasujące do wpisu (drużyny i liga, bez wielkości liter i polskich znaków), najbliższe pierwsze. */
+export function szukajMeczow(ind: Pick<Indeks, 'mecze' | 'ligi'>, wpis: string, teraz: Date = new Date(), ile = 8): MeczNaglowek[] {
+  const slowa = doSzukania(wpis).split(' ').filter(Boolean);
+  if (!slowa.length) return [];
+  const t0 = teraz.getTime();
+  return ind.mecze
+    .filter((m) => Date.parse(m.start_utc) > t0 && pasujeDoSzukania(slowa, m.gospodarz, m.gosc, nazwaLigi(ind.ligi, m.liga)))
+    .sort((a, b) => a.start_utc.localeCompare(b.start_utc))
+    .slice(0, ile);
+}

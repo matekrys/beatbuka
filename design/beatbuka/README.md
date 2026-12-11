@@ -14,7 +14,7 @@ Podgląd wszystkich elementów (kolory, typografia, komponenty, logo): https://c
 
 ## Najważniejsze zasady
 
-- **Motyw ciemny jest domyślny.** Jasny istnieje w tokenach, strona go na razie nie używa.
+- **Motyw ciemny jest domyślny.** Jasny jest pełnoprawny: w stronie przełącznik w pasku i w menu konta (od wersji testowej test/nowy-wyglad).
 - **Limonka `--brand` (#C6F432)** to jedyny akcent: główna akcja, zaznaczenie, value. Tekst na limonce zawsze ciemny (`--on-brand`).
 - **Trafienie / średnio / pudło:** `--hit` (mięta), `--mid` (bursztyn), `--miss` (koral). Kolor nigdy nie jest jedynym nośnikiem informacji: liczba („8/10”) zostaje obok.
 - **Fonty:** Archivo 800 w szerokości 112% (nagłówki, logo, duże liczby) i Inter (cały interfejs, kursy z `tabular-nums`).
@@ -26,8 +26,8 @@ Podgląd wszystkich elementów (kolory, typografia, komponenty, logo): https://c
   Test `web/scripts/tokeny.test.mjs` pada, gdy kopia rozjedzie się ze źródłem albo gdy w `app.css` pojawi się kolor wpisany na sztywno.
 - Fonty są hostowane razem ze stroną: `@fontsource-variable/archivo` (oś szerokości) i `@fontsource-variable/inter`, import w `web/src/main.tsx`.
 - Wykresy (canvas uPlot) biorą kolory z tokenów przez `web/src/styl/kolory.ts`.
-- Komponenty `bb-*` z `css/beatbuka-components.css` są **wzorcem** wyglądu. Strona ma własne klasy (`przycisk`, `chip`, `segment`…),
-  przemalowane tokenami DS. Nowy element budujesz tak, żeby wyglądał jak odpowiadający mu komponent `bb-*`.
+- Komponenty `bb-*` z `css/beatbuka-components.css` są w stronie jako `web/src/styl/bb.css` (kopia z kolorami wzorca zamienionymi
+  na tokeny; test pilnuje kompletu klas). Starsze ekrany mają jeszcze własne klasy (`przycisk`, `chip`, `segment`…), przemalowane tokenami DS.
 
 ## Zmiana design systemu
 

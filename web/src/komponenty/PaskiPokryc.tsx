@@ -7,7 +7,7 @@
 //   - kontekst: nazwy drużyn, rynek i część gospodarza w oknach (rozbicie na drużyny w podpowiedzi),
 //   - kompakt: mniejsze odstępy (karta kuponu na telefonie, wiersz tabeli).
 // Każda kolumna to „x/y” i cienki pasek wypełniony w proporcji x/y, w kolorze progu pokryć z logika/progi.ts
-// (≥ 80% zielony, 60–79% zwykły tekst z jasnoszarym paskiem, < 60% szary). Okno bez meczów: „—” i pusty pasek.
+// (≥ 80% --hit, 60–79% --mid, < 60% --miss; logika/progi.ts). Okno bez meczów: „—” i pusty pasek.
 // H2H wchodzi do średniej dopiero od 3 meczów (kontrakt), więc przy 1–2 meczach jest przygaszone.
 // Średnia pokryć (`srednia_pokryc`) nie ma własnej kolumny (decyzja autora 2026-12-04): zostaje w danych,
 // bo z niej liczy się kurs z pokryć i pewność modelu „Same pokrycia”.

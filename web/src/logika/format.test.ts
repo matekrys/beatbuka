@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { kurs, procent, value, liczba, ileTemu, kiedy, godzina, nazwaZdarzenia, grupaRynku, jednostki } from './format';
+import { kurs, kwota, dzienNaglowek, etykietaDnia, kiedyDS, procent, value, liczba, ileTemu, kiedy, godzina, nazwaZdarzenia, grupaRynku, jednostki } from './format';
 
 describe('liczby po polsku', () => {
-  it('kurs zawsze z dwoma miejscami i przecinkiem', () => {
-    expect(kurs(2.1)).toBe('2,10');
-    expect(kurs(1.005)).toBe('1,01');
-    expect(kurs(17)).toBe('17,00');
-    expect(kurs(150)).toBe('150,00');
+  it('kurs zawsze z dwoma miejscami i kropką (design system)', () => {
+    expect(kurs(2.1)).toBe('2.10');
+    expect(kurs(1.005)).toBe('1.01');
+    expect(kurs(17)).toBe('17.00');
+    expect(kurs(150)).toBe('150.00');
+  });
+  it('kwota z przecinkiem', () => {
+    expect(kwota(2.214)).toBe('2,21');
+    expect(kwota(10)).toBe('10,00');
   });
   it('procent pewności bez miejsc po przecinku', () => {
     expect(procent(0.856)).toBe('86%');
@@ -33,6 +37,13 @@ describe('liczby po polsku', () => {
 
 describe('czas po polsku', () => {
   const teraz = new Date('2026-12-01T17:00:00Z'); // 18:00 w Polsce
+  it('dni na liście meczów', () => {
+    expect(etykietaDnia('2026-12-01', teraz)).toBe('Dziś');
+    expect(etykietaDnia('2026-12-02', teraz)).toBe('Jutro');
+    expect(etykietaDnia('2026-12-03', teraz)).toBe('Czw., 3 gru');
+    expect(dzienNaglowek('2026-12-03T12:00:00Z')).toBe('Czwartek, 3 grudnia');
+    expect(kiedyDS('2026-12-02T16:30:00Z', teraz)).toBe('Jutro, 17:30');
+  });
   it('ile temu', () => {
     expect(ileTemu('2026-12-01T16:59:40Z', teraz)).toBe('przed chwilą');
     expect(ileTemu('2026-12-01T16:48:00Z', teraz)).toBe('12 min temu');

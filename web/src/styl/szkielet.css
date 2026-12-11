@@ -1,0 +1,206 @@
+/* BeatBuka · szkielet strony wg wzorców ScreenWeb / ScreenMobile / Navigation design systemu (design/beatbuka/wzorce/):
+ * pasek górny bb-topbar, tabbar na telefonie, menu konta, wyszukiwarka, stopka, ekran Mecze i kupon.
+ * Wyłącznie tokeny DS (bez kolorów na sztywno; pilnuje web/scripts/tokeny.test.mjs). Breakpointy z tokenów:
+ * < 768 telefon (tabbar), 768 tablet (pasek górny), 1024 kolumna kuponu, 1200 desktop (menu lig po lewej). */
+
+:root { --gora-h: 56px; --gutter: var(--space-4); }
+@media (min-width: 768px) { :root { --gora-h: var(--topbar-h); --gutter: var(--space-6); } }
+
+.app { min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); }
+.tylko-web { display: none; }
+@media (min-width: 768px) { .tylko-web { display: contents; } .tylko-tel { display: none !important; } }
+
+/* ------------------------------------------------------------ pasek górny (bb-topbar) */
+.gora-strony { position: sticky; top: var(--pasek-test-h); z-index: 40; height: var(--gora-h); padding: 0 var(--gutter); gap: var(--space-4); }
+@media (min-width: 768px) { .gora-strony { gap: var(--space-6); } }
+.bb-topbar .gora-strony__nav { display: none; }
+@media (min-width: 768px) { .bb-topbar .gora-strony__nav { display: flex; } }
+@media (min-width: 768px) and (max-width: 1023px) { .gora-strony { gap: var(--space-4); } .bb-topbar.gora-strony nav { gap: var(--space-4); } }
+.bb-topbar nav a:focus-visible { outline: none; box-shadow: var(--shadow-focus); border-radius: var(--radius-xs); }
+.bb-topbar nav a:hover { color: var(--ink); }
+.bb-topbar__end { gap: var(--space-2); }
+
+.logo { display: inline-flex; align-items: center; flex: none; text-decoration: none; border-radius: var(--radius-sm); }
+.logo img { height: 32px; width: auto; }
+.logo--znak img { height: 28px; width: 28px; }
+.logo:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+.logo-j { display: none; }
+[data-theme="light"] .logo-j { display: block; }
+[data-theme="light"] .logo-c { display: none; }
+.logo.tylko-web { display: none; }
+@media (min-width: 768px) { .logo.tylko-web { display: inline-flex; } }
+
+/* konto w pasku */
+.konto-pasek { position: relative; display: flex; align-items: center; gap: var(--space-2); }
+.konto-pasek__btn { appearance: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); padding: 0 var(--space-3) 0 var(--space-1); border-radius: var(--radius-pill); border: 1px solid var(--line); background: transparent; color: var(--ink); font: 600 14px/18px var(--font-sans); cursor: pointer; }
+.konto-pasek__btn:hover { background: var(--surface-2); }
+.konto-pasek__btn:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+.konto-pasek__btn .bb-avatar { width: 34px; height: 34px; }
+.konto-pasek__btn .bb-ico { color: var(--ink-muted); }
+.konto-pasek__ksywka { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.konto-pasek__menu { position: absolute; right: 0; top: calc(100% + var(--space-2)); width: 300px; padding: var(--space-3); z-index: 50; box-shadow: var(--shadow-card); }
+
+.menu-konta { display: grid; gap: var(--space-1); }
+.menu-konta__osoba { appearance: none; display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 56px; padding: var(--space-2) var(--space-3); margin-bottom: var(--space-2); border: 0; border-radius: var(--radius-md); background: var(--surface-2); color: var(--ink); text-align: left; cursor: pointer; }
+.menu-konta__osoba:hover { background: var(--surface-3); }
+.menu-konta__osoba .kto { display: grid; min-width: 0; flex: 1; }
+.menu-konta__osoba .kto b { font: 600 15px/20px var(--font-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-konta__osoba .kto span { font: 500 13px/18px var(--font-sans); color: var(--ink-muted); }
+.menu-konta__osoba > .bb-ico { color: var(--ink-muted); }
+.menu-konta > .bb-btn { margin-bottom: var(--space-2); }
+.menu-konta__poz { appearance: none; display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap-min); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); text-decoration: none; text-align: left; font: 600 14px/18px var(--font-sans); cursor: pointer; }
+.menu-konta__poz:hover { background: var(--surface-2); }
+.menu-konta__poz .bb-ico { color: var(--ink-muted); }
+.menu-konta__poz[aria-current="page"] { background: var(--brand-soft); color: var(--brand-ink); }
+.menu-konta__poz[aria-current="page"] .bb-ico { color: currentColor; }
+.menu-konta__osoba:focus-visible, .menu-konta__poz:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+.menu-konta__motyw { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 52px; padding: 0 var(--space-1) 0 var(--space-3); font: 600 14px/18px var(--font-sans); }
+.menu-konta__motyw .segment button { display: inline-flex; align-items: center; gap: 6px; }
+.menu-konta__motyw .segment svg { width: 16px; height: 16px; }
+.menu-konta .link-test { display: flex; align-items: center; min-height: var(--tap-min); padding: 0 var(--space-3); }
+.menu-konta .bb-help { padding: var(--space-2) var(--space-3) 0; margin: 0; }
+
+/* ------------------------------------------------------------ wyszukiwarka */
+.szukaj-panel { position: absolute; top: calc(100% + var(--space-2)); right: var(--gutter); width: min(440px, calc(100vw - 2 * var(--gutter))); padding: var(--space-3); z-index: 50; box-shadow: var(--shadow-card); display: grid; gap: var(--space-2); }
+.szukaj-panel__pole { gap: var(--space-2); padding-right: var(--space-1); }
+.szukaj-panel__pole > .bb-ico { color: var(--ink-muted); }
+.szukaj-panel__pole input { font-weight: 500; }
+.szukaj-panel__pole input::-webkit-search-cancel-button { display: none; }
+.szukaj-panel__pole .bb-leg__x { margin: 0; }
+.szukaj-panel__info { margin: 0; padding: var(--space-2) var(--space-1); }
+.szukaj-panel__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.szukaj-panel__lista a { display: grid; gap: 2px; min-height: var(--tap-min); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); color: var(--ink); text-decoration: none; }
+.szukaj-panel__lista b { font: 600 15px/20px var(--font-sans); }
+.szukaj-panel__lista [aria-selected="true"] a { background: var(--surface-2); }
+.szukaj-panel__lista a:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+
+/* ------------------------------------------------------------ treść, stopka */
+.tresc { flex: 1; width: 100%; max-width: calc(var(--content-max) + 2 * var(--gutter)); margin: 0 auto; padding: var(--space-4) var(--gutter) var(--space-8); }
+.tresc:focus { outline: none; }
+@media (min-width: 768px) { .tresc { padding-top: var(--space-6); } }
+
+.stopka-strony { width: 100%; max-width: calc(var(--content-max) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter) var(--space-6); display: grid; gap: var(--space-2); }
+.stopka-strony__linki { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-4); font: 500 13px/18px var(--font-sans); color: var(--ink-muted); }
+.stopka-strony__linki a { display: inline-flex; align-items: center; min-height: var(--tap-min); color: var(--ink-muted); text-underline-offset: 3px; }
+.stopka-strony__linki a:hover { color: var(--ink); }
+.stopka-strony__linki a:focus-visible { outline: none; box-shadow: var(--shadow-focus); border-radius: var(--radius-xs); }
+.stopka-strony__linki > span { padding: var(--space-3) 0; }
+.bb-rg { margin: 0; }
+
+/* telefon: miejsce na tabbar i pasek kuponu */
+@media (max-width: 767px) {
+  .app { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)); }
+  .toast { bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (min-width: 768px) { .toast { bottom: var(--space-6); } }
+@media (max-width: 1023px) { .z-kuponem .stopka-strony { padding-bottom: calc(var(--space-6) + 72px); } }
+
+/* ------------------------------------------------------------ tabbar (telefon) */
+.dol-strony { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; grid-template-columns: repeat(4, minmax(0, 1fr)); height: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 768px) { .dol-strony { display: none; } }
+.bb-tabbar button { appearance: none; display: grid; justify-items: center; align-content: center; gap: 2px; border: 0; background: none; color: var(--ink-muted); font: 600 11px/14px var(--font-sans); position: relative; cursor: pointer; }
+.bb-tabbar button .bb-ico { width: 22px; height: 22px; }
+.bb-tabbar button[aria-current="page"] { color: var(--brand-ink); }
+.bb-tabbar button:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+.bb-tabbar a:focus-visible { border-radius: var(--radius-sm); }
+
+/* pasek kuponu nad tabbarem (telefon, tablet) */
+.pasek-kuponu { appearance: none; position: fixed; left: var(--space-4); right: var(--space-4); bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + var(--space-2)); z-index: 35; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-lg); background: var(--brand); color: var(--on-brand); box-shadow: var(--shadow-sheet); font: 500 14px/20px var(--font-sans); text-align: left; cursor: pointer; }
+.pasek-kuponu .bb-count { background: var(--on-brand); color: var(--brand); }
+.pasek-kuponu .bb-total { margin-left: auto; font: 800 17px/22px var(--font-sans); font-variant-numeric: tabular-nums; }
+.pasek-kuponu:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+@media (min-width: 768px) { .pasek-kuponu { bottom: var(--space-4); left: auto; width: 360px; } }
+@media (min-width: 1024px) { .pasek-kuponu { display: none; } }
+
+/* ------------------------------------------------------------ elementy bb-* w stronie: dotyk i fokus */
+.bb-btn:focus-visible, .bb-iconbtn:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+a.bb-btn { text-decoration: none; }
+.bb-leg__x { width: var(--tap-min); height: var(--tap-min); margin: -12px -14px -8px -6px; }
+.bb-leg__x:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+@media (max-width: 767px) { .bb-chip { min-height: var(--tap-min); } }
+.bb-chip .bb-ico { width: 16px; height: 16px; }
+.bb-tab__n { font: 600 12px/16px var(--font-sans); color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.bb-tab[aria-selected="true"] .bb-tab__n { color: var(--ink-muted); }
+.bb-empty__tytul { display: block; margin-bottom: var(--space-1); color: var(--ink); font: 600 16px/22px var(--font-sans); }
+.bb-avatar { font-family: var(--font-display); }
+
+/* ------------------------------------------------------------ ekran Mecze */
+.mecze-uklad { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.mecze-uklad__bok, .mecze-uklad__kupon { display: none; }
+@media (min-width: 1024px) {
+  .mecze-uklad { grid-template-columns: minmax(0, 1fr) var(--slip-w); }
+  .mecze-uklad__kupon { display: block; position: sticky; top: calc(var(--gora-h) + var(--pasek-test-h) + var(--space-6)); }
+}
+@media (min-width: 1200px) {
+  .mecze-uklad { grid-template-columns: 220px minmax(0, 1fr) var(--slip-w); }
+  .mecze-uklad__bok { display: block; position: sticky; top: calc(var(--gora-h) + var(--pasek-test-h) + var(--space-6)); max-height: calc(100dvh - var(--gora-h) - var(--pasek-test-h) - 2 * var(--space-6)); overflow-y: auto; scrollbar-width: thin; margin: 0 calc(-1 * var(--space-2)); padding: 0 var(--space-2); }
+  .mecze-chipy__ligi { display: none; }
+}
+
+/* menu lig (bb-side) */
+.menu-lig { padding-bottom: var(--space-4); }
+.menu-lig a { min-height: 40px; }
+.menu-lig a:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+.menu-lig__nazwa { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-lig__n { font: 600 12px/16px var(--font-sans); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.menu-lig a[aria-current="page"] .menu-lig__n { color: currentColor; }
+.menu-lig__kraj { display: grid; gap: 2px; margin-top: var(--space-3); }
+.menu-lig__etykieta { padding: 0 var(--space-3); font: 600 12px/16px var(--font-sans); color: var(--ink-muted); }
+.menu-lig__kraj a { padding-left: var(--space-3); font-weight: 500; }
+@media (max-width: 1199px) { .menu-lig a { min-height: var(--tap-min); } }
+
+/* nagłówek: liga / wszystkie mecze, zakładki dni */
+.mecze-glowa { display: grid; gap: var(--space-1); }
+.mecze-glowa__tytul { margin: 0 0 var(--space-2); font-size: 28px; line-height: 32px; }
+@media (min-width: 768px) { .mecze-glowa__tytul { font-size: 40px; line-height: 44px; } }
+.mecze-chipy { margin: var(--space-4) calc(-1 * var(--gutter)) var(--space-4); padding: 0 var(--gutter) 2px; }
+@media (min-width: 1024px) { .mecze-chipy { margin-inline: 0; padding-inline: 0; flex-wrap: wrap; } }
+
+/* lista i grupy */
+.mecze-lista { display: grid; gap: var(--space-3); margin-top: var(--space-5); }
+.mecze-grupa { display: grid; gap: var(--space-3); }
+.mecze-grupa + .mecze-grupa { margin-top: var(--space-5); }
+.mecze-grupa__glowa { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font: inherit; }
+.mecze-grupa__glowa > .bb-display, .mecze-grupa__glowa a > .bb-display { font-size: 20px; line-height: 24px; }
+.mecze-grupa__glowa a { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-3); min-height: var(--tap-min); padding-top: var(--space-2); color: var(--ink); text-decoration: none; border-radius: var(--radius-xs); }
+.mecze-grupa__glowa a .bb-ico { align-self: center; color: var(--ink-faint); width: 16px; height: 16px; }
+.mecze-grupa__glowa a:hover .bb-display { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.mecze-grupa__glowa a:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+
+/* wiersz meczu (bb-match): łamie się w jedną kolumnę według szerokości listy, nie ekranu
+   (przy 1200 px lista między menu lig a kuponem ma ok. 540 px i kafle 1X2 gubiłyby etykiety) */
+.mecze-uklad__srodek { container-type: inline-size; min-width: 0; }
+@container (max-width: 600px) { .bb-match { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); } }
+.mecz-wiersz__druzyny { color: var(--ink); text-decoration: none; border-radius: var(--radius-sm); min-height: var(--tap-min); }
+.mecz-wiersz__druzyny:hover .bb-match__team { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+.mecz-wiersz__druzyny:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+.bb-match__team { display: block; }
+.bb-match__odds .bb-odds:focus-visible { z-index: 1; }
+.mecz-wiersz__wiecej { display: grid; place-items: center; min-width: var(--tap-min); min-height: var(--tap-min); padding: 0 var(--space-1); border-radius: var(--radius-sm); text-decoration: none; font-variant-numeric: tabular-nums; }
+.mecz-wiersz__wiecej:hover { background: var(--surface-2); color: var(--ink); }
+.mecz-wiersz__wiecej:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+.bb-match__insight { flex-wrap: wrap; row-gap: var(--space-1); }
+.insight__tekst { flex: 1 1 220px; min-width: 0; }
+.insight__liczby { display: inline-flex; align-items: center; gap: var(--space-3); margin-left: auto; white-space: nowrap; }
+.insight__liczby .bb-pct { min-width: 44px; height: 22px; }
+.insight__pokrycie { font: 700 13px/16px var(--font-sans); font-variant-numeric: tabular-nums; }
+.insight__pokrycie.dobry { color: var(--hit); }
+.insight__pokrycie.sredni { color: var(--mid); }
+.insight__pokrycie.slaby { color: var(--miss); }
+.insight__kurs { color: var(--ink); font: 700 14px/18px var(--font-sans); font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .bb-match { padding: var(--space-3) var(--space-3) var(--space-3); }
+  .bb-match__insight { padding: var(--space-2); gap: var(--space-2); }
+  .insight__tekst { flex-basis: calc(100% - 30px); }
+}
+.mecze-uklad .swiezosc { margin-top: 0; }
+
+/* ------------------------------------------------------------ kupon (podgląd, etap 1) */
+.kupon-wlasny .bb-slip__hd { min-height: 52px; }
+.kupon-wlasny__wyczysc { margin-left: auto; }
+.kupon-wlasny__pusty { border: 0; background: none; padding: var(--space-6) var(--space-4); }
+.kupon-wlasny__rg { padding: 0 var(--space-4) var(--space-4); }
+.kupon-wlasny__rg .bb-rg { font-size: 12px; line-height: 16px; }
+.kupon-wlasny .bb-slip__sum .bb-help { margin: 0; }
+.kupon-wlasny.w-oknie { border: 0; background: none; margin: 0 calc(-1 * var(--space-4)); }
+.kupon-wlasny.w-oknie .bb-slip__hd .bb-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

@@ -80,6 +80,7 @@ pamietaj(`${P}kupony.v4`, filtryKuponow);
 // ---------------------------------------------------------------- trasa (hash)
 
 export type Trasa =
+  | { ekran: 'mecze'; liga?: string }
   | { ekran: 'typy' }
   | { ekran: 'mecz'; id: string; zakladka: 'typy' | 'forma' | 'statystyki' | 'h2h' }
   | { ekran: 'kupony' }
@@ -91,6 +92,12 @@ export function parsujTrase(hash: string): Trasa {
   const cz = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   switch (cz[0] ?? '') {
     case '':
+    case 'mecze':
+      return { ekran: 'mecze' };
+    case 'liga':
+      return cz[1] ? { ekran: 'mecze', liga: decodeURIComponent(cz[1]) } : { ekran: 'mecze' };
+    // „Pokrycia” to dzisiejszy ranking zdarzeń (ekran Typy); stary adres #/typy działa dalej.
+    case 'pokrycia':
     case 'typy':
       return { ekran: 'typy' };
     case 'mecz': {
@@ -115,6 +122,50 @@ addEventListener('hashchange', () => {
 export const idz = (h: string) => {
   location.hash = h;
 };
+
+// ---------------------------------------------------------------- motyw
+
+/** Motyw strony: ciemny domyślny, jasny pełnoprawny (tokeny [data-theme="light"]). Pamiętany w przeglądarce. */
+export type Motyw = 'ciemny' | 'jasny';
+export const KLUCZ_MOTYWU = `${P}motyw`;
+function czytajMotyw(): Motyw {
+  try {
+    return JSON.parse(localStorage.getItem(KLUCZ_MOTYWU) ?? 'null') === 'jasny' ? 'jasny' : 'ciemny';
+  } catch {
+    return 'ciemny';
+  }
+}
+export const motyw = signal<Motyw>(czytajMotyw());
+pamietaj(KLUCZ_MOTYWU, motyw);
+effect(() => {
+  if (typeof document === 'undefined') return;
+  const jasny = motyw.value === 'jasny';
+  document.documentElement.dataset.theme = jasny ? 'light' : 'dark';
+  // kolor paska przeglądarki na telefonie = --bg motywu
+  const tlo = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  if (tlo) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tlo);
+});
+
+// ---------------------------------------------------------------- kurs wybrany na liście meczów
+
+/**
+ * Kursy zaznaczone kliknięciem w kafel (ekran Mecze). Na razie tylko podgląd: kolumna „Kupon” pokazuje wybrane typy
+ * i kurs łączny; składanie i zapis własnego kuponu (BetSlip) przyjdą w etapie 3. Klucz: `${mecz}|${wybor}`.
+ * Jeden wybór 1X2 na mecz. Nie pamiętamy go w przeglądarce (kursy się zmieniają).
+ */
+export interface WybranyKurs {
+  mecz: string;
+  wybor: '1' | 'X' | '2';
+  kurs: number;
+  pewnosc: number | null;
+}
+export const wybrane = signal<WybranyKurs[]>([]);
+export function przelaczKurs(k: WybranyKurs): void {
+  const bylo = wybrane.value.some((x) => x.mecz === k.mecz && x.wybor === k.wybor);
+  const bez = wybrane.value.filter((x) => x.mecz !== k.mecz);
+  wybrane.value = bylo ? bez : [...bez, k];
+}
+export const usunKurs = (mecz: string) => (wybrane.value = wybrane.value.filter((x) => x.mecz !== mecz));
 
 // ---------------------------------------------------------------- dane
 

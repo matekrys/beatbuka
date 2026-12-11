@@ -7,7 +7,14 @@
     <meta name="description" content="BeatBuka: typy z oferty Superbetu z pewnością, value i pokryciem w historii." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>BeatBuka</title>
-    <style>html,body{background:#0B0D11;color:#F2F4F8}</style>
+    <style>html,body{background:#0B0D11;color:#F2F4F8}html[data-theme=light],html[data-theme=light] body{background:#F4F6FA;color:#0E1116}</style>
+    <script>
+      // Motyw przed pierwszym malowaniem (bez mignięcia): ten sam klucz co stan.ts (wersja testowa ma przedrostek bb.test.).
+      try {
+        var k = location.pathname.indexOf('/test/') > -1 ? 'bb.test.motyw' : 'bb.motyw';
+        document.documentElement.dataset.theme = JSON.parse(localStorage.getItem(k)) === 'jasny' ? 'light' : 'dark';
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="app"></div>
