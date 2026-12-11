@@ -2,6 +2,7 @@
 // Etapu 3: docs/kontrakty/typy.md. Pola, których strona nie zna, są ignorowane.
 import type { Korekta, WejscieK } from '../../kupony/kupony.ts';
 import type { Rynek } from './logika/format';
+import type { Wspolne } from '../../symulator/symulator.ts';
 
 export type Para = [number, number];
 
@@ -96,6 +97,8 @@ export interface Indeks {
   model: { wersja: string | null } | null;
   ligi: Record<string, { nazwa: string; statystyki: boolean }>;
   rynki: Record<string, RynekOpis>;
+  /** Wspólne parametry symulatora betbuildera (kontrakt Etapu 3); null w starszych danych. */
+  symulator?: Wspolne | null;
   mecze: MeczNaglowek[];
   typy: TypWIndeksie[];
   bledy: string[];

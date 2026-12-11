@@ -48,7 +48,6 @@ export function PasekSwiezosci() {
         <span class="kropka" />
         <div class="opis">
           <strong>{S.wczytywanie}</strong>
-          <span>{S.zakres}</span>
         </div>
       </div>
     );
@@ -92,16 +91,9 @@ export function PasekSwiezosci() {
         <div class="opis">
           <strong class="num">
             {s.w_toku ? S.trwa : (
-              <>
-                <span class="dlugi">{S.ostatnia(kiedy(s.ostatnie))}</span>
-                <span class="krotki">{S.ostatniaKrotka(kiedy(s.ostatnie))}</span>
-              </>
+              <span title={`${ileTemu(s.ostatnie)} · ${s.kto ? S.odswiezyl(s.kto) : S.automatyczna}`}>{S.ostatniaKrotka(kiedy(s.ostatnie))}</span>
             )}
           </strong>
-          <span>
-            {ileTemu(s.ostatnie)} · {s.kto ? S.odswiezyl(s.kto) : S.automatyczna}
-            {ind.migawka_dzien ? ` · ${S.pinnacle(`${ind.migawka_dzien.slice(8, 10)}.${ind.migawka_dzien.slice(5, 7)}`)}` : ''}
-          </span>
         </div>
         {admin && <div class="akcje">
           <button class="przycisk zloty" onClick={() => setOtwarte(true)} aria-haspopup="dialog" aria-label={zostalo != null ? `${S.odswiez}. ${S.pozostalo(zostalo, lim!.limit!)}` : S.odswiez} title={zostalo != null ? S.pozostalo(zostalo, lim!.limit!) : undefined}>

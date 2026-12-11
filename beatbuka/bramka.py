@@ -50,7 +50,8 @@ WYNIKI = {W: "wygrane", P: "przegrane", Z: "zwrot"}
 MIN_PEWNOSC = 0.7  # domyślna minimalna pewność zdarzenia w kuponach (decyzja autora, jak kupony/kupony.ts)
 # Kupony dzienne apki (decyzja autora z 2026-12-11, „więcej, daj w chuj”): każda kombinacja cel × próg × model × wariant
 # BetBuildera = 3 × 5 × 2 × 3 = 90, z każdej najlepszy kupon i 2 alternatywy (bez wspólnych meczów), czyli do 270
-# kuponów dziennie. Min. kurs zdarzenia i limit 2 zdarzeń z jednej statystyki jak domyślnie na stronie.
+# kuponów dziennie. Min. kurs zdarzenia jak domyślnie na stronie; bez limitu zdarzeń z jednej statystyki (odwołany
+# 2026-12-11 wieczorem: kupony z najwyższych pewności, także z samych rożnych).
 MODELE_APKI = [("stat", "Siła drużyn i rynek"), ("pokrycia", "Same pokrycia")]
 PROGI_APKI = [0.7, 0.75, 0.8, 0.85, 0.9]
 WARIANTY_BB_APKI = ["dowolny", "tylko", "bez"]  # Rodzaj kuponu: Dowolny / Tylko BetBuilder / Bez BetBuildera
@@ -237,8 +238,8 @@ def _iso(t: datetime) -> str:
 
 def filtr_kombinacji(c: dict, model: str, prog: float, wariant: str, teraz: datetime) -> dict:
     """Filtr algorytmu jak na stronie (web/src/kupony/filtr.ts: filtrAlgorytmu) z celem kursu, stałym progiem pewności
-    i wybranym rodzajem kuponu. Zdarzenia bez kontroli rynkiem wyklucza sam algorytm (kupony/bez-rynku.json), limit
-    2 zdarzeń z jednej statystyki też (MAKS_NA_STATYSTYKE)."""
+    i wybranym rodzajem kuponu. Zdarzenia bez kontroli rynkiem wyklucza sam algorytm (kupony/bez-rynku.json).
+    Limitu zdarzeń z jednej statystyki nie ma (odwołany 2026-12-11 wieczorem)."""
     return {"od": c["cel"], "do": None, "cel": c["cel"], "okno": {"od": _iso(teraz), "do": _iso(koniec_dnia_pl(teraz))},
             "minPewnosc": prog, "tylkoValue": False,
             "bezBrakuRynku": model == "stat", "betbuilder": wariant != "bez", "superbets": wariant, "sbBezRynku": True,

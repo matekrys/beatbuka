@@ -1,20 +1,23 @@
 // Ekran Mecze (strona startowa) wg wzorców ScreenWeb / ScreenMobile / MatchRow / FilterChips design systemu BeatBuka:
-// nagłówek ligi, zakładki dni, chipy filtrów, lista meczów pogrupowana po lidze, insight „Najlepsze pokrycie”.
-// Od 1200 px po lewej menu lig (bb-side), od 1024 px po prawej kupon (podgląd zaznaczonych kursów, etap 3 go rozbuduje).
+// nagłówek ligi, zakładki dni (z „Wszystkie dni”), widok „Ligi” (grupy lig) albo „Godziny” (terminarz chronologiczny
+// z nagłówkami dni, rosnąco lub malejąco), chipy filtrów, insight „Najlepsze pokrycie”. Klik w kurs 1X2 dodaje
+// zdarzenie do kuponu (drugi klik usuwa). Od 1200 px po lewej menu lig (bb-side), od 1024 px po prawej kupon.
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Ikona } from '../komponenty/Ikona';
-import { KuponWlasny } from '../komponenty/KuponWlasny';
+import { KuponWirtualny } from '../komponenty/Kupon';
+import { Segment } from '../komponenty/Segment';
 import { Okno } from '../komponenty/Okno';
 import { PasekSwiezosci } from '../komponenty/PasekSwiezosci';
 import { Szkielet } from '../komponenty/Stany';
 import { PustyStan } from '../komponenty/Wspolne';
-import { dzienNaglowek, etykietaDnia, godzina, kiedyDS, kurs, procent } from '../logika/format';
-import { dniMeczow, grupujPoLidze, krajILiga, maPokrycie, menuLig, pasujeFiltr, typyMeczow, wierszeMeczow, type FiltrMeczow, type KrajMenu, type WierszMeczu } from '../logika/mecze';
+import { etykietaDnia, godzina, kiedyDS, kurs, procent } from '../logika/format';
+import { dniMeczow, grupujPoLidze, krajILiga, maPokrycie, menuLig, pasujeFiltr, terminarz, typyMeczow, wierszeMeczow, WSZYSTKIE_DNI, type FiltrMeczow, type KrajMenu, type WierszMeczu } from '../logika/mecze';
+import { pozycja1x2 } from '../logika/kupon';
 import { nazwaLigi } from '../logika/etykieta';
 import { KLASA_DS, poziomPewnosci, poziomPokryc } from '../logika/progi';
-import { indeks, modelKuponow, przelaczKurs, wybrane, zaladujIndeks } from '../stan';
+import { indeks, modelKuponow, przelaczWKuponie, widokMeczow, wKuponie, zaladujIndeks } from '../stan';
 import { T } from '../teksty';
-import type { Indeks } from '../typy';
+import type { Indeks, TypWIndeksie } from '../typy';
 
 const M = T.mecze;
 const WYBORY = ['1', 'X', '2'] as const;
@@ -73,16 +76,16 @@ function Insight({ w }: { w: WierszMeczu }) {
   );
 }
 
-function Wiersz({ w, czas }: { w: WierszMeczu; czas: 'godzina' | 'pelny' }) {
+function Wiersz({ w, czas, ind, typy, liga }: { w: WierszMeczu; czas: 'godzina' | 'pelny'; ind: Indeks; typy: TypWIndeksie[]; liga?: string }) {
   const m = w.m;
   const nazwa = `${m.gospodarz} – ${m.gosc}`;
   const href = `#/mecz/${m.id}`;
-  const zazn = wybrane.value.find((x) => x.mecz === m.id)?.wybor;
+  const wk = wKuponie.value;
   return (
     <article class="bb-card bb-match mecz-wiersz" aria-label={nazwa}>
       <a class="bb-match__teams mecz-wiersz__druzyny" href={href} aria-label={M.otworzMecz(nazwa)}>
         <span class="bb-match__top">
-          <span class="bb-meta num">{czas === 'godzina' ? godzina(m.start_utc) : kiedyDS(m.start_utc)}</span>
+          <span class="bb-meta num">{czas === 'godzina' ? godzina(m.start_utc) : kiedyDS(m.start_utc)}{liga ? ` · ${liga}` : ''}</span>
           {w.betbuilder && <span class="bb-badge bb-badge--brand" title={M.betbuilderOpis}>{M.betbuilder}</span>}
         </span>
         <span class="bb-match__team">{m.gospodarz}</span>
@@ -91,7 +94,7 @@ function Wiersz({ w, czas }: { w: WierszMeczu; czas: 'godzina' | 'pelny' }) {
       <div class="bb-match__odds" role="group" aria-label={`1X2: ${nazwa}`}>
         {WYBORY.map((wy, i) => {
           const k = m.kursy_1x2[i];
-          const opis = wy === 'X' ? T.kuponWlasny.remis : T.kuponWlasny.wygrana(wy === '1' ? m.gospodarz : m.gosc);
+          const opis = wy === 'X' ? T.kupon.remis : T.kupon.wygrana(wy === '1' ? m.gospodarz : m.gosc);
           if (k == null)
             return (
               <button key={wy} type="button" class="bb-odds" disabled aria-label={M.kursBrak(opis)}>
@@ -99,14 +102,16 @@ function Wiersz({ w, czas }: { w: WierszMeczu; czas: 'godzina' | 'pelny' }) {
                 <span class="bb-odds__val"><Ikona n="klodka" klasa="bb-ico" /></span>
               </button>
             );
+          const poz = pozycja1x2(m, wy, ind.rynki, typy);
+          const jest = !!poz && wk.has(poz.klucz);
           return (
             <button
               key={wy}
               type="button"
               class="bb-odds"
-              aria-pressed={zazn === wy}
-              aria-label={M.kurs(opis, kurs(k))}
-              onClick={() => przelaczKurs({ mecz: m.id, wybor: wy, kurs: k, pewnosc: m.pewnosci_1x2[i] })}
+              aria-pressed={jest}
+              aria-label={`${M.kurs(opis, kurs(k))}. ${jest ? T.kupon.usunCo(opis) : T.kupon.dodajCo(opis)}`}
+              onClick={() => void przelaczWKuponie(poz)}
             >
               <span class="bb-odds__lbl">{M.kursy1x2[wy]}</span>
               <span class="bb-odds__val">{kurs(k)}</span>
@@ -140,6 +145,7 @@ function Ladowanie() {
 
 function Lista({ ind, liga }: { ind: Indeks; liga?: string }) {
   const model = modelKuponow.value;
+  const { widok, kierunek } = widokMeczow.value;
   const [filtr, setFiltr] = useState<FiltrMeczow>('wszystko');
   const [dzien, setDzien] = useState<string | null>(null);
   const [ligiOtwarte, setLigiOtwarte] = useState(false);
@@ -148,12 +154,17 @@ function Lista({ ind, liga }: { ind: Indeks; liga?: string }) {
   const menu = useMemo(() => menuLig(ind, wszystkie), [ind, wszystkie]);
   const wLidze = liga ? wszystkie.filter((w) => w.m.liga === liga) : wszystkie;
   const dni = dniMeczow(wLidze);
-  const dzienAkt = dzien && dni.some((d) => d.dzien === dzien) ? dzien : (dni[0]?.dzien ?? null);
-  const wDniu = wLidze.filter((w) => w.dzien === dzienAkt);
+  const zakladki = dni.length > 1 ? [...dni, { dzien: WSZYSTKIE_DNI, n: wLidze.length }] : dni;
+  const dzienAkt = dzien && zakladki.some((d) => d.dzien === dzien) ? dzien : (dni[0]?.dzien ?? null);
+  const wDniu = dzienAkt === WSZYSTKIE_DNI ? wLidze : wLidze.filter((w) => w.dzien === dzienAkt);
   const lista = wDniu.filter((w) => pasujeFiltr(w, filtr));
   const nPokrycie = wDniu.filter(maPokrycie).length;
   const nBB = wDniu.filter((w) => w.betbuilder).length;
-  const grupy = liga ? null : grupujPoLidze(lista, menu);
+  // „Godziny” (i widok jednej ligi): terminarz chronologiczny z nagłówkami dni; „Ligi”: grupy lig w kolejności menu
+  const chronologicznie = !!liga || widok === 'godziny';
+  const grupy = chronologicznie ? null : grupujPoLidze(lista, menu);
+  const dniListy = chronologicznie ? terminarz(lista, kierunek) : null;
+  const ligiKrotko = useMemo(() => Object.fromEntries(menu.flatMap((k) => k.ligi.map((l) => [l.id, l.nazwa]))), [menu]);
   useEffect(() => setDzien(null), [liga]);
 
   const nazwa = liga ? nazwaLigi(ind.ligi, liga) : null;
@@ -170,13 +181,17 @@ function Lista({ ind, liga }: { ind: Indeks; liga?: string }) {
   );
 
   const ruszDzien = (e: KeyboardEvent) => {
-    const i = dni.findIndex((d) => d.dzien === dzienAkt);
-    const n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? dni.length - 1 : null;
-    if (n == null || !dni[n]) return;
+    const i = zakladki.findIndex((d) => d.dzien === dzienAkt);
+    const n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? zakladki.length - 1 : null;
+    if (n == null || !zakladki[n]) return;
     e.preventDefault();
-    setDzien(dni[n]!.dzien);
-    requestAnimationFrame(() => document.getElementById(`dzien-${dni[n]!.dzien}`)?.focus());
+    setDzien(zakladki[n]!.dzien);
+    requestAnimationFrame(() => document.getElementById(`dzien-${zakladki[n]!.dzien}`)?.focus());
   };
+  const czasWiersza = dzienAkt === WSZYSTKIE_DNI && !chronologicznie ? 'pelny' : 'godzina';
+  const wiersz = (w: WierszMeczu, zLiga: boolean) => (
+    <Wiersz key={w.m.id} w={w} czas={czasWiersza} ind={ind} typy={poMeczu.get(w.m.id) ?? []} liga={zLiga ? ligiKrotko[w.m.liga] : undefined} />
+  );
 
   return (
     <div class="mecze-uklad">
@@ -186,11 +201,11 @@ function Lista({ ind, liga }: { ind: Indeks; liga?: string }) {
 
       <div class="mecze-uklad__srodek">
         <header class="mecze-glowa">
-          <span class="bb-meta">{M.pilka}{kraj ? ` / ${kraj}` : ''}</span>
+          {kraj && kraj !== 'Inne' && <span class="bb-meta">{kraj}</span>}
           <h1 class="bb-display mecze-glowa__tytul">{nazwa ? nazwaKrotka : M.wszystkie}</h1>
-          {dni.length > 0 && (
+          {zakladki.length > 0 && (
             <div class="bb-tabs" role="tablist" aria-label={M.dni} onKeyDown={ruszDzien}>
-              {dni.map((d) => (
+              {zakladki.map((d) => (
                 <button
                   key={d.dzien}
                   id={`dzien-${d.dzien}`}
@@ -202,13 +217,37 @@ function Lista({ ind, liga }: { ind: Indeks; liga?: string }) {
                   tabIndex={d.dzien === dzienAkt ? 0 : -1}
                   onClick={() => setDzien(d.dzien)}
                 >
-                  {etykietaDnia(d.dzien)}
+                  {d.dzien === WSZYSTKIE_DNI ? M.wszystkieDni : etykietaDnia(d.dzien)}
                   <span class="bb-tab__n">{d.n}</span>
                 </button>
               ))}
             </div>
           )}
         </header>
+
+        <div class="mecze-narzedzia">
+          {!liga && (
+            <Segment
+              etykieta={M.widok}
+              wartosc={widok}
+              opcje={[{ id: 'ligi', nazwa: M.widokLigi }, { id: 'godziny', nazwa: M.widokGodziny }]}
+              onZmiana={(v) => (widokMeczow.value = { ...widokMeczow.value, widok: v })}
+            />
+          )}
+          {chronologicznie && (
+            <button
+              type="button"
+              class="bb-btn bb-btn--sm mecze-narzedzia__sort"
+              aria-label={kierunek === 'rosnaco' ? M.sortRosnacoOpis : M.sortMalejacoOpis}
+              title={kierunek === 'rosnaco' ? M.sortRosnacoOpis : M.sortMalejacoOpis}
+              onClick={() => (widokMeczow.value = { ...widokMeczow.value, kierunek: kierunek === 'rosnaco' ? 'malejaco' : 'rosnaco' })}
+            >
+              <Ikona n="zegar" klasa="bb-ico" />
+              {M.sortGodzina}
+              <span aria-hidden="true">{kierunek === 'rosnaco' ? '↑' : '↓'}</span>
+            </button>
+          )}
+        </div>
 
         <div class="bb-chips mecze-chipy" role="group" aria-label={M.filtry}>
           {chip('wszystko', M.fWszystko, wDniu.length)}
@@ -244,23 +283,25 @@ function Lista({ ind, liga }: { ind: Indeks; liga?: string }) {
                     <Ikona n="dalej" klasa="bb-ico" />
                   </a>
                 </h2>
-                {g.mecze.map((w) => <Wiersz key={w.m.id} w={w} czas="godzina" />)}
+                {g.mecze.map((w) => wiersz(w, false))}
               </section>
             ))
           ) : (
-            <section class="mecze-grupa" aria-labelledby="dzien-glowa">
-              <h2 class="mecze-grupa__glowa" id="dzien-glowa">
-                <span class="bb-display">{dzienAkt ? dzienNaglowek(`${dzienAkt}T12:00:00Z`) : ''}</span>
-                <span class="bb-meta">{M.meczow(lista.length)}</span>
-              </h2>
-              {lista.map((w) => <Wiersz key={w.m.id} w={w} czas="godzina" />)}
-            </section>
+            dniListy!.map((d) => (
+              <section class="mecze-grupa" key={d.dzien} aria-labelledby={`dzien-glowa-${d.dzien}`}>
+                <h2 class="mecze-grupa__glowa" id={`dzien-glowa-${d.dzien}`}>
+                  <span class="bb-display">{etykietaDnia(d.dzien)}</span>
+                  <span class="bb-meta">{M.meczow(d.mecze.length)}</span>
+                </h2>
+                {d.mecze.map((w) => wiersz(w, !liga))}
+              </section>
+            ))
           )}
         </section>
       </div>
 
       <div class="mecze-uklad__kupon">
-        <KuponWlasny />
+        <KuponWirtualny />
       </div>
 
       <Okno otwarte={ligiOtwarte} tytul={M.wybierzLige} onZamknij={() => setLigiOtwarte(false)}>

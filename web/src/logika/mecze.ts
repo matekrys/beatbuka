@@ -170,3 +170,24 @@ export function szukajMeczow(ind: Pick<Indeks, 'mecze' | 'ligi'>, wpis: string, 
     .sort((a, b) => a.start_utc.localeCompare(b.start_utc))
     .slice(0, ile);
 }
+
+// ---------------------------------------------------------------- terminarz (widok „Godziny”)
+
+/** Zakładka „Wszystkie dni” na liście meczów. */
+export const WSZYSTKIE_DNI = 'wszystkie';
+
+/**
+ * Terminarz: mecze w jednej liście chronologicznej pogrupowanej po dniach (Polska), rosnąco albo malejąco po dacie
+ * i godzinie startu; przy tej samej godzinie alfabetycznie po gospodarzu (w obu kierunkach, żeby lista była stabilna).
+ */
+export function terminarz(w: WierszMeczu[], kierunek: 'rosnaco' | 'malejaco' = 'rosnaco'): { dzien: string; mecze: WierszMeczu[] }[] {
+  const zn = kierunek === 'malejaco' ? -1 : 1;
+  const posortowane = [...w].sort((a, b) => zn * a.m.start_utc.localeCompare(b.m.start_utc) || a.m.gospodarz.localeCompare(b.m.gospodarz, 'pl'));
+  const out: { dzien: string; mecze: WierszMeczu[] }[] = [];
+  for (const x of posortowane) {
+    const ost = out[out.length - 1];
+    if (ost && ost.dzien === x.dzien) ost.mecze.push(x);
+    else out.push({ dzien: x.dzien, mecze: [x] });
+  }
+  return out;
+}

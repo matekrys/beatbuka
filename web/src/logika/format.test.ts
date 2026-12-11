@@ -102,3 +102,13 @@ describe('nazwy zdarzeń', () => {
     expect(grupaRynku(r('faule', 'mecz', 'suma', 'ou'))).toBe('inne');
   });
 });
+
+describe('celNaEkranie', () => {
+  it('cele i przedziały kursu z kropką, zapis w bramce bez zmian', async () => {
+    const { celNaEkranie } = await import('./format');
+    expect(celNaEkranie('~2,5')).toBe('~2.5');
+    expect(celNaEkranie('~5')).toBe('~5');
+    expect(celNaEkranie('2,5–3,5')).toBe('2.5–3.5');
+    expect(celNaEkranie('100+')).toBe('100+');
+  });
+});

@@ -7,10 +7,10 @@ import { PrzelacznikModelu } from '../komponenty/PrzelacznikModelu';
 import { Segment } from '../komponenty/Segment';
 import { Blad, Pusty, Szkielet } from '../komponenty/Stany';
 import { nazwaLigi } from '../logika/etykieta';
-import { GRUPY, kurs, procent, type Grupa } from '../logika/format';
+import { celNaEkranie, GRUPY, procent, type Grupa } from '../logika/format';
 import type { Okno } from '../logika/filtry';
 import { KartaKuponu } from '../kupony/KartaKuponu';
-import { OPCJE_MAKS_BB, PROGI_KUPONOW, celKursu, czytajLiczbe, filtrAlgorytmu, ileZmienionych, jedenNa, minKursPoprawny, zakresCelu } from '../kupony/filtr';
+import { OPCJE_MAKS_BB, PROGI_KUPONOW, celKursu, czytajLiczbe, filtrAlgorytmu, ileZmienionych, minKursPoprawny, zakresCelu } from '../kupony/filtr';
 import { licz } from '../kupony/klient';
 import { OknoZapisu, type CelZapisu } from '../kupony/OknoZapisu';
 import { FILTRY_KUPONOW, filtryKuponow, kupony, modelKuponow, ustawienia, zaladujKupony, type FiltryKuponow, type ModelKuponow } from '../stan';
@@ -18,7 +18,7 @@ import { T } from '../teksty';
 import type { PlikKuponow } from '../typy';
 
 const K = T.kupony;
-const CELE_OPCJE: { id: FiltryKuponow['cel']; nazwa: string }[] = [...CELE.map((c) => ({ id: c.id, nazwa: c.nazwa })), { id: 'wlasny', nazwa: K.wlasny }];
+const CELE_OPCJE: { id: FiltryKuponow['cel']; nazwa: string }[] = [...CELE.map((c) => ({ id: c.id, nazwa: celNaEkranie(c.nazwa) })), { id: 'wlasny', nazwa: K.wlasny }];
 const OKNA: { id: Okno; nazwa: string }[] = (['dzis', '24h', '72h'] as const).map((id) => ({ id, nazwa: T.typy.okna[id] }));
 const RODZAJE: { id: FiltryKuponow['rodzaj']; nazwa: string }[] = (['dowolny', 'tylko', 'bez'] as const).map((id) => ({ id, nazwa: K.rodzaje[id] }));
 const MAKS = [null, 2, 3, 4, 5, 6, 8, 10, 12];
@@ -165,11 +165,7 @@ function PanelFiltrow({ dane }: { dane: PlikKuponow }) {
         </span>
         <Segment etykieta={K.okno} wartosc={f.okno} opcje={OKNA} onZmiana={(okno) => zmien({ okno })} />
       </div>
-      {c && zakres ? (
-        <p class="opis-celu mute">{K.opisCelu(kurs(zakres.od), kurs(zakres.do))}</p>
-      ) : (
-        <p class="komunikat-bledu">{K.wlasnyBlad}</p>
-      )}
+      {!(c && zakres) && <p class="komunikat-bledu">{K.wlasnyBlad}</p>}
       <button type="button" class="wiecej-ustawien" aria-expanded={wiecej} aria-controls="k-wiecej" onClick={() => setWiecej(!wiecej)}>
         <Ikona n="filtr" />
         <span>{K.wiecej}</span>
@@ -242,7 +238,6 @@ function PanelFiltrow({ dane }: { dane: PlikKuponow }) {
             </div>
           </Pole>
           <div class="ustawienia-stopka">
-            <span class="mute">{K.domyslneOpis}</span>
             <button type="button" class="chip przywroc" disabled={ile === 0} onClick={przywroc}>
               <Ikona n="zamknij" /> {K.wyczysc}
             </button>
@@ -331,7 +326,6 @@ export function EkranKupony() {
       <div class="naglowek-ekranu">
         <div>
           <h1>{K.tytul}</h1>
-          <p>{K.opis}</p>
         </div>
       </div>
 
@@ -358,13 +352,11 @@ export function EkranKupony() {
           {wynik.stan === 'ok' && lista.length === 0 && <Pusty tytul={K.brak} opis={f.rodzaj === 'tylko' ? K.brakSuperBetsOpis : K.brakOpis} ikona="filtr" />}
           {wynik.stan === 'ok' && lista.length > 0 && (
             <>
-              {lista[0]!.szansa < 0.05 && <p class="uwaga-100">{K.uwaga100(jedenNa(lista[0]!.szansa) ?? '')}</p>}
               <div class="kupony-wynik">
                 {lista.map((k, i) => (
                   <KartaKuponu key={k.klucz} kupon={k} tytul={i === 0 ? K.najlepszy : K.alternatywa(i)} najlepszy={i === 0} model={modelWyniku} podatek={pod} ligi={ligi} pewnoscAuto={wynik.auto} onZapisz={() => zapisz(k)} />
                 ))}
               </div>
-              {lista.length === 1 && <p class="mute" style={{ marginTop: 12 }}>{K.brakAlternatyw}</p>}
             </>
           )}
         </>

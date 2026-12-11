@@ -11,7 +11,7 @@ import { Segment } from '../komponenty/Segment';
 import { Blad, Pusty, Szkielet } from '../komponenty/Stany';
 import { osie, Wykres } from '../komponenty/Wykres';
 import { pokaz } from '../komunikat';
-import { dataKrotka, dzienPL, jednostki, kiedy, kurs, kwota, liczba, procent, value } from '../logika/format';
+import { celNaEkranie, dataKrotka, dzienPL, jednostki, kiedy, kurs, kwota, liczba, procent, value } from '../logika/format';
 import { CELE_APKI, MIEJSCA_APKI, MODELE_APKI, PROGI_APKI, PRZEDZIALY_APKI, WARIANTY_APKI, wyplata } from '../logika/statystyki';
 import { OknoZapisu, type CelZapisu } from '../kupony/OknoZapisu';
 import { oknoLogowania, uzytkownik, ustawienia } from '../stan';
@@ -84,8 +84,8 @@ function FiltrKombinacjiPola({ f, onZmiana }: { f: FiltrKombinacji; onZmiana: (f
         <label class="sr-only" for="h-przedzial">{H.filtrPrzedzial}</label>
         <select id="h-przedzial" value={f.przedzial ?? ''} onChange={(e) => onZmiana({ ...f, przedzial: (e.target as HTMLSelectElement).value || null })}>
           <option value="">{H.wszystkiePrzedzialy}</option>
-          {CELE_APKI.map((p) => <option key={p} value={p}>{p}</option>)}
-          {PRZEDZIALY_APKI.map((p) => <option key={p} value={p}>{H.staryPrzedzial(p)}</option>)}
+          {CELE_APKI.map((p) => <option key={p} value={p}>{celNaEkranie(p)}</option>)}
+          {PRZEDZIALY_APKI.map((p) => <option key={p} value={p}>{H.staryPrzedzial(celNaEkranie(p))}</option>)}
         </select>
       </span>
       <span class="pole">
@@ -162,7 +162,7 @@ function ZestawienieKombinacji({ podatek, f, onWybierz }: { podatek: ZakresPodat
           </thead>
           {grupy.map((p) => (
             <tbody key={p}>
-              <tr class="grupa"><th scope="rowgroup" colSpan={12}>{K.przedzial} {(CELE_APKI as readonly string[]).includes(p) ? p : H.staryPrzedzial(p)}</th></tr>
+              <tr class="grupa"><th scope="rowgroup" colSpan={12}>{K.przedzial} {(CELE_APKI as readonly string[]).includes(p) ? celNaEkranie(p) : H.staryPrzedzial(celNaEkranie(p))}</th></tr>
               {stan.d!.filter((w) => w.przedzial === p).map((w) => {
                 const roznica = w.szansaFaktyczna != null && w.szansaZapowiedziana != null ? w.szansaFaktyczna - w.szansaZapowiedziana : null;
                 const wybrany = tenSam(f, w);
@@ -206,9 +206,7 @@ function ZestawienieKombinacji({ podatek, f, onWybierz }: { podatek: ZakresPodat
     <section class="karta panel" aria-label={H.zestawienie} style={{ marginTop: 16 }}>
       <header>
         <h3>{H.zestawienie}</h3>
-        <span class="mute" style={{ fontSize: 13 }}>{H.zestawienieKliknij}</span>
       </header>
-      <p class="mute opis-panelu">{H.zestawienieOpis}</p>
       {tresc}
     </section>
   );
@@ -276,7 +274,6 @@ function OknoRozliczenia({ kupon, onZamknij, onZapisano }: { kupon: KuponZapisan
         </>
       }
     >
-      <p class="mute" style={{ fontSize: 13.5 }}>{H.rozliczOpis}</p>
       <div class="pole-tekst">
         <label for="rk-kupon">{H.rozliczKupon} · {kurs(kupon.kurs)} · {kupon.kto}</label>
         <span class="pole pelne">
@@ -381,8 +378,8 @@ export function WidokHistorii({ zakres, zakresy }: { zakres: ZakresHistorii; zak
             <div class="karta kafelek"><small>{H.kafelki.kupony}</small><b class="num">{s.kupony}</b><span>{H.kafelki.rozliczone(s.rozliczone)}{s.braki ? ` · ${H.braki(s.braki).toLowerCase()}` : ''}</span></div>
             <div class="karta kafelek"><small>{H.kafelki.skutecznosc}</small><b class="num">{procent(s.rozliczone ? s.wygrane / s.rozliczone : 0)}</b><span>{H.kafelki.zdarzenia(procent(s.zdarzenia.rozliczone ? s.zdarzenia.trafione / s.zdarzenia.rozliczone : 0))}</span></div>
             <div class="karta kafelek"><small>{H.kafelki.bilans}</small><b class={`num ${klasaBilansu(s.bilans)}`}>{jednostki(s.bilans)}</b><span>{H.kafelki.stawki(`${liczba(s.stawki, 0)} j`)}</span></div>
-            <div class="karta kafelek"><small>{H.kafelki.roi}</small><b class={`num ${klasaBilansu(s.roi)}`}>{value(s.roi)}</b><span>{H.kafelki.roiOpis}</span></div>
-            <div class="karta kafelek"><small>{H.kafelki.serie}</small><b class="num"><span class="plusowy">{s.serie.wygranych}</span> <span class="mute">/</span> <span class="minusowy">{s.serie.przegranych}</span></b><span>{H.kafelki.serieOpis}</span></div>
+            <div class="karta kafelek"><small>{H.kafelki.roi}</small><b class={`num ${klasaBilansu(s.roi)}`}>{value(s.roi)}</b></div>
+            <div class="karta kafelek"><small>{H.kafelki.serie}</small><b class="num"><span class="plusowy">{s.serie.wygranych}</span> <span class="mute">/</span> <span class="minusowy">{s.serie.przegranych}</span></b></div>
           </div>
         </>
       )}
@@ -397,7 +394,7 @@ export function WidokHistorii({ zakres, zakresy }: { zakres: ZakresHistorii; zak
               <WykresBilansu s={s} />
             </section>
             <section class="karta panel" aria-label={H.kalibracja}>
-              <header><h3>{H.kalibracja}</h3><span class="mute" style={{ fontSize: 13 }}>{H.kalibracjaOpis}</span></header>
+              <header><h3>{H.kalibracja}</h3></header>
               <WykresKalibracji s={s} />
             </section>
           </div>
@@ -449,7 +446,7 @@ export function WidokHistorii({ zakres, zakresy }: { zakres: ZakresHistorii; zak
                     <span class={`status ${KLASA[k.status]}`}>{H.status[k.status]}</span>
                     <div style={{ minWidth: 0 }}>
                       <div class="tytul">{k.zdarzenia.map((z) => z.mecz).slice(0, 2).join(', ')}{k.zdarzenia.length > 2 ? ` +${k.zdarzenia.length - 2}` : ''}</div>
-                      <div class="pod">{dataKrotka(dzienPL(k.utworzono))} · {k.przedzial}{opisKomb} · {H.zdarzen(k.zdarzenia.length)} · {H.podatekKuponu(k.podatek ? '12%' : '0%')}{pokazKto ? ` · ${k.kto}` : ''}{k.statusReczny ? ` · ${H.recznie}` : ''}</div>
+                      <div class="pod">{dataKrotka(dzienPL(k.utworzono))} · {celNaEkranie(k.przedzial ?? '')}{opisKomb} · {H.zdarzen(k.zdarzenia.length)} · {H.podatekKuponu(k.podatek ? '12%' : '0%')}{pokazKto ? ` · ${k.kto}` : ''}{k.statusReczny ? ` · ${H.recznie}` : ''}</div>
                     </div>
                     <div class="kw">
                       <div class="kurs">{kurs(k.kurs)}</div>
@@ -509,7 +506,6 @@ export function EkranHistoria() {
     <div class="naglowek-ekranu">
       <div>
         <h1>{H.tytul}</h1>
-        <p>{H.opis}</p>
       </div>
     </div>
   );

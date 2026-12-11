@@ -6,6 +6,7 @@ import znakJasny from '../../../design/beatbuka/logo/beatbuka-mark-light-bg.svg?
 import { T } from '../teksty';
 
 const SCIEZKI: Record<string, string> = {
+  plus: 'M12 5v14M5 12h14',
   typy: 'M3 6h4M3 12h4M3 18h4M11 6h10M11 12h10M11 18h10',
   kupony: 'M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4zM10 5v12',
   historia: 'M3 3v18h18M7 15l4-4 3 3 6-7',

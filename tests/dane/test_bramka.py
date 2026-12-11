@@ -188,8 +188,6 @@ def test_kupony_apki_przez_node_na_probce_oferty(tmp_path):
         assert cel * 0.85 - 0.01 <= k["kurs"] <= cel * 1.15 + 0.01
         if k["wariant_bb"] == "bez":
             assert not any(z["betbuilder"] for z in k["zdarzenia"])
-        kat = [z["kategoria"] for z in k["zdarzenia"] if z["kategoria"] not in ("strzaly", "inne")]  # te łączą po 2 grupy
-        assert all(kat.count(x) <= 2 for x in kat)  # limit 2 zdarzeń z jednej statystyki
     assert {b["idem"] for b in braki}.isdisjoint({k["idem"] for k in wyslane})
 
 

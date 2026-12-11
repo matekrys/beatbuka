@@ -126,7 +126,6 @@ function Osoby() {
         </div>
         <span class="mute num">{O.liczba(lista.length)}</span>
       </div>
-      <p class="mute opis-panelu">{O.opis}</p>
       {!lista.length ? <Pusty tytul={O.brakWynikow} /> : (
         <Tabela>
           <thead>
@@ -192,7 +191,6 @@ function WidokOsoby({ id }: { id: string }) {
           {przycisk(o)}
         </div>
       </section>
-      <p class="mute opis-panelu" style={{ margin: '12px 0' }}>{T.historia.tylkoOdczyt}</p>
       <WidokHistorii key={id} zakres={`osoba:${id}`} />
       {okno}
     </>
@@ -306,10 +304,8 @@ function Reczne() {
     );
   return (
     <>
-      <p class="mute opis-panelu">{R.opis}</p>
       {lista}
       <h2 class="sekcja-tytul">{R.dziennik}</h2>
-      <p class="mute opis-panelu">{R.dziennikOpis}</p>
       {!dz.s ? <SzkieletLista ile={2} h={44} /> : dz.s.b ? <Blad opis={dz.s.b} onPonow={dz.ponow} /> : !dz.s.d!.length ? <Pusty tytul={R.dziennikPusty} /> : (
         <Tabela>
           <thead><tr><th>{R.dziennikKolumny.kiedy}</th><th>{R.dziennikKolumny.kto}</th><th>{R.dziennikKolumny.obiekt}</th><th>{R.dziennikKolumny.opis}</th><th>{R.dziennikKolumny.zmiana}</th><th>{R.dziennikKolumny.uwagi}</th></tr></thead>
@@ -349,7 +345,6 @@ function Reczne() {
               <label for="rr-uwagi">{R.uwagi}</label>
               <input id="rr-uwagi" class="tekst-zwykly" value={uwagi} maxLength={300} placeholder={T.historia.rozliczUwagiPrzyklad} onInput={(e) => setUwagi((e.target as HTMLInputElement).value)} />
             </div>
-            <p class="mute" style={{ fontSize: 13 }}>{T.historia.rozliczOpis}</p>
           </>
         )}
       </Okno>
@@ -394,7 +389,6 @@ function Ligi() {
   if (!ind) return <SzkieletLista ile={4} h={44} />;
   return (
     <>
-      <p class="mute" style={{ fontSize: 14, marginBottom: 12 }}>{L.opis}</p>
       <Tabela>
         <thead><tr><th>{L.kolumny.liga}</th><th>{L.kolumny.klucz}</th><th>{L.kolumny.staty}</th><th class="prawo">{L.kolumny.mecze}</th></tr></thead>
         <tbody>
@@ -436,7 +430,6 @@ export function EkranAdmin({ zakladka, id }: { zakladka: string; id?: string }) 
     <div class="naglowek-ekranu">
       <div>
         <h1>{A.tytul}</h1>
-        <p>{A.opis}</p>
       </div>
     </div>
   );

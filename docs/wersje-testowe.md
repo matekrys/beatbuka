@@ -81,3 +81,40 @@ Zrzuty stara vs nowa: `docs/zrzuty/test-nowy-wyglad/<etap>/` (`<ekran>-stara-<sz
   `web/scripts/tokeny.test.mjs` pilnuje braku kolorów na sztywno we wszystkich stylach i kompletu klas wzorca.
 - Pokrycia (dawne Typy, `#/pokrycia`, stary adres `#/typy` działa), Kupony, Historia, Mecz i panel administracji
   działają po staremu w nowym szkielecie; ich przebudowa to etapy 2–4.
+
+### Etap 1, poprawki autora (2026-12-11 wieczorem): wirtualny kupon, generator, opisy, terminarz
+
+Zrzuty: `docs/zrzuty/test-nowy-wyglad/poprawki1/` (ciemny, 1440 i 390 px).
+
+- **Wirtualny kupon (wzorzec BetSlip, rdzeń etapu 3 zrobiony teraz).** Przycisk „Dodaj do kuponu” (ikona +, po dodaniu
+  limonka z ptaszkiem, `aria-pressed`, drugi klik usuwa) przy każdym zdarzeniu na Pokryciach (tabela i karty) i na ekranie
+  meczu; na liście meczów klik w kafel 1X2 dodaje albo usuwa zdarzenie. Kupon: na Meczach kolumna od 1024 px, na Pokryciach
+  i ekranie meczu od 1280 px (tabele są szerokie); węziej pasek „Kupon (N) · @ kurs” (nad tabbarem na telefonie, w rogu
+  na tablecie), który otwiera arkusz od dołu (radius-xl, shadow-sheet, scrim). Kropka z liczbą w tabbarze; „Kupon”
+  w tabbarze z pozycjami otwiera arkusz, pusty prowadzi do gotowych kuponów.
+- Pozycja: zdarzenie, mecz · zakres (Mecz, 1. połowa, 2. połowa), kurs, X, pokrycie Forma 5 („Pokrycie 8/10”) i pewność
+  z paskiem w kolorach progów. Kilka zdarzeń z jednego meczu = BetBuilder (limonkowy pasek, łączna szansa i kurs
+  orientacyjny „≈”). Na dole: pewność kuponu (iloczyn, BetBuilder z korektą zależności z symulacji meczu jak w Kuponach,
+  w modelu „Siła drużyn” korekta kalibracyjna kuponu 0,883), łączny kurs, stawka (pole 16 px, szybkie kwoty 5/10/20/50, j),
+  możliwa wygrana (stawka × 0,88 × kurs) i „Zapisz” (`bramka.zapiszKupon`, przedział „Własny”; niezalogowany dostaje okno
+  logowania; w wersji testowej zapis zalogowanego zablokowany), „Wyczyść”.
+- **Sprzeczności:** zdarzenie z tej samej rodziny rynku w meczu (1 i 2, powyżej i poniżej tej samej linii, BTTS tak i nie)
+  nie wchodzi od razu; inne pary z jednego meczu po wczytaniu rozkładów meczu sprawdza symulacja (prawie nigdy razem = nie
+  wchodzi). Komunikat mówi, z czym się kłóci. Najwyżej 20 pozycji.
+- Kupon w pamięci przeglądarki (`bb.kupon.v1`, w wersji testowej `bb.test.kupon.v1`, każdy odczyt i zapis w try/catch);
+  mecze, które się zaczęły, wypadają przy odczycie i co minutę. Logika: `web/src/logika/kupon.ts` (testy `kupon.test.ts`),
+  widok: `web/src/komponenty/Kupon.tsx`.
+- **Generator kuponów: znowu najlepsze pewności.** Limit „najwyżej 2 zdarzenia z jednej statystyki” zdjęty (`kupony/`,
+  kupony apki w `beatbuka/bramka.py`). Na ofercie z 11.12 model „Siła drużyn” składa kupony z samych rożnych (decyzja
+  autora: „jak będą różne, to będą same różne”).
+- **Modele:** „Siła drużyn i rynek” → **„Siła drużyn”** (plakietka Zalecany zostaje). Opis tylko w dymku (i) przy
+  przełączniku, z przykładem na prawdziwym meczu (Cracovia – Lech, powyżej 2,5 gola: pokrycia 75%, model 58%).
+  Bez wzmianek o Pinnacle w interfejsie (opis modelu, pasek świeżości, stopka, podpowiedź „czy warto”).
+- **Bez opisów małym drukiem:** podtytuły ekranów, „Piłka nożna”, objaśnienie tolerancji celu, „Value bez podatku…”,
+  „Domyślnie: …”, „wkrótce”, opisy paneli w Historii i Administracji, opisy pod wykresami. Zostają: pasek 18+ (jedno
+  zdanie), pasek „Wersja testowa”, jedna linia „Aktualizacja: dziś 16:33” (reszta w dymku).
+- **Terminarz na Meczach:** przełącznik „Ligi / Godziny” (wybór i kierunek w pamięci przeglądarki, `bb.mecze.widok`).
+  „Godziny” = jedna lista chronologiczna z nagłówkami dni („Dziś”, „Jutro”, „Niedz., 13 gru”), godzina i liga w wierszu,
+  przycisk „Godzina ↑/↓” odwraca kolejność. Zakładki dni mają „Wszystkie dni”. Liga z menu bocznego (`#/liga/<id>`)
+  pokazuje mecze tej ligi chronologicznie.
+- Kursy z kropką także w celach kuponu („~2.5 · ~3.5 · ~5”) i w Historii; w bramce zapis „~2,5” zostaje (klucz kombinacji).

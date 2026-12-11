@@ -45,8 +45,7 @@ function dane(zdarzenia: WierszK[], mecze = [mecz("1", 2), mecz("2", 3), mecz("3
 }
 /** Fixture'y sprzed 2026-12-09 mają mało zdarzeń z kontrolą rynkiem: testy innych reguł dopuszczają wszystkie statystyki bez rynku. */
 const WSZYSTKIE_BEZ_RYNKU = ["gole", "rozne", "kartki", "kartki_sb", "strzaly", "celne", "faule", "spalone", "obrony"];
-/** Fixture'y sprzed 2026-12-11 składają kupony z jednej statystyki: testy innych reguł wyłączają limit MAKS_NA_STATYSTYKE (0). */
-const filtr = (od: number, do_: number | null, reszta: Partial<Filtr> = {}): Filtr => ({ od, do: do_, okno: oknoCzasu("72h", TERAZ), maksNaStatystyke: 0, ...reszta });
+const filtr = (od: number, do_: number | null, reszta: Partial<Filtr> = {}): Filtr => ({ od, do: do_, okno: oknoCzasu("72h", TERAZ), ...reszta });
 
 test("zdarzenia z różnych meczów: kurs i szansa to iloczyny, kurs w przedziale", () => {
   const we = dane([w(0, 547, "1", null, 1.6, 0.66, 0), w(1, 547, "1", null, 1.7, 0.62, 0), w(2, 547, "2", null, 1.8, 0.58, 0)]);
@@ -464,7 +463,7 @@ const najlepsza = (we: WejscieK, f: Filtr, teraz: Date, pr: Probki) => {
 /** Tolerancja: remis szansy do 0,05 pp. rozstrzyga value (tak wybiera algorytm), więc „najlepszy” może mieć szansę niższą o tyle. */
 const TOL = 0.0005;
 
-/** Przedział [od, do] albo cel kursu (liczba): oba z limitem 2 zdarzeń z jednej statystyki i min. kursem 1,15. */
+/** Przedział [od, do] albo cel kursu (liczba), min. kurs 1,15. */
 function sprawdzMonotonicznosc(we: WejscieK, teraz: Date, opis: string, przedzialy: ([number, number | null] | number)[], model: "stat" | "pokrycia" = "stat") {
   const pr = new Probki(we);
   for (const x of przedzialy) {
@@ -528,34 +527,15 @@ const STATY: Record<string, string> = { "547": "wynik", "531": "wynik", "526": "
 const grupyKuponu = (k: Kupon) => k.mecze.flatMap((m) => m.zdarzenia.map((x) => STATY[String(x.rynek)]!));
 const ileNaStat = (k: Kupon) => grupyKuponu(k).reduce<Record<string, number>>((a, g) => ((a[g] = (a[g] ?? 0) + 1), a), {});
 
-test("limit: najwyżej 2 zdarzenia z jednej statystyki na kuponie, łącznie z BetBuilderami", () => {
-  // rożne są najtańsze w szansie (jak w ofercie Superbetu przy min. kursie 1,20), gole i wynik droższe
+test("bez limitu statystyki (decyzja 2026-12-11 wieczorem): najlepsze pewności, także same rożne", () => {
+  // rożne są najtańsze w szansie: kupon składa się z samych rożnych, a stare pole maksNaStatystyke nic nie zmienia
   const z: WierszK[] = [];
   for (let m = 0; m < 6; m++) z.push(w(m, 704, "pow", 7.5, 1.3, 0.82), w(m, 526, "pow", 1.5, 1.25, 0.78), w(m, 547, "1", null, 1.4, 0.7));
   const we = dane(z, [0, 1, 2, 3, 4, 5].map((m) => mecz(String(m + 1), m + 2)));
-  const bez = zlozKupony(we, filtr(3.5, 5, { maksBB: 3 }), TERAZ).kupony[0]!;
-  assert.ok((ileNaStat(bez).rozne ?? 0) > 2, "bez limitu: same rożne");
-  for (const maksBB of [2, 3]) {
-    const r = zlozKupony(we, filtr(3.5, 5, { maksNaStatystyke: null, maksBB }), TERAZ);
-    assert.ok(r.kupony.length > 0);
-    for (const k of r.kupony) {
-      for (const [g, n] of Object.entries(ileNaStat(k))) assert.ok(n <= 2, `BB do ${maksBB}: ${g} ${n} razy`);
-      assert.ok(k.kurs >= 3.5 && k.kurs <= 5);
-    }
-  }
-  // limit 1: każda statystyka raz
-  const jeden = zlozKupony(we, filtr(2.2, 2.5, { maksNaStatystyke: 1 }), TERAZ).kupony[0]!;
-  assert.equal(jeden.zdarzen, 3);
-  assert.deepEqual(Object.values(ileNaStat(jeden)), Object.values(ileNaStat(jeden)).map(() => 1));
-});
-
-test("limit statystyki działa też w grupie BetBuildera (dwa rożne w meczu + trzeci rożny gdzie indziej odpada)", () => {
-  const R2 = { ...RYNKI, "705": { stat: "rozne", zakres: "mecz", podmiot: "gosp", typ: "ou", grupa: "rozne" } };
-  const z: WierszK[] = [];
-  for (let m = 0; m < 4; m++) z.push(w(m, 704, "pow", 7.5, 1.35, 0.85), w(m, 705, "pow", 3.5, 1.3, 0.86), w(m, 526, "pow", 1.5, 1.3, 0.7));
-  const we = { ...dane(z), rynki: R2 };
-  const r = zlozKupony(we, filtr(2.5, 3.5, { maksNaStatystyke: null }), TERAZ);
-  for (const k of r.kupony) assert.ok(k.mecze.flatMap((m) => m.zdarzenia).filter((x) => x.rynek === 704 || x.rynek === 705).length <= 2);
+  const k = zlozKupony(we, filtr(3.5, 5, { maksBB: 3 }), TERAZ).kupony[0]!;
+  assert.ok((ileNaStat(k).rozne ?? 0) > 2, "same rożne");
+  const zPolem = zlozKupony(we, filtr(3.5, 5, { maksBB: 3, maksNaStatystyke: 1 }), TERAZ).kupony[0]!;
+  assert.equal(zPolem.klucz, k.klucz, "maksNaStatystyke nie działa");
 });
 
 test("cel kursu: kupon w [cel, cel +15%], bez kuponu tam okno ±15% (szerzej)", () => {
@@ -597,20 +577,17 @@ test("pewność automatyczna: najwyższy próg z kuponem w tolerancji, alternaty
   assert.equal(zlozKupony(dane([w(0, 547, "1", null, 1.6, 0.6), w(1, 547, "1", null, 1.6, 0.6)]), filtr(0, 0, { cel: 2.5, pewnoscAuto: true }), TERAZ).kupony.length, 0);
 });
 
-test("prawdziwa oferta (2026-12-03): przy limicie żadna statystyka nie ma więcej niż 2 zdarzeń, kupony różnorodne", () => {
+test("prawdziwa oferta (2026-12-03): kupony w tolerancji celu, oba modele (bez limitu statystyki)", () => {
   const we = JSON.parse(readFileSync(new URL("./test/alternatywy-2026-12-03.json", import.meta.url), "utf8")) as WejscieK;
   const teraz = new Date("2026-12-03T19:40:00Z");
   const pr = new Probki(we);
   for (const model of ["stat", "pokrycia"] as const) {
     for (const cel of [2.5, 3.5, 5]) {
       const f: Filtr = { od: 0, do: null, cel, pewnoscAuto: true, okno: oknoCzasu("72h", teraz), bezBrakuRynku: model === "stat", betbuilder: true, superbets: "dowolny", model, minKurs: 1.15 };
-      for (const k of zlozKupony(we, f, teraz, {}, pr).kupony) {
-        const n: Record<string, number> = {};
-        for (const m of k.mecze) for (const x of m.zdarzenia) {
-          const g = statystykaRynku(we.rynki[String(x.rynek)]);
-          n[g] = (n[g] ?? 0) + 1;
-        }
-        for (const [g, c] of Object.entries(n)) assert.ok(c <= 2, `${model} ~${cel}: ${g} ${c} razy`);
+      const kupony = zlozKupony(we, f, teraz, {}, pr).kupony;
+      assert.ok(kupony.length > 0, `${model} ~${cel}`);
+      for (const k of kupony) {
+        for (const m of k.mecze) for (const x of m.zdarzenia) assert.ok(statystykaRynku(we.rynki[String(x.rynek)]) !== "?");
         assert.ok(k.kurs >= cel * 0.85 - 1e-9 && k.kurs <= cel * 1.15 + 1e-9);
       }
     }

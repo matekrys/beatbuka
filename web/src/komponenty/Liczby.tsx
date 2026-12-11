@@ -27,7 +27,7 @@ export function Value({ v, v12 }: { v: number; v12?: number | null }) {
 export const Kurs = ({ k }: { k: number }) => <span class="kurs">{kurs(k)}</span>;
 
 /** Nazwa źródła kursu z kontraktu (`zrodlo_kursu`); Superbet to domyślne źródło i nie jest podpisywany. */
-const ZRODLA: Record<string, string> = { superbet: 'Superbet', pinnacle: 'Pinnacle' };
+const ZRODLA: Record<string, string> = { superbet: 'Superbet' };
 export const nazwaZrodla = (z: string) => ZRODLA[z] ?? z.charAt(0).toUpperCase() + z.slice(1);
 
 /**

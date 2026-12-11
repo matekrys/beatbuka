@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { AlignedData, Options } from 'uplot';
 import { Ikona } from '../komponenty/Ikona';
+import { PrzyciskKuponu } from '../komponenty/Kupon';
+import { pozycjaZTypu } from '../logika/kupon';
 import { KursZPokryc, Pewnosc, Value } from '../komponenty/Liczby';
 import { KomorkaPokryc, PokryciaZwijane, kolumnyPokryc, kontekstTypu } from '../komponenty/PaskiPokryc';
 import { PrzelacznikModelu } from '../komponenty/PrzelacznikModelu';
@@ -57,14 +59,12 @@ function ZrodlaStatystyk({ d }: { d: PlikMeczu }) {
       <h2>{Z.tytul}</h2>
       {wiersz(d.mecz.gospodarz, z.g)}
       {wiersz(d.mecz.gosc, z.a)}
-      {z.opis && <p class="mute zrodla-opis">{z.opis}</p>}
     </section>
   );
 }
 
 function Naglowek({ d }: { d: PlikMeczu }) {
   const m = d.mecz;
-  const uwaga = m.dane ? M.statystykiLigi[m.dane.statystyki] : null;
   return (
     <section class="karta glowa-meczu" aria-label={`${m.gospodarz} – ${m.gosc}`}>
       <div class="meta">
@@ -87,7 +87,6 @@ function Naglowek({ d }: { d: PlikMeczu }) {
           </div>
         ))}
       </div>
-      {uwaga && <p class="uwaga-meczu">{uwaga}</p>}
     </section>
   );
 }
@@ -136,9 +135,8 @@ function ZakladkaTypy({ d }: { d: PlikMeczu }) {
 
   return (
     <>
-      <PrzelacznikModelu odstep />
+      <PrzelacznikModelu objasnienie odstep />
       <div class="info-meczu">
-        <p class="mute">{M.typyOpis(podatek === 0.12 ? '12%' : '0%')}</p>
         {ileNiskich > 0 && (
           <button class="przelacznik" aria-pressed={niskie} onClick={() => setNiskie(!niskie)}>
             {M.niskieKursy(ileNiskich)}
@@ -164,6 +162,7 @@ function ZakladkaTypy({ d }: { d: PlikMeczu }) {
                     </button>
                   </span>
                 ))}
+                <span class="kupon-kol"><span class="sr-only">{T.kupon.tytul}</span></span>
               </div>
               {lista.map((t) => {
                 const klucz = `${t.rynek}-${t.wybor}-${t.linia}`;
@@ -180,6 +179,7 @@ function ZakladkaTypy({ d }: { d: PlikMeczu }) {
                       <small class="et-tel">{T.zdarzenie.naglowki.value}</small>
                       <Value v={t.v} v12={t.v12} />
                     </span>
+                    <span class="kupon-kol"><PrzyciskKuponu pozycja={pozycjaZTypu(t, d.mecz, d.rynki)} klasa="zwarty" /></span>
                   </div>
                 );
               })}
@@ -389,7 +389,6 @@ function ZakladkaStatystyki({ d, sz }: { d: PlikMeczu; sz: Szczegoly }) {
             {(sz.statystyki[stat]?.liga?.n ?? 0) >= MIN_LIGA && <span><i style={{ background: 'repeating-linear-gradient(90deg, var(--ink-muted) 0 2px, transparent 2px 5px)' }} /> {S.sredniaLigiMecz}</span>}
           </div>
           <Wykres dane={wykres.dane} opcje={wykres.opcje} wysokosc={220} opis={S.wykres(nazwaStat(stat))} />
-          <p class="mute" style={{ fontSize: 12.5, marginTop: 6 }}>{S.wykresOpis}</p>
         </section>
       )}
     </>

@@ -22,6 +22,12 @@ export function liczba(x: number, miejsca = 0): string {
  */
 export const kurs = (x: number): string => staloprzecinkowa(x, 2).replace(',', '.');
 
+/**
+ * Cel albo przedział kursu kuponu na ekranie z kropką jak kurs („~2,5” → „~2.5”, „2,5–3,5” → „2.5–3.5”). W bramce i kuponach apki zostaje zapis „~2,5”
+ * (klucz kombinacji, zgodność z historią), zmienia się tylko wyświetlanie.
+ */
+export const celNaEkranie = (s: string): string => s.replace(/(\d),(\d)/g, '$1.$2');
+
 /** Kwota lub stawka bez znaku, po polsku: 2,21 (jednostkę „j” albo „zł” dopisuje miejsce użycia). */
 export const kwota = (x: number): string => staloprzecinkowa(x, 2);
 

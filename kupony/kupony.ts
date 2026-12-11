@@ -66,11 +66,6 @@ export const PROG_DANYCH_POKRYC = 0.6;
  * od 2026-12-04, a jeszcze wcześniej 1,10). Przy 1,20 pewne gole (Superbet płaci 1,10–1,19) wypadały i kupony były z samych rożnych.
  */
 export const MIN_KURS_ZDARZENIA = 1.15;
-/**
- * Najwięcej zdarzeń z jednej statystyki (grupy rynku: gole, rożne, kartki, wynik…) na całym kuponie, łącznie z BetBuilderami
- * (decyzja autora 2026-12-11). Kupony nie składają się już z samych rożnych.
- */
-export const MAKS_NA_STATYSTYKE = 2;
 /** Cele kursu łącznego na ekranie Kupony i w kuponach apki (decyzja autora 2026-12-11, zamiast przedziałów od–do). */
 export const CELE = [
   { id: "2.5", nazwa: "~2,5", cel: 2.5 },
@@ -217,7 +212,10 @@ export interface Filtr {
   cel?: number | null;
   /** Pewność „Automatyczna”: najwyższy próg z PROGI_AUTO, przy którym jest kupon w tolerancji kursu; minPewnosc pomijane. */
   pewnoscAuto?: boolean;
-  /** Najwięcej zdarzeń z jednej statystyki (grupy rynku) na kuponie; brak = MAKS_NA_STATYSTYKE (2), 0 = bez limitu (testy). */
+  /**
+   * Odwołane 2026-12-11 wieczorem (decyzja autora: „wybieramy najlepsze pewności, jak będą różne, to będą same różne”):
+   * limit zdarzeń z jednej statystyki na kuponie. Pole nic nie zmienia; zostaje dla zgodności zapisanych zadań i backtestu.
+   */
   maksNaStatystyke?: number | null;
   /** Kurs łączny od (włącznie). */
   od: number;
@@ -509,7 +507,6 @@ interface Stan {
   mecze: Map<number, number[]>; // mecz -> indeksy zdarzeń
   rodziny: Set<string>;
   samotne: number; // mecze, w których jest tylko jedno zdarzenie dopuszczone wyłącznie w BetBuilder
-  staty: number[]; // ile zdarzeń z każdej statystyki (indeks grupy rynku) jest już na kuponie
 }
 
 interface Potomek {
@@ -523,7 +520,7 @@ interface Potomek {
   samotne: number;
 }
 
-/** Statystyka zdarzenia do limitu MAKS_NA_STATYSTYKE: grupa rynku z kontraktu (gole, rozne, kartki, wynik…), bez niej statystyka. */
+/** Statystyka zdarzenia: grupa rynku z kontraktu (gole, rozne, kartki, wynik…), bez niej statystyka (raporty, testy). */
 export const statystykaRynku = (r: RynekK | undefined): string => r?.grupa || r?.stat || "?";
 
 export function filtrujZdarzenia(we: WejscieK, f: Filtr, teraz: Date): number[] {
@@ -801,14 +798,6 @@ function przeszukaj(f: Filtr, teraz: Date, o: Required<Opcje>, pr: Probki, we: W
   const zdarzen = filtrujZdarzenia(we, f, teraz).filter((i) => !bezMeczow?.has(we.zdarzenia[i]![0]));
   const kand = kandydaci(we, zdarzen, o);
   const rodz = kand.map((i) => rodzina(we.rynki[String(we.zdarzenia[i]![1])]!));
-  // limit zdarzeń z jednej statystyki na kuponie (łącznie z BetBuilderami)
-  const nazwyStat: string[] = [];
-  const statK = kand.map((i) => {
-    const n = statystykaRynku(we.rynki[String(we.zdarzenia[i]![1])]);
-    const j = nazwyStat.indexOf(n);
-    return j >= 0 ? j : nazwyStat.push(n) - 1;
-  });
-  const limitStat = f.maksNaStatystyke === 0 ? Infinity : Math.max(1, f.maksNaStatystyke ?? MAKS_NA_STATYSTYKE);
   const meczeK = new Set(zdarzen.map((i) => we.zdarzenia[i]![0]));
   // zdarzenia, które muszą być w grupie BetBuilder: przy „Tylko BetBuilder” wszystkie (dawny wyjątek bez rynku odwołany)
   const tylkoSb = new Set(tylkoGrupy ? zdarzen : []);
@@ -823,7 +812,7 @@ function przeszukaj(f: Filtr, teraz: Date, o: Required<Opcje>, pr: Probki, we: W
   // („Tylko BetBuilder”: co drugi krok każdy stan ma otwartą grupę, więc bez limitu)
   const limitSamotnych = tylkoGrupy ? o.szerokosc : Math.floor(o.szerokosc / 4);
 
-  let beam: Stan[] = [{ idx: [], poz: -1, lnK: 0, lnP: 0, mecze: new Map(), rodziny: new Set(), samotne: 0, staty: nazwyStat.map(() => 0) }];
+  let beam: Stan[] = [{ idx: [], poz: -1, lnK: 0, lnP: 0, mecze: new Map(), rodziny: new Set(), samotne: 0 }];
   for (let krok = 0; krok < maks && beam.length; krok++) {
     // najlepsze stany osobno bez i z niedomkniętą grupą: z ich sumy wybór jest taki sam jak z sortowania wszystkich
     const pelne = new Najlepsze<Potomek>(o.szerokosc, lepszy);
@@ -834,7 +823,6 @@ function przeszukaj(f: Filtr, teraz: Date, o: Required<Opcje>, pr: Probki, we: W
         const w = we.zdarzenia[i]!;
         const lnKi = Math.log(w[4]);
         if (s.lnK + lnKi > hi + 1e-12) continue;
-        if (s.staty[statK[p]!]! >= limitStat) continue;
         const m = w[0];
         const wMeczu = s.mecze.get(m);
         let lnK: number;
@@ -878,9 +866,7 @@ function przeszukaj(f: Filtr, teraz: Date, o: Required<Opcje>, pr: Probki, we: W
       mecze.set(m, [...(x.s.mecze.get(m) ?? []), x.i]);
       const rodziny = new Set(x.s.rodziny);
       rodziny.add(x.rodzina);
-      const staty = x.s.staty.slice();
-      staty[statK[x.p]!]!++;
-      return { idx: [...x.s.idx, x.i], poz: x.p, lnK: x.lnK, lnP: x.lnP, mecze, rodziny, samotne: x.samotne, staty };
+      return { idx: [...x.s.idx, x.i], poz: x.p, lnK: x.lnK, lnP: x.lnP, mecze, rodziny, samotne: x.samotne };
     });
     if (pula.length - start > 4000) break;
   }

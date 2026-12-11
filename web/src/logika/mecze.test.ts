@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Indeks, MeczNaglowek, TypWIndeksie } from '../typy';
-import { dniMeczow, grupujPoLidze, krajILiga, maPokrycie, menuLig, najlepszeZdarzenie, pasujeFiltr, szukajMeczow, wierszeMeczow } from './mecze';
+import { dniMeczow, grupujPoLidze, krajILiga, maPokrycie, menuLig, najlepszeZdarzenie, pasujeFiltr, szukajMeczow, terminarz, wierszeMeczow, type WierszMeczu } from './mecze';
+import { dzienPL } from './format';
 
 const mecz = (id: string, liga: string, start: string, g = 'Lech', a = 'Legia'): MeczNaglowek => ({
   id, liga, start_utc: start, gospodarz: g, gosc: a, kursy_1x2: [2.1, 3.4, 3.2], pewnosci_1x2: [0.45, 0.27, 0.28], dane: null, oczekiwane: {}, typow: 40,
@@ -79,5 +80,25 @@ describe('lista meczów', () => {
     expect(szukajMeczow(ind(mecze, typy), 'premier', TERAZ).map((m) => m.id)).toEqual(['2']);
     expect(szukajMeczow(ind(mecze, typy), 'lech', TERAZ).map((m) => m.id)).toEqual(['1']);
     expect(szukajMeczow(ind(mecze, typy), '  ', TERAZ)).toEqual([]);
+  });
+});
+
+describe('terminarz', () => {
+  const w = (id: string, start: string, gospodarz = id) =>
+    ({ m: { id, start_utc: start, gospodarz }, dzien: dzienPL(start) }) as unknown as WierszMeczu;
+  const lista = [w('c', '2026-12-12T18:00:00Z'), w('a', '2026-12-11T17:00:00Z'), w('b2', '2026-12-11T19:00:00Z', 'Zagłębie'), w('b1', '2026-12-11T19:00:00Z', 'Arka')];
+  it('rosnąco: dni i godziny od najwcześniejszych, nagłówki dni', () => {
+    const t = terminarz(lista, 'rosnaco');
+    expect(t.map((d) => d.dzien)).toEqual(['2026-12-11', '2026-12-12']);
+    expect(t[0]!.mecze.map((x) => x.m.id)).toEqual(['a', 'b1', 'b2']);
+  });
+  it('malejąco: od najpóźniejszych, ta sama godzina alfabetycznie', () => {
+    const t = terminarz(lista, 'malejaco');
+    expect(t.map((d) => d.dzien)).toEqual(['2026-12-12', '2026-12-11']);
+    expect(t[1]!.mecze.map((x) => x.m.id)).toEqual(['b1', 'b2', 'a']);
+  });
+  it('mecz po północy w Polsce trafia do następnego dnia', () => {
+    const t = terminarz([w('n', '2026-12-11T23:30:00Z')]);
+    expect(t[0]!.dzien).toBe('2026-12-12');
   });
 });

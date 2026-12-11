@@ -4,10 +4,10 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { bramka } from '../bramka';
 import { komunikat, pokaz } from '../komunikat';
-import { motyw, oknoLogowania, odswiezStanBramki, trasa, uzytkownik, wybrane } from '../stan';
+import { kupon, motyw, oknoLogowania, odswiezStanBramki, trasa, usunWygasle, uzytkownik } from '../stan';
 import { signal } from '@preact/signals';
 import { Ikona, Logo } from './Ikona';
-import { KuponWlasny, kursLaczny } from './KuponWlasny';
+import { KuponWirtualny, usePodsumowanie } from './Kupon';
 import { PanelSzukaj, PrzyciskSzukaj, szukajOtwarte } from './Szukaj';
 import { Stopka } from './Wspolne';
 import { kurs } from '../logika/format';
@@ -235,23 +235,28 @@ function KontoWPasku() {
   );
 }
 
-/** Pasek kuponu nad tabbarem (telefon): pojawia się po zaznaczeniu kursu, otwiera kupon. */
+/** Pasek kuponu nad tabbarem (telefon) albo w rogu (gdy ekran nie ma kolumny kuponu): „Kupon (N) · @ kurs”, otwiera kupon. */
 function PasekKuponu({ onOtworz }: { onOtworz: () => void }) {
-  const w = wybrane.value;
-  if (!w.length) return null;
+  const n = kupon.value.pozycje.length;
+  const s = usePodsumowanie();
+  if (!n) return null;
+  const k = `${s.orientacyjny ? '≈' : ''}${kurs(s.kurs)}`;
   return (
-    <button type="button" class="pasek-kuponu" onClick={onOtworz} aria-haspopup="dialog" aria-label={`${T.kuponWlasny.otworz}: ${T.kuponWlasny.pasek(w.length)}, ${T.kuponWlasny.lacznyKurs} ${kurs(kursLaczny(w))}`}>
-      <span class="bb-count">{w.length}</span>
-      <span><b>{T.kuponWlasny.tytul}</b> · {T.kuponWlasny.pasek(w.length)}</span>
-      <span class="bb-total">@ {kurs(kursLaczny(w))}</span>
+    <button type="button" class="pasek-kuponu" onClick={onOtworz} aria-haspopup="dialog" aria-label={`${T.kupon.otworz}: ${T.kupon.pasek(n)}, ${T.kupon.lacznyKurs} ${k}`}>
+      <span class="bb-count">{n}</span>
+      <span><b>{T.kupon.tytul} ({n})</b></span>
+      <span class="bb-total">@ {k}</span>
       <Ikona n="strzalkaGora" klasa="bb-ico" />
     </button>
   );
 }
 
+/** Ekrany z kolumną kuponu po prawej: Mecze od 1024 px (własny układ), Pokrycia i Mecz od 1280 px (szerokie tabele). */
+const KOLUMNA_KUPONU: Record<string, string> = { mecze: 'kol-kupon-1024', typy: 'kol-kupon-1280', mecz: 'kol-kupon-1280' };
+
 export function Uklad({ children }: { children: ComponentChildren }) {
   const [konto, setKonto] = useState(false);
-  const [kupon, setKupon] = useState(false);
+  const [kuponOtwarty, setKupon] = useState(false);
   const e = trasa.value.ekran;
   const sekcje: Pozycja[] = [
     { id: 'mecze', href: '#/', nazwa: N.mecze, ikona: 'mecze' },
@@ -259,7 +264,14 @@ export function Uklad({ children }: { children: ComponentChildren }) {
     { id: 'kupony', href: '#/kupony', nazwa: N.kupony, ikona: 'kupon' },
     { id: 'historia', href: '#/historia', nazwa: N.historia, ikona: 'historia' },
   ];
-  const ileKursow = wybrane.value.length;
+  const ileKursow = kupon.value.pozycje.length;
+  const kolumna = KOLUMNA_KUPONU[e] ?? '';
+  // mecze, które się zaczęły, wypadają z kuponu
+  useEffect(() => {
+    usunWygasle();
+    const t = setInterval(() => usunWygasle(), 60_000);
+    return () => clearInterval(t);
+  }, []);
   useEffect(() => {
     szukajOtwarte.value = false;
     setKonto(false);
@@ -267,7 +279,7 @@ export function Uklad({ children }: { children: ComponentChildren }) {
   }, [e, e === 'mecz' ? trasa.value.id : '']);
 
   return (
-    <div class={`app${WERSJA_TESTOWA ? ' z-testem' : ''}${ileKursow ? ' z-kuponem' : ''}`}>
+    <div class={`app${WERSJA_TESTOWA ? ' z-testem' : ''}${ileKursow ? ' z-kuponem' : ''}${kolumna ? ` ${kolumna}` : ''}`}>
       {WERSJA_TESTOWA && <PasekTestowy />}
       {nowaWersja.value && (
         <div class="nowa-wersja" role="status">
@@ -294,7 +306,14 @@ export function Uklad({ children }: { children: ComponentChildren }) {
       </header>
 
       <main id="tresc" class="tresc" tabIndex={-1}>
-        {children}
+        {kolumna === 'kol-kupon-1280' ? (
+          <div class="z-kuponem-uklad">
+            <div class="z-kuponem-uklad__tresc">{children}</div>
+            <div class="z-kuponem-uklad__kupon"><KuponWirtualny /></div>
+          </div>
+        ) : (
+          children
+        )}
       </main>
       <Stopka />
 
@@ -302,11 +321,21 @@ export function Uklad({ children }: { children: ComponentChildren }) {
       <nav class="bb-tabbar dol-strony" aria-label={T.aplikacja.menuGlowne}>
         <a href="#/" aria-current={aktywny('mecze') ? 'page' : undefined}><Ikona n="mecze" klasa="bb-ico" />{N.mecze}</a>
         <a href="#/pokrycia" aria-current={aktywny('typy') ? 'page' : undefined}><Ikona n="pokrycia" klasa="bb-ico" />{N.typy}</a>
-        <a href="#/kupony" aria-current={aktywny('kupony') ? 'page' : undefined}>
+        {/* Kupon: z pozycjami otwiera kupon (bottom sheet), pusty prowadzi do gotowych kuponów */}
+        <a
+          href="#/kupony"
+          aria-current={aktywny('kupony') ? 'page' : undefined}
+          aria-haspopup={ileKursow > 0 ? 'dialog' : undefined}
+          onClick={(ev) => {
+            if (!ileKursow) return;
+            ev.preventDefault();
+            setKupon(true);
+          }}
+        >
           <Ikona n="kupon" klasa="bb-ico" />
           {ileKursow > 0 && <span class="dot" aria-hidden="true">{ileKursow}</span>}
           {N.kupon}
-          {ileKursow > 0 && <span class="sr-only"> ({T.kuponWlasny.pasek(ileKursow)})</span>}
+          {ileKursow > 0 && <span class="sr-only"> ({T.kupon.pasek(ileKursow)})</span>}
         </a>
         <button type="button" onClick={() => setKonto(true)} aria-haspopup="dialog" aria-current={aktywny('konto', true) ? 'page' : undefined}>
           <Ikona n="konto" klasa="bb-ico" />{N.konto}
@@ -316,8 +345,8 @@ export function Uklad({ children }: { children: ComponentChildren }) {
       <Okno otwarte={konto} tytul={N.konto} onZamknij={() => setKonto(false)}>
         <MenuKonta zamknij={() => setKonto(false)} telefon />
       </Okno>
-      <Okno otwarte={kupon} tytul={T.kuponWlasny.tytul} onZamknij={() => setKupon(false)}>
-        <KuponWlasny klasa="w-oknie" />
+      <Okno otwarte={kuponOtwarty} tytul={T.kupon.tytul} klasa="arkusz" onZamknij={() => setKupon(false)}>
+        <KuponWirtualny klasa="w-oknie" />
       </Okno>
 
       <Logowanie />

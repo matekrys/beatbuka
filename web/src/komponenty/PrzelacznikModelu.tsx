@@ -1,4 +1,4 @@
-// Przełącznik „Siła drużyn i rynek (Zalecany) | Same pokrycia”: jeden wspólny stan ekranów Typy, Mecz i Kupony (stan.modelKuponow).
+// Przełącznik „Siła drużyn (Zalecany) | Same pokrycia”: jeden wspólny stan ekranów Typy, Mecz i Kupony (stan.modelKuponow).
 import { modelKuponow, type ModelKuponow } from '../stan';
 import { T } from '../teksty';
 import { Objasnienie } from './Liczby';

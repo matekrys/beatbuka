@@ -110,7 +110,36 @@
 .pasek-kuponu .bb-total { margin-left: auto; font: 800 17px/22px var(--font-sans); font-variant-numeric: tabular-nums; }
 .pasek-kuponu:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
 @media (min-width: 768px) { .pasek-kuponu { bottom: var(--space-4); left: auto; width: 360px; } }
-@media (min-width: 1024px) { .pasek-kuponu { display: none; } }
+/* ekrany z kolumną kuponu chowają pasek, gdy kolumna jest widoczna (Mecze od 1024 px, Pokrycia i Mecz od 1280 px) */
+@media (min-width: 1024px) { .kol-kupon-1024 .pasek-kuponu { display: none; } }
+@media (min-width: 1280px) { .kol-kupon-1280 .pasek-kuponu { display: none; } }
+
+/* kupon jako bottom sheet (telefon): radius-xl u góry, shadow-sheet, scrim pod spodem */
+@media (max-width: 767px) {
+  dialog.okno.arkusz { border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: var(--shadow-sheet); background: var(--surface-1); border-color: var(--line); max-height: 88dvh; }
+  dialog.okno.arkusz::before { content: ''; display: block; width: 40px; height: 4px; margin: var(--space-2) auto 0; border-radius: var(--radius-pill); background: var(--line-strong); }
+}
+dialog.okno.arkusz::backdrop { background: var(--scrim); }
+dialog.okno.arkusz .cialo { padding-top: var(--space-2); }
+
+/* kolumna kuponu na ekranach Pokrycia i Mecz (od 1280 px; tabele są szerokie) */
+.z-kuponem-uklad { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.z-kuponem-uklad__tresc { min-width: 0; }
+.z-kuponem-uklad__kupon { display: none; }
+@media (min-width: 1280px) {
+  .kol-kupon-1280 .tresc { max-width: calc(var(--content-max) + var(--slip-w) + var(--space-6) + 2 * var(--gutter)); }
+  .z-kuponem-uklad { grid-template-columns: minmax(0, 1fr) var(--slip-w); }
+  .z-kuponem-uklad__kupon { display: block; position: sticky; top: calc(var(--gora-h) + var(--pasek-test-h) + var(--space-6)); max-height: calc(100dvh - var(--gora-h) - var(--pasek-test-h) - 2 * var(--space-6)); overflow-y: auto; scrollbar-width: thin; border-radius: var(--radius-lg); }
+}
+.mecze-uklad__kupon { max-height: calc(100dvh - var(--gora-h) - var(--pasek-test-h) - 2 * var(--space-6)); overflow-y: auto; scrollbar-width: thin; border-radius: var(--radius-lg); }
+
+/* przycisk „Dodaj do kuponu” przy zdarzeniu (wzorzec Button/OddsButton: domyślny surface-2, dodany brand + ptaszek) */
+.kupon-plus { appearance: none; display: inline-grid; place-items: center; flex: none; width: var(--tap-min); height: var(--tap-min); padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--ink); cursor: pointer; transition: background var(--motion-fast), border-color var(--motion-fast); }
+.kupon-plus .bb-ico { width: 18px; height: 18px; }
+.kupon-plus:hover { background: var(--surface-3); }
+.kupon-plus[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.kupon-plus:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+@media (min-width: 1024px) { .kupon-plus.zwarty { width: 36px; height: 36px; } }
 
 /* ------------------------------------------------------------ elementy bb-* w stronie: dotyk i fokus */
 .bb-btn:focus-visible, .bb-iconbtn:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
@@ -195,7 +224,36 @@ a.bb-btn { text-decoration: none; }
 }
 .mecze-uklad .swiezosc { margin-top: 0; }
 
-/* ------------------------------------------------------------ kupon (podgląd, etap 1) */
+/* ------------------------------------------------------------ kupon (BetSlip) */
+.kupon-wlasny__pozycje { display: grid; }
+.kupon-wlasny .bb-leg__sub a { color: inherit; text-decoration: none; }
+.kupon-wlasny .bb-leg__sub a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.kupon-wlasny .bb-leg__sub a:focus-visible { outline: none; box-shadow: var(--shadow-focus); border-radius: var(--radius-xs); }
+.kupon-wlasny .bb-cov__head .bb-pct { min-width: 44px; }
+.kupon-pokrycie { font-variant-numeric: tabular-nums; }
+.kupon-pokrycie.dobry { color: var(--hit); }
+.kupon-pokrycie.sredni { color: var(--mid); }
+.kupon-pokrycie.slaby { color: var(--miss); }
+.kupon-grupa { border-left: 3px solid var(--brand); }
+.kupon-grupa.sprzeczna { border-left-color: var(--miss); }
+.kupon-grupa .bb-leg { padding-left: calc(var(--space-4) - 3px); }
+.kupon-grupa__razem { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4) var(--space-3) calc(var(--space-4) - 3px); border-bottom: 1px solid var(--line); font: 600 13px/18px var(--font-sans); color: var(--ink-muted); }
+.kupon-grupa__szansa { margin-left: auto; color: var(--ink); }
+.kupon-grupa__kurs { color: var(--ink); font-weight: 700; }
+.kupon-grupa__blad { color: var(--miss); }
+.kupon-pewnosc.t-hi { color: var(--hit); }
+.kupon-pewnosc.t-mid { color: var(--mid); }
+.kupon-pewnosc.t-lo { color: var(--miss); }
+.kupon-wlasny__etykieta { margin-bottom: calc(-1 * var(--space-2)); }
+.kupon-wlasny .bb-quick .bb-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+/* ------------------------------------------------------------ Mecze: widok Ligi / Godziny */
+.mecze-narzedzia { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-4); }
+.mecze-narzedzia:empty { display: none; }
+.mecze-narzedzia__sort { gap: var(--space-2); }
+.mecze-narzedzia__sort .bb-ico { width: 16px; height: 16px; }
+@media (max-width: 767px) { .mecze-narzedzia .segment button, .mecze-narzedzia__sort { min-height: var(--tap-min); } }
+.mecze-narzedzia + .mecze-chipy { margin-top: var(--space-3); }
 .kupon-wlasny .bb-slip__hd { min-height: 52px; }
 .kupon-wlasny__wyczysc { margin-left: auto; }
 .kupon-wlasny__pusty { border: 0; background: none; padding: var(--space-6) var(--space-4); }
@@ -204,3 +262,20 @@ a.bb-btn { text-decoration: none; }
 .kupon-wlasny .bb-slip__sum .bb-help { margin: 0; }
 .kupon-wlasny.w-oknie { border: 0; background: none; margin: 0 calc(-1 * var(--space-4)); }
 .kupon-wlasny.w-oknie .bb-slip__hd .bb-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ------------------------------------------------------------ „Dodaj do kuponu” w wierszach zdarzeń (Mecz, Pokrycia) */
+.wiersz-typu .kupon-kol { grid-area: kupon; display: flex; justify-content: flex-end; align-self: center; }
+.wiersz-typu { grid-template-columns: minmax(0, 1fr) auto auto auto; grid-template-areas: 'nazwa nazwa nazwa kupon' 'pew value kurs kupon' 'pokr pokr pokr pokr' 'rozw rozw rozw rozw'; }
+@media (min-width: 720px) and (max-width: 1023px) {
+  .wiersz-typu { grid-template-columns: minmax(0, 1fr) 130px 84px 84px auto; grid-template-areas: 'nazwa pew kurs value kupon' 'pokr pokr pokr pokr pokr' 'rozw rozw rozw rozw rozw'; }
+}
+@media (min-width: 1024px) {
+  .wiersz-typu, .naglowek-zdarzen.mecz-kol { grid-template-columns: minmax(0, 1fr) repeat(6, 62px) 116px 84px 84px 36px; }
+  .wiersz-typu .kupon-kol { grid-area: auto; }
+}
+.tabela-typow th.kol-kupon, .tabela-typow td.kol-kupon { width: 36px; padding-left: 4px; text-align: right; }
+.karta-typu .liczby .kupon-plus { margin-left: auto; align-self: center; }
+
+/* ekran meczu, karta źródeł statystyk: długa lista rozgrywek zawija się zamiast poszerzać stronę na telefonie */
+.zrodla-wiersz { grid-template-columns: minmax(110px, 180px) minmax(0, 1fr); }
+@media (max-width: 560px) { .zrodla-wiersz { grid-template-columns: minmax(0, 1fr); } .zrodla-wiersz > span > span { white-space: normal; } }

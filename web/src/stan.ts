@@ -1,7 +1,11 @@
 // Stan aplikacji na sygnałach Preacta: trasa, dane, sesja, ustawienia (pamiętane w przeglądarce).
 import { signal, effect, computed } from '@preact/signals';
 import { bramka, type StanBramki, type Uzytkownik } from './bramka';
-import { wczytajIndeks, wczytajKupony, wczytajSwiezosc, wyczyscMecze } from './dane';
+import { wczytajIndeks, wczytajKupony, wczytajMecz, wczytajSwiezosc, wyczyscMecze } from './dane';
+import { pokaz } from './komunikat';
+import { bezWygaslych, czytajKupon, przelaczPozycje, sprzecznaWSymulacji, usunPozycje, zapiszKupon, type PozycjaKuponu, type Symulacja, type ZapisKuponu } from './logika/kupon';
+import { T } from './teksty';
+import type { Rozklad } from '../../symulator/symulator.ts';
 import { FILTRY_KUPONOW, naprawFiltryKuponow, zWersji3, type FiltryKuponow } from './kupony/filtr';
 import { FILTRY_DOMYSLNE, naprawFiltry, type Filtry } from './logika/filtry';
 import type { Indeks, PlikKuponow } from './typy';
@@ -77,6 +81,22 @@ effect(() => {
 });
 pamietaj(`${P}kupony.v4`, filtryKuponow);
 
+// ---------------------------------------------------------------- ekran Mecze: widok listy
+
+/** Widok listy meczów: „Ligi” (grupy lig) albo „Godziny” (terminarz chronologiczny) i kierunek sortowania po starcie. */
+export interface WidokMeczow {
+  widok: 'ligi' | 'godziny';
+  kierunek: 'rosnaco' | 'malejaco';
+}
+const WIDOK_MECZOW: WidokMeczow = { widok: 'ligi', kierunek: 'rosnaco' };
+export const widokMeczow = signal<WidokMeczow>(
+  czytaj(`${P}mecze.widok`, WIDOK_MECZOW, (x) => {
+    const o = (x ?? {}) as Partial<WidokMeczow>;
+    return { widok: o.widok === 'godziny' ? 'godziny' : 'ligi', kierunek: o.kierunek === 'malejaco' ? 'malejaco' : 'rosnaco' };
+  }),
+);
+pamietaj(`${P}mecze.widok`, widokMeczow);
+
 // ---------------------------------------------------------------- trasa (hash)
 
 export type Trasa =
@@ -146,26 +166,78 @@ effect(() => {
   if (tlo) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tlo);
 });
 
-// ---------------------------------------------------------------- kurs wybrany na liście meczów
+// ---------------------------------------------------------------- wirtualny kupon (BetSlip)
 
 /**
- * Kursy zaznaczone kliknięciem w kafel (ekran Mecze). Na razie tylko podgląd: kolumna „Kupon” pokazuje wybrane typy
- * i kurs łączny; składanie i zapis własnego kuponu (BetSlip) przyjdą w etapie 3. Klucz: `${mecz}|${wybor}`.
- * Jeden wybór 1X2 na mecz. Nie pamiętamy go w przeglądarce (kursy się zmieniają).
+ * Kupon składany przyciskiem „Dodaj do kuponu” (ekrany Mecze, Pokrycia, Mecz). Pamiętany w przeglądarce
+ * (`bb.kupon.v1`, w wersji testowej `bb.test.kupon.v1`); mecze, które się zaczęły, wypadają przy odczycie i co minutę.
+ * Logika (sprzeczności, pewność kuponu, wygrana): logika/kupon.ts.
  */
-export interface WybranyKurs {
-  mecz: string;
-  wybor: '1' | 'X' | '2';
-  kurs: number;
-  pewnosc: number | null;
+const KLUCZ_KUPONU = `${P}kupon.v1`;
+const magazyn = (): Storage | null => {
+  try {
+    return localStorage;
+  } catch {
+    return null;
+  }
+};
+export const kupon = signal<ZapisKuponu>(czytajKupon(magazyn(), KLUCZ_KUPONU));
+effect(() => zapiszKupon(magazyn(), KLUCZ_KUPONU, kupon.value));
+export const pozycjeKuponu = computed(() => kupon.value.pozycje);
+export const wKuponie = computed(() => new Set(kupon.value.pozycje.map((p) => p.klucz)));
+
+/** Rozkłady symulatora meczów z kuponu (mecz/<id>.json, pole `symulator`): BetBuilder i sprzeczności. */
+export const symulacjeKuponu = signal<Record<string, Record<string, Rozklad> | null>>({});
+async function rozkladyMeczu(id: string): Promise<Record<string, Rozklad> | null> {
+  if (id in symulacjeKuponu.value) return symulacjeKuponu.value[id] ?? null;
+  try {
+    const d = await wczytajMecz(id);
+    const r = (d.symulator && typeof d.symulator === 'object' ? d.symulator : null) as Record<string, Rozklad> | null;
+    symulacjeKuponu.value = { ...symulacjeKuponu.value, [id]: r };
+    return r;
+  } catch {
+    return null;
+  }
 }
-export const wybrane = signal<WybranyKurs[]>([]);
-export function przelaczKurs(k: WybranyKurs): void {
-  const bylo = wybrane.value.some((x) => x.mecz === k.mecz && x.wybor === k.wybor);
-  const bez = wybrane.value.filter((x) => x.mecz !== k.mecz);
-  wybrane.value = bylo ? bez : [...bez, k];
+/** Wczytuje rozkłady meczów, które mają na kuponie co najmniej 2 zdarzenia (BetBuilder). */
+export function wczytajSymulacjeKuponu(): void {
+  const ile = new Map<string, number>();
+  for (const p of kupon.value.pozycje) ile.set(p.mecz, (ile.get(p.mecz) ?? 0) + 1);
+  for (const [id, n] of ile) if (n > 1 && !(id in symulacjeKuponu.value)) void rozkladyMeczu(id);
 }
-export const usunKurs = (mecz: string) => (wybrane.value = wybrane.value.filter((x) => x.mecz !== mecz));
+export const symulacjaKuponu = computed<Symulacja>(() => ({
+  wspolne: daneIndeksu.value?.symulator ?? null,
+  mecze: symulacjeKuponu.value,
+}));
+
+/**
+ * Klik w „Dodaj do kuponu”: dodaje albo usuwa. Sprzeczne zdarzenie (ta sama rodzina rynku w meczu, a po wczytaniu
+ * rozkładów meczu także wykluczające się w symulacji) nie wchodzi, a komunikat mówi, z czym się kłóci.
+ */
+export async function przelaczWKuponie(p: PozycjaKuponu | null): Promise<void> {
+  if (!p) return;
+  const r = przelaczPozycje(kupon.value.pozycje, p);
+  if (r.sprzeczna) return pokaz(T.kupon.sprzeczne(r.sprzeczna.nazwa));
+  if (r.pelny) return pokaz(T.kupon.pelny);
+  kupon.value = { ...kupon.value, pozycje: r.lista };
+  if (!r.dodano) return pokaz(T.kupon.usunieto(p.nazwa), 2500);
+  const zMeczu = r.lista.filter((x) => x.mecz === p.mecz && x.klucz !== p.klucz);
+  if (!zMeczu.length) return pokaz(T.kupon.dodano(p.nazwa), 2500);
+  const rozklady = await rozkladyMeczu(p.mecz);
+  if (rozklady && sprzecznaWSymulacji(zMeczu, p, { ...symulacjaKuponu.value, mecze: { ...symulacjeKuponu.value, [p.mecz]: rozklady } })) {
+    kupon.value = { ...kupon.value, pozycje: usunPozycje(kupon.value.pozycje, p.klucz) };
+    return pokaz(T.kupon.sprzeczne(zMeczu.map((x) => x.nazwa).join(', ')));
+  }
+  pokaz(T.kupon.dodano(p.nazwa), 2500);
+}
+export const usunZKuponu = (klucz: string) => (kupon.value = { ...kupon.value, pozycje: usunPozycje(kupon.value.pozycje, klucz) });
+export const wyczyscKupon = () => (kupon.value = { ...kupon.value, pozycje: [] });
+export const ustawStawke = (stawka: string) => (kupon.value = { ...kupon.value, stawka });
+/** Mecze, które się zaczęły, wypadają z kuponu (wywoływane co minutę z układu strony). */
+export function usunWygasle(teraz: Date = new Date()): void {
+  const l = bezWygaslych(kupon.value.pozycje, teraz);
+  if (l.length !== kupon.value.pozycje.length) kupon.value = { ...kupon.value, pozycje: l };
+}
 
 // ---------------------------------------------------------------- dane
 

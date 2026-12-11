@@ -1,6 +1,8 @@
 import { skrotMeczu } from '../logika/ligi';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Ikona } from '../komponenty/Ikona';
+import { PrzyciskKuponu } from '../komponenty/Kupon';
+import { pozycjaZTypu } from '../logika/kupon';
 import { KursZPokryc, Objasnienie, Pewnosc, Value } from '../komponenty/Liczby';
 import { KomorkaPokryc, PokryciaZwijane, kolumnyPokryc, kontekstTypu } from '../komponenty/PaskiPokryc';
 import { PasekSwiezosci } from '../komponenty/PasekSwiezosci';
@@ -13,7 +15,7 @@ import { filtrujTypy, FILTRY_DOMYSLNE, kierunekPoczatkowy, meczWOknie, type Filt
 import { nazwaLigi } from '../logika/etykieta';
 import { GRUPY, kiedy, procent, type Grupa } from '../logika/format';
 import { T } from '../teksty';
-import { filtry, idz, indeks, modelKuponow, ustawienia, zaladujIndeks } from '../stan';
+import { filtry, idz, indeks, modelKuponow, zaladujIndeks } from '../stan';
 import type { Indeks } from '../typy';
 
 const NA_STRONE = 50;
@@ -146,6 +148,7 @@ const KOLUMNY: Kolumna[] = [
   { id: 'pewnosc', nazwa: KK.pewnosc, klasa: 'kol-pew' },
   { id: 'kurs', nazwa: KK.kurs, klasa: 'prawo kol-kurs' },
   { id: 'value', nazwa: KK.value, klasa: 'prawo kol-value' },
+  { id: null, nazwa: T.kupon.tytul, klasa: 'kol-kupon' },
 ];
 /** Klik w nagłówek: ta sama kolumna odwraca kierunek, inna zaczyna od swojego kierunku początkowego. */
 const sortuj = (id: Sort) => {
@@ -162,8 +165,8 @@ function Tabela({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
       <thead>
         <tr>
           {KOLUMNY.map((k) => (
-            <th key={k.nazwa} class={k.klasa} title={k.id === 'pewnosc' ? P.pewnoscModelu[model] : k.opis} aria-sort={k.id && f.sort === k.id ? (f.kierunek === 'rosnaco' ? 'ascending' : 'descending') : 'none'} scope="col">
-              {k.id ? (
+            <th key={k.nazwa} class={k.klasa} title={k.id === 'pewnosc' ? P.pewnoscModelu[model] : k.opis} aria-sort={k.id ? (f.sort === k.id ? (f.kierunek === 'rosnaco' ? 'ascending' : 'descending') : 'none') : undefined} scope="col">
+              {k.id == null ? <span class="sr-only">{k.nazwa}</span> : k.id ? (
                 <button onClick={() => sortuj(k.id!)} aria-label={TT.sortujKierunek(k.nazwa, f.sort === k.id ? f.kierunek !== 'rosnaco' : kierunekPoczatkowy(k.id) === 'rosnaco')}>
                   {k.nazwa}
                   <span class={`strzalka${f.sort === k.id ? ' aktywna' : ''}`} aria-hidden="true">{f.sort === k.id ? (f.kierunek === 'rosnaco' ? '↑' : '↓') : '↕'}</span>
@@ -193,6 +196,7 @@ function Tabela({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
               <td><Pewnosc p={t.pm} /></td>
               <td class="prawo"><KursZPokryc k={t.kurs} zPokryc={t.kurs_z_pokryc} uczciwy={1 / t.pm} zrodlo={t.zrodlo_kursu} /></td>
               <td class="prawo"><Value v={t.value} v12={t.v12} /></td>
+              <td class="kol-kupon"><PrzyciskKuponu pozycja={pozycjaZTypu(t, t.m, ind.rynki)} klasa="zwarty" /></td>
             </tr>
           );
         })}
@@ -246,6 +250,7 @@ function Karty({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
             <div class="liczby num">
               <span class="kurs-karta">{TT.kurs} <KursZPokryc k={t.kurs} zPokryc={t.kurs_z_pokryc} uczciwy={1 / t.pm} zrodlo={t.zrodlo_kursu} /></span>
               <Value v={t.value} v12={t.v12} />
+              <PrzyciskKuponu pozycja={pozycjaZTypu(t, t.m, ind.rynki)} />
             </div>
             <div class="karta-pokrycia">
               <PokryciaZwijane id={`ppt-${klucz}`} okna={t.pokrycia_okna} kontekst={kontekstTypu(t, t.m, ind.rynki[t.rynek])} />
@@ -262,7 +267,6 @@ export function EkranTypy() {
   const [szukaj, setSzukaj] = useState('');
   const w = indeks.value;
   const f = filtry.value;
-  const podatek = ustawienia.value.podatek;
   const model = modelKuponow.value;
   const ind = w.stan === 'ok' ? w.dane : null;
   // Value zawsze bez podatku (decyzja autora); podatek zmienia tylko możliwą wygraną.
@@ -274,7 +278,6 @@ export function EkranTypy() {
       <div class="naglowek-ekranu">
         <div>
           <h1>{TT.tytul}</h1>
-          <p>{TT.opis}</p>
         </div>
       </div>
       <PasekSwiezosci />
@@ -290,7 +293,7 @@ export function EkranTypy() {
       )}
       {ind && (
         <>
-          <PrzelacznikModelu opis odstep />
+          <PrzelacznikModelu objasnienie odstep />
           <PanelFiltrow ind={ind} />
           <Wyszukiwarka wartosc={szukaj} onZmiana={setSzukaj} />
           <div class="podsumowanie" aria-live="polite">
@@ -299,7 +302,6 @@ export function EkranTypy() {
               {ind.zrodlo_typow === 'rynek' && (
                 <span class="znacznik info" title={TT.zrodloRynekOpis}>{TT.zrodloRynek}</span>
               )}
-              <span>{TT.podatek(podatek === 0.12 ? '12%' : '0%')}</span>
             </span>
           </div>
           {typy.length === 0 ? (
