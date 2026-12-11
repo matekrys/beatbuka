@@ -75,3 +75,31 @@ Format wpisu: data · tytuł · opis · kto zgłosił · rozmiar · zależność
 - **Zgłosił:** Claude
 - **Rozmiar:** duży
 - **Zależność:** brak
+
+### 11. Wdrożenie gałęzi test/konta (czeka na decyzję autora)
+- **Data:** 2026-12-11
+- **Opis:** Na gałęzi test/konta czeka gotowy pakiet: logowanie samym Google, „Zapisz”, panel admina (użytkownicy, rozliczenia ręczne), 24 kupony apki dziennie z zestawieniem kombinacji, nowa karta kuponu, poprawka algorytmu (luźniejszy filtr nie daje gorszego kuponu), progi pewności w Kuponach 70–90%, BetBuilder do 2 zdarzeń, kupony bez zdarzeń bez kontroli rynkiem. Podgląd: /beatbuka/test/. Do czasu wdrożenia: strona z main pokazuje graczom przycisk „Odśwież dane”, który kończy się komunikatem „tylko admin” (bramka 1.3.0 już działa), a kupony apki idą po staremu (4 dziennie).
+- **Zgłosił:** autor (decyzja odłożona)
+- **Rozmiar:** mały (scalenie gotowej gałęzi, sprawdzenie, że main jest jej przodkiem)
+- **Zależność:** decyzja autora
+
+### 12. Filtry kuponów na telefonie pod przyciskiem „Filtry”
+- **Data:** 2026-12-11
+- **Opis:** Na 390 px filtry zajmują cały pierwszy ekran, a „Bez BetBuildera” jest ucięty. Propozycja: na telefonie na wierzchu tylko przedział kursu i model, reszta pod przyciskiem „Filtry (N)” z liczbą zmienionych.
+- **Zgłosił:** Claude
+- **Rozmiar:** mały
+- **Zależność:** najlepiej po wdrożeniu tematu 11
+
+### 13. Kurs BetBuildera bliżej Superbetu
+- **Data:** 2026-12-11
+- **Opis:** Kurs orientacyjny BetBuildera jest wyższy niż w Superbecie (jedno porównanie: 2,15 u nas, 2,05 u buka). Zebrać 3–4 kolejne porównania od autora i dodać stałą poprawkę albo pobierać prawdziwy kurs (temat 4).
+- **Zgłosił:** Claude
+- **Rozmiar:** mały
+- **Zależność:** porównania od autora
+
+### 14. Powrót zdarzeń bez kontroli rynkiem do kuponów
+- **Data:** 2026-12-11
+- **Opis:** Strzały, celne, faule i obrony wypadły z kuponów (kalibracja 2–8.12: zapowiedź 80–90%, weszło 71%). Wracają przez kupony/bez-rynku.json, gdy dana statystyka ma ≥ 500 rozliczonych typów bez rynku i trafia w zapowiedź z dokładnością ±3 pp. Sprawdzać co tydzień w data/kalibracja/rozliczone/.
+- **Zgłosił:** Claude
+- **Rozmiar:** mały
+- **Zależność:** wdrożenie tematu 11, dane z kilku tygodni
