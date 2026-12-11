@@ -415,123 +415,123 @@
   "pobrano": "2026-12-01T18:06:45"
  },
  "https://www.football-data.co.uk/mmz4281/2627/D1.csv": {
-  "etag": "\"b9df-6617a905c213c\"",
+  "etag": "\"ca4c-662139739eace\"",
   "kompletny": false,
-  "last_modified": "Mon, 30 Nov 2026 08:54:56 GMT",
-  "pobrano": "2026-12-01T18:06:04"
+  "last_modified": "Mon, 07 Dec 2026 23:29:01 GMT",
+  "pobrano": "2026-12-08T04:02:07"
  },
  "https://www.football-data.co.uk/mmz4281/2627/D2.csv": {
-  "etag": "\"dcb9-6617a905ee064\"",
+  "etag": "\"ed96-66213973ab5f1\"",
   "kompletny": false,
-  "last_modified": "Mon, 30 Nov 2026 08:54:56 GMT",
-  "pobrano": "2026-12-01T18:06:09"
+  "last_modified": "Mon, 07 Dec 2026 23:29:01 GMT",
+  "pobrano": "2026-12-08T04:02:08"
  },
  "https://www.football-data.co.uk/mmz4281/2627/E0.csv": {
-  "etag": "\"f703-661b8e3711cfe\"",
+  "etag": "\"10bb8-6621397310177\"",
   "kompletny": false,
-  "last_modified": "Thu, 03 Dec 2026 11:16:17 GMT",
-  "pobrano": "2026-12-04T04:19:48"
+  "last_modified": "Mon, 07 Dec 2026 23:29:00 GMT",
+  "pobrano": "2026-12-08T04:02:02"
  },
  "https://www.football-data.co.uk/mmz4281/2627/E1.csv": {
-  "etag": "\"19b6d-6617a90408a73\"",
+  "etag": "\"1c8e4-6623b32525698\"",
   "kompletny": false,
-  "last_modified": "Mon, 30 Nov 2026 08:54:54 GMT",
-  "pobrano": "2026-12-01T18:05:44"
+  "last_modified": "Wed, 09 Dec 2026 22:44:07 GMT",
+  "pobrano": "2026-12-10T18:00:36"
  },
  "https://www.football-data.co.uk/mmz4281/2627/E2.csv": {
-  "etag": "\"18554-661b8e3735f24\"",
+  "etag": "\"18746-66213972c4e4a\"",
   "kompletny": false,
-  "last_modified": "Thu, 03 Dec 2026 11:16:18 GMT",
-  "pobrano": "2026-12-04T04:19:49"
+  "last_modified": "Mon, 07 Dec 2026 23:29:00 GMT",
+  "pobrano": "2026-12-08T04:02:04"
  },
  "https://www.football-data.co.uk/mmz4281/2627/F1.csv": {
-  "etag": "\"c94c-6617a9060e409\"",
+  "etag": "\"d9bc-66213973baff3\"",
   "kompletny": false,
-  "last_modified": "Mon, 30 Nov 2026 08:54:56 GMT",
-  "pobrano": "2026-12-01T18:06:24"
+  "last_modified": "Mon, 07 Dec 2026 23:29:01 GMT",
+  "pobrano": "2026-12-08T04:02:11"
  },
  "https://www.football-data.co.uk/mmz4281/2627/F2.csv": {
-  "etag": "\"d9dc-660fa4c27def0\"",
+  "etag": "\"ea84-66213973ca9f6\"",
   "kompletny": false,
-  "last_modified": "Mon, 23 Nov 2026 23:53:16 GMT",
-  "pobrano": "2026-12-01T18:06:29"
+  "last_modified": "Mon, 07 Dec 2026 23:29:01 GMT",
+  "pobrano": "2026-12-08T04:02:12"
  },
  "https://www.football-data.co.uk/mmz4281/2627/G1.csv": {
-  "etag": "\"9a98-6617a906ccb08\"",
+  "etag": "\"a568-662139740249f\"",
   "kompletny": false,
-  "last_modified": "Mon, 30 Nov 2026 08:54:57 GMT",
-  "pobrano": "2026-12-01T18:07:00"
+  "last_modified": "Mon, 07 Dec 2026 23:29:01 GMT",
+  "pobrano": "2026-12-08T04:02:19"
  },
  "https://www.football-data.co.uk/mmz4281/2627/I1.csv": {
-  "etag": "\"f10f-6618eff08872b\"",
+  "etag": "\"10372-662139735e384\"",
   "kompletny": false,
-  "last_modified": "Tue, 01 Dec 2026 09:17:32 GMT",
-  "pobrano": "2026-12-01T18:06:14"
+  "last_modified": "Mon, 07 Dec 2026 23:29:01 GMT",
+  "pobrano": "2026-12-08T04:02:09"
  },
  "https://www.football-data.co.uk/mmz4281/2627/I2.csv": {
-  "etag": "\"104fb-6618eff01a179\"",
+  "etag": "\"12a1a-6623b32553500\"",
   "kompletny": false,
-  "last_modified": "Tue, 01 Dec 2026 09:17:31 GMT",
-  "pobrano": "2026-12-01T18:06:19"
+  "last_modified": "Wed, 09 Dec 2026 22:44:07 GMT",
+  "pobrano": "2026-12-10T18:00:42"
  },
  "https://www.football-data.co.uk/mmz4281/2627/N1.csv": {
-  "etag": "\"e980-6617a9065c616\"",
+  "etag": "\"f828-66213973da3f8\"",
   "kompletny": false,
-  "last_modified": "Mon, 30 Nov 2026 08:54:56 GMT",
-  "pobrano": "2026-12-01T18:06:35"
+  "last_modified": "Mon, 07 Dec 2026 23:29:01 GMT",
+  "pobrano": "2026-12-08T04:02:14"
  },
  "https://www.football-data.co.uk/mmz4281/2627/P1.csv": {
-  "etag": "\"c6ad-6618eff0e057a\"",
+  "etag": "\"d71b-66213973e5f7a\"",
   "kompletny": false,
-  "last_modified": "Tue, 01 Dec 2026 09:17:32 GMT",
-  "pobrano": "2026-12-01T18:06:40"
+  "last_modified": "Mon, 07 Dec 2026 23:29:01 GMT",
+  "pobrano": "2026-12-08T04:02:15"
  },
  "https://www.football-data.co.uk/mmz4281/2627/SC0.csv": {
-  "etag": "\"b6a1-661b8e3757269\"",
+  "etag": "\"c206-66213973239fa\"",
   "kompletny": false,
-  "last_modified": "Thu, 03 Dec 2026 11:16:18 GMT",
-  "pobrano": "2026-12-04T04:20:03"
+  "last_modified": "Mon, 07 Dec 2026 23:29:00 GMT",
+  "pobrano": "2026-12-08T04:02:18"
  },
  "https://www.football-data.co.uk/mmz4281/2627/SP1.csv": {
-  "etag": "\"10665-661b8e377666e\"",
+  "etag": "\"11aa5-6623b32574845\"",
   "kompletny": false,
-  "last_modified": "Thu, 03 Dec 2026 11:16:18 GMT",
-  "pobrano": "2026-12-04T04:19:50"
+  "last_modified": "Wed, 09 Dec 2026 22:44:07 GMT",
+  "pobrano": "2026-12-10T18:00:37"
  },
  "https://www.football-data.co.uk/mmz4281/2627/SP2.csv": {
-  "etag": "\"13f84-6618eff0ae892\"",
+  "etag": "\"1594d-6623b3257b5a6\"",
   "kompletny": false,
-  "last_modified": "Tue, 01 Dec 2026 09:17:32 GMT",
-  "pobrano": "2026-12-01T18:05:59"
+  "last_modified": "Wed, 09 Dec 2026 22:44:07 GMT",
+  "pobrano": "2026-12-10T18:00:38"
  },
  "https://www.football-data.co.uk/mmz4281/2627/T1.csv": {
-  "etag": "\"d9c9-6618eff10091f\"",
+  "etag": "\"ea63-66213973fd67e\"",
   "kompletny": false,
-  "last_modified": "Tue, 01 Dec 2026 09:17:32 GMT",
-  "pobrano": "2026-12-01T18:06:50"
+  "last_modified": "Mon, 07 Dec 2026 23:29:01 GMT",
+  "pobrano": "2026-12-08T04:02:17"
  },
  "https://www.football-data.co.uk/new/AUT.csv": {
-  "etag": "\"569d2-6618f7f8e22d2\"",
+  "etag": "\"56cf0-6621dac4323a1\"",
   "kompletny": false,
-  "last_modified": "Tue, 01 Dec 2026 09:53:28 GMT",
-  "pobrano": "2026-12-01T18:07:05"
+  "last_modified": "Tue, 08 Dec 2026 11:30:43 GMT",
+  "pobrano": "2026-12-09T04:30:29"
  },
  "https://www.football-data.co.uk/new/DNK.csv": {
-  "etag": "\"60382-6618f7fc928d0\"",
+  "etag": "\"606a2-6621dac458507\"",
   "kompletny": false,
-  "last_modified": "Tue, 01 Dec 2026 09:53:32 GMT",
-  "pobrano": "2026-12-01T18:07:07"
+  "last_modified": "Tue, 08 Dec 2026 11:30:44 GMT",
+  "pobrano": "2026-12-09T04:30:31"
  },
  "https://www.football-data.co.uk/new/POL.csv": {
-  "etag": "\"89c2d-6618f803d8ee7\"",
+  "etag": "\"8a120-6621dac563e74\"",
   "kompletny": false,
-  "last_modified": "Tue, 01 Dec 2026 09:53:39 GMT",
-  "pobrano": "2026-12-01T18:06:34"
+  "last_modified": "Tue, 08 Dec 2026 11:30:45 GMT",
+  "pobrano": "2026-12-09T04:30:23"
  },
  "https://www.football-data.co.uk/new/SWZ.csv": {
-  "etag": "\"59ee9-6618f808e3ffe\"",
+  "etag": "\"5a218-6621dac5d04e6\"",
   "kompletny": false,
-  "last_modified": "Tue, 01 Dec 2026 09:53:45 GMT",
-  "pobrano": "2026-12-01T18:07:06"
+  "last_modified": "Tue, 08 Dec 2026 11:30:45 GMT",
+  "pobrano": "2026-12-09T04:30:30"
  }
 }

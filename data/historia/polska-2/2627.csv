@@ -1,2 +1,11 @@
 ﻿data,start_utc,liga,sezon,gospodarz,gosc,zrodlo,apif_id,apif_gid,apif_aid,gole_g,gole_a,gole_g_1p,gole_a_1p,strzaly_g,strzaly_a,celne_g,celne_a,rozne_g,rozne_a,faule_g,faule_a,spalone_g,spalone_a,obrony_g,obrony_a,zolte_g,zolte_a,czerwone_g,czerwone_a,kartki_sb_g,kartki_sb_a,strzaly_g_1p,strzaly_a_1p,celne_g_1p,celne_a_1p,rozne_g_1p,rozne_a_1p,faule_g_1p,faule_a_1p,spalone_g_1p,spalone_a_1p,obrony_g_1p,obrony_a_1p,zolte_g_1p,zolte_a_1p,czerwone_g_1p,czerwone_a_1p,kartki_sb_g_1p,kartki_sb_a_1p,kurs_1,kurs_x,kurs_2,kurs_pow25,kurs_pon25,kurs_ah_linia,kurs_ah_g,kurs_ah_a,pin_1,pin_x,pin_2,sedzia
 2026-11-30,2026-11-30T16:15:00+00:00,polska-2,2627,Miedz Legnica,Polonia Bytom,apif,1558286,335,12835,2,1,2,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-12-04,2026-12-04T17:00:00+00:00,polska-2,2627,Pogoń Siedlce,Miedz Legnica,apif,1558295,6947,335,0,2,0,2,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-12-04,2026-12-04T19:30:00+00:00,polska-2,2627,Stal Mielec,Arka Gdynia,apif,1558301,3493,344,2,2,1,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-12-05,2026-12-05T14:30:00+00:00,polska-2,2627,Lechia Gdansk,Chrobry Głogów,apif,1558294,343,3483,1,3,1,3,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-12-05,2026-12-05T14:30:00+00:00,polska-2,2627,Pogoń Grod. Mazowiecki,Odra Opole,apif,1558293,14750,3488,1,2,1,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-12-05,2026-12-05T14:30:00+00:00,polska-2,2627,Unia Skierniewice,ŁKS Łódź,apif,1558299,6961,3498,1,1,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-12-06,2026-12-06T11:00:00+00:00,polska-2,2627,Polonia Warszawa,Podbeskidzie,apif,1558297,16239,3489,1,1,0,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-12-06,2026-12-06T13:30:00+00:00,polska-2,2627,Ruch Chorzów,Puszcza Niepołomice,apif,1558298,6953,3490,0,1,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-12-06,2026-12-06T16:00:00+00:00,polska-2,2627,Stal Rzeszów,Warta Poznań,apif,1558300,6957,3496,2,1,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-12-07,2026-12-07T16:30:00+00:00,polska-2,2627,Polonia Bytom,Nieciecza,apif,1558296,12835,3487,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
