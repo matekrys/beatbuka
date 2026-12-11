@@ -1479,6 +1479,14 @@
 "liga": "niemcy-1",
 "start_utc": "2026-12-12T14:30:00Z"
 },
+"14980444": {
+"a": "Leverkusen",
+"g": "Werder Bremen",
+"gosc": "Bayer Leverkusen",
+"gospodarz": "Werder Bremen",
+"liga": "niemcy-1",
+"start_utc": "2026-12-13T18:30:00Z"
+},
 "14980445": {
 "a": "Elversberg",
 "g": "Paderborn",
@@ -1601,7 +1609,7 @@
 },
 "14980471": {
 "a": "Torino",
-"g": null,
+"g": "Inter",
 "gosc": "Torino FC",
 "gospodarz": "Inter Mediolan",
 "liga": "wlochy-1",
@@ -1622,6 +1630,14 @@
 "gospodarz": "Lecce",
 "liga": "wlochy-1",
 "start_utc": "2026-12-12T17:00:00Z"
+},
+"14980475": {
+"a": "Milan",
+"g": "Napoli",
+"gosc": "AC Milan",
+"gospodarz": "Napoli",
+"liga": "wlochy-1",
+"start_utc": "2026-12-13T19:45:00Z"
 },
 "14980476": {
 "a": "Fiorentina",
@@ -1727,6 +1743,14 @@
 "liga": "anglia-1",
 "start_utc": "2026-12-13T16:30:00Z"
 },
+"14980498": {
+"a": "Man United",
+"g": "Crystal Palace",
+"gosc": "Manchester United",
+"gospodarz": "Crystal Palace",
+"liga": "anglia-1",
+"start_utc": "2026-12-13T19:00:00Z"
+},
 "14980499": {
 "a": "Brentford",
 "g": "Fulham",
@@ -1801,7 +1825,7 @@
 },
 "14980511": {
 "a": "Burnley",
-"g": "Sheffield United",
+"g": "Sheffield Utd",
 "gosc": "Burnley",
 "gospodarz": "Sheffield United",
 "liga": "anglia-2",
@@ -1817,7 +1841,7 @@
 },
 "14980513": {
 "a": "Millwall",
-"g": "Wolverhampton Casuals",
+"g": "Wolves",
 "gosc": "Millwall",
 "gospodarz": "Wolverhampton",
 "liga": "anglia-2",
@@ -1878,6 +1902,14 @@
 "gospodarz": "Mantova",
 "liga": "wlochy-2",
 "start_utc": "2026-12-12T14:00:00Z"
+},
+"14980521": {
+"a": "Catanzaro",
+"g": "Modena",
+"gosc": "Catanzaro",
+"gospodarz": "Modena",
+"liga": "wlochy-2",
+"start_utc": "2026-12-13T18:30:00Z"
 },
 "14980522": {
 "a": "Ascoli",
@@ -2087,6 +2119,22 @@
 "liga": "portugalia-1",
 "start_utc": "2026-12-13T15:30:00Z"
 },
+"14995689": {
+"a": "Estrela",
+"g": "Porto",
+"gosc": "Estrela Amadora",
+"gospodarz": "Porto",
+"liga": "portugalia-1",
+"start_utc": "2026-12-13T20:30:00Z"
+},
+"14995692": {
+"a": "Alverca",
+"g": "Guimaraes",
+"gosc": "Alverca",
+"gospodarz": "Vitoria Guimaraes",
+"liga": "portugalia-1",
+"start_utc": "2026-12-13T18:00:00Z"
+},
 "14995697": {
 "a": "Telstar",
 "g": "PSV Eindhoven",
@@ -2239,6 +2287,22 @@
 "liga": "belgia-1",
 "start_utc": "2026-12-13T17:30:00Z"
 },
+"14995742": {
+"a": "St Truiden",
+"g": "Gent",
+"gosc": "Sint-Truiden",
+"gospodarz": "Gent",
+"liga": "belgia-1",
+"start_utc": "2026-12-13T18:15:00Z"
+},
+"14995744": {
+"a": "Cambuur",
+"g": "Ajax",
+"gosc": "Cambuur",
+"gospodarz": "Ajax Amsterdam",
+"liga": "holandia-1",
+"start_utc": "2026-12-13T19:00:00Z"
+},
 "14995745": {
 "a": "Albacete",
 "g": "Almeria",
@@ -2311,6 +2375,14 @@
 "liga": "hiszpania-2",
 "start_utc": "2026-12-12T17:30:00Z"
 },
+"14995758": {
+"a": "Tenerife",
+"g": "Valladolid",
+"gosc": "Tenerife",
+"gospodarz": "Real Valladolid",
+"liga": "hiszpania-2",
+"start_utc": "2026-12-13T20:00:00Z"
+},
 "14995759": {
 "a": "Valencia",
 "g": "Ath Madrid",
@@ -2359,6 +2431,14 @@
 "liga": "hiszpania-1",
 "start_utc": "2026-12-12T17:30:00Z"
 },
+"14995771": {
+"a": "Osasuna",
+"g": "Real Madrid",
+"gosc": "Osasuna",
+"gospodarz": "Real Madryt",
+"liga": "hiszpania-1",
+"start_utc": "2026-12-13T20:00:00Z"
+},
 "14995773": {
 "a": "Getafe",
 "g": "Sociedad",
@@ -2374,6 +2454,14 @@
 "gospodarz": "Villarreal",
 "liga": "hiszpania-1",
 "start_utc": "2026-12-12T15:15:00Z"
+},
+"14995776": {
+"a": "Marseille",
+"g": "Lyon",
+"gosc": "Olympique Marsylia",
+"gospodarz": "Olympique Lyon",
+"liga": "francja-1",
+"start_utc": "2026-12-13T19:45:00Z"
 },
 "15004558": {
 "a": "Sabah FA",
@@ -3529,7 +3617,7 @@
 },
 "16080281": {
 "a": "Nieciecza",
-"g": "Ruch Chorzow",
+"g": "Ruch Chorzów",
 "gosc": "Termalica Nieciecza",
 "gospodarz": "Ruch Chorzów",
 "liga": "polska-2",
@@ -3553,7 +3641,7 @@
 },
 "16080284": {
 "a": "Polonia Bytom",
-"g": "Warta Poznan",
+"g": "Warta Poznań",
 "gosc": "Polonia Bytom",
 "gospodarz": "Warta Poznań",
 "liga": "polska-2",
