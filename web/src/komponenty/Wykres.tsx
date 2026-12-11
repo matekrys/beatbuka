@@ -2,13 +2,13 @@ import { useEffect, useRef } from 'preact/hooks';
 import uPlot, { type AlignedData, type Options } from 'uplot';
 import 'uplot/dist/uPlot.min.css';
 
-const MUTE = '#9B9BA5';
-const LINIA = '#2A2A30';
+import { token } from '../styl/kolory';
+
 const FONT = '12px "Inter Variable", Inter, sans-serif';
 
 export const osie = (x: Partial<uPlot.Axis> = {}, y: Partial<uPlot.Axis> = {}): uPlot.Axis[] => [
-  { stroke: MUTE, font: FONT, grid: { show: false }, ticks: { stroke: LINIA, size: 4 }, ...x },
-  { stroke: MUTE, font: FONT, grid: { stroke: LINIA, width: 1 }, ticks: { show: false }, size: 44, ...y },
+  { stroke: token('--ink-muted'), font: FONT, grid: { show: false }, ticks: { stroke: token('--line'), size: 4 }, ...x },
+  { stroke: token('--ink-muted'), font: FONT, grid: { stroke: token('--line'), width: 1 }, ticks: { show: false }, size: 44, ...y },
 ];
 
 /** Wrapper uPlot: dopasowuje szerokość do kontenera, przerysowuje przy zmianie danych. */

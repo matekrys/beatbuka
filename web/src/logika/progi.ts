@@ -1,16 +1,17 @@
 // Progi kolorów (decyzja autora 2026-12-02, kolory 2026-12-04), jednolite w całej aplikacji: pokrycia i pewność.
-// Kolor nigdy nie jest jedynym nośnikiem informacji: liczba zostaje obok. Złoto tylko dla value i akcji.
+// Kolor nigdy nie jest jedynym nośnikiem informacji: liczba zostaje obok. Limonka (--brand) tylko dla value i akcji.
 export type Poziom = 'dobry' | 'sredni' | 'slaby';
 
 /**
  * Wyróżniamy tylko dobre wartości (decyzja autora 2026-12-04, karta kuponu): kolor dostaje wyłącznie poziom „dobry”,
  * średni to zwykły tekst, słaby jest przygaszony. Pomarańcz (--color-sredni) usunięty: odstraszał i krzyczał.
- * Pokrycia (trafienia / mecze): ≥ 80% zielony, 60–79% zwykły tekst, < 60% szary. Kolory (styl/tokeny.css), kontrast
- * tekstu wg WCAG na --color-bg / --color-surface / --color-surface2:
- *   - dobry:  --color-win #2FD67B (10,4 / 9,7 / 8,7 : 1), pasek w tym samym kolorze,
- *   - sredni: tekst --color-ink #F5F5F6 (18,2 / 16,9 / 15,2 : 1), pasek neutralny jasnoszary --color-neutralny #C9C9D1,
- *   - slaby:  tekst --color-mute #9B9BA5 (7,2 / 6,7 / 6,0 : 1), pasek --color-draw #8A8A94.
- * Złota (--color-accent) celowo nie używamy: jest zarezerwowane dla value i akcji.
+ * Pokrycia (trafienia / mecze): ≥ 80% zielony, 60–79% zwykły tekst, < 60% szary. Kolory z design systemu BeatBuka
+ * (styl/tokeny.css), kontrast tekstu wg WCAG na --bg / --surface-1 / --surface-2:
+ *   - dobry:  --color-win = --hit #2BD99A (10,6 / 9,8 / 8,9 : 1), pasek w tym samym kolorze,
+ *   - sredni: tekst --color-ink = --ink #F2F4F8 (17,7 / 16,3 / 14,8 : 1), pasek --color-neutralny = --ink-muted #9AA3B2,
+ *   - slaby:  tekst --color-mute = --ink-muted #9AA3B2 (7,6 / 7,1 / 6,4 : 1), pasek --color-draw = --ink-faint #6B7485.
+ * Progi 80/60 to decyzja autora i mają pierwszeństwo przed przykładowymi progami z design systemu (70/40, bursztyn).
+ * Limonki (--color-accent = --brand) celowo nie używamy: jest zarezerwowana dla value i akcji.
  */
 export const PROGI_POKRYC = { dobry: 0.8, sredni: 0.6 } as const;
 /**

@@ -1,0 +1,108 @@
+/* BeatBuka — tokeny (generowane z tokens.json). Motyw: [data-theme="dark"] domyślny, [data-theme="light"]. */
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Inter:wght@400..800&display=swap');
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0B0D11;
+  --surface-1: #14171D;
+  --surface-2: #1C2028;
+  --surface-3: #262B35;
+  --line: #2A303B;
+  --line-strong: #606B7D;
+  --ink: #F2F4F8;
+  --ink-muted: #9AA3B2;
+  --ink-faint: #6B7485;
+  --brand: #C6F432;
+  --brand-hover: #D4FF4F;
+  --brand-soft: #2A3410;
+  --brand-ink: #D4F56A;
+  --on-brand: #0E1116;
+  --hit: #2BD99A;
+  --hit-soft: #0F2E24;
+  --mid: #F5B53D;
+  --mid-soft: #33270F;
+  --miss: #FF6B78;
+  --miss-soft: #3A1A20;
+  --live: var(--miss);
+  --odds-up: var(--hit);
+  --odds-down: var(--miss);
+  --focus: #D4F56A;
+  --scrim: #000000b3;
+  --shadow-card: 0 1px 0 #ffffff0a inset, 0 8px 24px #00000059;
+  --shadow-sheet: 0 -12px 40px #000000a6;
+  --shadow-focus: 0 0 0 2px #0B0D11, 0 0 0 4px #D4F56A;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F4F6FA;
+  --surface-1: #FFFFFF;
+  --surface-2: #EDF0F5;
+  --surface-3: #E1E6EE;
+  --line: #D6DCE5;
+  --line-strong: #7A8495;
+  --ink: #0E1116;
+  --ink-muted: #545E6E;
+  --ink-faint: #8A94A4;
+  --brand: #B8E62A;
+  --brand-hover: #A8D41E;
+  --brand-soft: #F1FBD0;
+  --brand-ink: #4A6600;
+  --on-brand: #0E1116;
+  --hit: #087A54;
+  --hit-soft: #DCF5EA;
+  --mid: #8A5905;
+  --mid-soft: #FBEFD6;
+  --miss: #BE1E35;
+  --miss-soft: #FCE2E5;
+  --live: var(--miss);
+  --odds-up: var(--hit);
+  --odds-down: var(--miss);
+  --focus: #4A6600;
+  --scrim: #0e111666;
+  --shadow-card: 0 1px 2px #0e111614, 0 8px 24px #0e11160f;
+  --shadow-sheet: 0 -12px 40px #0e111633;
+  --shadow-focus: 0 0 0 2px #FFFFFF, 0 0 0 4px #4A6600;
+}
+:root {
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+  --tap-min: 44px;
+  --odds-h: 44px;
+  --odds-h-compact: 36px;
+  --bar-h: 6px;
+  --topbar-h: 64px;
+  --tabbar-h: 64px;
+  --content-max: 1280px;
+  --slip-w: 340px;
+  --bp-tablet: 768px;
+  --bp-desktop: 1200px;
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
+  --font-display: Archivo, "Arial Narrow", system-ui, sans-serif;
+  --font-sans: Inter, system-ui, "Segoe UI", Roboto, sans-serif;
+}
+.display-xl { font-family: var(--font-display); font-size: 40px; line-height: 44px; font-weight: 800; letter-spacing: -0.01em; font-stretch: 112%; }
+.display-l { font-family: var(--font-display); font-size: 28px; line-height: 32px; font-weight: 800; letter-spacing: -0.01em; font-stretch: 112%; }
+.display-m { font-family: var(--font-display); font-size: 20px; line-height: 24px; font-weight: 800; font-stretch: 112%; }
+.title { font-family: var(--font-sans); font-size: 16px; line-height: 22px; font-weight: 600; }
+.body { font-family: var(--font-sans); font-size: 15px; line-height: 22px; font-weight: 400; }
+.body-s { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 500; }
+.label { font-family: var(--font-sans); font-size: 13px; line-height: 16px; font-weight: 600; }
+.caption { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 600; }
+.odds { font-family: var(--font-sans); font-size: 15px; line-height: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.odds-l { font-family: var(--font-sans); font-size: 22px; line-height: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stat-xl { font-family: var(--font-display); font-size: 34px; line-height: 36px; font-weight: 800; font-stretch: 112%; font-variant-numeric: tabular-nums; }

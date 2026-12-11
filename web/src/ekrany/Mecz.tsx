@@ -15,6 +15,7 @@ import { dataKrotka, GRUPY, grupaRynku, kiedy, kurs, liczba, procent, STATY, typ
 import { daneIndeksu, modelKuponow, ustawienia, type Trasa } from '../stan';
 import { T } from '../teksty';
 import type { MeczH2H, Para, PlikMeczu, Szczegoly, Typ, WierszFormy } from '../typy';
+import { token, zAlfa } from '../styl/kolory';
 
 const M = T.mecz;
 type Zakladka = 'typy' | 'forma' | 'statystyki' | 'h2h';
@@ -311,9 +312,9 @@ function ZakladkaStatystyki({ d, sz }: { d: PlikMeczu; sz: Szczegoly }) {
       legend: { show: false },
       series: [
         {},
-        { label: d.mecz.gospodarz, stroke: '#4DA3FF', width: 2.5, points: { size: 7, fill: '#4DA3FF', stroke: '#4DA3FF' }, spanGaps: true },
-        { label: d.mecz.gosc, stroke: 'rgba(77,163,255,.6)', width: 2, dash: [6, 5], points: { size: 6, fill: '#0A0A0B', stroke: 'rgba(77,163,255,.85)' }, spanGaps: true },
-        { label: S.sredniaLigiMecz, stroke: '#9B9BA5', width: 1.25, dash: [2, 4], points: { show: false } },
+        { label: d.mecz.gospodarz, stroke: token('--color-series'), width: 2.5, points: { size: 7, fill: token('--color-series'), stroke: token('--color-series') }, spanGaps: true },
+        { label: d.mecz.gosc, stroke: zAlfa('--color-series', 0.6), width: 2, dash: [6, 5], points: { size: 6, fill: token('--bg'), stroke: zAlfa('--color-series', 0.85) }, spanGaps: true },
+        { label: S.sredniaLigiMecz, stroke: token('--ink-muted'), width: 1.25, dash: [2, 4], points: { show: false } },
       ],
     };
     return { dane, opcje };
@@ -329,9 +330,9 @@ function ZakladkaStatystyki({ d, sz }: { d: PlikMeczu; sz: Szczegoly }) {
           <h3>{S.srednie}</h3>
         </header>
         <div class="legenda">
-          <span><i style={{ background: '#4DA3FF' }} /> {S.za}</span>
-          <span><i style={{ background: 'rgba(77,163,255,.38)' }} /> {S.przeciw}</span>
-          <span><i style={{ background: '#F5F5F6', width: 2, height: 12 }} /> {S.liga}</span>
+          <span><i style={{ background: 'var(--color-series)' }} /> {S.za}</span>
+          <span><i style={{ background: 'color-mix(in srgb, var(--color-series) 38%, transparent)' }} /> {S.przeciw}</span>
+          <span><i style={{ background: 'var(--ink)', width: 2, height: 12 }} /> {S.liga}</span>
         </div>
         <div class="porownanie">
           <div class="rz naglowki" aria-hidden="true">
@@ -383,9 +384,9 @@ function ZakladkaStatystyki({ d, sz }: { d: PlikMeczu; sz: Szczegoly }) {
             </span>
           </header>
           <div class="legenda">
-            <span><i style={{ background: '#4DA3FF' }} /> {d.mecz.gospodarz}</span>
-            <span><i style={{ background: 'repeating-linear-gradient(90deg, rgba(77,163,255,.85) 0 5px, transparent 5px 8px)' }} /> {d.mecz.gosc}</span>
-            {(sz.statystyki[stat]?.liga?.n ?? 0) >= MIN_LIGA && <span><i style={{ background: 'repeating-linear-gradient(90deg, #9B9BA5 0 2px, transparent 2px 5px)' }} /> {S.sredniaLigiMecz}</span>}
+            <span><i style={{ background: 'var(--color-series)' }} /> {d.mecz.gospodarz}</span>
+            <span><i style={{ background: 'repeating-linear-gradient(90deg, color-mix(in srgb, var(--color-series) 85%, transparent) 0 5px, transparent 5px 8px)' }} /> {d.mecz.gosc}</span>
+            {(sz.statystyki[stat]?.liga?.n ?? 0) >= MIN_LIGA && <span><i style={{ background: 'repeating-linear-gradient(90deg, var(--ink-muted) 0 2px, transparent 2px 5px)' }} /> {S.sredniaLigiMecz}</span>}
           </div>
           <Wykres dane={wykres.dane} opcje={wykres.opcje} wysokosc={220} opis={S.wykres(nazwaStat(stat))} />
           <p class="mute" style={{ fontSize: 12.5, marginTop: 6 }}>{S.wykresOpis}</p>
