@@ -47,13 +47,14 @@ describe("kombinacje kuponów apki", () => {
 
   it("walidacja kombinacji: zły model albo próg odrzuca całą partię", async () => {
     const z = zaleznosci(TERAZ);
-    for (const zle of [{ kupony: [kuponApki("2,5–3,5", "inny", 0.7)] }, { kupony: [kuponApki("2,5–3,5", "stat", 0.75)] }, { braki: [{ idem: "x", przedzial: "5–10" }] }]) {
+    for (const zle of [{ kupony: [kuponApki("2,5–3,5", "inny", 0.7)] }, { kupony: [kuponApki("2,5–3,5", "stat", 0.65)] }, { braki: [{ idem: "x", przedzial: "5–10" }] },
+      { kupony: [kuponApki("~2,5", "stat", 0.75, { wariant_bb: "inny" })] }, { kupony: [kuponApki("~2,5", "stat", 0.75, { miejsce: 3 })] }]) {
       expect((await wywolaj(z, "POST", "/actions/kupony-apki", { naglowki: akcje, body: zle })).status).toBe(400);
     }
     expect((await wywolaj(z, "GET", "/kupony?zakres=apka", { kod: ADMIN })).json.kupony).toHaveLength(0);
   });
 
-  it("zestawienie 24 kombinacji, filtry Historii i statystyk", async () => {
+  it("zestawienie: 90 kombinacji od 2026-12-11 i stare kombinacje z kuponami, filtry Historii i statystyk", async () => {
     const z = zaleznosci(TERAZ);
     await wywolaj(z, "POST", "/actions/kupony-apki", {
       naglowki: akcje,
@@ -71,13 +72,15 @@ describe("kombinacje kuponów apki", () => {
     const { kod } = await nowyKod(z, "Ciekawski");
     const k = await wywolaj(z, "GET", "/statystyki/kombinacje?podatek=0", { kod });
     expect(k.status).toBe(200);
-    expect(k.json.kombinacje).toHaveLength(24);
+    // 90 nowych (cel × model × próg × wariant) + 4 stare kombinacje z kuponami albo „brakiem kuponu”
+    expect(k.json.kombinacje).toHaveLength(94);
     const w = (p: string, m: string, g: number) => k.json.kombinacje.find((x: any) => x.przedzial === p && x.model === m && x.prog === g);
     expect(w("2,5–3,5", "stat", 0.7)).toMatchObject({ kupony: 1, wygrane: 1, bilans: 2, roi: 2, sredni_kurs: 3, szansa_zapowiedziana: 0.4, szansa_faktyczna: 1 });
     expect(w("2,5–3,5", "stat", 0.8)).toMatchObject({ kupony: 1, przegrane: 1, bilans: -1, sredni_kurs: 3.4, szansa_zapowiedziana: 0.3, szansa_faktyczna: 0 });
     expect(w("5–10", "pokrycia", 0.9)).toMatchObject({ kupony: 1, otwarte: 1, rozliczone: 0, szansa_zapowiedziana: null });
     expect(w("100+", "stat", 0.7)).toMatchObject({ kupony: 0, braki: 1 });
-    expect(w("3,5–5", "pokrycia", 0.8)).toMatchObject({ kupony: 0, braki: 0, skutecznosc: null });
+    expect(w("~3,5", "pokrycia", 0.85)).toMatchObject({ kupony: 0, braki: 0, skutecznosc: null, wariant_bb: "dowolny" });
+    expect(w("3,5–5", "pokrycia", 0.8)).toBeUndefined();
 
     const lista = await wywolaj(z, "GET", "/kupony?zakres=apka&model=stat&prog=80", { kod });
     expect(lista.json.kupony).toHaveLength(1);
@@ -86,7 +89,62 @@ describe("kombinacje kuponów apki", () => {
     expect(st.json.kupony).toMatchObject({ kupony: 2, wygrane: 1, przegrane: 1 });
     expect(st.json.braki).toBe(0);
     expect((await wywolaj(z, "GET", "/statystyki?zakres=apka&przedzial=100%2B", { kod })).json.braki).toBe(1);
-    expect((await wywolaj(z, "GET", "/kupony?zakres=apka&prog=75", { kod })).status).toBe(400);
+    expect((await wywolaj(z, "GET", "/kupony?zakres=apka&prog=65", { kod })).status).toBe(400);
+    expect((await wywolaj(z, "GET", "/kupony?zakres=apka&wariant=x", { kod })).status).toBe(400);
+  });
+});
+
+describe("kupony apki od 2026-12-11: cel kursu, progi co 5, wariant BetBuildera, najlepszy i alternatywy", () => {
+  const nowy = (wariant: string, miejsce: number, nad: Record<string, unknown> = {}) =>
+    kuponApki("~2,5", "stat", 0.85, { wariant_bb: wariant, miejsce, idem: `dzien:2026-12-04:2.5:stat:85:${wariant}:${miejsce}`, zdarzenia: [zd(`m-${wariant}-${miejsce}`), zd(`n-${wariant}-${miejsce}`, { rynek: "Rożne: powyżej 8,5", typ: "704:pow", linia: 8.5 })], ...nad });
+
+  it("zapis z wariantem i miejscem, „brak kuponu” wariantu, zestawienie i filtry", async () => {
+    const z = zaleznosci(TERAZ);
+    const r = await wywolaj(z, "POST", "/actions/kupony-apki", {
+      naglowki: akcje,
+      body: {
+        kupony: [nowy("dowolny", 0), nowy("dowolny", 1, { kurs: 2.6 }), nowy("dowolny", 2, { kurs: 2.7 }), nowy("bez", 0)],
+        braki: [{ idem: "dzien:2026-12-04:2.5:stat:85:tylko:0", przedzial: "~2,5", model: "stat", prog: 0.85, wariant_bb: "tylko", zdarzen: 12 }],
+      },
+    });
+    expect(r.json).toMatchObject({ zapisane: 4, braki: 1, pominiete: 0 });
+    const { kod } = await nowyKod(z, "Analityk");
+    const k = await wywolaj(z, "GET", "/statystyki/kombinacje", { kod });
+    expect(k.json.kombinacje).toHaveLength(90);
+    const w = (wariant: string) => k.json.kombinacje.find((x: any) => x.przedzial === "~2,5" && x.model === "stat" && x.prog === 0.85 && x.wariant_bb === wariant);
+    expect(w("dowolny")).toMatchObject({ kupony: 3, otwarte: 3, sredni_kurs: 2.77 });
+    expect(w("bez")).toMatchObject({ kupony: 1 });
+    expect(w("tylko")).toMatchObject({ kupony: 0, braki: 1 });
+    // tylko najlepsze kupony; tylko alternatywa 1
+    const najl = await wywolaj(z, "GET", "/statystyki/kombinacje?miejsce=0", { kod });
+    expect(najl.json.kombinacje.find((x: any) => x.przedzial === "~2,5" && x.prog === 0.85 && x.wariant_bb === "dowolny" && x.model === "stat")).toMatchObject({ kupony: 1 });
+    const alt = await wywolaj(z, "GET", "/statystyki/kombinacje?miejsce=1", { kod });
+    expect(alt.json.kombinacje.find((x: any) => x.przedzial === "~2,5" && x.prog === 0.85 && x.wariant_bb === "tylko" && x.model === "stat")).toMatchObject({ kupony: 0, braki: 0 });
+    const lista = await wywolaj(z, "GET", "/kupony?zakres=apka&wariant=dowolny&miejsce=2", { kod });
+    expect(lista.json.kupony).toHaveLength(1);
+    expect(lista.json.kupony[0]).toMatchObject({ przedzial: "~2,5", prog: 0.85, wariant_bb: "dowolny", miejsce: 2, kurs: 2.7 });
+    const st = await wywolaj(z, "GET", "/statystyki?zakres=apka&przedzial=~2,5&wariant=tylko", { kod });
+    expect(st.json).toMatchObject({ braki: 1 });
+    expect(st.json.kupony.kupony).toBe(0);
+    const dnia = await wywolaj(z, "GET", "/actions/kupony-dnia?dzien=2026-12-04", { naglowki: akcje });
+    expect(dnia.json.idem).toContain("dzien:2026-12-04:2.5:stat:85:tylko:0");
+    expect(dnia.json.idem).toContain("dzien:2026-12-04:2.5:stat:85:dowolny:2");
+  });
+
+  it("dużo kuponów naraz: 270 kuponów w paczkach, lista i statystyki jednym zapytaniem o zdarzenia", async () => {
+    const z = zaleznosci(TERAZ);
+    const kupony = [] as Record<string, unknown>[];
+    for (const wariant of ["dowolny", "tylko", "bez"])
+      for (let i = 0; i < 90; i++) kupony.push(kuponApki("~3,5", "pokrycia", 0.7, { wariant_bb: wariant, miejsce: i % 3, idem: `masa:${wariant}:${i}`, zdarzenia: [zd(`a${wariant}${i}`), zd(`b${wariant}${i}`, { rynek: "Rożne: powyżej 8,5", typ: "704:pow", linia: 8.5 })] }));
+    let zapisane = 0;
+    for (let i = 0; i < kupony.length; i += 10) zapisane += (await wywolaj(z, "POST", "/actions/kupony-apki", { naglowki: akcje, body: { kupony: kupony.slice(i, i + 10) } })).json.zapisane;
+    expect(zapisane).toBe(270);
+    const { kod } = await nowyKod(z, "Masowy");
+    const l = await wywolaj(z, "GET", "/kupony?zakres=apka&limit=200", { kod });
+    expect(l.json.kupony).toHaveLength(200);
+    expect(l.json.kupony.every((k: any) => k.zdarzenia.length === 2)).toBe(true);
+    const st = await wywolaj(z, "GET", "/statystyki?zakres=apka", { kod });
+    expect(st.json.kupony.kupony).toBe(270);
   });
 });
 

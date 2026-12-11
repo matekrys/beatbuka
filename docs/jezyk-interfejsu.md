@@ -35,7 +35,9 @@ Wszystkie teksty strony są w jednym pliku: [`web/src/teksty.ts`](../web/src/tek
 | do rozliczenia | czeka na rozliczenie ręczne przez administratora | do ręcznego |
 | aktualizacja danych | przebieg pobierania oferty, statystyk i kursów | przebieg, odpalenie |
 | kod dostępu | logowanie zapasowe administratora (tylko PowerShell, bez pola na stronie) | hasło |
-| kombinacja | kupon dzienny aplikacji: przedział × model × próg pewności, np. „2,5–3,5 · Siła i rynek · od 80%” | wariant, konfiguracja |
+| kombinacja | kupon dzienny aplikacji: cel kursu × model × próg pewności × rodzaj BetBuildera, np. „~2,5 · Siła i rynek · od 80% · Tylko BB” (do 10.12: przedział × model × próg) | wariant, konfiguracja |
+| cel kursu | kurs łączny, do którego algorytm dobiera kupon: „~2,5”, „~3,5”, „~5”, „Własny”; kupon od celu do celu +15%, a gdy tam nic nie ma, do 15% poniżej | przedział (od 11.12) |
+| pewność automatyczna | najwyższy próg pewności zdarzeń (90 → 70%), przy którym da się złożyć kupon o wybranym kursie; próg widać na karcie kuponu | auto, smart |
 | brak kuponu | kombinacja dnia, która nie dała kuponu (bez stawki) | pusty kupon |
 | rozliczone ręcznie | wynik ustawiony przez administratora, ma pierwszeństwo przed automatem | ręczniak |
 | tryb demonstracyjny | strona działa na danych przykładowych bramki | atrapa (w interfejsie) |

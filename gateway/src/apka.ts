@@ -1,7 +1,7 @@
 import { chwilaPL, dodajDni, dzienPL, dzienTygodniaPL, godzinaPL } from "./czas";
 import { uruchomWorkflow } from "./github";
 import { BladHttp } from "./http";
-import { czytajKupon, czytajPodatek, KATEGORIE, MODELE, PROGI, zapiszKupon } from "./kupony";
+import { czytajKupon, czytajPodatek, KATEGORIE, MIEJSCA, MODELE, PROGI, WARIANTY_BB, zapiszKupon } from "./kupony";
 import type { Env } from "./typy";
 
 export const DNI = ["pn", "wt", "sr", "cz", "pt", "so", "nd"] as const;
@@ -168,13 +168,21 @@ function idemApki(v: unknown): string | null {
   return typeof v === "string" && v ? `apka:${v.slice(0, 100)}` : null;
 }
 
-/** Kombinacja z kuponu apki: model stat/pokrycia i próg 0,7/0,8/0,9 (brak = kupon bez kombinacji, np. zlecenie). */
-function kombinacja(o: Record<string, unknown>, i: number, pole: string): { model: string | null; prog: number | null } {
+/**
+ * Kombinacja z kuponu apki: model stat/pokrycia, próg 0,7–0,9 (co 0,05), od 2026-12-11 też wariant BetBuildera
+ * (dowolny / tylko / bez) i miejsce (0 najlepszy, 1–2 alternatywy). Brak = kupon bez kombinacji, np. zlecenie.
+ * Stary skrypt (bez wariant_bb i miejsce) działa bez zmian.
+ */
+function kombinacja(o: Record<string, unknown>, i: number, pole: string): { model: string | null; prog: number | null; wariant_bb: string | null; miejsce: number | null } {
   const model = o.model == null ? null : String(o.model);
   if (model !== null && !MODELE.includes(model as never)) throw new BladHttp(400, "zla_kombinacja", `${pole}[${i}].model: ${MODELE.join(" albo ")}.`);
   const prog = o.prog == null ? null : Number(o.prog);
   if (prog !== null && !PROGI.some((p) => Math.abs(p - prog) < 0.001)) throw new BladHttp(400, "zla_kombinacja", `${pole}[${i}].prog: ${PROGI.join(", ")}.`);
-  return { model, prog };
+  const wariant_bb = o.wariant_bb == null ? null : String(o.wariant_bb);
+  if (wariant_bb !== null && !WARIANTY_BB.includes(wariant_bb as never)) throw new BladHttp(400, "zla_kombinacja", `${pole}[${i}].wariant_bb: ${WARIANTY_BB.join(", ")}.`);
+  const miejsce = o.miejsce == null ? null : Number(o.miejsce);
+  if (miejsce !== null && !MIEJSCA.includes(miejsce as never)) throw new BladHttp(400, "zla_kombinacja", `${pole}[${i}].miejsce: 0, 1 albo 2.`);
+  return { model, prog, wariant_bb, miejsce };
 }
 
 /**
@@ -211,7 +219,7 @@ export async function zapiszKuponyApki(db: D1Database, d: Record<string, unknown
     }
     const dzien = typeof o.dzien === "string" && /^\d{4}-\d{2}-\d{2}$/.test(o.dzien) ? o.dzien : dzienPL(teraz);
     const zdarzen = o.zdarzen == null ? null : Math.max(0, Math.round(Number(o.zdarzen)) || 0);
-    return { idem, dzien, przedzial: o.przedzial, model: kb.model, prog: kb.prog, zdarzen };
+    return { idem, dzien, przedzial: o.przedzial, model: kb.model, prog: kb.prog, wariant_bb: kb.wariant_bb, zdarzen };
   });
 
   let zapisane = 0;
@@ -221,18 +229,18 @@ export async function zapiszKuponyApki(db: D1Database, d: Record<string, unknown
       pominiete++;
       continue;
     }
-    const id = await zapiszKupon(db, apka!, k.wejscie, teraz, { zlecenie_id: k.zlecenie_id, idem: k.idem, model: k.model, prog: k.prog, szansa: k.szansa });
+    const id = await zapiszKupon(db, apka!, k.wejscie, teraz, { zlecenie_id: k.zlecenie_id, idem: k.idem, model: k.model, prog: k.prog, szansa: k.szansa, wariant_bb: k.wariant_bb, miejsce: k.miejsce });
     id === null ? pominiete++ : zapisane++;
   }
   let zapisaneBraki = 0;
   for (const b of brakiDoZapisu) {
     const r = await db
       .prepare(
-        `INSERT INTO apka_braki (idem, dzien, przedzial, model, prog, zdarzen, utworzono)
-         SELECT ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM kupony WHERE idem = ?)
+        `INSERT INTO apka_braki (idem, dzien, przedzial, model, prog, wariant_bb, zdarzen, utworzono)
+         SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM kupony WHERE idem = ?)
          ON CONFLICT (idem) DO NOTHING`,
       )
-      .bind(b.idem, b.dzien, b.przedzial, b.model, b.prog, b.zdarzen, teraz.toISOString(), b.idem)
+      .bind(b.idem, b.dzien, b.przedzial, b.model, b.prog, b.wariant_bb, b.zdarzen, teraz.toISOString(), b.idem)
       .run();
     if (r.meta.changes) zapisaneBraki++;
     else pominiete++;

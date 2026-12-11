@@ -90,7 +90,14 @@ describe('adapter prawdziwej bramki', () => {
     expect(wyslane[0].url).toContain('zakres=apka&filtr=wszystkie&limit=200&przedzial=3%2C5%E2%80%935&model=pokrycia&prog=80');
     expect(k[0]).toMatchObject({ model: 'pokrycia', prog: 0.8, szansa: 0.31, statusReczny: 'zwrot', uwagi: 'Unieważniony', zdarzenia: [{ klucz: 'm|r|t|', rozliczyl: 'admin', uwagi: 'Przerwany' }] });
     odpowiedzi['GET /statystyki/kombinacje'] = { body: { kombinacje: [{ przedzial: '2,5–3,5', model: 'stat', prog: 0.7, kupony: 3, rozliczone: 2, wygrane: 1, przegrane: 1, otwarte: 1, braki: 4, skutecznosc: 0.5, bilans: 0.64, roi: 0.32, sredni_kurs: 2.9, szansa_zapowiedziana: 0.41, szansa_faktyczna: 0.5 }] } };
-    expect((await b.kombinacje('jak'))[0]).toEqual({ przedzial: '2,5–3,5', model: 'stat', prog: 0.7, kupony: 3, rozliczone: 2, wygrane: 1, przegrane: 1, otwarte: 1, braki: 4, skutecznosc: 0.5, bilans: 0.64, roi: 0.32, sredniKurs: 2.9, szansaZapowiedziana: 0.41, szansaFaktyczna: 0.5 });
+    expect((await b.kombinacje('jak'))[0]).toEqual({ przedzial: '2,5–3,5', model: 'stat', prog: 0.7, wariant: null, kupony: 3, rozliczone: 2, wygrane: 1, przegrane: 1, otwarte: 1, braki: 4, skutecznosc: 0.5, bilans: 0.64, roi: 0.32, sredniKurs: 2.9, szansaZapowiedziana: 0.41, szansaFaktyczna: 0.5 });
+    // od 2026-12-11: wariant BetBuildera i miejsce w adresie i w kuponie
+    odpowiedzi['GET /kupony'] = { body: { kupony: [{ id: 10, kto: 'Apka', przedzial: '~2,5', model: 'stat', prog: 0.85, wariant_bb: 'tylko', miejsce: 2, status: 'otwarty', kurs: 2.6, zdarzenia: [] }] } };
+    const n = await b.kupony('apka', { przedzial: '~2,5', wariant: 'tylko', miejsce: 2 });
+    expect(wyslane.at(-1)!.url).toContain('&wariant=tylko&miejsce=2');
+    expect(n[0]).toMatchObject({ wariantBb: 'tylko', miejsce: 2 });
+    await b.kombinacje('jak', 1);
+    expect(wyslane.at(-1)!.url).toContain('/statystyki/kombinacje?podatek=jak&miejsce=1');
   });
 
   it('administrator: lista z bilansem i skutecznością, blokada, ręczne rozliczenia i dziennik', async () => {

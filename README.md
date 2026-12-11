@@ -24,6 +24,16 @@ Przeglądarkowa apka, która przelicza ofertę piłkarską Superbetu, liczy pewn
 
 Każdy etap powstaje w osobnej sesji Claude Code.
 
+## Wersja testowa test/kupony-proste
+
+Podgląd: https://matekrys.github.io/beatbuka/test/ (Ctrl+F5). Porównanie: [`reports/porownania/test-kupony-proste.md`](reports/porownania/test-kupony-proste.md), zrzuty stara vs nowa: `docs/zrzuty/test-kupony-proste/`.
+
+- **Cel kursu zamiast widełek** (decyzja autora 2026-12-11): `~2,5` · `~3,5` · `~5` · `Własny` (jedna liczba). Kupon ma kurs łączny od celu do celu +15% (~2,5 → 2,50–2,88), a gdy tam nic nie ma, w ±15%; w oknie wygrywa najwyższa szansa (`CELE`, `oknaCelu` w `kupony/kupony.ts`). Przedziały 5–10 i 100+ zniknęły z ekranu (zlecenia admina dalej mają od–do).
+- **Ekran „pyk pyk”:** na wierzchu model, kurs i termin (Dziś / 24 h / 72 h). Reszta pod jednym zwiniętym przyciskiem „Więcej ustawień” z licznikiem zmienionych: pewność (domyślnie **Automatyczna**: najwyższy próg 90 → 70%, przy którym jest kupon w tolerancji kursu; próg na karcie kuponu, alternatywy mogą mieć niższy), rodzaj kuponu, zdarzeń w BetBuilderze, liczba zdarzeń, podatek, min. kurs, value, ligi, rynki, „Przywróć domyślne”.
+- **Najwyżej 2 zdarzenia z jednej statystyki na kuponie** (grupa rynku: gole, rożne, kartki, wynik…), łącznie z BetBuilderami, na stronie i w kuponach apki (`MAKS_NA_STATYSTYKE`). Koniec kuponów z samych rożnych.
+- **Min. kurs zdarzenia 1,15** domyślnie (Kupony, Typy, kupony apki). Zapisane w przeglądarce dawne domyślne (1,20, 1,10) zmieniają się na 1,15; ręcznie ustawione progi zostają (filtry Kuponów: klucz `kupony.v4` z przeniesieniem z `kupony.v3`, Typy: pole `wersja`).
+- **Kupony apki do statystyk:** co rano 3 cele × 5 progów (70–90%) × 2 modele × 3 warianty BetBuildera = 90 kombinacji, z każdej najlepszy kupon i 2 alternatywy (do 270 dziennie). Każdy kupon zapisuje cel, próg, model, wariant i miejsce; Historia ma filtry „BetBuilder” i „Miejsce” oraz zestawienie 90 kombinacji. Wymaga bramki z migracją `0004_kupony_apki_cele.sql` (wstecznie zgodna, opis w raporcie).
+
 ## Wersja testowa test/pokrycia
 
 Podgląd: https://matekrys.github.io/beatbuka/test/ (obok wersji głównej, te same dane z przebiegu). Porównanie modeli:

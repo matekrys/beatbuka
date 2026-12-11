@@ -61,8 +61,37 @@ export const MIN_H2H = 3;
 export const PROG_OKNA_SB = 0.7;
 /** Do kupony.json trafiają zdarzenia Modelu pokryć od tej pewności (rozmiar pliku; filtr strony w tym modelu zaczyna od 60%). */
 export const PROG_DANYCH_POKRYC = 0.6;
-/** Domyślny minimalny kurs zdarzenia w kuponie na stronie: 1,20 (decyzja autora 2026-12-04, wcześniej 1,10). Apka go nie używa. */
-export const MIN_KURS_ZDARZENIA = 1.2;
+/**
+ * Domyślny minimalny kurs zdarzenia w kuponie (strona i kupony apki): 1,15 od 2026-12-11 (decyzja autora; wcześniej 1,20
+ * od 2026-12-04, a jeszcze wcześniej 1,10). Przy 1,20 pewne gole (Superbet płaci 1,10–1,19) wypadały i kupony były z samych rożnych.
+ */
+export const MIN_KURS_ZDARZENIA = 1.15;
+/**
+ * Najwięcej zdarzeń z jednej statystyki (grupy rynku: gole, rożne, kartki, wynik…) na całym kuponie, łącznie z BetBuilderami
+ * (decyzja autora 2026-12-11). Kupony nie składają się już z samych rożnych.
+ */
+export const MAKS_NA_STATYSTYKE = 2;
+/** Cele kursu łącznego na ekranie Kupony i w kuponach apki (decyzja autora 2026-12-11, zamiast przedziałów od–do). */
+export const CELE = [
+  { id: "2.5", nazwa: "~2,5", cel: 2.5 },
+  { id: "3.5", nazwa: "~3,5", cel: 3.5 },
+  { id: "5", nazwa: "~5", cel: 5 },
+] as const;
+/**
+ * Tolerancja celu: najpierw kurs łączny od celu do celu +15% (np. ~2,5 → 2,50–2,875), a gdy tam nie ma kuponu, ±15%.
+ * W oknie wygrywa najwyższa szansa, a ta przy stałych zdarzeniach maleje z kursem, więc kupon ląduje tuż nad celem.
+ */
+export const TOLERANCJA_CELU = 0.15;
+/** Okna kursu łącznego dla celu: [cel, cel × 1,15], potem [cel × 0,85, cel × 1,15]. */
+export function oknaCelu(cel: number): { od: number; do: number; szerzej: boolean }[] {
+  const r = (x: number) => Math.round(x * 10000) / 10000;
+  return [
+    { od: cel, do: r(cel * (1 + TOLERANCJA_CELU)), szerzej: false },
+    { od: r(cel * (1 - TOLERANCJA_CELU)), do: r(cel * (1 + TOLERANCJA_CELU)), szerzej: true },
+  ];
+}
+/** Pewność „Automatyczna”: najwyższy próg, przy którym da się złożyć kupon w tolerancji kursu (od 90% w dół do 70%). */
+export const PROGI_AUTO = [0.9, 0.85, 0.8, 0.75, 0.7] as const;
 
 export type Model = "stat" | "pokrycia";
 /**
@@ -181,6 +210,15 @@ export function wejscieZTypow(t: any, opcje: { minValue?: number; wymagajHistori
 // ------------------------------------------------------------------ filtr i wynik
 
 export interface Filtr {
+  /**
+   * Docelowy kurs łączny (np. 2,5). Gdy jest, `od` i `do` są pomijane: algorytm szuka w oknach oknaCelu(cel)
+   * (najpierw cel…cel +15%, potem ±15%).
+   */
+  cel?: number | null;
+  /** Pewność „Automatyczna”: najwyższy próg z PROGI_AUTO, przy którym jest kupon w tolerancji kursu; minPewnosc pomijane. */
+  pewnoscAuto?: boolean;
+  /** Najwięcej zdarzeń z jednej statystyki (grupy rynku) na kuponie; brak = MAKS_NA_STATYSTYKE (2), 0 = bez limitu (testy). */
+  maksNaStatystyke?: number | null;
   /** Kurs łączny od (włącznie). */
   od: number;
   /** Kurs łączny do (włącznie); null = bez górnej granicy (przedział 100+). */
@@ -304,6 +342,10 @@ export interface Kupon {
   mecze: MeczKuponu[];
   /** Klucz do porównań: posortowane indeksy zdarzeń. */
   klucz: string;
+  /** Próg pewności zdarzeń, przy którym kupon powstał (pewność „Automatyczna” pokazuje go na karcie). */
+  prog?: number | null;
+  /** Kupon z okna ±15% (w oknie od celu do celu +15% nie było kuponu). */
+  szerzej?: boolean;
 }
 export interface WynikK {
   kupony: Kupon[];
@@ -467,6 +509,7 @@ interface Stan {
   mecze: Map<number, number[]>; // mecz -> indeksy zdarzeń
   rodziny: Set<string>;
   samotne: number; // mecze, w których jest tylko jedno zdarzenie dopuszczone wyłącznie w BetBuilder
+  staty: number[]; // ile zdarzeń z każdej statystyki (indeks grupy rynku) jest już na kuponie
 }
 
 interface Potomek {
@@ -479,6 +522,9 @@ interface Potomek {
   klucz: string;
   samotne: number;
 }
+
+/** Statystyka zdarzenia do limitu MAKS_NA_STATYSTYKE: grupa rynku z kontraktu (gole, rozne, kartki, wynik…), bez niej statystyka. */
+export const statystykaRynku = (r: RynekK | undefined): string => r?.grupa || r?.stat || "?";
 
 export function filtrujZdarzenia(we: WejscieK, f: Filtr, teraz: Date): number[] {
   const od = Math.max(Date.parse(f.okno.od), teraz.getTime());
@@ -603,12 +649,55 @@ function zbudujKupon(we: WejscieK, probki: Probki, idx: number[]): Kupon {
 /**
  * Najlepszy kupon (najwyższa szansa przy kursie w przedziale; remis → wyższe value) i alternatywy
  * bez żadnego wspólnego meczu z nim i ze sobą nawzajem (od 2026-12-04).
+ *
+ * Cel kursu (`cel`, od 2026-12-11): przedział to najpierw [cel, cel +15%], a bez kuponu tam [cel −15%, cel +15%].
+ * Pewność „Automatyczna” (`pewnoscAuto`): progi 90 → 70%, w każdym oknie pierwszy próg z kuponem daje najlepszy kupon;
+ * brakujące alternatywy dochodzą z niższych progów tego samego okna (bez meczów już wybranych kuponów). Każdy kupon
+ * ma swój próg w polu `prog`.
  */
 export function zlozKupony(weWejscie: WejscieK, f: Filtr, teraz: Date, opcje: Opcje = {}, probki?: Probki, weModelu?: WejscieK): WynikK {
   const we = weModelu ?? wejscieModelu(weWejscie, f.model);
   const pr = probki ?? new Probki(weWejscie, opcje.losowania ?? DOMYSLNE.losowania);
+  const okna = f.cel != null && f.cel > 1 ? oknaCelu(f.cel) : [{ od: f.od, do: f.do, szerzej: false }];
+  const progi: (number | null)[] = f.pewnoscAuto ? [...PROGI_AUTO] : [f.minPewnosc ?? null];
+  const alternatyw = opcje.alternatyw ?? DOMYSLNE.alternatyw;
+  let czas = 0;
+  const sym0 = pr.symulacji;
+  let ostatni: WynikRaz | null = null;
+  for (const okno of okna) {
+    const wybrane: { idx: number[]; prog: number | null }[] = [];
+    let staty: WynikRaz | null = null;
+    for (const prog of progi) {
+      if (wybrane.length > alternatyw) break;
+      const fp: Filtr = { ...f, od: okno.od, do: okno.do, minPewnosc: prog };
+      const zajete = new Set(wybrane.flatMap((x) => [...meczeKuponu(we, x.idx)]));
+      const w = wybrane.length
+        ? zlozRaz(fp, teraz, { ...opcje, alternatyw: alternatyw - wybrane.length }, pr, we, zajete)
+        : zlozPrzedzial(fp, teraz, opcje, pr, we);
+      czas += w.czas_ms;
+      staty ??= w;
+      ostatni = w;
+      if (!wybrane.length && w.idx.length) staty = w;
+      for (const idx of w.idx) if (wybrane.length <= alternatyw) wybrane.push({ idx, prog });
+    }
+    if (wybrane.length) {
+      return {
+        kupony: wybrane.map((x) => ({ ...zbudujKupon(we, pr, x.idx), prog: x.prog, ...(okno.szerzej ? { szerzej: true } : {}) })),
+        zdarzen: staty!.zdarzen,
+        kandydatow: staty!.kandydatow,
+        meczow: staty!.meczow,
+        symulacji: pr.symulacji - sym0,
+        czas_ms: czas,
+      };
+    }
+  }
+  return { ...bezIdx(ostatni!), kupony: [], symulacji: pr.symulacji - sym0, czas_ms: czas };
+}
+
+/** Jeden przedział kursu i jeden próg pewności: przebiegi z wariantami, alternatywy, ponowienie z min. kursem. */
+function zlozPrzedzial(f: Filtr, teraz: Date, opcje: Opcje, pr: Probki, we: WejscieK): WynikRaz {
   const wynik = zlozRaz(f, teraz, opcje, pr, we);
-  if (wynik.kupony.length || !(f.od > 1)) return bezIdx(wynik);
+  if (wynik.idx.length || !(f.od > 1)) return wynik;
   // Wysoki przedział przy samych pewnych zdarzeniach z niskim kursem (np. Model pokryć, 100+): przeszukiwanie
   // zachłannie zbiera kursy 1,10 i nie dochodzi do progu w MAKS_ZDARZEN krokach. Wtedy, i tylko wtedy, ponawiamy
   // z minimalnym kursem zdarzenia bliskim średniej potrzebnej do progu (kurs od ^ (1 / maks. liczba zdarzeń)).
@@ -620,9 +709,9 @@ export function zlozKupony(weWejscie: WejscieK, f: Filtr, teraz: Date, opcje: Op
     if (prog <= (f.minKurs ?? 0) + 1e-9) continue;
     const w = zlozRaz({ ...f, minKurs: prog }, teraz, opcje, pr, we);
     czas += w.czas_ms;
-    if (w.kupony.length) return { ...bezIdx(w), czas_ms: czas };
+    if (w.idx.length) return { ...w, czas_ms: czas };
   }
-  return { ...bezIdx(wynik), czas_ms: czas };
+  return { ...wynik, czas_ms: czas };
 }
 
 /** Wynik jednego przeszukania z indeksami zdarzeń wybranych kuponów (do szukania kolejnej alternatywy). */
@@ -712,6 +801,14 @@ function przeszukaj(f: Filtr, teraz: Date, o: Required<Opcje>, pr: Probki, we: W
   const zdarzen = filtrujZdarzenia(we, f, teraz).filter((i) => !bezMeczow?.has(we.zdarzenia[i]![0]));
   const kand = kandydaci(we, zdarzen, o);
   const rodz = kand.map((i) => rodzina(we.rynki[String(we.zdarzenia[i]![1])]!));
+  // limit zdarzeń z jednej statystyki na kuponie (łącznie z BetBuilderami)
+  const nazwyStat: string[] = [];
+  const statK = kand.map((i) => {
+    const n = statystykaRynku(we.rynki[String(we.zdarzenia[i]![1])]);
+    const j = nazwyStat.indexOf(n);
+    return j >= 0 ? j : nazwyStat.push(n) - 1;
+  });
+  const limitStat = f.maksNaStatystyke === 0 ? Infinity : Math.max(1, f.maksNaStatystyke ?? MAKS_NA_STATYSTYKE);
   const meczeK = new Set(zdarzen.map((i) => we.zdarzenia[i]![0]));
   // zdarzenia, które muszą być w grupie BetBuilder: przy „Tylko BetBuilder” wszystkie (dawny wyjątek bez rynku odwołany)
   const tylkoSb = new Set(tylkoGrupy ? zdarzen : []);
@@ -726,7 +823,7 @@ function przeszukaj(f: Filtr, teraz: Date, o: Required<Opcje>, pr: Probki, we: W
   // („Tylko BetBuilder”: co drugi krok każdy stan ma otwartą grupę, więc bez limitu)
   const limitSamotnych = tylkoGrupy ? o.szerokosc : Math.floor(o.szerokosc / 4);
 
-  let beam: Stan[] = [{ idx: [], poz: -1, lnK: 0, lnP: 0, mecze: new Map(), rodziny: new Set(), samotne: 0 }];
+  let beam: Stan[] = [{ idx: [], poz: -1, lnK: 0, lnP: 0, mecze: new Map(), rodziny: new Set(), samotne: 0, staty: nazwyStat.map(() => 0) }];
   for (let krok = 0; krok < maks && beam.length; krok++) {
     // najlepsze stany osobno bez i z niedomkniętą grupą: z ich sumy wybór jest taki sam jak z sortowania wszystkich
     const pelne = new Najlepsze<Potomek>(o.szerokosc, lepszy);
@@ -737,6 +834,7 @@ function przeszukaj(f: Filtr, teraz: Date, o: Required<Opcje>, pr: Probki, we: W
         const w = we.zdarzenia[i]!;
         const lnKi = Math.log(w[4]);
         if (s.lnK + lnKi > hi + 1e-12) continue;
+        if (s.staty[statK[p]!]! >= limitStat) continue;
         const m = w[0];
         const wMeczu = s.mecze.get(m);
         let lnK: number;
@@ -780,7 +878,9 @@ function przeszukaj(f: Filtr, teraz: Date, o: Required<Opcje>, pr: Probki, we: W
       mecze.set(m, [...(x.s.mecze.get(m) ?? []), x.i]);
       const rodziny = new Set(x.s.rodziny);
       rodziny.add(x.rodzina);
-      return { idx: [...x.s.idx, x.i], poz: x.p, lnK: x.lnK, lnP: x.lnP, mecze, rodziny, samotne: x.samotne };
+      const staty = x.s.staty.slice();
+      staty[statK[x.p]!]!++;
+      return { idx: [...x.s.idx, x.i], poz: x.p, lnK: x.lnK, lnP: x.lnP, mecze, rodziny, samotne: x.samotne, staty };
     });
     if (pula.length - start > 4000) break;
   }

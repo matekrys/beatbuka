@@ -129,8 +129,8 @@ describe('filtry typów', () => {
     expect(filtrujTypy(z, f({ sort: 'f10' }), 0, teraz).map((t) => `${t.mecz}${t.rynek}`)).toEqual(['b3', 'c3', 'b2', 'c1']); // 10/10 przed 1/1: przy równym udziale wyżej większa próba
   });
 
-  it('min. kurs: domyślnie 1,20, próg włącznie, błędny wpis nie chowa listy; pamięć przeglądarki naprawiana, zapisane 1,10 zostaje', () => {
-    expect(FILTRY_DOMYSLNE.minKurs).toBe(1.2);
+  it('min. kurs: domyślnie 1,15, próg włącznie, błędny wpis nie chowa listy; pamięć przeglądarki naprawiana, zapisane ręcznie 1,10 zostaje', () => {
+    expect(FILTRY_DOMYSLNE.minKurs).toBe(1.15);
     const ind = { mecze: [{ id: 'm', liga: 'l', start_utc: '2026-12-05T15:00:00Z' }], rynki: {}, typy: [1.05, 1.1, 1.2, 1.5].map((kurs, i) => ({ mecz: 'm', rynek: 'r', wybor: String(i), kurs, pewnosc: 0.8 })) } as unknown as Indeks;
     const teraz = new Date('2026-12-05T10:00:00Z');
     const kursy = (zm: Partial<Filtry>) => filtrujTypy(ind, f(zm), 0, teraz).map((t) => t.kurs).sort();
@@ -138,8 +138,20 @@ describe('filtry typów', () => {
     expect(kursy({ minKurs: 1.1 })).toEqual([1.1, 1.2, 1.5]);
     expect(kursy({ minKurs: 1.3 })).toEqual([1.5]);
     expect(kursy({ minKurs: NaN })).toEqual([1.05, 1.1, 1.2, 1.5]);
-    expect(naprawFiltry({ minKurs: null, sort: 'zle', okno: '24h' })).toMatchObject({ minKurs: 1.2, sort: 'pewnosc', okno: '24h' });
-    expect(naprawFiltry({ minKurs: 1.1 }).minKurs).toBe(1.1);
+    expect(naprawFiltry({ minKurs: null, sort: 'zle', okno: '24h' })).toMatchObject({ minKurs: 1.15, sort: 'pewnosc', okno: '24h' });
+    expect(naprawFiltry({ minKurs: 1.1, wersja: 2 }).minKurs).toBe(1.1);
     expect(naprawFiltry(null)).toEqual(FILTRY_DOMYSLNE);
+  });
+});
+
+describe('min. kurs Typów: nowy domyślny 1,15 także u tych, którzy niczego nie ustawiali (2026-12-11)', () => {
+  it('stary zapis bez wersji z dawnym domyślnym 1,20 albo 1,10 → 1,15; ręczny inny próg zostaje; nowy zapis z 1,20 zostaje', async () => {
+    const { naprawFiltry, FILTRY_DOMYSLNE } = await import('./filtry');
+    expect(FILTRY_DOMYSLNE.minKurs).toBe(1.15);
+    expect(naprawFiltry({ minKurs: 1.2 }).minKurs).toBe(1.15);
+    expect(naprawFiltry({ minKurs: 1.1 }).minKurs).toBe(1.15);
+    expect(naprawFiltry({ minKurs: 1.3 }).minKurs).toBe(1.3);
+    expect(naprawFiltry({ minKurs: 1.2, wersja: 2 }).minKurs).toBe(1.2);
+    expect(naprawFiltry({}).wersja).toBe(2);
   });
 });

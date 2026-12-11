@@ -96,6 +96,8 @@ export function KartaKuponu(p: {
   ligi: Record<string, { nazwa: string }>;
   model: Model;
   najlepszy?: boolean;
+  /** Pewność „Automatyczna”: karta pokazuje próg, przy którym kupon powstał. */
+  pewnoscAuto?: boolean;
   onZapisz: () => void;
 }) {
   const k = p.kupon;
@@ -112,7 +114,11 @@ export function KartaKuponu(p: {
     <article class={`karta kupon${p.najlepszy ? ' glowny' : ''}`} aria-label={p.tytul}>
       <header class="kupon-glowa">
         <h2>{p.tytul}</h2>
-        <span class="mute num">{K.zdarzen(k.zdarzen)} · {K.meczow(k.mecze.length)}</span>
+        <span class="mute num">
+          {K.zdarzen(k.zdarzen)} · {K.meczow(k.mecze.length)}
+          {p.pewnoscAuto && k.prog != null && <> · <span class="prog-kuponu" title={K.pewnoscKuponuOpis}>{K.pewnoscKuponu(procent(k.prog))}</span></>}
+          {k.szerzej && <> · <span class="poza-celem" title={K.pozaCelemOpis}>{K.pozaCelem}</span></>}
+        </span>
       </header>
       <dl class="kupon-liczby">
         <div class="kl kurs-laczny">

@@ -1,7 +1,7 @@
 import type { Indeks, MeczNaglowek, TypWIndeksie } from '../typy';
 import { etykieta, nazwaLigi } from './etykieta';
 import { dzienPL, grupaRynku, type Grupa } from './format';
-import { MIN_KURS_DOMYSLNY, minKursPoprawny } from './minKurs';
+import { MIN_KURS_DOMYSLNY, STARE_DOMYSLNE_MIN_KURSU, minKursPoprawny } from './minKurs';
 import { widokModelu, type Model } from './model';
 
 export type Okno = 'dzis' | '24h' | '72h';
@@ -25,8 +25,14 @@ export interface Filtry {
   kierunek: Kierunek;
   /** Minimalny kurs zdarzenia (1,01–5,00), osobny od Kuponów; NaN = błędny wpis (lista bez tego progu, z komunikatem). */
   minKurs: number;
+  /**
+   * Wersja domyślnych (2 od 2026-12-11, min. kurs 1,15). Zapis bez niej pochodzi ze starszej strony: min. kurs równy
+   * dawnemu domyślnemu (1,20 albo 1,10) nie był ustawiony ręcznie i dostaje nowy domyślny.
+   */
+  wersja?: number;
 }
-export const FILTRY_DOMYSLNE: Filtry = { okno: '72h', ligi: [], grupy: [], minPewnosc: 0, tylkoValue: false, sort: 'pewnosc', kierunek: 'malejaco', minKurs: MIN_KURS_DOMYSLNY };
+export const WERSJA_FILTROW = 2;
+export const FILTRY_DOMYSLNE: Filtry = { okno: '72h', ligi: [], grupy: [], minPewnosc: 0, tylkoValue: false, sort: 'pewnosc', kierunek: 'malejaco', minKurs: MIN_KURS_DOMYSLNY, wersja: WERSJA_FILTROW };
 
 /** Filtry Typów z pamięci przeglądarki: pola spoza dozwolonych wartości wracają do domyślnych. */
 export function naprawFiltry(x: unknown): Filtry {
@@ -43,7 +49,11 @@ export function naprawFiltry(x: unknown): Filtry {
     tylkoValue: typeof o.tylkoValue === 'boolean' ? o.tylkoValue : d.tylkoValue,
     sort,
     kierunek: o.kierunek === 'malejaco' || o.kierunek === 'rosnaco' ? o.kierunek : kierunekPoczatkowy(sort),
-    minKurs: minKursPoprawny(o.minKurs as number) ? (o.minKurs as number) : d.minKurs,
+    minKurs:
+      minKursPoprawny(o.minKurs as number) && !(o.wersja !== WERSJA_FILTROW && STARE_DOMYSLNE_MIN_KURSU.some((k) => Math.abs(k - (o.minKurs as number)) < 1e-9))
+        ? (o.minKurs as number)
+        : d.minKurs,
+    wersja: WERSJA_FILTROW,
   };
 }
 

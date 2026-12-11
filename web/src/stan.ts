@@ -2,7 +2,7 @@
 import { signal, effect, computed } from '@preact/signals';
 import { bramka, type StanBramki, type Uzytkownik } from './bramka';
 import { wczytajIndeks, wczytajKupony, wczytajSwiezosc, wyczyscMecze } from './dane';
-import { FILTRY_KUPONOW, naprawFiltryKuponow, type FiltryKuponow } from './kupony/filtr';
+import { FILTRY_KUPONOW, naprawFiltryKuponow, zWersji3, type FiltryKuponow } from './kupony/filtr';
 import { FILTRY_DOMYSLNE, naprawFiltry, type Filtry } from './logika/filtry';
 import type { Indeks, PlikKuponow } from './typy';
 
@@ -43,8 +43,18 @@ export const filtry = signal<Filtry>(czytaj(`${P}filtry`, FILTRY_DOMYSLNE, napra
 pamietaj(`${P}filtry`, filtry);
 
 export { FILTRY_KUPONOW, type FiltryKuponow };
-// v3 (2026-12-02): domyślnie pewność od 70%, bez przełącznika kontroli rynkiem; stare klucze nie nadpisują nowych domyślnych.
-export const filtryKuponow = signal<FiltryKuponow>(czytaj(`${P}kupony.v3`, FILTRY_KUPONOW, naprawFiltryKuponow));
+// v4 (2026-12-11): cel kursu zamiast przedziału, pewność „Automatyczna”, min. kurs 1,15. Bez v4 czytamy v3 i przenosimy
+// ręcznie ustawione wartości (zWersji3), a dawne domyślne (pewność 70%, min. kurs 1,20 lub 1,10) dostają nowe domyślne.
+function czytajFiltryKuponow(): FiltryKuponow {
+  try {
+    if (localStorage.getItem(`${P}kupony.v4`)) return czytaj(`${P}kupony.v4`, FILTRY_KUPONOW, naprawFiltryKuponow);
+    const v3 = localStorage.getItem(`${P}kupony.v3`);
+    return v3 ? zWersji3(JSON.parse(v3)) : { ...FILTRY_KUPONOW };
+  } catch {
+    return { ...FILTRY_KUPONOW };
+  }
+}
+export const filtryKuponow = signal<FiltryKuponow>(czytajFiltryKuponow());
 /**
  * Wybrany model pewności: jeden wspólny stan ekranów Typy, Mecz i Kupony (klucz `kupony.model` zostaje, żeby
  * wcześniejszy wybór w Kuponach przeszedł na pozostałe ekrany). Domyślnie model zalecany (statystyczny). Pamiętany osobno: „Przywróć domyślne” go nie zmienia.
@@ -65,7 +75,7 @@ effect(() => {
     /* prywatne okno */
   }
 });
-pamietaj(`${P}kupony.v3`, filtryKuponow);
+pamietaj(`${P}kupony.v4`, filtryKuponow);
 
 // ---------------------------------------------------------------- trasa (hash)
 

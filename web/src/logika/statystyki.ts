@@ -1,6 +1,6 @@
 // Statystyki historii kuponów. Prawdziwe liczy bramka (Etap 6, te same reguły);
 // tu służą atrapie i testom: wypłata = stawka × (1 − podatek) × kurs, zwrot = stawka.
-import type { FiltrKombinacji, FiltrZagrane, KuponZapisany, Statystyki, TrybPodatku, WierszKombinacji } from '../bramka/typy';
+import type { FiltrKombinacji, FiltrZagrane, KuponZapisany, ModelKombinacji, Statystyki, TrybPodatku, WariantBb, WierszKombinacji } from '../bramka/typy';
 import { dzienPL } from './format';
 import { grupaZNazwy } from './grupaZNazwy';
 
@@ -77,53 +77,80 @@ export function policzStatystyki(wszystkie: KuponZapisany[], tryb: TrybPodatku, 
   };
 }
 
-/** Kupony pasujące do filtra kombinacji (przedział, model, próg); puste pole = wszystkie. */
-export function wKombinacji(k: Pick<KuponZapisany, 'przedzial' | 'model' | 'prog'>, f?: FiltrKombinacji): boolean {
+/** Kupony pasujące do filtra kombinacji (cel lub przedział, model, próg, wariant BetBuildera, miejsce); puste pole = wszystkie. */
+export function wKombinacji(k: Pick<KuponZapisany, 'przedzial' | 'model' | 'prog' | 'wariantBb' | 'miejsce'>, f?: FiltrKombinacji): boolean {
   if (!f) return true;
   if (f.przedzial && k.przedzial !== f.przedzial) return false;
   if (f.model && k.model !== f.model) return false;
   if (f.prog != null && (k.prog == null || Math.abs(k.prog - f.prog) > 1e-6)) return false;
+  if (f.wariant && k.wariantBb !== f.wariant) return false;
+  // kupony sprzed 2026-12-11 (bez miejsca) to najlepsze kupony swoich kombinacji
+  if (f.miejsce != null && (k.miejsce ?? 0) !== f.miejsce) return false;
   return true;
 }
 
+/** Cele kursu kuponów apki od 2026-12-11 (jak CELE_APKI w bramce). */
+export const CELE_APKI = ['~2,5', '~3,5', '~5'] as const;
+/** Przedziały kuponów apki do 2026-12-10: w Historii jako filtr i grupy zestawienia, gdy mają kupony. */
 export const PRZEDZIALY_APKI = ['2,5–3,5', '3,5–5', '5–10', '100+'] as const;
 export const MODELE_APKI = ['stat', 'pokrycia'] as const;
-export const PROGI_APKI = [0.7, 0.8, 0.9] as const;
+export const PROGI_APKI = [0.7, 0.75, 0.8, 0.85, 0.9] as const;
+export const WARIANTY_APKI = ['dowolny', 'tylko', 'bez'] as const;
+export const MIEJSCA_APKI = [0, 1, 2] as const;
 
 /**
- * Zestawienie 24 kombinacji kuponów apki (te same reguły co bramka: GET /statystyki/kombinacje). Szansa zapowiedziana =
- * średnia szansa algorytmu z kuponów wygranych i przegranych, faktyczna = odsetek wygranych wśród nich.
+ * Zestawienie kombinacji kuponów apki (te same reguły co bramka: GET /statystyki/kombinacje): 90 kombinacji od 2026-12-11
+ * (cel × model × próg × wariant BetBuildera) i kombinacje sprzed tej daty, które mają kupony albo „brak kuponu”.
+ * `miejsce` zawęża do najlepszego kuponu albo alternatywy. Szansa zapowiedziana = średnia szansa algorytmu z kuponów
+ * wygranych i przegranych, faktyczna = odsetek wygranych wśród nich.
  */
-export function policzKombinacje(kupony: KuponZapisany[], braki: { przedzial: string; model: string; prog: number }[], tryb: TrybPodatku): WierszKombinacji[] {
+export function policzKombinacje(
+  kupony: KuponZapisany[],
+  braki: { przedzial: string; model: string; prog: number; wariant?: string | null }[],
+  tryb: TrybPodatku,
+  miejsce: number | null = null,
+): WierszKombinacji[] {
   const r2 = (x: number) => Math.round(x * 100) / 100;
   const r4 = (x: number) => Math.round(x * 10_000) / 10_000;
-  return PRZEDZIALY_APKI.flatMap((przedzial) =>
-    MODELE_APKI.flatMap((model) =>
-      PROGI_APKI.map((prog): WierszKombinacji => {
-        const f = { przedzial, model, prog };
-        const lista = kupony.filter((k) => k.model && wKombinacji(k, f));
-        const rozl = lista.map((k) => ({ k, w: wyplata(k, tryb) })).filter((x): x is { k: KuponZapisany; w: number } => x.w != null);
-        const wyg = rozl.filter((x) => x.k.status === 'wygrany');
-        const prz = rozl.filter((x) => x.k.status === 'przegrany');
-        const zSzansa = [...wyg, ...prz].filter((x) => x.k.szansa != null);
-        const stawki = rozl.reduce((a, x) => a + x.k.stawka, 0);
-        const bilans = rozl.reduce((a, x) => a + x.w - x.k.stawka, 0);
-        return {
-          przedzial, model, prog,
-          kupony: lista.length,
-          rozliczone: rozl.length,
-          wygrane: wyg.length,
-          przegrane: prz.length,
-          otwarte: lista.length - rozl.length,
-          braki: braki.filter((b) => b.przedzial === przedzial && b.model === model && Math.abs(b.prog - prog) < 1e-6).length,
-          skutecznosc: wyg.length + prz.length ? r4(wyg.length / (wyg.length + prz.length)) : null,
-          bilans: r2(bilans),
-          roi: stawki ? r4(bilans / stawki) : null,
-          sredniKurs: lista.length ? r2(lista.reduce((a, k) => a + k.kurs, 0) / lista.length) : null,
-          szansaZapowiedziana: zSzansa.length ? r4(zSzansa.reduce((a, x) => a + x.k.szansa!, 0) / zSzansa.length) : null,
-          szansaFaktyczna: wyg.length + prz.length ? r4(wyg.length / (wyg.length + prz.length)) : null,
-        };
-      }),
-    ),
-  );
+  const klucz = (p: string, m: string, g: number, w: string | null | undefined) => `${p}|${m}|${Math.round(g * 100)}|${w ?? ''}`;
+  type Komb = { przedzial: string; model: ModelKombinacji; prog: number; wariant: WariantBb | null };
+  const siatka = new Map<string, Komb>();
+  for (const p of CELE_APKI) for (const m of MODELE_APKI) for (const g of PROGI_APKI) for (const w of WARIANTY_APKI) siatka.set(klucz(p, m, g, w), { przedzial: p, model: m, prog: g, wariant: w });
+  const zMiejsca = kupony.filter((k) => k.model && k.prog != null && (miejsce == null || (k.miejsce ?? 0) === miejsce));
+  for (const k of zMiejsca) {
+    const x = klucz(k.przedzial, k.model!, k.prog!, k.wariantBb);
+    if (!siatka.has(x)) siatka.set(x, { przedzial: k.przedzial, model: k.model!, prog: k.prog!, wariant: k.wariantBb ?? null });
+  }
+  // „brak kuponu” dotyczy całej kombinacji, czyli miejsca najlepszego kuponu
+  const brakiM = miejsce != null && miejsce !== 0 ? [] : braki;
+  for (const b of brakiM) {
+    const x = klucz(b.przedzial, b.model, b.prog, b.wariant);
+    if (!siatka.has(x)) siatka.set(x, { przedzial: b.przedzial, model: b.model as ModelKombinacji, prog: b.prog, wariant: (b.wariant as WariantBb | null) ?? null });
+  }
+  return [...siatka.values()].map(({ przedzial, model, prog, wariant }): WierszKombinacji => {
+    const ten = (x: { przedzial: string; model?: string | null; prog?: number | null }, w: string | null | undefined) =>
+      x.przedzial === przedzial && x.model === model && x.prog != null && Math.abs(x.prog - prog) < 1e-6 && (w ?? null) === wariant;
+    const lista = zMiejsca.filter((k) => ten(k, k.wariantBb));
+    const rozl = lista.map((k) => ({ k, w: wyplata(k, tryb) })).filter((x): x is { k: KuponZapisany; w: number } => x.w != null);
+    const wyg = rozl.filter((x) => x.k.status === 'wygrany');
+    const prz = rozl.filter((x) => x.k.status === 'przegrany');
+    const zSzansa = [...wyg, ...prz].filter((x) => x.k.szansa != null);
+    const stawki = rozl.reduce((a, x) => a + x.k.stawka, 0);
+    const bilans = rozl.reduce((a, x) => a + x.w - x.k.stawka, 0);
+    return {
+      przedzial, model, prog, wariant,
+      kupony: lista.length,
+      rozliczone: rozl.length,
+      wygrane: wyg.length,
+      przegrane: prz.length,
+      otwarte: lista.length - rozl.length,
+      braki: brakiM.filter((b) => ten(b, b.wariant)).length,
+      skutecznosc: wyg.length + prz.length ? r4(wyg.length / (wyg.length + prz.length)) : null,
+      bilans: r2(bilans),
+      roi: stawki ? r4(bilans / stawki) : null,
+      sredniKurs: lista.length ? r2(lista.reduce((a, k) => a + k.kurs, 0) / lista.length) : null,
+      szansaZapowiedziana: zSzansa.length ? r4(zSzansa.reduce((a, x) => a + x.k.szansa!, 0) / zSzansa.length) : null,
+      szansaFaktyczna: wyg.length + prz.length ? r4(wyg.length / (wyg.length + prz.length)) : null,
+    };
+  });
 }

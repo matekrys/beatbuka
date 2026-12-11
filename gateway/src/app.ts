@@ -25,7 +25,7 @@ import {
   zmienWlasnaKsywke,
 } from "./osoby";
 import { stanLimitow } from "./limity";
-import { filtrSql, kombinacjaZ, MODELE, PROGI, PRZEDZIALY_APKI, poprawKupon, wczytajKupony, zakres, zapiszKuponKodu, type TrybPodatku } from "./kupony";
+import { CELE_APKI, filtrSql, kombinacjaZ, MODELE, PROGI, WARIANTY_BB, poprawKupon, wczytajKupony, zakres, zapiszKuponKodu, type TrybPodatku } from "./kupony";
 import { odswiez, stan } from "./odswiez";
 import { czytajWyniki, doRozliczenia, dziennikRozliczen, GODZ_DO_RECZNEGO, kolejkaReczna, przeliczKupony, rozliczKupon, zapiszWyniki } from "./rozliczanie";
 import { bilansKuponu, kombinacjeApki, policzStatystyki, type BrakApki } from "./statystyki";
@@ -166,17 +166,26 @@ async function brakiApki(db: D1Database, kb: ReturnType<typeof kombinacjaZ>): Pr
   if (kb.przedzial) (w.push("przedzial = ?"), p.push(kb.przedzial));
   if (kb.model) (w.push("model = ?"), p.push(kb.model));
   if (kb.prog != null) (w.push("ABS(prog - ?) < 0.001"), p.push(kb.prog));
-  const { results } = await db.prepare(`SELECT przedzial, model, prog FROM apka_braki WHERE ${w.join(" AND ")}`).bind(...p).all<BrakApki>();
+  if (kb.wariant_bb) (w.push("wariant_bb = ?"), p.push(kb.wariant_bb));
+  // „brak kuponu” dotyczy całej kombinacji, czyli miejsca najlepszego kuponu
+  if (kb.miejsce != null && kb.miejsce !== 0) w.push("0 = 1");
+  const { results } = await db.prepare(`SELECT przedzial, model, prog, wariant_bb FROM apka_braki WHERE ${w.join(" AND ")}`).bind(...p).all<BrakApki>();
   return results;
 }
 
-/** Zestawienie 24 kombinacji kuponów apki (przedział × model × próg pewności). Kupony apki widzi każdy zalogowany. */
+/**
+ * Zestawienie kombinacji kuponów apki: 90 kombinacji od 2026-12-11 (cel ~2,5/~3,5/~5 × model × próg 70–90% × wariant
+ * BetBuildera), plus kombinacje sprzed tej daty, jeśli mają kupony. `?miejsce=0|1|2` zawęża do najlepszego kuponu
+ * albo alternatywy; bez niego miejsca się sumują. Kupony apki widzi każdy zalogowany.
+ */
 trasa("GET", "/statystyki/kombinacje", async ({ req, env, z, url }) => {
   const teraz = z.teraz();
   const k = await wymagajKodu(env, req, teraz);
-  const kupony = await wczytajKupony(env.DB, zakres(k, "apka"), "1 = 1", teraz);
+  const kb = kombinacjaZ(url.searchParams);
+  const miejsce = { miejsce: kb.miejsce ?? null };
+  const kupony = await wczytajKupony(env.DB, zakres(k, "apka"), "1 = 1", teraz, { kombinacja: miejsce });
   const t = tryb(url.searchParams.get("podatek"));
-  return json({ podatek: t, ...kombinacjeApki(kupony, await brakiApki(env.DB, {}), t, { przedzialy: PRZEDZIALY_APKI, modele: MODELE, progi: PROGI }) });
+  return json({ podatek: t, ...kombinacjeApki(kupony, await brakiApki(env.DB, miejsce), t, { przedzialy: CELE_APKI, modele: MODELE, progi: PROGI, warianty: WARIANTY_BB }) });
 });
 
 // ---------- GitHub Actions (sekret X-Actions-Sekret) ----------

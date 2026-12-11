@@ -44,12 +44,28 @@ describe('statystyki historii', () => {
 
 describe('kombinacje kuponów apki', () => {
   const ka = (status: KuponZapisany['status'], kurs: number, model: 'stat' | 'pokrycia', prog: number, szansa: number, przedzial = '2,5–3,5') => ({ ...k(status, kurs, 0, true, '2026-11-20', przedzial), model, prog, szansa });
-  it('24 wiersze, braki, szansa zapowiedziana i faktyczna z rozliczonych', () => {
+  it('stare kombinacje (przedziały, bez wariantu) obok 90 nowych; braki, szansa zapowiedziana i faktyczna z rozliczonych', () => {
     const w = policzKombinacje([ka('wygrany', 3, 'stat', 0.7, 0.4), ka('przegrany', 2.6, 'stat', 0.7, 0.3), ka('otwarty', 3.2, 'stat', 0.7, 0.5), ka('wygrany', 4, 'pokrycia', 0.9, 0.6, '3,5–5')], [{ przedzial: '100+', model: 'stat', prog: 0.9 }], '0');
-    expect(w).toHaveLength(24);
-    expect(w[0]).toMatchObject({ przedzial: '2,5–3,5', model: 'stat', prog: 0.7, kupony: 3, rozliczone: 2, otwarte: 1, bilans: 1, roi: 0.5, sredniKurs: 2.93, szansaZapowiedziana: 0.35, szansaFaktyczna: 0.5 });
+    expect(w).toHaveLength(93);
+    expect(w.find((x) => x.przedzial === '2,5–3,5')).toMatchObject({ przedzial: '2,5–3,5', model: 'stat', prog: 0.7, wariant: null, kupony: 3, rozliczone: 2, otwarte: 1, bilans: 1, roi: 0.5, sredniKurs: 2.93, szansaZapowiedziana: 0.35, szansaFaktyczna: 0.5 });
     expect(w.find((x) => x.przedzial === '100+' && x.model === 'stat' && x.prog === 0.9)).toMatchObject({ kupony: 0, braki: 1, skutecznosc: null });
     expect(w.find((x) => x.przedzial === '3,5–5' && x.model === 'pokrycia' && x.prog === 0.9)!.wygrane).toBe(1);
+  });
+  it('90 kombinacji od 2026-12-11: wariant BetBuildera, miejsca sumują się albo zawężają, braki tylko przy najlepszym', () => {
+    const n = (miejsce: number, wariantBb: 'dowolny' | 'tylko' | 'bez', status: KuponZapisany['status'] = 'wygrany') => ({ ...ka(status, 2.6, 'stat', 0.85, 0.4, '~2,5'), wariantBb, miejsce });
+    const kupony = [n(0, 'dowolny'), n(1, 'dowolny', 'przegrany'), n(2, 'dowolny'), n(0, 'bez')];
+    const braki = [{ przedzial: '~2,5', model: 'stat', prog: 0.85, wariant: 'tylko' }];
+    const w = policzKombinacje(kupony, braki, '0');
+    expect(w).toHaveLength(90);
+    const r = (lista: typeof w, wariant: string) => lista.find((x) => x.przedzial === '~2,5' && x.model === 'stat' && x.prog === 0.85 && x.wariant === wariant)!;
+    expect(r(w, 'dowolny')).toMatchObject({ kupony: 3, wygrane: 2, przegrane: 1 });
+    expect(r(w, 'tylko')).toMatchObject({ kupony: 0, braki: 1 });
+    const alt1 = policzKombinacje(kupony, braki, '0', 1);
+    expect(r(alt1, 'dowolny')).toMatchObject({ kupony: 1, przegrane: 1 });
+    expect(r(alt1, 'tylko')).toMatchObject({ braki: 0 });
+    expect(wKombinacji(n(2, 'dowolny'), { wariant: 'dowolny', miejsce: 2 })).toBe(true);
+    expect(wKombinacji(n(2, 'dowolny'), { miejsce: 0 })).toBe(false);
+    expect(wKombinacji(ka('wygrany', 3, 'stat', 0.8, 0.4), { miejsce: 0 })).toBe(true); // stary kupon = najlepszy
   });
   it('filtr kombinacji', () => {
     const x = ka('wygrany', 3, 'stat', 0.8, 0.4);

@@ -112,18 +112,18 @@ export async function zapiszKupon(
   wlasciciel: { id: number },
   k: KuponWejscie,
   teraz: Date,
-  extra: { zlecenie_id?: number | null; idem?: string | null; model?: string | null; prog?: number | null; szansa?: number | null } = {},
+  extra: { zlecenie_id?: number | null; idem?: string | null; model?: string | null; prog?: number | null; szansa?: number | null; wariant_bb?: string | null; miejsce?: number | null } = {},
 ): Promise<number | null> {
   const pierwszy = k.zdarzenia.map((z) => z.start_utc).sort()[0]!;
   const wyliczony = zaokr(k.zdarzenia.reduce((a, z) => a * z.kurs, 1));
   const r = await db
     .prepare(
-      `INSERT INTO kupony (osoba_id, zlecenie_id, przedzial, utworzono, pierwszy_start, kurs, kurs_wyliczony, stawka_j, podatek, zagrany, idem, model, prog, szansa)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (idem) DO NOTHING RETURNING id`,
+      `INSERT INTO kupony (osoba_id, zlecenie_id, przedzial, utworzono, pierwszy_start, kurs, kurs_wyliczony, stawka_j, podatek, zagrany, idem, model, prog, szansa, wariant_bb, miejsce)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (idem) DO NOTHING RETURNING id`,
     )
     .bind(
       wlasciciel.id, extra.zlecenie_id ?? null, k.przedzial, teraz.toISOString(), pierwszy, k.kurs, wyliczony, k.stawka_j, k.podatek, k.zagrany ? 1 : 0,
-      extra.idem ?? null, extra.model ?? null, extra.prog ?? null, extra.szansa ?? null,
+      extra.idem ?? null, extra.model ?? null, extra.prog ?? null, extra.szansa ?? null, extra.wariant_bb ?? null, extra.miejsce ?? null,
     )
     .first<{ id: number }>();
   if (!r) return null; // duplikat idem
@@ -222,6 +222,9 @@ export interface KuponWyjscie {
   model: string | null;
   prog: number | null;
   szansa: number | null;
+  /** Kupony apki od 2026-12-11: wariant BetBuildera (dowolny / tylko / bez) i miejsce (0 najlepszy, 1–2 alternatywy). */
+  wariant_bb?: string | null;
+  miejsce?: number | null;
   /** Ręczne rozliczenie całego kuponu przez admina (ma pierwszeństwo) i uwagi. */
   status_reczny: "wygrany" | "przegrany" | "zwrot" | null;
   uwagi: string | null;
@@ -250,32 +253,45 @@ export function zakres(ktos: Ktos, z: string | null, domyslny = "moje"): Zakres 
   throw new BladHttp(ktos.rola === "admin" ? 400 : 403, "zly_zakres", "Dostępne zakresy: moje, wszyscy (zbiorczo), apka, zlecenie:ID; administrator także wszystkie i osoba:ID.");
 }
 
-// ---------- Kombinacje kuponów apki (przedział × model × próg pewności) ----------
+// ---------- Kombinacje kuponów apki (cel kursu × model × próg pewności × wariant BetBuildera × miejsce) ----------
 
 export const MODELE = ["stat", "pokrycia"] as const;
-export const PROGI = [0.7, 0.8, 0.9] as const;
+/** Progi pewności kombinacji: do 2026-12-10 70/80/90, od 2026-12-11 co 5 (decyzja autora). */
+export const PROGI = [0.7, 0.75, 0.8, 0.85, 0.9] as const;
+/** Cele kursu kuponów apki od 2026-12-11 (zestawienie pokazuje je zawsze, także bez kuponów). */
+export const CELE_APKI = ["~2,5", "~3,5", "~5"] as const;
+/** Przedziały kuponów apki do 2026-12-10: w zestawieniu tylko, gdy mają kupony. */
 export const PRZEDZIALY_APKI = ["2,5–3,5", "3,5–5", "5–10", "100+"] as const;
+export const WARIANTY_BB = ["dowolny", "tylko", "bez"] as const;
+export const MIEJSCA = [0, 1, 2] as const;
 
 export interface Kombinacja {
   przedzial?: string | null;
   model?: string | null;
   prog?: number | null;
+  wariant_bb?: string | null;
+  miejsce?: number | null;
 }
 
-/** Filtr kombinacji z parametrów adresu: przedzial, model (stat/pokrycia), prog (0.7 albo 70). */
+/** Filtr kombinacji z parametrów adresu: przedzial, model (stat/pokrycia), prog (0.7 albo 70), wariant (BetBuilder), miejsce (0–2). */
 export function kombinacjaZ(q: URLSearchParams): Kombinacja {
   const przedzial = q.get("przedzial");
   const model = q.get("model");
   const progT = q.get("prog");
+  const wariant = q.get("wariant");
+  const miejsceT = q.get("miejsce");
   if (model && !MODELE.includes(model as never)) throw new BladHttp(400, "zly_model", "Model: stat albo pokrycia.");
   let prog: number | null = null;
   if (progT) {
     const n = Number(progT.replace(",", "."));
     prog = n > 1 ? n / 100 : n;
-    if (!PROGI.some((p) => Math.abs(p - prog!) < 0.001)) throw new BladHttp(400, "zly_prog", "Próg pewności: 70, 80 albo 90.");
+    if (!PROGI.some((p) => Math.abs(p - prog!) < 0.001)) throw new BladHttp(400, "zly_prog", "Próg pewności: 70, 75, 80, 85 albo 90.");
   }
+  if (wariant && !WARIANTY_BB.includes(wariant as never)) throw new BladHttp(400, "zly_wariant", "Wariant BetBuildera: dowolny, tylko albo bez.");
+  const miejsce = miejsceT ? Number(miejsceT) : null;
+  if (miejsce !== null && !MIEJSCA.includes(miejsce as never)) throw new BladHttp(400, "zle_miejsce", "Miejsce: 0 (najlepszy), 1 albo 2 (alternatywy).");
   if (przedzial && przedzial.length > 20) throw new BladHttp(400, "zly_przedzial", "Nieprawidłowy przedział.");
-  return { przedzial: przedzial || null, model: model || null, prog };
+  return { przedzial: przedzial || null, model: model || null, prog, wariant_bb: wariant || null, miejsce };
 }
 
 export function filtrSql(f: string | null, domyslny: Filtr = "zagrane"): string {
@@ -308,6 +324,15 @@ export async function wczytajKupony(
     warunki.push("ABS(c.prog - ?) < 0.001");
     parametry.push(kb.prog);
   }
+  if (kb.wariant_bb) {
+    warunki.push("c.wariant_bb = ?");
+    parametry.push(kb.wariant_bb);
+  }
+  if (kb.miejsce != null) {
+    // kupony apki sprzed 2026-12-11 (bez miejsca) to najlepsze kupony swoich kombinacji
+    warunki.push(kb.miejsce === 0 ? "COALESCE(c.miejsce, 0) = 0" : "c.miejsce = ?");
+    if (kb.miejsce !== 0) parametry.push(kb.miejsce);
+  }
   if (opcje.przed) {
     warunki.push("c.id < ?");
     parametry.push(opcje.przed);
@@ -317,25 +342,18 @@ export async function wczytajKupony(
     parametry.push(opcje.status);
   }
   const limit = opcje.limit ?? 100_000;
-  const { results: kupony } = await db
-    .prepare(
-      `SELECT c.*, k.ksywka AS kto FROM kupony c JOIN osoby k ON k.id = c.osoba_id
-       WHERE ${warunki.join(" AND ")} ORDER BY c.id DESC LIMIT ?`,
-    )
-    .bind(...parametry, limit)
-    .all<Record<string, unknown>>();
+  const wybor = `SELECT c.id FROM kupony c JOIN osoby k ON k.id = c.osoba_id WHERE ${warunki.join(" AND ")} ORDER BY c.id DESC LIMIT ?`;
+  // Kupony i ich zdarzenia: dwa zapytania niezależnie od liczby kuponów (dawniej jedno na 90 kuponów, co przy ~270 kuponach
+  // apki dziennie po kilku tygodniach przekraczało limit zapytań D1 na jedno wywołanie Workera w darmowym planie).
+  const wyniki = await db.batch<Record<string, unknown>>([
+    db
+      .prepare(`SELECT c.*, k.ksywka AS kto FROM kupony c JOIN osoby k ON k.id = c.osoba_id WHERE c.id IN (${wybor}) ORDER BY c.id DESC`)
+      .bind(...parametry, limit),
+    db.prepare(`SELECT * FROM zdarzenia WHERE kupon_id IN (${wybor}) ORDER BY start_utc, id`).bind(...parametry, limit),
+  ]);
+  const kupony = wyniki[0]!.results;
+  const zdarzenia = wyniki[1]!.results;
   if (!kupony.length) return [];
-  const ids = kupony.map((k) => k.id as number);
-  const zdarzenia: Record<string, unknown>[] = [];
-  // D1 ma limit 100 parametrów na zapytanie.
-  for (let i = 0; i < ids.length; i += 90) {
-    const czesc = ids.slice(i, i + 90);
-    const { results } = await db
-      .prepare(`SELECT * FROM zdarzenia WHERE kupon_id IN (${czesc.map(() => "?").join(",")}) ORDER BY start_utc, id`)
-      .bind(...czesc)
-      .all<Record<string, unknown>>();
-    zdarzenia.push(...results);
-  }
   const wgKuponu = new Map<number, ZdarzenieWyjscie[]>();
   for (const e of zdarzenia) {
     const lista = wgKuponu.get(e.kupon_id as number) ?? [];
@@ -379,6 +397,8 @@ export async function wczytajKupony(
     model: (c.model as string | null) ?? null,
     prog: (c.prog as number | null) ?? null,
     szansa: (c.szansa as number | null) ?? null,
+    wariant_bb: (c.wariant_bb as string | null) ?? null,
+    miejsce: (c.miejsce as number | null) ?? null,
     status_reczny: (c.status_reczny as KuponWyjscie["status_reczny"]) ?? null,
     uwagi: (c.uwagi as string | null) ?? null,
     zdarzenia: wgKuponu.get(c.id as number) ?? [],

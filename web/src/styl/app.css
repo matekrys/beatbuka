@@ -974,3 +974,69 @@ button.pew-przelacznik:hover { background: var(--color-ink-soft); }
 .osoba-info .email { color: var(--color-ink); }
 .osoba-akcje { display: flex; align-items: center; gap: 14px; }
 .tabela-adm td.num, .tabela-adm td.prawo { white-space: nowrap; }
+
+/* ---------- Kupony „pyk pyk” (2026-12-11): na wierzchu cel kursu i termin, reszta pod „Więcej ustawień” ---------- */
+.filtry-kuponow .rzad-glowny { gap: 10px 16px; }
+.wybor-celu { display: inline-flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.pole-celu input { width: 96px; }
+.opis-celu { margin: -4px 0 0; font-size: 13px; }
+.wiecej-ustawien {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px;
+  border-radius: var(--radius-pill); border: 1px solid var(--color-line); background: transparent; color: var(--color-ink);
+  font-weight: 600; font-size: 14px; cursor: pointer;
+}
+.wiecej-ustawien:hover { border-color: rgba(255, 214, 10, .5); }
+.wiecej-ustawien svg { flex: none; width: 16px; height: 16px; }
+.wiecej-ustawien { white-space: nowrap; }
+.wiecej-ustawien .szewron { transition: transform .15s; }
+.wiecej-ustawien[aria-expanded='true'] .szewron { transform: rotate(180deg); }
+.wiecej-ustawien .licznik-zmian {
+  padding: 2px 8px; border-radius: var(--radius-pill); background: rgba(255, 214, 10, .14); color: var(--color-accent);
+  font-size: 12px; font-weight: 700;
+}
+.panel-ustawien {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px 20px; padding: 16px;
+  border: 1px solid var(--color-line); border-radius: var(--radius-card, 16px); background: var(--color-surface);
+}
+.ustawienie { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ustawienie.szerokie, .ustawienia-stopka { grid-column: 1 / -1; }
+.ustawienie.podwojne { grid-column: span 2; }
+.ustawienie-pole .pole { width: 100%; max-width: 260px; }
+.ustawienie-etykieta { font-size: 12px; font-weight: 600; color: var(--color-mute); }
+.ustawienie-pole { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.ustawienie-pole .pole select { width: 100%; }
+.ustawienie-pole .pole-min-kursu label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.ustawienie-pole .komunikat-bledu { margin: 0; flex-basis: 100%; }
+.ustawienie-pole .chipy { flex-wrap: wrap; }
+.ustawienia-stopka { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid var(--color-line); font-size: 13px; }
+.ustawienia-stopka .przywroc { border-style: dashed; }
+.ustawienia-stopka .przywroc:disabled { opacity: .45; cursor: default; }
+.kupon-glowa .prog-kuponu { color: var(--color-ink); font-weight: 600; }
+.kupon-glowa .poza-celem { color: var(--color-accent); }
+@media (max-width: 640px) {
+  .filtry-kuponow .rzad-glowny { flex-direction: column; align-items: stretch; }
+  .filtry-kuponow .rzad-glowny > .segment, .wybor-celu > .segment { width: 100%; }
+  .filtry-kuponow .rzad-glowny .segment button { flex: 1 1 0; padding: 0 6px; }
+  .wybor-celu { width: 100%; }
+  .wiecej-ustawien { align-self: stretch; justify-content: flex-start; }
+  .wiecej-ustawien .szewron { margin-left: auto; }
+  .panel-ustawien { grid-template-columns: 1fr; padding: 14px; }
+  .ustawienie.podwojne { grid-column: auto; }
+  .ustawienie-pole .pole { max-width: none; }
+  .ustawienie-pole .segment-z-i { width: 100%; }
+  .ustawienie-pole .segment-z-i .segment { flex: 1 1 auto; }
+  .ustawienie-pole .chipy { margin: 0; padding: 0; }
+}
+@media (max-width: 420px) {
+  /* Kupony: przełącznik modelu z (i) mieści się w 390 px bez ucinania „Same pokrycia” */
+  .przelacznik-modelu.zwarty .segment button { padding: 0 7px; font-size: 13px; }
+  .przelacznik-modelu.zwarty .segment .plakietka { margin-left: 4px; padding: 1px 4px; font-size: 9px; }
+}
+@media (max-width: 640px) {
+  .filtry-kuponow .ustawienie-pole .pole select { max-width: none; }
+  .panel-ustawien .segment button { padding: 0 8px; font-size: 13px; }
+}
+.ustawienie-glowa { display: inline-flex; align-items: center; gap: 2px; min-height: 18px; }
+.ustawienie-glowa .objasnienie { position: relative; }
+.ustawienie-glowa .objasnienie-dymek { left: -8px; right: auto; }
+@media (max-width: 640px) { .panel-ustawien .ustawienie-pole > .segment { width: 100%; } .panel-ustawien .ustawienie-pole > .segment button { flex: 1 1 auto; } }

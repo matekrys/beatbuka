@@ -2,12 +2,12 @@
 // (limity, 30 min „świeże bez limitu”, „czy warto”), żeby strona była kompletna przed wdrożeniem bramki.
 import { czyWarto, PROGI_DOMYSLNE } from '../logika/czyWarto';
 import { dzienPL } from '../logika/format';
-import { MODELE_APKI, PROGI_APKI, PRZEDZIALY_APKI, policzKombinacje, policzStatystyki, wKombinacji } from '../logika/statystyki';
+import { CELE_APKI, MIEJSCA_APKI, MODELE_APKI, PROGI_APKI, WARIANTY_APKI, policzKombinacje, policzStatystyki, wKombinacji } from '../logika/statystyki';
 import { T } from '../teksty';
 import type { Swiezosc } from '../typy';
 import {
   BladBramki,
-  type Bramka, type KuponZapisany, type Osoba, type StanBramki, type StatusKuponu, type Uzytkownik, type WpisRozliczenia, type WynikLogowania,
+  type Bramka, type KuponZapisany, type WariantBb, type Osoba, type StanBramki, type StatusKuponu, type Uzytkownik, type WpisRozliczenia, type WynikLogowania,
   type ZakresHistorii,
 } from './typy';
 
@@ -104,57 +104,65 @@ function przykladoweKupony(kto: string, ziarno: number, ile: number): KuponZapis
   return out;
 }
 
-const ZAKRESY_PRZEDZIALOW: Record<string, [number, number]> = { '2,5–3,5': [2.5, 3.5], '3,5–5': [3.5, 5], '5–10': [5, 10], '100+': [100, 260] };
+type BrakAtrapy = { przedzial: string; model: string; prog: number; wariant: WariantBb; wariantBb: WariantBb; miejsce: number; dzien: string };
 
 /**
- * Kupony dzienne apki: 24 kombinacje (przedział × model × próg) przez 21 dni. Wyższy próg pewności częściej nie daje
- * kuponu („brak kuponu”), Model pokryć deklaruje wyższą szansę, niż trafia (żeby zestawienie miało co pokazać).
+ * Kupony dzienne apki od 2026-12-11: 90 kombinacji (cel ~2,5/~3,5/~5 × model × próg 70–90% × wariant BetBuildera),
+ * z każdej najlepszy kupon i 2 alternatywy, przez 7 dni. Wyższy próg i „Tylko BetBuilder” częściej nie dają kuponu,
+ * Model pokryć deklaruje wyższą szansę, niż trafia (żeby zestawienie miało co pokazać).
  */
-function kuponyApki(): { kupony: KuponZapisany[]; braki: { przedzial: string; model: string; prog: number; dzien: string }[] } {
+function kuponyApki(): { kupony: KuponZapisany[]; braki: BrakAtrapy[] } {
   const r = losowa(23);
   const teraz = Date.now();
   const kupony: KuponZapisany[] = [];
-  const braki: { przedzial: string; model: string; prog: number; dzien: string }[] = [];
-  for (let d = 20; d >= 0; d--) {
+  const braki: BrakAtrapy[] = [];
+  const CEL: Record<string, number> = { '~2,5': 2.5, '~3,5': 3.5, '~5': 5 };
+  for (let d = 6; d >= 0; d--) {
     const dzien = new Date(teraz - d * 86_400_000);
-    for (const przedzial of PRZEDZIALY_APKI) {
+    for (const przedzial of CELE_APKI) {
       for (const model of MODELE_APKI) {
         for (const prog of PROGI_APKI) {
-          const pBraku = model === 'stat' ? { 0.7: 0.04, 0.8: 0.45, 0.9: 0.9 }[prog]! : { 0.7: 0.01, 0.8: 0.06, 0.9: przedzial === '100+' ? 0.7 : 0.25 }[prog]!;
-          if (r() < pBraku) {
-            braki.push({ przedzial, model, prog, dzien: dzienPL(dzien) });
-            continue;
+          for (const wariant of WARIANTY_APKI) {
+            const pBraku = (model === 'stat' ? (prog - 0.7) * 3.5 : (prog - 0.7) * 0.8) + (wariant === 'tylko' ? 0.15 : 0);
+            if (r() < pBraku) {
+              braki.push({ przedzial, model, prog, wariant, wariantBb: wariant, miejsce: 0, dzien: dzienPL(dzien) });
+              continue;
+            }
+            for (const miejsce of MIEJSCA_APKI) {
+              if (miejsce > 0 && r() < 0.15 * miejsce) break;
+              const kurs = Math.round(CEL[przedzial]! * (1 + r() * 0.12) * 100) / 100;
+              const n = 2 + Math.floor(r() * 4);
+              const szansa = Math.min(0.92, (model === 'stat' ? 0.97 - miejsce * 0.05 : 1.25 + (prog - 0.7)) / kurs);
+              const faktyczna = model === 'stat' ? szansa * (0.92 + (prog - 0.7) * 0.4) : szansa * 0.74;
+              const otwarty = d === 0;
+              const trafil = r() < faktyczna;
+              const p = szansa ** (1 / n);
+              const zdarzenia = Array.from({ length: n }, (_, j) => {
+                const [mecz, nazwa] = PRZYKLADY[Math.floor(r() * PRZYKLADY.length)];
+                const status: StatusKuponu = otwarty ? 'otwarty' : trafil || j < n - 1 ? 'wygrany' : 'przegrany';
+                return { mecz, nazwa, kurs: Math.round(kurs ** (1 / n) * 100) / 100, pewnosc: Math.max(prog, Math.round(p * 100) / 100), status, betbuilder: wariant !== 'bez' && j < 2 && (wariant === 'tylko' || r() < 0.4) };
+              });
+              const status: StatusKuponu = otwarty ? 'otwarty' : trafil ? 'wygrany' : 'przegrany';
+              kupony.push({
+                id: `apka-${d}-${przedzial}-${model}-${prog}-${wariant}-${miejsce}`,
+                utworzono: new Date(dzien.getTime() - (dzien.getTime() % 86_400_000) + 4.5 * 3_600_000).toISOString(),
+                kto: 'Apka',
+                przedzial,
+                kurs,
+                stawka: 1,
+                podatek: 0.12,
+                zagrany: true,
+                status,
+                wyplata: status === 'wygrany' ? Math.round(kurs * 0.88 * 100) / 100 : otwarty ? null : 0,
+                zdarzenia,
+                model,
+                prog,
+                szansa: Math.round(szansa * 10_000) / 10_000,
+                wariantBb: wariant,
+                miejsce,
+              });
+            }
           }
-          const [od, doo] = ZAKRESY_PRZEDZIALOW[przedzial];
-          const kurs = Math.round((od + r() * (doo - od) * 0.6) * 100) / 100;
-          const n = przedzial === '100+' ? 14 + Math.floor(r() * 5) : 2 + Math.floor(r() * 4);
-          const szansa = Math.min(0.92, (model === 'stat' ? 0.97 : 1.25 + (prog - 0.7)) / kurs);
-          const faktyczna = model === 'stat' ? szansa * (0.92 + (prog - 0.7) * 0.4) : szansa * 0.74;
-          const otwarty = d === 0;
-          const trafil = r() < faktyczna;
-          const p = szansa ** (1 / n);
-          const zdarzenia = Array.from({ length: n }, (_, j) => {
-            const [mecz, nazwa] = PRZYKLADY[Math.floor(r() * PRZYKLADY.length)];
-            const status: StatusKuponu = otwarty ? 'otwarty' : trafil || j < n - 1 ? 'wygrany' : 'przegrany';
-            return { mecz, nazwa, kurs: Math.round(kurs ** (1 / n) * 100) / 100, pewnosc: Math.max(prog, Math.round(p * 100) / 100), status, betbuilder: n > 4 && j % 3 === 0 };
-          });
-          const status: StatusKuponu = otwarty ? 'otwarty' : trafil ? 'wygrany' : 'przegrany';
-          kupony.push({
-            id: `apka-${d}-${przedzial}-${model}-${prog}`,
-            utworzono: new Date(dzien.getTime() - (dzien.getTime() % 86_400_000) + 4.5 * 3_600_000).toISOString(),
-            kto: 'Apka',
-            przedzial,
-            kurs,
-            stawka: 1,
-            podatek: 0.12,
-            zagrany: true,
-            status,
-            wyplata: status === 'wygrany' ? Math.round(kurs * 0.88 * 100) / 100 : otwarty ? null : 0,
-            zdarzenia,
-            model,
-            prog,
-            szansa: Math.round(szansa * 10_000) / 10_000,
-          });
         }
       }
     }
@@ -343,9 +351,9 @@ export function utworzAtrape(swiezosc: () => Promise<Swiezosc | null>): Bramka {
       const s = policzStatystyki(kuponyZakresu(zakres).filter((k) => wKombinacji(k, kombinacja)), podatek, filtr);
       return zakres === 'apka' ? { ...s, braki: APKA.braki.filter((b) => wKombinacji({ ...b, model: b.model as 'stat' }, kombinacja)).length } : s;
     },
-    async kombinacje(podatek) {
+    async kombinacje(podatek, miejsce) {
       await siec();
-      return policzKombinacje(APKA.kupony, APKA.braki, podatek);
+      return policzKombinacje(APKA.kupony, APKA.braki, podatek, miejsce ?? null);
     },
     admin: {
       async osoby() {
