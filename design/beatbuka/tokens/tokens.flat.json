@@ -1,0 +1,218 @@
+{
+  "color": {
+    "bg": {
+      "dark": "#0B0D11",
+      "light": "#F4F6FA"
+    },
+    "surface-1": {
+      "dark": "#14171D",
+      "light": "#FFFFFF"
+    },
+    "surface-2": {
+      "dark": "#1C2028",
+      "light": "#EDF0F5"
+    },
+    "surface-3": {
+      "dark": "#262B35",
+      "light": "#E1E6EE"
+    },
+    "line": {
+      "dark": "#2A303B",
+      "light": "#D6DCE5"
+    },
+    "line-strong": {
+      "dark": "#606B7D",
+      "light": "#7A8495"
+    },
+    "ink": {
+      "dark": "#F2F4F8",
+      "light": "#0E1116"
+    },
+    "ink-muted": {
+      "dark": "#9AA3B2",
+      "light": "#545E6E"
+    },
+    "ink-faint": {
+      "dark": "#6B7485",
+      "light": "#8A94A4"
+    },
+    "brand": {
+      "dark": "#C6F432",
+      "light": "#B8E62A"
+    },
+    "brand-hover": {
+      "dark": "#D4FF4F",
+      "light": "#A8D41E"
+    },
+    "brand-soft": {
+      "dark": "#2A3410",
+      "light": "#F1FBD0"
+    },
+    "brand-ink": {
+      "dark": "#D4F56A",
+      "light": "#4A6600"
+    },
+    "on-brand": {
+      "dark": "#0E1116",
+      "light": "#0E1116"
+    },
+    "hit": {
+      "dark": "#2BD99A",
+      "light": "#087A54"
+    },
+    "hit-soft": {
+      "dark": "#0F2E24",
+      "light": "#DCF5EA"
+    },
+    "mid": {
+      "dark": "#F5B53D",
+      "light": "#8A5905"
+    },
+    "mid-soft": {
+      "dark": "#33270F",
+      "light": "#FBEFD6"
+    },
+    "miss": {
+      "dark": "#FF6B78",
+      "light": "#BE1E35"
+    },
+    "miss-soft": {
+      "dark": "#3A1A20",
+      "light": "#FCE2E5"
+    },
+    "live": {
+      "dark": "{miss}",
+      "light": "{miss}"
+    },
+    "odds-up": {
+      "dark": "{hit}",
+      "light": "{hit}"
+    },
+    "odds-down": {
+      "dark": "{miss}",
+      "light": "{miss}"
+    },
+    "focus": {
+      "dark": "#D4F56A",
+      "light": "#4A6600"
+    },
+    "scrim": {
+      "dark": "#000000b3",
+      "light": "#0e111666"
+    }
+  },
+  "space": {
+    "space-0-5": "2px",
+    "space-1": "4px",
+    "space-2": "8px",
+    "space-3": "12px",
+    "space-4": "16px",
+    "space-5": "20px",
+    "space-6": "24px",
+    "space-8": "32px",
+    "space-10": "40px",
+    "space-12": "48px"
+  },
+  "radius": {
+    "radius-xs": "4px",
+    "radius-sm": "8px",
+    "radius-md": "12px",
+    "radius-lg": "16px",
+    "radius-xl": "24px",
+    "radius-pill": "999px"
+  },
+  "shadow": {
+    "shadow-card": {
+      "dark": "0 1px 0 #ffffff0a inset, 0 8px 24px #00000059",
+      "light": "0 1px 2px #0e111614, 0 8px 24px #0e11160f"
+    },
+    "shadow-sheet": {
+      "dark": "0 -12px 40px #000000a6",
+      "light": "0 -12px 40px #0e111633"
+    },
+    "shadow-focus": {
+      "dark": "0 0 0 2px #0B0D11, 0 0 0 4px #D4F56A",
+      "light": "0 0 0 2px #FFFFFF, 0 0 0 4px #4A6600"
+    }
+  },
+  "size": {
+    "tap-min": "44px",
+    "odds-h": "44px",
+    "odds-h-compact": "36px",
+    "bar-h": "6px",
+    "topbar-h": "64px",
+    "tabbar-h": "64px",
+    "content-max": "1280px",
+    "slip-w": "340px"
+  },
+  "breakpoint": {
+    "bp-tablet": "768px",
+    "bp-desktop": "1200px"
+  },
+  "duration": {
+    "motion-fast": "120ms",
+    "motion-base": "200ms",
+    "motion-slow": "320ms"
+  },
+  "font": {
+    "display": "Archivo, \"Arial Narrow\", system-ui, sans-serif",
+    "sans": "Inter, system-ui, \"Segoe UI\", Roboto, sans-serif"
+  },
+  "text": {
+    "display-xl": {
+      "fontSize": "40px",
+      "lineHeight": "44px",
+      "fontWeight": 800
+    },
+    "display-l": {
+      "fontSize": "28px",
+      "lineHeight": "32px",
+      "fontWeight": 800
+    },
+    "display-m": {
+      "fontSize": "20px",
+      "lineHeight": "24px",
+      "fontWeight": 800
+    },
+    "title": {
+      "fontSize": "16px",
+      "lineHeight": "22px",
+      "fontWeight": 600
+    },
+    "body": {
+      "fontSize": "15px",
+      "lineHeight": "22px",
+      "fontWeight": 400
+    },
+    "body-s": {
+      "fontSize": "13px",
+      "lineHeight": "18px",
+      "fontWeight": 500
+    },
+    "label": {
+      "fontSize": "13px",
+      "lineHeight": "16px",
+      "fontWeight": 600
+    },
+    "caption": {
+      "fontSize": "12px",
+      "lineHeight": "16px",
+      "fontWeight": 600
+    },
+    "odds": {
+      "fontSize": "15px",
+      "lineHeight": "20px",
+      "fontWeight": 700
+    },
+    "odds-l": {
+      "fontSize": "22px",
+      "lineHeight": "28px",
+      "fontWeight": 800
+    },
+    "stat-xl": {
+      "fontSize": "34px",
+      "lineHeight": "36px",
+      "fontWeight": 800
+    }
+  }
+}

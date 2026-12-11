@@ -16,6 +16,7 @@ import { MODELE_APKI, PROGI_APKI, PRZEDZIALY_APKI, wyplata } from '../logika/sta
 import { OknoZapisu, type CelZapisu } from '../kupony/OknoZapisu';
 import { oknoLogowania, uzytkownik, ustawienia } from '../stan';
 import { T } from '../teksty';
+import { token, zAlfa } from '../styl/kolory';
 
 const H = T.historia;
 const NA_STRONE = 25;
@@ -35,8 +36,8 @@ function WykresBilansu({ s }: { s: Statystyki }) {
       legend: { show: false },
       series: [
         {},
-        { label: H.kafelki.bilans, stroke: '#4DA3FF', width: 2.5, fill: 'rgba(77,163,255,.10)', points: { show: false } },
-        { label: 'zero', stroke: '#9B9BA5', width: 1, dash: [3, 4], points: { show: false } },
+        { label: H.kafelki.bilans, stroke: token('--color-series'), width: 2.5, fill: zAlfa('--color-series', 0.1), points: { show: false } },
+        { label: 'zero', stroke: token('--ink-muted'), width: 1, dash: [3, 4], points: { show: false } },
       ],
     };
     return { dane, opcje };
@@ -56,8 +57,8 @@ function WykresKalibracji({ s }: { s: Statystyki }) {
       legend: { show: false },
       series: [
         {},
-        { label: H.kalibracja, stroke: '#4DA3FF', width: 2, points: { size: 9, fill: '#4DA3FF', stroke: '#0A0A0B', width: 2 } },
-        { label: H.kalibracjaOpis, stroke: '#9B9BA5', width: 1, dash: [3, 4], points: { show: false } },
+        { label: H.kalibracja, stroke: token('--color-series'), width: 2, points: { size: 9, fill: token('--color-series'), stroke: token('--bg'), width: 2 } },
+        { label: H.kalibracjaOpis, stroke: token('--ink-muted'), width: 1, dash: [3, 4], points: { show: false } },
       ],
     };
     return { dane, opcje };

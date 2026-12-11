@@ -8,7 +8,7 @@ Przeglądarkowa apka, która przelicza ofertę piłkarską Superbetu, liczy pewn
 
 - Projekt (źródło prawdy): [Claude Docs](https://claude.ai/artifact/2bV1QMVon6khmMWGXwZ4Xz)
 - Kopia projektu w repo: [`docs/superpowers/specs/2026-12-01-beatbuka-design.md`](docs/superpowers/specs/2026-12-01-beatbuka-design.md)
-- Wygląd: design system „Złota Noc” z [`matekrys/design-system`](https://github.com/matekrys/design-system), tokeny w [`brand/zlota-noc-tokens.css`](brand/zlota-noc-tokens.css)
+- Wygląd: design system BeatBuka (limonkowy, od 2026-12-11) w [`design/beatbuka/`](design/beatbuka/README.md), podgląd: [strona DS](https://claude.ai/artifact/RPD1hj4DNTNPh9t4DUbi6Z). Zasady dla Claude: [`CLAUDE.md`](CLAUDE.md). Wcześniej „Złota Noc” z `matekrys/design-system`.
 
 ## Etapy
 

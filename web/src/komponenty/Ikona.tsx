@@ -44,16 +44,18 @@ export function IkonaGoogle() {
 }
 
 export function Logo() {
+  // Znak z design/beatbuka/logo/beatbuka-mark-dark-bg.svg: litera B z dwóch pasków statystyk i linia bukmachera.
   return (
     <a class="logo" href="#/" aria-label="BeatBuka, strona główna">
       <svg viewBox="0 0 64 64" aria-hidden="true">
-        <rect x="2" y="2" width="60" height="60" rx="14" fill="#0A0A0B" stroke="#FFD60A" stroke-width="3" />
-        <path d="M12 38 L21 38 L26 29 L32 44 L50 26" fill="none" stroke="#FFD60A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M41 26 L50 26 L50 35" fill="none" stroke="#FFD60A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+        <rect x="45" y="3" width="4" height="58" rx="2" style={{ fill: 'var(--hit)' }} />
+        <path
+          fill-rule="evenodd"
+          d="M15 10H31a9 9 0 0 1 0 18H22v4H42a11 11 0 0 1 0 22H15a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3ZM22 16.5h8.5a2.5 2.5 0 0 1 0 5H22ZM22 38.5h19.5a2.5 2.5 0 0 1 0 5H22Z"
+          style={{ fill: 'var(--brand)' }}
+        />
       </svg>
-      <b>
-        Beat<span>Buka</span>
-      </b>
+      <b>BeatBuka</b>
     </a>
   );
 }
