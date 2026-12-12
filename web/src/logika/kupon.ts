@@ -5,7 +5,7 @@
 // kilka zdarzeń z jednego meczu (BetBuilder) = iloczyn poprawiony o zależność zmierzoną na wspólnej próbce symulatora
 // meczu (Probki.wspolneTrafienia, ta sama próbka i to samo ziarno co w Kuponach), kurs BetBuildera orientacyjny.
 // Model statystyczny: szansa × korekta kalibracyjna kuponu (kupony/korekta.json), jak na ekranie Kupony.
-import { Probki, rodzina, wspolczynnikKorekty, type Korekta, type RynekK, type WejscieK, type WierszK } from '../../../kupony/kupony.ts';
+import { Probki, oknaGospodarza, rodzina, wspolczynnikKorekty, type Korekta, type RynekK, type WejscieK, type WierszK } from '../../../kupony/kupony.ts';
 import type { Rozklad, Wspolne } from '../../../symulator/symulator.ts';
 import type { MeczNaglowek, RynekOpis, Typ } from '../typy';
 import { etykieta } from './etykieta';
@@ -40,8 +40,14 @@ export interface PozycjaKuponu {
   r: Pick<RynekK, 'stat' | 'zakres' | 'podmiot' | 'typ' | 'grupa'>;
   /** Pewność w obu modelach (0–1); null = model nie ma pewności dla zdarzenia. */
   pewnosc: { stat: number | null; pokrycia: number | null };
-  /** Pokrycie Forma 5 obu drużyn: [trafienia, mecze] (np. 8/10); null bez historii. */
+  /** Pokrycie Forma 5 obu drużyn: [trafienia, mecze] (np. 8/10); null bez historii. Od 2026-12-11 nie na ekranie. */
   pokrycie: [number, number] | null;
+  /**
+   * Okna pokryć (int[12], `pokrycia_okna`) i część gospodarza (int[10], oknaGospodarza) do rozwijanej pewności
+   * (PewnoscZPokryciami, jak na kartach w Kuponach). Brak w kuponie zapisanym przez starszą stronę: sama pewność.
+   */
+  okna?: number[] | null;
+  oknaGosp?: number[] | null;
 }
 
 export const kluczPozycji = (mecz: string, rynek: number, wybor: string, linia: number | null): string => `${mecz}|${rynek}|${wybor}|${linia ?? ''}`;
@@ -95,6 +101,10 @@ export const stawkaPoprawna = (x: number | null): x is number => x != null && x 
 const jestLiczba = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
 const pewnoscOk = (x: unknown) => x === null || (jestLiczba(x) && x >= 0 && x <= 1);
 
+/** Tablica liczb całkowitych ≥ −1 (−1 = brak rozbicia) długości co najmniej n (okna z pamięci przeglądarki); inaczej null. */
+const tablicaLiczb = (x: unknown, n: number): number[] | null =>
+  Array.isArray(x) && x.length >= n && x.every((v) => Number.isInteger(v) && v >= -1) ? (x as number[]) : null;
+
 /** Pozycja z pamięci przeglądarki: tylko kompletne i sensowne wpisy (stary format albo ręczna edycja = pomijamy). */
 function naprawPozycje(x: unknown): PozycjaKuponu | null {
   if (!x || typeof x !== 'object') return null;
@@ -107,6 +117,8 @@ function naprawPozycje(x: unknown): PozycjaKuponu | null {
   if (typeof p.gospodarz !== 'string' || typeof p.gosc !== 'string' || typeof p.liga !== 'string') return null;
   if (!r || typeof r.stat !== 'string' || typeof r.zakres !== 'string' || typeof r.podmiot !== 'string' || typeof r.typ !== 'string') return null;
   if (!pw || !pewnoscOk(pw.stat) || !pewnoscOk(pw.pokrycia)) return null;
+  const okna = tablicaLiczb(p.okna, 12);
+  const oknaGosp = tablicaLiczb(p.oknaGosp, 10);
   const pokrycie = Array.isArray(pk) && pk.length === 2 && jestLiczba(pk[0]) && jestLiczba(pk[1]) && pk[1] > 0 ? ([pk[0], pk[1]] as [number, number]) : null;
   return {
     klucz: kluczPozycji(p.mecz, p.rynek, p.wybor, p.linia as number | null),
@@ -123,6 +135,8 @@ function naprawPozycje(x: unknown): PozycjaKuponu | null {
     r: { stat: r.stat, zakres: r.zakres, podmiot: r.podmiot, typ: r.typ, ...(typeof r.grupa === 'string' ? { grupa: r.grupa } : {}) },
     pewnosc: { stat: pw.stat as number | null, pokrycia: pw.pokrycia as number | null },
     pokrycie,
+    ...(okna ? { okna } : {}),
+    ...(oknaGosp ? { oknaGosp } : {}),
   };
 }
 
@@ -313,6 +327,8 @@ export function pozycjaZTypu(t: Typ, m: Pick<MeczNaglowek, 'id' | 'gospodarz' | 
     r: { stat: r.stat, zakres: r.zakres, podmiot: r.podmiot, typ: r.typ, ...(r.grupa ? { grupa: r.grupa } : {}) },
     pewnosc: { stat: widokModelu(t, 'stat')?.pewnosc ?? null, pokrycia: widokModelu(t, 'pokrycia')?.pewnosc ?? null },
     pokrycie: pokrycieF5(t.pokrycia_okna),
+    okna: Array.isArray(t.pokrycia_okna) && t.pokrycia_okna.length >= 12 ? t.pokrycia_okna : null,
+    oknaGosp: oknaGospodarza(t.pokrycia, t.pokrycia_gosp),
   };
 }
 

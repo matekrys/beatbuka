@@ -10,13 +10,13 @@ import { Segment } from '../komponenty/Segment';
 import { Blad, Pusty, Szkielet, SzkieletLista } from '../komponenty/Stany';
 import { osie, Wykres } from '../komponenty/Wykres';
 import { wczytajMecz } from '../dane';
-import { etykieta, nazwaLigi } from '../logika/etykieta';
-import { udzialOkna, valueZTypu, type Sort } from '../logika/filtry';
-import { widokModelu } from '../logika/model';
-import { dataKrotka, GRUPY, grupaRynku, kiedy, kurs, liczba, procent, STATY, type Grupa } from '../logika/format';
-import { daneIndeksu, modelKuponow, ustawienia, type Trasa } from '../stan';
+import { nazwaLigi } from '../logika/etykieta';
+import { kierunekPoczatkowy, type Sort } from '../logika/filtry';
+import { LISTA_DOMYSLNA, listaMeczu, POKAZ_MECZU, type UstawieniaListy } from '../logika/zdarzeniaMeczu';
+import { dataKrotka, GRUPY, kiedy, kurs, liczba, procent, STATY, type Grupa } from '../logika/format';
+import { daneIndeksu, modelKuponow, type Trasa } from '../stan';
 import { T } from '../teksty';
-import type { MeczH2H, Para, PlikMeczu, Szczegoly, Typ, WierszFormy } from '../typy';
+import type { MeczH2H, Para, PlikMeczu, Szczegoly, WierszFormy } from '../typy';
 import { token, zAlfa } from '../styl/kolory';
 
 const M = T.mecz;
@@ -93,10 +93,9 @@ function Naglowek({ d }: { d: PlikMeczu }) {
 
 // ---------------------------------------------------------------- Typy meczu
 
-const POKAZ = 6;
-const KURS_MIN = 1.15;
-
-type TypMeczu = Typ & { pm: number; v: number; v12: number | null };
+// Jedna lista wszystkich zdarzeń meczu (decyzja autora 2026-12-11, bez tabel per grupa rynków): domyślnie po pewności
+// malejąco, sortowanie po kolumnach jak na Pokryciach, filtr rynków chipami, jedno „Pokaż wszystkie”. Logika i testy:
+// logika/zdarzeniaMeczu.ts. Ustawienia listy wracają do domyślnych przy przejściu na inny mecz (key w EkranMecz).
 const PK = T.pokrycia;
 const KOL_MECZU: { id: Sort; nazwa: string; opis?: string; klasa?: string }[] = [
   ...PK.okna.map((o) => ({ id: o.id as Sort, nazwa: o.nazwa, opis: o.opis, klasa: 'kol-pp' })),
@@ -105,102 +104,107 @@ const KOL_MECZU: { id: Sort; nazwa: string; opis?: string; klasa?: string }[] = 
   { id: 'value', nazwa: T.zdarzenie.naglowki.value, klasa: 'prawo' },
 ];
 
-function porownaj(sort: Sort): (a: TypMeczu, b: TypMeczu) => number {
-  if (sort === 'kurs') return (a, b) => b.kurs - a.kurs || b.pm - a.pm;
-  if (sort === 'value') return (a, b) => b.v - a.v || b.pm - a.pm;
-  if (sort === 'pewnosc' || sort === 'start' || sort === 'zdarzenie') return (a, b) => b.pm - a.pm || b.v - a.v;
-  return (a, b) => udzialOkna(b, sort) - udzialOkna(a, sort) || b.pm - a.pm;
+function NaglowekSort({ id, nazwa, u, onSort }: { id: Sort; nazwa: string; u: UstawieniaListy; onSort: (s: Sort) => void }) {
+  const aktywny = u.sort === id;
+  const rosnaco = aktywny ? u.kierunek === 'rosnaco' : false;
+  return (
+    <button
+      type="button"
+      class="sort-naglowek"
+      aria-pressed={aktywny}
+      aria-label={T.typy.sortujKierunek(nazwa, aktywny ? u.kierunek !== 'rosnaco' : kierunekPoczatkowy(id) === 'rosnaco')}
+      onClick={() => onSort(id)}
+    >
+      {nazwa}
+      {aktywny && <span aria-hidden="true"> {rosnaco ? '↑' : '↓'}</span>}
+    </button>
+  );
 }
 
 function ZakladkaTypy({ d }: { d: PlikMeczu }) {
-  const podatek = ustawienia.value.podatek;
   const model = modelKuponow.value;
-  const [rozwiniete, setRozwiniete] = useState<Set<Grupa>>(new Set());
-  const [niskie, setNiskie] = useState(false);
-  const [sort, setSort] = useState<Sort>('pewnosc');
-  const ileNiskich = d.typy.filter((t) => widokModelu(t, model) && t.kurs < KURS_MIN).length;
-  const grupy = useMemo(() => {
-    const mapa = new Map<Grupa, TypMeczu[]>();
-    for (const t of d.typy) {
-      const r = d.rynki[t.rynek];
-      const w = widokModelu(t, model);
-      if (!r || !w || (!niskie && t.kurs < KURS_MIN)) continue;
-      const g = grupaRynku(r);
-      if (!mapa.has(g)) mapa.set(g, []);
-      mapa.get(g)!.push({ ...t, pm: w.pewnosc, v: model === 'stat' ? valueZTypu(t, 0)! : w.value, v12: w.value12 });
-    }
-    for (const l of mapa.values()) l.sort(porownaj(sort));
-    return GRUPY.filter((g) => mapa.has(g.id)).map((g) => ({ ...g, typy: mapa.get(g.id)! }));
-  }, [d, podatek, niskie, model, sort]);
+  const [u, setU] = useState<UstawieniaListy>(LISTA_DOMYSLNA);
+  const [caly, setCaly] = useState(false);
+  const { typy, niskich, wGrupach } = useMemo(() => listaMeczu(d, model, u), [d, model, u]);
+  const zmien = (z: Partial<UstawieniaListy>) => setU({ ...u, ...z });
+  const sortuj = (id: Sort) => zmien(u.sort === id ? { kierunek: u.kierunek === 'rosnaco' ? 'malejaco' : 'rosnaco' } : { sort: id, kierunek: kierunekPoczatkowy(id) });
+  const grupy = new Set(u.grupy);
+  const widoczneGrupy = GRUPY.filter((g) => wGrupach[g.id] || grupy.has(g.id));
+  const lista = caly ? typy : typy.slice(0, POKAZ_MECZU);
 
   return (
     <>
       <PrzelacznikModelu objasnienie odstep />
-      <div class="info-meczu">
-        {ileNiskich > 0 && (
-          <button class="przelacznik" aria-pressed={niskie} onClick={() => setNiskie(!niskie)}>
-            {M.niskieKursy(ileNiskich)}
+      <div class="lista-meczu-filtry">
+        <div class="bb-chips" role="group" aria-label={T.typy.rynki}>
+          <button type="button" class="bb-chip" aria-pressed={grupy.size === 0} onClick={() => zmien({ grupy: [] })}>
+            {T.typy.wszystkieRynki}
+          </button>
+          {widoczneGrupy.map((g) => (
+            <button
+              key={g.id}
+              type="button"
+              class="bb-chip"
+              aria-pressed={grupy.has(g.id)}
+              onClick={() => {
+                const s = new Set<Grupa>(grupy);
+                if (s.has(g.id)) s.delete(g.id);
+                else s.add(g.id);
+                zmien({ grupy: GRUPY.map((x) => x.id).filter((x) => s.has(x)) });
+              }}
+            >
+              {g.nazwa}
+              <span class="bb-chip__n">{wGrupach[g.id] ?? 0}</span>
+            </button>
+          ))}
+        </div>
+        {(niskich > 0 || u.niskie) && (
+          <button class="przelacznik" aria-pressed={u.niskie} onClick={() => zmien({ niskie: !u.niskie })}>
+            {M.niskieKursy(niskich)}
           </button>
         )}
       </div>
-      {!grupy.length && <Pusty tytul={M.brakTypow} opis={M.brakTypowOpis} />}
-      {grupy.map((g) => {
-        const caly = rozwiniete.has(g.id);
-        const lista = caly ? g.typy : g.typy.slice(0, POKAZ);
-        return (
-          <section key={g.id} class="grupa-rynkow" aria-labelledby={`g-${g.id}`}>
-            <h2 id={`g-${g.id}`}>
-              {g.nazwa} <span>{g.typy.length}</span>
-            </h2>
-            <div class="karta lista">
-              <div class="naglowek-zdarzen mecz-kol">
-                <span>{T.zdarzenie.naglowki.zdarzenie}</span>
-                {KOL_MECZU.map((k) => (
-                  <span key={k.id} class={k.klasa} title={k.id === 'pewnosc' ? PK.pewnoscModelu[model] : k.opis}>
-                    <button type="button" class="sort-naglowek" aria-pressed={sort === k.id} aria-label={T.typy.sortuj(k.nazwa)} onClick={() => setSort(k.id)}>
-                      {k.nazwa}{sort === k.id && <span aria-hidden="true"> ↓</span>}
-                    </button>
-                  </span>
-                ))}
-                <span class="kupon-kol"><span class="sr-only">{T.kupon.tytul}</span></span>
-              </div>
-              {lista.map((t) => {
-                const klucz = `${t.rynek}-${t.wybor}-${t.linia}`;
-                return (
-                  <div class="wiersz-typu" key={klucz}>
-                    <span class="nazwa">{etykieta(t, d.rynki, d.mecz)}</span>
-                    {kolumnyPokryc(t.pokrycia_okna, kontekstTypu(t, d.mecz, d.rynki[t.rynek])).map((k) => (
-                      <span key={k.nazwa} class="kol-pp"><KomorkaPokryc k={k} /></span>
-                    ))}
-                    <PokryciaZwijane id={`ppm-${klucz}`} okna={t.pokrycia_okna} kontekst={kontekstTypu(t, d.mecz, d.rynki[t.rynek])} />
-                    <span class="pew-zd"><small class="et-tel">{T.zdarzenie.naglowki.pewnosc}</small><Pewnosc p={t.pm} /></span>
-                    <KursZPokryc class="kurs-kol" k={t.kurs} zPokryc={t.kurs_z_pokryc} uczciwy={1 / t.pm} zrodlo={t.zrodlo_kursu} />
-                    <span class="value-kol">
-                      <small class="et-tel">{T.zdarzenie.naglowki.value}</small>
-                      <Value v={t.v} v12={t.v12} />
-                    </span>
-                    <span class="kupon-kol"><PrzyciskKuponu pozycja={pozycjaZTypu(t, d.mecz, d.rynki)} klasa="zwarty" /></span>
-                  </div>
-                );
-              })}
+      {!typy.length ? (
+        <Pusty tytul={M.brakTypow} opis={M.brakTypowOpis} />
+      ) : (
+        <section class="lista-meczu" aria-label={M.zakladki.typy}>
+          <div class="karta lista">
+            <div class="naglowek-zdarzen mecz-kol">
+              <span><NaglowekSort id="zdarzenie" nazwa={T.zdarzenie.naglowki.zdarzenie} u={u} onSort={sortuj} /></span>
+              {KOL_MECZU.map((k) => (
+                <span key={k.id} class={k.klasa} title={k.id === 'pewnosc' ? PK.pewnoscModelu[model] : k.opis}>
+                  <NaglowekSort id={k.id} nazwa={k.nazwa} u={u} onSort={sortuj} />
+                </span>
+              ))}
+              <span class="kupon-kol"><span class="sr-only">{T.kupon.tytul}</span></span>
             </div>
-            {g.typy.length > POKAZ && (
-              <button
-                class="przycisk duch maly rozwin"
-                aria-expanded={caly}
-                onClick={() => {
-                  const s = new Set(rozwiniete);
-                  if (caly) s.delete(g.id);
-                  else s.add(g.id);
-                  setRozwiniete(s);
-                }}
-              >
-                {caly ? M.zwin : M.pokazWszystkie(g.typy.length)}
-              </button>
-            )}
-          </section>
-        );
-      })}
+            {lista.map((t) => {
+              const klucz = `${t.rynek}-${t.wybor}-${t.linia}`;
+              return (
+                <div class="wiersz-typu" key={klucz}>
+                  <span class="nazwa">{t.nazwa}</span>
+                  {kolumnyPokryc(t.pokrycia_okna, kontekstTypu(t, d.mecz, d.rynki[t.rynek])).map((k) => (
+                    <span key={k.nazwa} class="kol-pp"><KomorkaPokryc k={k} /></span>
+                  ))}
+                  <PokryciaZwijane id={`ppm-${klucz}`} okna={t.pokrycia_okna} kontekst={kontekstTypu(t, d.mecz, d.rynki[t.rynek])} />
+                  <span class="pew-zd"><small class="et-tel">{T.zdarzenie.naglowki.pewnosc}</small><Pewnosc p={t.pm} /></span>
+                  <KursZPokryc class="kurs-kol" k={t.kurs} zPokryc={t.kurs_z_pokryc} uczciwy={1 / t.pm} zrodlo={t.zrodlo_kursu} />
+                  <span class="value-kol">
+                    <small class="et-tel">{T.zdarzenie.naglowki.value}</small>
+                    <Value v={t.value} v12={t.v12} />
+                  </span>
+                  <span class="kupon-kol"><PrzyciskKuponu pozycja={pozycjaZTypu(t, d.mecz, d.rynki)} klasa="zwarty" /></span>
+                </div>
+              );
+            })}
+          </div>
+          {typy.length > POKAZ_MECZU && (
+            <button class="przycisk duch maly rozwin" aria-expanded={caly} onClick={() => setCaly(!caly)}>
+              {caly ? M.zwin : M.pokazWszystkie(typy.length)}
+            </button>
+          )}
+        </section>
+      )}
     </>
   );
 }
@@ -542,7 +546,7 @@ export function EkranMecz({ t }: { t: Extract<Trasa, { ekran: 'mecz' }> }) {
             ))}
           </div>
           <div id="panel-meczu" role="tabpanel" aria-labelledby={`zak-${t.zakladka}`}>
-            {t.zakladka === 'typy' && <ZakladkaTypy d={d} />}
+            {t.zakladka === 'typy' && <ZakladkaTypy key={d.mecz.id} d={d} />}
             {t.zakladka !== 'typy' && !sz && (
               <div style={{ marginTop: 18 }}>
                 <Pusty tytul={M.brakSzczegolow} opis={M.brakSzczegolowOpis} ikona="historia" />

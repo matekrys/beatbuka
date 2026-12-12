@@ -129,9 +129,15 @@ export const MIN_HISTORII = 5;
 export const MIN_PEWNOSC = 0.7;
 /** Progi pewności zdarzenia na ekranie Kupony (oba modele, decyzja autora 2026-12-09; bez „dowolna”). */
 export const PROGI_PEWNOSCI = [0.7, 0.75, 0.8, 0.85, 0.9] as const;
-/** Domyślna i dozwolone liczby zdarzeń w jednej grupie BetBuilder (decyzja autora 2026-12-09: domyślnie 2). */
+/**
+ * Liczby zdarzeń w jednej grupie BetBuilder: MAKS_BB = domyślna, gdy filtr nie podaje `maksBB` (kupony apki, zlecenia,
+ * stare zadania; decyzja autora 2026-12-09), OPCJE_BB = ograniczenia do wyboru na stronie. BB_DOWOLNIE (0) = bez limitu
+ * (decyzja autora 2026-12-11, domyślne na stronie): z jednego meczu tyle zdarzeń, ile przepuszczą wykluczenia (jedna
+ * linia rodziny rynku, sprzeczności w symulacji) i limit zdarzeń kuponu.
+ */
 export const MAKS_BB = 2;
 export const OPCJE_BB = [2, 3, 4] as const;
+export const BB_DOWOLNIE = 0;
 
 /** Czy pokrycia (kontrakt Etapu 3, int[14]) mają historię obu drużyn: n z ostatnich 10 ≥ MIN_HISTORII. */
 export function maHistorie(pokrycia: unknown): boolean {
@@ -255,7 +261,7 @@ export interface Filtr {
    * „bez” = jedno zdarzenie na mecz (jak betbuilder: false), „dowolny” (domyślnie) = jedno i drugie.
    */
   superbets?: RodzajKuponu;
-  /** Najwięcej zdarzeń w jednej grupie BetBuilder (2–4); brak = MAKS_BB (2). */
+  /** Najwięcej zdarzeń w jednej grupie BetBuilder (2–4); BB_DOWOLNIE (0) = bez limitu; brak = MAKS_BB (2). */
   maksBB?: number | null;
 }
 export type RodzajKuponu = "dowolny" | "tylko" | "bez";
@@ -284,8 +290,10 @@ export interface Opcje {
   maksNaMecz?: number;
   alternatyw?: number;
 }
-const DOMYSLNE: Required<Opcje> = { szerokosc: 200, losowania: 4096, naMecz: 30, kandydatow: 700, maksNaMecz: 4, alternatyw: 2 };
 export const MAKS_ZDARZEN = 20;
+// maksNaMecz: twardy limit zdarzeń z jednego meczu niezależnie od filtra (do 2026-12-11: 4, czyli tyle, ile największa
+// opcja „do 4”); przy „Dowolnie” granicą jest limit zdarzeń kuponu
+const DOMYSLNE: Required<Opcje> = { szerokosc: 200, losowania: 4096, naMecz: 30, kandydatow: 700, maksNaMecz: MAKS_ZDARZEN, alternatyw: 2 };
 export const MIN_VALUE = -0.05;
 
 export interface ZdarzenieKuponu {
@@ -715,8 +723,20 @@ function zlozPrzedzial(f: Filtr, teraz: Date, opcje: Opcje, pr: Probki, we: Wejs
 type WynikRaz = WynikK & { idx: number[][] };
 const bezIdx = ({ idx: _, ...w }: WynikRaz): WynikK => w;
 
-/** Liczba zdarzeń w grupie BetBuilder z filtra: 2–4, domyślnie MAKS_BB. */
-export const maksBB = (f: Filtr): number => Math.min(Math.max(Math.round(f.maksBB ?? MAKS_BB), 2), 4);
+/** Liczba zdarzeń w grupie BetBuilder z filtra: 2–4, domyślnie MAKS_BB; „Dowolnie” (0) = limit zdarzeń kuponu. */
+export const maksBB = (f: Filtr): number =>
+  f.maksBB === BB_DOWOLNIE ? Math.max(Math.min(f.maksZdarzen ?? MAKS_ZDARZEN, MAKS_ZDARZEN), 2) : Math.min(Math.max(Math.round(f.maksBB ?? MAKS_BB), 2), 4);
+
+/**
+ * Wartości `maksBB` przebiegów z rozmiarami grup BetBuilder (monotoniczność): od limitu filtra w dół do 2.
+ * Przy „Dowolnie” przebieg bez limitu (BB_DOWOLNIE) i przebiegi „do 4”, „do 3”, „do 2” (opcje ze strony), a nie każdy
+ * rozmiar od 20 w dół: wynik nigdy nie jest gorszy niż przy którejkolwiek opcji z listy, a dochodzi jeden przebieg.
+ */
+export function rozmiaryBB(f: Filtr): number[] {
+  const n = maksBB(f);
+  if (f.maksBB === BB_DOWOLNIE) return [BB_DOWOLNIE, ...[...OPCJE_BB].reverse().filter((x) => x < n)];
+  return Array.from({ length: n - 1 }, (_, j) => n - j);
+}
 
 /**
  * Przebiegi przeszukiwania dla filtra (monotoniczność, 2026-12-09). Beam search jest heurystyką: przy luźniejszym filtrze
@@ -734,7 +754,7 @@ export function warianty(f: Filtr): Filtr[] {
   const out: Filtr[] = [];
   for (const p of progi) {
     for (const r of rodzaje) {
-      const rozmiary = !bb || r === "bez" ? [maksBB(f)] : Array.from({ length: maksBB(f) - 1 }, (_, j) => maksBB(f) - j);
+      const rozmiary = !bb || r === "bez" ? [f.maksBB === BB_DOWOLNIE ? BB_DOWOLNIE : maksBB(f)] : rozmiaryBB(f);
       for (const n of rozmiary) out.push({ ...f, minPewnosc: p || null, superbets: r, ...(r === "bez" ? { betbuilder: false } : {}), maksBB: n });
     }
   }

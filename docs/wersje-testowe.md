@@ -118,3 +118,31 @@ Zrzuty: `docs/zrzuty/test-nowy-wyglad/poprawki1/` (ciemny, 1440 i 390 px).
   przycisk „Godzina ↑/↓” odwraca kolejność. Zakładki dni mają „Wszystkie dni”. Liga z menu bocznego (`#/liga/<id>`)
   pokazuje mecze tej ligi chronologicznie.
 - Kursy z kropką także w celach kuponu („~2.5 · ~3.5 · ~5”) i w Historii; w bramce zapis „~2,5” zostaje (klucz kombinacji).
+
+### Etap 1, poprawki autora 2 (2026-12-12): lista meczu, dymek modeli, pewność w kuponie, BetBuilder „Dowolnie”
+
+Zrzuty: `docs/zrzuty/test-nowy-wyglad/poprawki2/` (ciemny, 1440 i 390 px). „Stara” = poprzednia wersja testowa (b69fa16),
+na tych samych danych: `mecz-lista`, `mecz-dymek-sila`, `mecz-dymek-pokrycia`, `kupon-pewnosc` (1440 kolumna, 390 arkusz),
+`kupony-ustawienia`.
+
+- **Ekran meczu, zakładka Typy:** jedna lista wszystkich zdarzeń meczu bez tabel per grupa rynków, domyślnie po pewności
+  malejąco. Sortowanie po kolumnach jak na Pokryciach (drugi klik odwraca kierunek, strzałka ↑/↓), chipy rynków
+  (Wszystkie rynki / Wynik / Gole / Rożne / Kartki / Strzały / Inne, z licznikami, można wybrać kilka), jedno „Pokaż
+  wszystkie (N)” (12 wierszy na start), kursy poniżej 1,15 dalej pod przyciskiem. Ustawienia listy wracają do domyślnych
+  przy przejściu na inny mecz (wcześniej sortowanie „po kursie” przechodziło z meczu na mecz i na górze lądował
+  „Dokładny wynik, kurs 300”). Logika: `web/src/logika/zdarzeniaMeczu.ts` (testy obok). Na telefonie etykieta „Value”
+  stoi nad liczbą (wcześniej „Value ★ +0,4%” nachodziło na pewność).
+- **Dymek (i) przy przełączniku modeli:** krótkie opisy prostym językiem, bez przykładu Cracovia – Lech i bez liczb typu
+  „średnio 3,0 gola”. „Siła drużyn” kończy się zdaniem o sprawdzeniu na sezonie 2025/26 (backtest), a nie o rozliczeniach
+  na żywo. Na telefonie dymek otwiera się w lewo (wcześniej wychodził poza ekran).
+- **Wirtualny kupon:** bez „Pokrycie x/10” i paska pod pozycją. Zostaje pewność zdarzenia („85% ⌄”), która rozwija linię
+  pokryć (Forma 5, Forma 10, D/W 5, D/W 10, H2H, Górna ½). To ten sam komponent co na kartach w Kuponach
+  (`PewnoscZPokryciami` w `web/src/komponenty/PaskiPokryc.tsx`). Pozycja zapamiętuje okna pokryć (`okna`, `oknaGosp`);
+  kupon zapisany w przeglądarce przez starszą stronę pokazuje samą pewność bez rozwijania.
+- **Kupony → Więcej ustawień → „Zdarzeń w BetBuilderze”:** nowa opcja „BetBuilder: dowolnie”, domyślna. W algorytmie
+  `maksBB: 0` (`BB_DOWOLNIE` w `kupony/kupony.ts`) = tyle zdarzeń z meczu, ile przepuszczą wykluczenia (jedna linia
+  rodziny rynku, sprzeczności w symulacji) i limit zdarzeń kuponu. Brak pola dalej oznacza 2, więc kupony apki
+  (`beatbuka/bramka.py`, `maksBB: 2`) i ich kombinacje w bramce bez zmian. Monotoniczność: przy „Dowolnie” liczone są
+  przebiegi bez limitu oraz do 4, 3 i 2, więc wynik nie jest gorszy niż przy żadnej opcji z listy. Migracja pamięci
+  przeglądarki: filtry dostają `wersja: 2`; zapis bez wersji z „do 2” (dawne domyślne) przechodzi na „Dowolnie”, a „do 3”
+  i „do 4” zostają.

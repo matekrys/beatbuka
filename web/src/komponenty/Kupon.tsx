@@ -1,6 +1,6 @@
 // Wirtualny kupon (wzorzec BetSlip): na ≥ 1024 px stała kolumna po prawej, na telefonie bottom sheet z paska
-// „Kupon (N) · @ kurs” nad tabbarem. Pozycje: zdarzenie, mecz · zakres, kurs, X, pewność z paskiem w kolorze progu
-// i pokrycie Forma 5. Na dole pewność kuponu (z korektą BetBuildera i korektą kalibracyjną jak w Kuponach), łączny
+// „Kupon (N) · @ kurs” nad tabbarem. Pozycje: zdarzenie, mecz · zakres, kurs, X i pewność w kolorze progu, która
+// rozwija linię pokryć (jak na kartach w Kuponach). Na dole pewność kuponu (z korektą BetBuildera i korektą kalibracyjną jak w Kuponach), łączny
 // kurs, stawka (StakeInput, szybkie kwoty), możliwa wygrana z podatkiem 12% i „Zapisz” (bramka, jak gotowe kupony).
 // Logika: logika/kupon.ts, stan: stan.ts (kupon, przelaczWKuponie).
 import { useEffect, useMemo, useState } from 'preact/hooks';
@@ -10,11 +10,12 @@ import { WERSJA_TESTOWA } from '../bramka/testowa';
 import { pokaz } from '../komunikat';
 import { kurs as fmtKurs, kwota, procent } from '../logika/format';
 import { czytajStawke, mozliwaWygrana, podsumuj, pewnoscPozycji, stawkaPoprawna, SZYBKIE_KWOTY, type GrupaKuponu, type PozycjaKuponu } from '../logika/kupon';
-import { KLASA_DS, poziomPewnosci, poziomPokryc } from '../logika/progi';
+import { KLASA_DS, poziomPewnosci } from '../logika/progi';
 import { OknoZapisu, type CelZapisu } from '../kupony/OknoZapisu';
 import { kupon, kupony, modelKuponow, odswiezSesje, przelaczWKuponie, symulacjaKuponu, ustawStawke, usunZKuponu, uzytkownik, wczytajSymulacjeKuponu, wKuponie, wyczyscKupon, zaladujKupony } from '../stan';
 import { T } from '../teksty';
 import { Ikona } from './Ikona';
+import { PewnoscZPokryciami } from './PaskiPokryc';
 import { Odpowiedzialnie, PustyStan } from './Wspolne';
 
 const K = T.kupon;
@@ -58,12 +59,14 @@ export function usePodsumowanie() {
   return useMemo(() => podsumuj(lista, model, sym, korekta), [lista, model, sym, korekta]);
 }
 
-function Pozycja({ p }: { p: PozycjaKuponu }) {
+/**
+ * Pozycja: zdarzenie, kurs, X; pod spodem mecz · zakres i pewność zdarzenia („85% ⌄”), która rozwija linię pokryć
+ * (PewnoscZPokryciami, jak na kartach w Kuponach). Bez „Pokrycie x/10” i paska (decyzja autora 2026-12-11).
+ */
+function Pozycja({ p, id }: { p: PozycjaKuponu; id: string }) {
   const pw = pewnoscPozycji(p, modelKuponow.value);
-  const klasa = pw == null ? '' : KLASA_DS[poziomPewnosci(pw)];
-  const pp = p.pokrycie ? poziomPokryc(p.pokrycie[0], p.pokrycie[1]) : null;
   return (
-    <div class="bb-leg">
+    <div class="bb-leg kupon-poz">
       <div class="bb-leg__pick">{p.nazwa}</div>
       <span class="bb-leg__odds">{fmtKurs(p.kurs)}</span>
       <button type="button" class="bb-leg__x" aria-label={K.usun(p.nazwa)} title={K.usun(p.nazwa)} onClick={() => usunZKuponu(p.klucz)}>
@@ -72,24 +75,21 @@ function Pozycja({ p }: { p: PozycjaKuponu }) {
       <div class="bb-leg__sub">
         <a href={`#/mecz/${p.mecz}`}>{p.gospodarz} – {p.gosc}</a> · {K.zakres[p.r.zakres] ?? p.r.zakres}
       </div>
-      <div class="bb-cov">
-        <div class="bb-cov__head">
-          <span class={`kupon-pokrycie ${pp ?? ''}`}>{p.pokrycie ? K.pokrycie(p.pokrycie[0], p.pokrycie[1]) : K.pewnosc}</span>
-          {pw == null ? <span class="bb-pct" title={K.brakPewnosci}>—</span> : <span class={`bb-pct ${klasa}`} aria-label={K.pewnoscZd(procent(pw))}>{procent(pw)}</span>}
-        </div>
-        <div class={`bb-meter ${klasa}`} role="img" aria-label={pw == null ? K.brakPewnosci : K.pewnoscZd(procent(pw))}>
-          <i style={{ width: `${pw == null ? 0 : Math.round(pw * 100)}%` }} />
-        </div>
-      </div>
+      <PewnoscZPokryciami
+        id={`${id}-pp-${p.klucz.replace(/[^\w-]/g, '_')}`}
+        pewnosc={pw}
+        okna={p.okna}
+        kontekst={{ gospodarz: p.gospodarz, gosc: p.gosc, gosp: p.oknaGosp, stat: p.r.stat, podmiot: p.r.podmiot }}
+      />
     </div>
   );
 }
 
-function Grupa({ g }: { g: GrupaKuponu }) {
-  if (!g.betbuilder) return <Pozycja p={g.pozycje[0]!} />;
+function Grupa({ g, id }: { g: GrupaKuponu; id: string }) {
+  if (!g.betbuilder) return <Pozycja p={g.pozycje[0]!} id={id} />;
   return (
     <div class={`kupon-grupa${g.sprzeczne ? ' sprzeczna' : ''}`}>
-      {g.pozycje.map((p) => <Pozycja key={p.klucz} p={p} />)}
+      {g.pozycje.map((p) => <Pozycja key={p.klucz} p={p} id={id} />)}
       <div class="kupon-grupa__razem">
         <span class="bb-badge bb-badge--brand">{K.betbuilder}</span>
         {g.sprzeczne ? (
@@ -179,7 +179,7 @@ export function KuponWirtualny({ klasa = '' }: { klasa?: string }) {
       ) : (
         <>
           <div class="kupon-wlasny__pozycje">
-            {s.grupy.map((g) => <Grupa key={g.mecz} g={g} />)}
+            {s.grupy.map((g) => <Grupa key={g.mecz} g={g} id={id} />)}
           </div>
           <div class="bb-slip__sum">
             <div class="bb-row">

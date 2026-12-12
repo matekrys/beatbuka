@@ -17,6 +17,10 @@ import {
   type Kupon,
   type WejscieK,
   type WierszK,
+  BB_DOWOLNIE,
+  MAKS_ZDARZEN,
+  maksBB,
+  rozmiaryBB,
 } from "./kupony.ts";
 
 const TERAZ = new Date("2026-12-05T10:00:00Z");
@@ -478,8 +482,9 @@ function sprawdzMonotonicznosc(we: WejscieK, teraz: Date, opis: string, przedzia
       const x = najlepsza(we, { ...baza, superbets: r, ...(r === "bez" ? { betbuilder: false } : {}) }, teraz, pr);
       assert.ok(dowolny >= x - TOL, `${opis} ${od}: Dowolny ${dowolny} < ${r} ${x}`);
     }
-    const bb = [2, 3, 4].map((n) => najlepsza(we, { ...baza, maksBB: n }, teraz, pr));
+    const bb = [2, 3, 4, BB_DOWOLNIE].map((n) => najlepsza(we, { ...baza, maksBB: n }, teraz, pr));
     assert.ok(bb[2]! >= bb[1]! - TOL && bb[1]! >= bb[0]! - TOL, `${opis} ${od}: BetBuilder 2/3/4 ${bb}`);
+    assert.ok(bb[3]! >= bb[2]! - TOL, `${opis} ${od}: BetBuilder dowolnie ${bb[3]} < do 4 ${bb[2]}`);
   }
 }
 
@@ -490,6 +495,20 @@ test("warianty: ostrzejsze progi, mniejsze grupy BetBuilder i rodzaje kuponu w f
   assert.deepEqual(v[0], { ...filtr(2.5, 3.5), minPewnosc: 0.8, maksBB: 3, superbets: "dowolny" }, "pierwszy przebieg = filtr użytkownika");
   assert.ok(v.every((x) => x.minPewnosc! >= 0.8 && x.maksBB! <= 3));
   assert.equal(warianty(filtr(2.5, 3.5, { minPewnosc: 0.9, betbuilder: false })).length, 1);
+});
+
+test("BetBuilder „Dowolnie” (0): limit = limit zdarzeń kuponu, przebiegi bez limitu oraz do 4, 3 i 2", () => {
+  assert.equal(maksBB(filtr(2.5, 3.5, { maksBB: BB_DOWOLNIE })), MAKS_ZDARZEN);
+  assert.equal(maksBB(filtr(2.5, 3.5, { maksBB: BB_DOWOLNIE, maksZdarzen: 5 })), 5);
+  assert.equal(maksBB(filtr(2.5, 3.5)), 2, "brak pola = jak dotąd do 2 (kupony apki, zlecenia)");
+  assert.equal(maksBB(filtr(2.5, 3.5, { maksBB: 9 })), 4);
+  assert.deepEqual(rozmiaryBB(filtr(2.5, 3.5, { maksBB: BB_DOWOLNIE })), [BB_DOWOLNIE, 4, 3, 2]);
+  assert.deepEqual(rozmiaryBB(filtr(2.5, 3.5, { maksBB: BB_DOWOLNIE, maksZdarzen: 3 })), [BB_DOWOLNIE, 2]);
+  assert.deepEqual(rozmiaryBB(filtr(2.5, 3.5, { maksBB: 3 })), [3, 2]);
+  const v = warianty(filtr(2.5, 3.5, { minPewnosc: 0.9, maksBB: BB_DOWOLNIE, superbets: "dowolny" }));
+  // próg 90 × (Dowolny 0/4/3/2, Bez, Tylko 0/4/3/2)
+  assert.equal(v.length, 9);
+  assert.equal(v[0]!.maksBB, BB_DOWOLNIE, "pierwszy przebieg = filtr użytkownika");
 });
 
 test("monotoniczność na losowych ofertach: luźniejszy filtr nie daje gorszego najlepszego kuponu", () => {

@@ -74,7 +74,8 @@ Podgląd: https://matekrys.github.io/beatbuka/test/ (obok wersji głównej, te s
   składa kupon wyłącznie z grup ≥ 2 zdarzeń z jednego meczu. „Same pokrycia” bez zdarzeń z flagą „podejrzane”.
 - Kupony (wersja testowa 2026-12-09): **Pewność od 70% (domyślnie) | 75% | 80% | 85% | 90%** w obu modelach, bez
   „dowolna” (zapisane w przeglądarce „dowolna” albo próg poniżej 70% wraca do 70%; Typy bez zmian). **Zdarzeń
-  w BetBuilderze: 2 (domyślnie) | 3 | 4**, ten sam limit (2) w kuponach apki (`maksBB` w filtrze `beatbuka/bramka.py`).
+  w BetBuilderze: Dowolnie (domyślnie od 2026-12-11, `maksBB: 0`: tyle, ile przepuszczą wykluczenia rodziny rynku
+  i limit zdarzeń kuponu) | do 2 | do 3 | do 4**; kupony apki zostają przy 2 (`maksBB` w filtrze `beatbuka/bramka.py`).
   **Monotoniczność:** luźniejszy filtr nigdy nie daje gorszego najlepszego kuponu niż ostrzejszy (próg pewności,
   rozmiar grupy BetBuilder, „Dowolny” wobec „Bez” i „Tylko BetBuilder”); test własności w `kupony/kupony.test.ts`.
 - **Bez kontroli rynkiem poza kuponami** (decyzja autora 2026-12-09, kalibracja na żywo 2–8.12: bez rynku zapowiedź

@@ -1,5 +1,5 @@
 // Filtry ekranu Kupony → filtr algorytmu (kupony/kupony.ts).
-import { CELE, MAKS_BB, MIN_KURS_ZDARZENIA, MIN_PEWNOSC, OPCJE_BB, PROGI_PEWNOSCI, oknaCelu, oknoCzasu, type Filtr, type Model, type RodzajKuponu } from '../../../kupony/kupony.ts';
+import { BB_DOWOLNIE, CELE, MAKS_BB, MIN_KURS_ZDARZENIA, MIN_PEWNOSC, OPCJE_BB, PROGI_PEWNOSCI, oknaCelu, oknoCzasu, type Filtr, type Model, type RodzajKuponu } from '../../../kupony/kupony.ts';
 import { MIN_KURS_DO, MIN_KURS_OD, STARE_DOMYSLNE_MIN_KURSU, minKursPoprawny } from '../logika/minKurs';
 
 export { MIN_KURS_DO, MIN_KURS_OD, minKursPoprawny };
@@ -26,12 +26,19 @@ export interface FiltryKuponow {
   rodzaj: RodzajKuponu;
   /** Minimalny kurs zdarzenia (1,01–5,00); NaN = błędny wpis (kupony się nie liczą). */
   minKurs: number;
-  /** Najwięcej zdarzeń w jednej grupie BetBuilder: 2 (domyślnie), 3 albo 4. */
+  /** Najwięcej zdarzeń w jednej grupie BetBuilder: „Dowolnie” (BB_DOWOLNIE = 0, domyślnie od 2026-12-11), 2, 3 albo 4. */
   maksBB: number;
+  /**
+   * Wersja domyślnych (2 od 2026-12-11: „Zdarzeń w BetBuilderze” domyślnie „Dowolnie”). Zapis bez niej pochodzi ze
+   * starszej strony, gdzie domyślne było „do 2”: tej wartości nie da się odróżnić od wybranej ręcznie, więc „do 2”
+   * ze starego zapisu przechodzi na „Dowolnie” (decyzja autora); „do 3” i „do 4” zostają.
+   */
+  wersja?: number;
 }
+export const WERSJA_FILTROW_KUPONOW = 2;
 export const FILTRY_KUPONOW: FiltryKuponow = {
   cel: '2.5', wlasnyCel: 2, okno: '72h', ligi: [], grupy: [], maksZdarzen: null, minPewnosc: 'auto',
-  tylkoValue: false, rodzaj: 'dowolny', minKurs: MIN_KURS_ZDARZENIA, maksBB: MAKS_BB,
+  tylkoValue: false, rodzaj: 'dowolny', minKurs: MIN_KURS_ZDARZENIA, maksBB: BB_DOWOLNIE, wersja: WERSJA_FILTROW_KUPONOW,
 };
 /** Pola na wierzchu ekranu; reszta (bez nich) liczy się do „Więcej ustawień (N zmienionych)”. */
 export const POLA_NA_WIERZCHU: readonly (keyof FiltryKuponow)[] = ['cel', 'wlasnyCel', 'okno'];
@@ -45,8 +52,8 @@ export function ileZmienionych(f: FiltryKuponow): number {
 
 /** Progi pewności na Kuponach, te same w obu modelach (decyzja autora 2026-12-09): od 70% do 90%, bez „dowolna”. */
 export const PROGI_KUPONOW: readonly number[] = PROGI_PEWNOSCI;
-/** Opcje pola „Zdarzeń w BetBuilderze”. */
-export const OPCJE_MAKS_BB: readonly number[] = OPCJE_BB;
+/** Opcje pola „Zdarzeń w BetBuilderze”: „Dowolnie” (0), potem „do 2”, „do 3”, „do 4”. */
+export const OPCJE_MAKS_BB: readonly number[] = [BB_DOWOLNIE, ...OPCJE_BB];
 
 /** Próg pewności z pamięci przeglądarki → próg z listy: „dowolna” (0) i wszystko poniżej 70% → 70%, inne w dół do progu. */
 export function naprawProg(x: unknown): number {
@@ -92,7 +99,11 @@ export function naprawFiltryKuponow(x: unknown): FiltryKuponow {
     tylkoValue: typeof o.tylkoValue === 'boolean' ? o.tylkoValue : d.tylkoValue,
     rodzaj: RODZAJE.includes(o.rodzaj as RodzajKuponu) ? (o.rodzaj as RodzajKuponu) : o.betbuilder === false ? 'bez' : d.rodzaj,
     minKurs: minKursPoprawny(minKurs) ? minKurs : d.minKurs,
-    maksBB: OPCJE_MAKS_BB.includes(o.maksBB as number) ? (o.maksBB as number) : d.maksBB,
+    maksBB:
+      OPCJE_MAKS_BB.includes(o.maksBB as number) && !(o.wersja !== WERSJA_FILTROW_KUPONOW && o.maksBB === MAKS_BB)
+        ? (o.maksBB as number)
+        : d.maksBB,
+    wersja: WERSJA_FILTROW_KUPONOW,
   };
 }
 

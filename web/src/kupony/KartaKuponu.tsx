@@ -1,11 +1,9 @@
-import { useState } from 'preact/hooks';
 import { WERSJA_TESTOWA } from '../bramka/testowa';
 import type { Kupon, MeczKuponu, Model, ZdarzenieKuponu } from '../../../kupony/kupony.ts';
 import { KursZPokryc, Objasnienie } from '../komponenty/Liczby';
-import { LiniaPokryc } from '../komponenty/PaskiPokryc';
+import { PewnoscZPokryciami } from '../komponenty/PaskiPokryc';
 import { nazwaLigi } from '../logika/etykieta';
 import { kiedy, kurs, kwota, procent, value as fmtValue } from '../logika/format';
-import { poziomPewnosci } from '../logika/progi';
 import { uzytkownik } from '../stan';
 import { T } from '../teksty';
 import { jedenNa } from './filtr';
@@ -15,44 +13,19 @@ const K = T.kupony;
 /**
  * Wiersz zdarzenia: nazwa | pewność (sama liczba w kolorze progu) z ptaszkiem pokryć | kurs. Bez dopisków małym drukiem
  * (decyzja autora 2026-12-09): kurs uczciwy w podpowiedzi kursu.
- * Ptaszek rozwija pod zdarzeniem jedną linię pokryć (LiniaPokryc).
+ * Ptaszek rozwija pod zdarzeniem jedną linię pokryć (PewnoscZPokryciami, ta sama w wirtualnym kuponie).
  */
 function Zdarzenie({ z, m }: { z: ZdarzenieKuponu; m: MeczKuponu }) {
-  const [otwarte, setOtwarte] = useState(false);
-  const id = `lp-${m.id}-${z.i}`;
-  const pew = (
-    <b class={`pew-liczba num ${poziomPewnosci(z.pewnosc)}`} title={`${T.zdarzenie.pewnosc(procent(z.pewnosc))}\n${T.zdarzenie.legendaPewnosci}`}>
-      {procent(z.pewnosc)}
-    </b>
-  );
   return (
     <li class="kupon-zdarzenie">
       <span class="nazwa">{z.etykieta}</span>
-      {z.okna ? (
-        <button
-          type="button"
-          class="pew-przelacznik"
-          aria-expanded={otwarte}
-          aria-controls={id}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            setOtwarte(!otwarte);
-          }}
-        >
-          {pew}
-          <span class="sr-only">{otwarte ? T.pokrycia.ukryj : T.pokrycia.pokazPokrycia}</span>
-          <svg class="szewron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        </button>
-      ) : (
-        <span class="pew-przelacznik bez">{pew}</span>
-      )}
+      <PewnoscZPokryciami
+        id={`lp-${m.id}-${z.i}`}
+        pewnosc={z.pewnosc}
+        okna={z.okna}
+        kontekst={{ gospodarz: m.gospodarz, gosc: m.gosc, gosp: z.oknaGosp, stat: z.stat, podmiot: z.podmiot }}
+      />
       <KursZPokryc class="kurs-zd" k={z.kurs} uczciwy={1 / z.pewnosc} />
-      {otwarte && z.okna && (
-        <div class="kupon-pokrycia" onClick={(e) => e.stopPropagation()}>
-          <LiniaPokryc id={id} okna={z.okna} kontekst={{ gospodarz: m.gospodarz, gosc: m.gosc, gosp: z.oknaGosp, stat: z.stat, podmiot: z.podmiot }} />
-        </div>
-      )}
     </li>
   );
 }

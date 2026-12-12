@@ -51,7 +51,7 @@ describe('filtr kuponów', () => {
     expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, rodzaj: 'tylko' }, TERAZ)).toMatchObject({ betbuilder: true, superbets: 'tylko' });
     expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, rodzaj: 'bez' }, TERAZ)).toMatchObject({ betbuilder: false, superbets: 'bez' });
     const p = filtrAlgorytmu({ ...FILTRY_KUPONOW, minPewnosc: 0 }, TERAZ, 'pokrycia')!;
-    expect(p).toMatchObject({ model: 'pokrycia', bezBrakuRynku: false, minPewnosc: 0.7, maksBB: 2 }); // „dowolna” → 70% w obu modelach
+    expect(p).toMatchObject({ model: 'pokrycia', bezBrakuRynku: false, minPewnosc: 0.7, maksBB: 0 }); // „dowolna” → 70% w obu modelach
     expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, minKurs: 1.25 }, TERAZ)!.minKurs).toBe(1.25);
     expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, minKurs: NaN }, TERAZ)).toBeNull();
     expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, minKurs: 5.5 }, TERAZ)).toBeNull();
@@ -92,7 +92,7 @@ describe('filtr kuponów', () => {
     expect(filtrAlgorytmu(naprawFiltryKuponow({ cel: 'wlasny', wlasnyCel: 0.5 }), TERAZ)).toBeNull();
   });
 
-  it('progi pewności 70–90% w obu modelach, stare „dowolna” i < 70% → 70%; BetBuilder domyślnie do 2 zdarzeń (2026-12-09)', () => {
+  it('progi pewności 70–90% w obu modelach, stare „dowolna” i < 70% → 70%; BetBuilder domyślnie dowolnie (2026-12-11)', () => {
     expect(PROGI_KUPONOW).toEqual([0.7, 0.75, 0.8, 0.85, 0.9]);
     expect(naprawFiltryKuponow({}).minPewnosc).toBe('auto');
     expect(naprawFiltryKuponow({ minPewnosc: 'auto' }).minPewnosc).toBe('auto');
@@ -102,12 +102,33 @@ describe('filtr kuponów', () => {
     expect(naprawFiltryKuponow({ minPewnosc: 0.8 }).minPewnosc).toBe(0.8);
     expect(naprawFiltryKuponow({ minPewnosc: 0.82 }).minPewnosc).toBe(0.8);
     expect(naprawProg(0.95)).toBe(0.9);
-    expect(FILTRY_KUPONOW.maksBB).toBe(2);
-    expect(naprawFiltryKuponow({}).maksBB).toBe(2);
+    expect(FILTRY_KUPONOW.maksBB).toBe(0);
+    expect(naprawFiltryKuponow({}).maksBB).toBe(0);
     expect(naprawFiltryKuponow({ maksBB: 4 }).maksBB).toBe(4);
-    expect(naprawFiltryKuponow({ maksBB: 7 }).maksBB).toBe(2);
+    expect(naprawFiltryKuponow({ maksBB: 7 }).maksBB).toBe(0);
+    expect(filtrAlgorytmu(FILTRY_KUPONOW, TERAZ)).toMatchObject({ maksBB: 0 });
     for (const model of ['stat', 'pokrycia'] as const) {
       expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, minPewnosc: 0, maksBB: 3 }, TERAZ, model)).toMatchObject({ minPewnosc: 0.7, maksBB: 3 });
     }
+  });
+});
+
+describe('migracja „Zdarzeń w BetBuilderze” (2026-12-11: domyślnie „Dowolnie”)', () => {
+  it('stary zapis z dawnym domyślnym „do 2” przechodzi na „Dowolnie”, „do 3” i „do 4” zostają', () => {
+    expect(naprawFiltryKuponow({ maksBB: 2 }).maksBB).toBe(0);
+    expect(naprawFiltryKuponow({ maksBB: 3 }).maksBB).toBe(3);
+    expect(naprawFiltryKuponow({ maksBB: 4, rodzaj: 'tylko' })).toMatchObject({ maksBB: 4, rodzaj: 'tylko' });
+  });
+  it('zapis nowej strony: ręcznie wybrane „do 2” zostaje, „Dowolnie” zostaje', () => {
+    expect(naprawFiltryKuponow({ maksBB: 2, wersja: 2 }).maksBB).toBe(2);
+    expect(naprawFiltryKuponow({ maksBB: 0, wersja: 2 }).maksBB).toBe(0);
+    expect(naprawFiltryKuponow({ maksBB: 2 }).wersja).toBe(2);
+  });
+  it('filtry z wersji 3 (sprzed 11.12) też dostają „Dowolnie”', () => {
+    expect(zWersji3({ przedzial: '2.5-3.5', maksBB: 2 }).maksBB).toBe(0);
+  });
+  it('domyślne nie liczą się do „Więcej ustawień (N zmienionych)”, „do 2” tak', () => {
+    expect(ileZmienionych(naprawFiltryKuponow({ maksBB: 2 }))).toBe(0);
+    expect(ileZmienionych({ ...FILTRY_KUPONOW, maksBB: 2 })).toBe(1);
   });
 });

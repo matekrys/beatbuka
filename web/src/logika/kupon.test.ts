@@ -11,6 +11,7 @@ import {
   kursLaczny,
   mozliwaWygrana,
   naprawKupon,
+  pozycjaZTypu,
   podsumuj,
   przelaczPozycje,
   sprzecznaWSymulacji,
@@ -187,5 +188,24 @@ describe('pamięć przeglądarki', () => {
     const k = naprawKupon({ wersja: 1, stawka: '5', pozycje: [a, { ...a }, poz({ wybor: '2' }), { mecz: 'x' }, { ...poz({ mecz: 'm3' }), kurs: 'abc' }] }, TERAZ);
     expect(k.pozycje).toEqual([a]);
     expect(k.stawka).toBe('5');
+  });
+});
+
+describe('okna pokryć w pozycji (rozwijana pewność jak na kartach Kuponów)', () => {
+  const OKNA = [8, 10, 15, 20, 4, 5, 9, 10, 2, 3, 6, 8];
+  it('pozycja ze zdarzenia ma okna i część gospodarza', () => {
+    const t = { rynek: 7, wybor: 'pow', linia: 8.5, kurs: 1.5, laczony: false, pewnosc: 0.8, uczciwy: null, value: null, value_12: null, p_model: null, p_rynek: null, zwrot: 0, flagi: [], etykieta: '', opis: '',
+      pokrycia: [4, 5, 8, 10, 2, 3, 4, 5, 7, 10, 2, 2, 0, 0], pokrycia_gosp: [4, 10, 3, 4], pokrycia_okna: OKNA } as never;
+    const m = { id: 'm1', gospodarz: 'A', gosc: 'B', liga: 'polska-1', start_utc: '2026-12-11T18:00:00Z' };
+    const p = pozycjaZTypu(t, m, { 7: { stat: 'rozne', zakres: 'mecz', podmiot: 'suma', typ: 'ou' } } as never)!;
+    expect(p.okna).toEqual(OKNA);
+    expect(p.oknaGosp).toEqual([4, 5, 8, 10, 2, 3, 4, 10, 3, 4]);
+  });
+  it('okna przechodzą przez pamięć przeglądarki, błędne wypadają, stary zapis bez okien zostaje', () => {
+    const z = naprawKupon({ wersja: 1, stawka: '5', pozycje: [{ ...poz(), okna: OKNA, oknaGosp: [1, 2, 3, 4, 5, 6, -1, -1, -1, -1] }] }, TERAZ);
+    expect(z.pozycje[0]!.okna).toEqual(OKNA);
+    expect(z.pozycje[0]!.oknaGosp).toHaveLength(10);
+    expect(naprawKupon({ wersja: 1, pozycje: [{ ...poz(), okna: [1, 'x'] }] }, TERAZ).pozycje[0]!.okna ?? null).toBeNull();
+    expect(naprawKupon({ wersja: 1, pozycje: [poz()] }, TERAZ).pozycje).toHaveLength(1);
   });
 });
