@@ -268,7 +268,7 @@ function SzkieletKuponu() {
         ))}
       </div>
       {[0, 1, 2].map((i) => (
-        <div key={i} style={{ padding: '14px 0', borderTop: '1px solid var(--color-line)', display: 'grid', gap: 8 }}>
+        <div key={i} style={{ padding: 'var(--space-3) 0', borderTop: '1px solid var(--color-line)', display: 'grid', gap: 8 }}>
           <Szkielet w="40%" h={14} />
           <Szkielet w="75%" h={18} />
         </div>
@@ -330,12 +330,12 @@ export function EkranKupony() {
       </div>
 
       {w.stan === 'ladowanie' && (
-        <div style={{ marginTop: 20 }}>
+        <div style={{ marginTop: 'var(--space-5)' }}>
           <SzkieletyKuponow />
         </div>
       )}
       {w.stan === 'blad' && (
-        <div style={{ marginTop: 20 }}>
+        <div style={{ marginTop: 'var(--space-5)' }}>
           <Blad opis={w.blad} onPonow={() => void zaladujKupony(true)} />
         </div>
       )}

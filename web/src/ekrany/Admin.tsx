@@ -338,7 +338,7 @@ function Reczne() {
           <>
             <div>
               <b>{cel.zdarzenie}</b>
-              <div class="mute" style={{ fontSize: 13.5 }}>{cel.mecz}{cel.start ? ` · ${kiedy(cel.start)}` : ''} · {R.kolumny.kupony}: {cel.kupony}</div>
+              <div class="mute" style={{ fontSize: 'var(--text-small)' }}>{cel.mecz}{cel.start ? ` · ${kiedy(cel.start)}` : ''} · {R.kolumny.kupony}: {cel.kupony}</div>
             </div>
             <Segment etykieta={T.historia.rozliczZdarzenia} wartosc={wynik} onZmiana={setWynik} opcje={(['wygrane', 'przegrane', 'zwrot'] as const).map((id) => ({ id, nazwa: R[NA_STATUS[id]] }))} />
             <div class="pole-tekst">
@@ -377,7 +377,7 @@ function Zlecenia() {
             ))}
           </tbody>
         </Tabela>
-        <button class="przycisk" style={{ marginTop: 12 }} onClick={demo} disabled={WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}><Ikona n="kupony" /> {Z.nowe}</button>
+        <button class="przycisk" style={{ marginTop: 'var(--space-3)' }} onClick={demo} disabled={WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}><Ikona n="kupony" /> {Z.nowe}</button>
       </>
     )} />
   );
@@ -454,10 +454,10 @@ export function EkranAdmin({ zakladka, id }: { zakladka: string; id?: string }) 
           <a key={z} href={`#/admin/${z}`} aria-selected={akt === z} aria-current={akt === z ? 'page' : undefined}>{A.zakladki[z]}</a>
         ))}
       </nav>
-      <div style={{ marginTop: 18 }}>
+      <div style={{ marginTop: 'var(--space-4)' }}>
         {akt === 'osoby' && id ? <WidokOsoby id={id} /> : <W />}
       </div>
-      {bramka.rodzaj === 'atrapa' && <p class="mute" style={{ fontSize: 12.5, marginTop: 14 }}>{A.demo}</p>}
+      {bramka.rodzaj === 'atrapa' && <p class="mute" style={{ fontSize: 'var(--text-small)', marginTop: 'var(--space-3)' }}>{A.demo}</p>}
     </>
   );
 }

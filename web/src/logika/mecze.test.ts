@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Indeks, MeczNaglowek, TypWIndeksie } from '../typy';
-import { dniMeczow, grupujPoLidze, krajILiga, maPokrycie, menuLig, najlepszeZdarzenie, pasujeFiltr, szukajMeczow, terminarz, wierszeMeczow, type WierszMeczu } from './mecze';
+import { FILTRY_DOMYSLNE, type Filtry } from './filtry';
+import { filtrujMecze, grupujPoLidze, krajILiga, maPokrycie, menuLig, najlepszeZdarzenie, pasujeFiltr, szukajMeczow, terminarz, wierszeMeczow, type WierszMeczu } from './mecze';
 import { dzienPL } from './format';
 
 const mecz = (id: string, liga: string, start: string, g = 'Lech', a = 'Legia'): MeczNaglowek => ({
@@ -62,9 +63,6 @@ describe('lista meczów', () => {
     expect(w.filter(maPokrycie).map((x) => x.m.id)).toEqual(['1']);
     expect(w[1]!.insight?.pokrycie).toEqual([6, 10]);
   });
-  it('dni z liczbą meczów (czas polski)', () => {
-    expect(dniMeczow(w)).toEqual([{ dzien: '2026-12-11', n: 1 }, { dzien: '2026-12-12', n: 2 }]);
-  });
   it('menu lig: Polska i Anglia najpierw, puchary bez kraju na końcu', () => {
     const menu = menuLig(ind(mecze, typy), w);
     expect(menu.map((k) => k.kraj)).toEqual(['Polska', 'Anglia', 'Inne']);
@@ -80,6 +78,52 @@ describe('lista meczów', () => {
     expect(szukajMeczow(ind(mecze, typy), 'premier', TERAZ).map((m) => m.id)).toEqual(['2']);
     expect(szukajMeczow(ind(mecze, typy), 'lech', TERAZ).map((m) => m.id)).toEqual(['1']);
     expect(szukajMeczow(ind(mecze, typy), '  ', TERAZ)).toEqual([]);
+  });
+});
+
+describe('filtry listy meczów (te same co na Pokryciach)', () => {
+  const mecze = [
+    mecz('1', 'polska-1', '2026-12-11T18:00:00Z'),
+    mecz('2', 'anglia-1', '2026-12-12T15:00:00Z', 'Fulham', 'Brentford'),
+    mecz('bez', 'anglia-1', '2026-12-12T16:00:00Z', 'Everton', 'Leeds'), // bez zdarzeń
+    mecz('daleki', 'uefa-cl', '2026-12-20T20:00:00Z', 'Real', 'Bayern'),
+  ];
+  const typy = [
+    typ('1', { rynek: 1, pewnosc: 0.95, kurs: 1.2, value: 0.14, etykieta: 'Gole' }),
+    typ('1', { rynek: 2, pewnosc: 0.85, kurs: 1.5, value: 0.27, etykieta: 'Rożne' }),
+    typ('2', { rynek: 1, pewnosc: 0.81, kurs: 1.2, value: -0.03, etykieta: 'Gole' }),
+    typ('daleki', { rynek: 1, pewnosc: 0.9 }),
+  ];
+  const dane = { ...ind(mecze, typy), rynki: { 1: { stat: 'gole', zakres: 'mecz', podmiot: 'suma', typ: 'ou' }, 2: { stat: 'rozne', zakres: 'mecz', podmiot: 'suma', typ: 'ou' } } } as unknown as Indeks;
+  const w = wierszeMeczow(dane, 'stat', TERAZ);
+  const po = (z: Partial<Filtry> = {}, o: { szukaj?: string; bezLig?: boolean } = {}) => filtrujMecze(dane, w, { ...FILTRY_DOMYSLNE, ...z }, 'stat', { teraz: TERAZ, ...o });
+  const id = (x: WierszMeczu[]) => x.map((y) => y.m.id);
+
+  it('filtry domyślne: wszystkie mecze z 72 h, także bez zdarzeń', () => expect(id(po())).toEqual(['1', '2', 'bez']));
+  it('okres: dziś i „Wszystkie” (dalej niż 72 h)', () => {
+    expect(id(po({ okno: 'dzis' }))).toEqual(['1']);
+    expect(id(po({ okno: 'wszystkie' }))).toEqual(['1', '2', 'bez', 'daleki']);
+  });
+  it('mecz zostaje, gdy co najmniej jedno zdarzenie spełnia wszystkie filtry naraz', () => {
+    expect(id(po({ minPewnosc: 0.8 }))).toEqual(['1', '2']);
+    expect(id(po({ tylkoValue: true }))).toEqual(['1']);
+    expect(id(po({ grupy: ['rozne'] }))).toEqual(['1']);
+    expect(id(po({ minKurs: 1.4 }))).toEqual(['1']);
+    expect(id(po({ minKurs: 1.4, minPewnosc: 0.9 }))).toEqual([]); // 1,50 ma 85%, a 95% ma kurs 1,20
+  });
+  it('„Najlepsze pokrycie” tylko ze zdarzeń po filtrach', () => {
+    expect(po()[0]!.insight?.pewnosc).toBe(0.95);
+    expect(po({ grupy: ['rozne'] })[0]!.insight?.pewnosc).toBe(0.85);
+    expect(po({ minKurs: 1.4 })[0]!.insight?.kurs).toBe(1.5);
+  });
+  it('ligi; w widoku jednej ligi filtr lig nie działa', () => {
+    expect(id(po({ ligi: ['polska-1'] }))).toEqual(['1']);
+    expect(id(po({ ligi: ['polska-1'] }, { bezLig: true }))).toEqual(['1', '2', 'bez']);
+  });
+  it('szukajka: drużyna (także meczu bez zdarzeń)', () => {
+    expect(id(po({}, { szukaj: 'everton' }))).toEqual(['bez']);
+    expect(id(po({ minPewnosc: 0.8 }, { szukaj: 'everton' }))).toEqual([]);
+    expect(id(po({}, { szukaj: 'fulham' }))).toEqual(['2']);
   });
 });
 

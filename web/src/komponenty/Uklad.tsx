@@ -90,7 +90,7 @@ function OknoKonta() {
         <small id="ksywka-opis" class="mute">{K.ksywkaOpis}</small>
       </form>
       {blad && <p class="blad-tekst" role="alert"><Ikona n="uwaga" />{blad}</p>}
-      <p class="mute" style={{ fontSize: 12.5 }}>
+      <p class="mute" style={{ fontSize: 'var(--text-small)' }}>
         {K.usunKonto} <a href={`${BAZA}prywatnosc.html`} target="_blank" rel="noopener">{K.prywatnosc}</a>
       </p>
     </Okno>

@@ -203,7 +203,7 @@ function ZestawienieKombinacji({ podatek, f, onWybierz }: { podatek: ZakresPodat
     );
   }
   return (
-    <section class="karta panel" aria-label={H.zestawienie} style={{ marginTop: 16 }}>
+    <section class="karta panel" aria-label={H.zestawienie} style={{ marginTop: 'var(--space-4)' }}>
       <header>
         <h3>{H.zestawienie}</h3>
       </header>
@@ -360,21 +360,21 @@ export function WidokHistorii({ zakres, zakresy }: { zakres: ZakresHistorii; zak
       </div>
       {apka && <FiltrKombinacjiPola f={komb} onZmiana={setKomb} />}
 
-      {blad && <div style={{ marginTop: 20 }}><Blad opis={blad} onPonow={() => setProba(proba + 1)} /></div>}
+      {blad && <div style={{ marginTop: 'var(--space-5)' }}><Blad opis={blad} onPonow={() => setProba(proba + 1)} /></div>}
       {!blad && !s && (
-        <div style={{ marginTop: 20, display: 'grid', gap: 12 }} aria-busy="true">
+        <div style={{ marginTop: 'var(--space-5)', display: 'grid', gap: 12 }} aria-busy="true">
           <div class="kafelki">{Array.from({ length: 5 }, (_, i) => <Szkielet key={i} h={88} r={12} />)}</div>
           <Szkielet h={300} r={12} />
         </div>
       )}
       {s && s.kupony === 0 && (
-        <div style={{ marginTop: 20 }}>
+        <div style={{ marginTop: 'var(--space-5)' }}>
           <Pusty tytul={H.pusta} opis={zakres === 'moje' ? H.pustaMoje : apka && s.braki ? `${H.pustaInne} ${H.braki(s.braki)}.` : H.pustaInne} ikona="kupony" />
         </div>
       )}
       {s && s.kupony > 0 && (
         <>
-          <div class="kafelki" style={{ marginTop: 20 }}>
+          <div class="kafelki" style={{ marginTop: 'var(--space-5)' }}>
             <div class="karta kafelek"><small>{H.kafelki.kupony}</small><b class="num">{s.kupony}</b><span>{H.kafelki.rozliczone(s.rozliczone)}{s.braki ? ` · ${H.braki(s.braki).toLowerCase()}` : ''}</span></div>
             <div class="karta kafelek"><small>{H.kafelki.skutecznosc}</small><b class="num">{procent(s.rozliczone ? s.wygrane / s.rozliczone : 0)}</b><span>{H.kafelki.zdarzenia(procent(s.zdarzenia.rozliczone ? s.zdarzenia.trafione / s.zdarzenia.rozliczone : 0))}</span></div>
             <div class="karta kafelek"><small>{H.kafelki.bilans}</small><b class={`num ${klasaBilansu(s.bilans)}`}>{jednostki(s.bilans)}</b><span>{H.kafelki.stawki(`${liczba(s.stawki, 0)} j`)}</span></div>
@@ -388,9 +388,9 @@ export function WidokHistorii({ zakres, zakresy }: { zakres: ZakresHistorii; zak
 
       {s && s.kupony > 0 && (
         <>
-          <div class="siatka-2" style={{ marginTop: 16 }}>
+          <div class="siatka-2" style={{ marginTop: 'var(--space-4)' }}>
             <section class="karta panel" aria-label={H.bilansWCzasie}>
-              <header><h3>{H.bilansWCzasie}</h3><span class="mute num" style={{ fontSize: 14 }}>{jednostki(s.bilans)}</span></header>
+              <header><h3>{H.bilansWCzasie}</h3><span class="mute num" style={{ fontSize: 'var(--text-label)' }}>{jednostki(s.bilans)}</span></header>
               <WykresBilansu s={s} />
             </section>
             <section class="karta panel" aria-label={H.kalibracja}>
@@ -399,7 +399,7 @@ export function WidokHistorii({ zakres, zakresy }: { zakres: ZakresHistorii; zak
             </section>
           </div>
 
-          <div class="siatka-2" style={{ marginTop: 16 }}>
+          <div class="siatka-2" style={{ marginTop: 'var(--space-4)' }}>
             <section class="karta panel" aria-label={H.przedzialy}>
               <header><h3>{H.przedzialy}</h3></header>
               <div class="przewijana">
@@ -492,7 +492,7 @@ export function WidokHistorii({ zakres, zakresy }: { zakres: ZakresHistorii; zak
           )}
         </>
       )}
-      {bramka.rodzaj === 'atrapa' && <p class="mute" style={{ fontSize: 12.5, marginTop: 14 }}>{H.demo}</p>}
+      {bramka.rodzaj === 'atrapa' && <p class="mute" style={{ fontSize: 'var(--text-small)', marginTop: 'var(--space-3)' }}>{H.demo}</p>}
       <OknoZapisu cel={cel} podatekDomyslny={ustawienia.value.podatek} onZamknij={() => setCel(null)} onZapisano={() => setProba((x) => x + 1)} />
       <OknoRozliczenia kupon={rozliczany} onZamknij={() => setRozliczany(null)} onZapisano={() => setProba((x) => x + 1)} />
     </>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { doSzukania, filtrujTypy, kierunekPoczatkowy, naprawFiltry, valueTypu, valueZTypu, FILTRY_DOMYSLNE, type Filtry } from './filtry';
+import { doSzukania, filtrujTypy, ileZmienionych, zawezaZdarzenia, kierunekPoczatkowy, naprawFiltry, valueTypu, valueZTypu, FILTRY_DOMYSLNE, type Filtry } from './filtry';
 import type { Indeks, TypWIndeksie } from '../typy';
 
 const teraz = new Date('2026-12-01T17:00:00Z'); // 18:00 PL
@@ -153,5 +153,24 @@ describe('min. kurs Typów: nowy domyślny 1,15 także u tych, którzy niczego n
     expect(naprawFiltry({ minKurs: 1.3 }).minKurs).toBe(1.3);
     expect(naprawFiltry({ minKurs: 1.2, wersja: 2 }).minKurs).toBe(1.2);
     expect(naprawFiltry({}).wersja).toBe(2);
+  });
+});
+
+describe('wspólny pasek filtrów', () => {
+  it('licznik zmienionych filtrów; sortowanie to nie filtr; ekran bez okresu i lig ich nie liczy', () => {
+    expect(ileZmienionych(f({}))).toBe(0);
+    expect(ileZmienionych(f({ sort: 'kurs', kierunek: 'rosnaco' }))).toBe(0);
+    const z = f({ okno: 'dzis', ligi: ['polska-1'], minPewnosc: 0.7, grupy: ['gole'], tylkoValue: true, minKurs: 1.5 });
+    expect(ileZmienionych(z)).toBe(6);
+    expect(ileZmienionych(z, { okno: false, ligi: false })).toBe(4);
+  });
+  it('okres i liga nie zawężają zdarzeń, niższy min. kurs też nie', () => {
+    expect(zawezaZdarzenia(f({ okno: 'dzis', ligi: ['polska-1'], minKurs: 1.05 }))).toBe(false);
+    expect(zawezaZdarzenia(f({ minKurs: 1.3 }))).toBe(true);
+    expect(zawezaZdarzenia(f({ tylkoValue: true }))).toBe(true);
+  });
+  it('„wszystkie” z pamięci przechodzi tylko tam, gdzie jest dozwolone', () => {
+    expect(naprawFiltry({ ...FILTRY_DOMYSLNE, okno: 'wszystkie' }).okno).toBe('72h');
+    expect(naprawFiltry({ ...FILTRY_DOMYSLNE, okno: 'wszystkie' }, ['dzis', '24h', '72h', 'wszystkie']).okno).toBe('wszystkie');
   });
 });

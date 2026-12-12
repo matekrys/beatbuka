@@ -68,15 +68,16 @@
 }
 :root {
   --space-0-5: 2px;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-10: 40px;
-  --space-12: 48px;
+  --space-1: 3px;
+  --space-2: 6px;
+  --space-2-5: 8px;
+  --space-3: 10px;
+  --space-4: 13px;
+  --space-5: 16px;
+  --space-6: 18px;
+  --space-8: 26px;
+  --space-10: 32px;
+  --space-12: 38px;
   --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -84,13 +85,27 @@
   --radius-xl: 24px;
   --radius-pill: 999px;
   --tap-min: 44px;
-  --odds-h: 44px;
-  --odds-h-compact: 36px;
-  --bar-h: 6px;
-  --topbar-h: 64px;
-  --tabbar-h: 64px;
+  --control-h-sm: 30px;
+  --row-h: 34px;
+  --odds-h: 34px;
+  --odds-h-compact: 30px;
+  --bar-h: 5px;
+  --topbar-h: 52px;
+  --tabbar-h: 56px;
   --content-max: 1280px;
-  --slip-w: 340px;
+  --slip-w: 300px;
+  --text-caption: 11px;
+  --text-small: 11.5px;
+  --text-label: 12px;
+  --text-body: 13px;
+  --text-title: 14px;
+  --text-lead: 16px;
+  --text-display-m: 17px;
+  --text-odds-l: 19px;
+  --text-display-l: 24px;
+  --text-stat-xl: 29px;
+  --text-display-xl: 34px;
+  --text-input: 13px;
   --bp-tablet: 768px;
   --bp-desktop: 1200px;
   --motion-fast: 120ms;
@@ -99,6 +114,33 @@
   --font-display: 'Archivo Variable', Archivo, "Arial Narrow", system-ui, sans-serif;
   --font-sans: 'Inter Variable', Inter, system-ui, "Segoe UI", Roboto, sans-serif;
 }
+/* telefon i ekrany dotykowe: skala ok. 10% mniejsza od pierwotnej (komputer ok. 15%) */
+@media (max-width: 767px), (pointer: coarse) { :root {
+  --space-1: 4px;
+  --space-2: 7px;
+  --space-2-5: 9px;
+  --space-4: 14px;
+  --space-5: 17px;
+  --space-6: 20px;
+  --space-8: 28px;
+  --space-10: 36px;
+  --space-12: 42px;
+  --control-h-sm: 36px;
+  --row-h: 44px;
+  --odds-h: 40px;
+  --odds-h-compact: 36px;
+  --topbar-h: 50px;
+  --text-small: 12px;
+  --text-label: 13px;
+  --text-body: 13.5px;
+  --text-title: 15px;
+  --text-display-m: 18px;
+  --text-odds-l: 20px;
+  --text-display-l: 25px;
+  --text-stat-xl: 31px;
+  --text-display-xl: 36px;
+  --text-input: 16px;
+} }
 
 /* ---------------------------------------------------------------------------
  * Warstwa zgodności: stare nazwy używane w app.css (z czasów „Złotej Nocy”)

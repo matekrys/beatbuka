@@ -1,23 +1,22 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import type { AlignedData, Options } from 'uplot';
 import { Ikona } from '../komponenty/Ikona';
 import { PrzyciskKuponu } from '../komponenty/Kupon';
 import { pozycjaZTypu } from '../logika/kupon';
 import { KursZPokryc, Pewnosc, Value } from '../komponenty/Liczby';
 import { KomorkaPokryc, PokryciaZwijane, kolumnyPokryc, kontekstTypu } from '../komponenty/PaskiPokryc';
-import { PrzelacznikModelu } from '../komponenty/PrzelacznikModelu';
+import { PasekFiltrow } from '../komponenty/PasekFiltrow';
 import { Segment } from '../komponenty/Segment';
 import { Blad, Pusty, Szkielet, SzkieletLista } from '../komponenty/Stany';
-import { osie, Wykres } from '../komponenty/Wykres';
+import { WykresSlupkowy } from '../komponenty/WykresSlupkowy';
 import { wczytajMecz } from '../dane';
 import { nazwaLigi } from '../logika/etykieta';
-import { kierunekPoczatkowy, type Sort } from '../logika/filtry';
-import { LISTA_DOMYSLNA, listaMeczu, POKAZ_MECZU, type UstawieniaListy } from '../logika/zdarzeniaMeczu';
-import { dataKrotka, GRUPY, kiedy, kurs, liczba, procent, STATY, type Grupa } from '../logika/format';
-import { daneIndeksu, modelKuponow, type Trasa } from '../stan';
+import { FILTRY_DOMYSLNE, kierunekPoczatkowy, type Sort } from '../logika/filtry';
+import { listaMeczu, POKAZ_MECZU, SORT_DOMYSLNY, type SortMeczu } from '../logika/zdarzeniaMeczu';
+import { dataKrotka, kiedy, kurs, liczba, procent, STATY } from '../logika/format';
+import { dostepneOdniesienia, MIN_LIGA, slupkiDruzyny, sredniaWykresu, STATY_POKAZ, type Odniesienie, type Slupek, type Strona } from '../logika/srednie';
+import { daneIndeksu, filtryMeczu, modelKuponow, type Trasa } from '../stan';
 import { T } from '../teksty';
 import type { MeczH2H, Para, PlikMeczu, Szczegoly, WierszFormy } from '../typy';
-import { token, zAlfa } from '../styl/kolory';
 
 const M = T.mecz;
 type Zakladka = 'typy' | 'forma' | 'statystyki' | 'h2h';
@@ -94,8 +93,8 @@ function Naglowek({ d }: { d: PlikMeczu }) {
 // ---------------------------------------------------------------- Typy meczu
 
 // Jedna lista wszystkich zdarzeń meczu (decyzja autora 2026-12-11, bez tabel per grupa rynków): domyślnie po pewności
-// malejąco, sortowanie po kolumnach jak na Pokryciach, filtr rynków chipami, jedno „Pokaż wszystkie”. Logika i testy:
-// logika/zdarzeniaMeczu.ts. Ustawienia listy wracają do domyślnych przy przejściu na inny mecz (key w EkranMecz).
+// malejąco, sortowanie po kolumnach i wspólny pasek filtrów jak na Pokryciach, jedno „Pokaż wszystkie”. Logika i testy:
+// logika/zdarzeniaMeczu.ts. Filtry są zapamiętane dla ekranu meczu, a sortowanie i szukajka wracają do domyślnych przy przejściu na inny mecz (key w EkranMecz).
 const PK = T.pokrycia;
 const KOL_MECZU: { id: Sort; nazwa: string; opis?: string; klasa?: string }[] = [
   ...PK.okna.map((o) => ({ id: o.id as Sort, nazwa: o.nazwa, opis: o.opis, klasa: 'kol-pp' })),
@@ -104,7 +103,7 @@ const KOL_MECZU: { id: Sort; nazwa: string; opis?: string; klasa?: string }[] = 
   { id: 'value', nazwa: T.zdarzenie.naglowki.value, klasa: 'prawo' },
 ];
 
-function NaglowekSort({ id, nazwa, u, onSort }: { id: Sort; nazwa: string; u: UstawieniaListy; onSort: (s: Sort) => void }) {
+function NaglowekSort({ id, nazwa, u, onSort }: { id: Sort; nazwa: string; u: SortMeczu; onSort: (s: Sort) => void }) {
   const aktywny = u.sort === id;
   const rosnaco = aktywny ? u.kierunek === 'rosnaco' : false;
   return (
@@ -123,49 +122,23 @@ function NaglowekSort({ id, nazwa, u, onSort }: { id: Sort; nazwa: string; u: Us
 
 function ZakladkaTypy({ d }: { d: PlikMeczu }) {
   const model = modelKuponow.value;
-  const [u, setU] = useState<UstawieniaListy>(LISTA_DOMYSLNA);
+  const f = filtryMeczu.value;
+  const [u, setU] = useState<SortMeczu>(SORT_DOMYSLNY);
+  const [szukaj, setSzukaj] = useState('');
   const [caly, setCaly] = useState(false);
-  const { typy, niskich, wGrupach } = useMemo(() => listaMeczu(d, model, u), [d, model, u]);
-  const zmien = (z: Partial<UstawieniaListy>) => setU({ ...u, ...z });
-  const sortuj = (id: Sort) => zmien(u.sort === id ? { kierunek: u.kierunek === 'rosnaco' ? 'malejaco' : 'rosnaco' } : { sort: id, kierunek: kierunekPoczatkowy(id) });
-  const grupy = new Set(u.grupy);
-  const widoczneGrupy = GRUPY.filter((g) => wGrupach[g.id] || grupy.has(g.id));
+  const { typy, wGrupach, wszystkich } = useMemo(() => listaMeczu(d, model, f, u, szukaj), [d, model, f, u, szukaj]);
+  const sortuj = (id: Sort) => setU(u.sort === id ? { ...u, kierunek: u.kierunek === 'rosnaco' ? 'malejaco' : 'rosnaco' } : { sort: id, kierunek: kierunekPoczatkowy(id) });
   const lista = caly ? typy : typy.slice(0, POKAZ_MECZU);
 
   return (
     <>
-      <PrzelacznikModelu objasnienie odstep />
-      <div class="lista-meczu-filtry">
-        <div class="bb-chips" role="group" aria-label={T.typy.rynki}>
-          <button type="button" class="bb-chip" aria-pressed={grupy.size === 0} onClick={() => zmien({ grupy: [] })}>
-            {T.typy.wszystkieRynki}
-          </button>
-          {widoczneGrupy.map((g) => (
-            <button
-              key={g.id}
-              type="button"
-              class="bb-chip"
-              aria-pressed={grupy.has(g.id)}
-              onClick={() => {
-                const s = new Set<Grupa>(grupy);
-                if (s.has(g.id)) s.delete(g.id);
-                else s.add(g.id);
-                zmien({ grupy: GRUPY.map((x) => x.id).filter((x) => s.has(x)) });
-              }}
-            >
-              {g.nazwa}
-              <span class="bb-chip__n">{wGrupach[g.id] ?? 0}</span>
-            </button>
-          ))}
-        </div>
-        {(niskich > 0 || u.niskie) && (
-          <button class="przelacznik" aria-pressed={u.niskie} onClick={() => zmien({ niskie: !u.niskie })}>
-            {M.niskieKursy(niskich)}
-          </button>
-        )}
-      </div>
-      {!typy.length ? (
+      <PasekFiltrow id="z" filtry={filtryMeczu} szukaj={szukaj} onSzukaj={setSzukaj} okna={null} wGrupach={wGrupach} />
+      {!wszystkich ? (
         <Pusty tytul={M.brakTypow} opis={M.brakTypowOpis} />
+      ) : !typy.length ? (
+        <Pusty tytul={szukaj.trim() ? T.typy.pustySzukaj(szukaj.trim()) : T.typy.pustyFiltr} ikona="filtr">
+          <button type="button" class="przycisk" onClick={() => { filtryMeczu.value = { ...FILTRY_DOMYSLNE }; setSzukaj(''); }}>{T.typy.wyczysc}</button>
+        </Pusty>
       ) : (
         <section class="lista-meczu" aria-label={M.zakladki.typy}>
           <div class="karta lista">
@@ -285,58 +258,48 @@ function ZakladkaForma({ d, sz }: { d: PlikMeczu; sz: Szczegoly }) {
 
 // ---------------------------------------------------------------- Statystyki
 
-const STATY_POKAZ = ['gole', 'rozne', 'kartki', 'strzaly', 'celne', 'faule', 'spalone', 'obrony'];
 const S = M.statystyki;
-/** Średnia ligi z mniejszej próby (np. puchar) to szum: nie pokazujemy jej. */
-const MIN_LIGA = 20;
 
 function ZakladkaStatystyki({ d, sz }: { d: PlikMeczu; sz: Szczegoly }) {
-  const dostepne = STATY_POKAZ.filter((s) => sz.statystyki[s]?.g || sz.statystyki[s]?.a);
-  const [stat, setStat] = useState(dostepne.includes('rozne') ? 'rozne' : dostepne[0]);
+  const dostepne = STATY_POKAZ.filter((s) => sz.statystyki[s]?.g?.n || sz.statystyki[s]?.a?.n);
+  const odniesienia = useMemo(() => dostepneOdniesienia(sz.statystyki), [sz]);
+  const [wybrane, setWybrane] = useState<Odniesienie>('liga');
+  const odniesienie = odniesienia.includes(wybrane) ? wybrane : (odniesienia[0] ?? 'druzyna');
+  const wykresy = useMemo(
+    () =>
+      STATY_POKAZ.map((s) => ({ s, g: slupkiDruzyny(sz.forma?.g, s), a: slupkiDruzyny(sz.forma?.a, s) })).filter((x) =>
+        [...x.g, ...x.a].some((y) => y.wartosc != null),
+      ),
+    [sz],
+  );
+  const wykres = (s: string, strona: Strona, slupki: Slupek[]) => {
+    const st = sz.statystyki[s];
+    const sr = sredniaWykresu(st, strona, odniesienie);
+    return (
+      <WykresSlupkowy
+        druzyna={strona === 'g' ? d.mecz.gospodarz : d.mecz.gosc}
+        stat={nazwaStat(s)}
+        slupki={slupki}
+        srednia={sr}
+        nazwaSredniej={sr ? S.nazwaSredniej[sr.rodzaj](strona === 'g', sr.n) : ''}
+        opisSredniej={sr?.rodzaj === 'liga' ? S.ligaOpis(nazwaLigi(ligi(), d.mecz.liga), sr.n) : undefined}
+      />
+    );
+  };
 
-  const wykres = useMemo(() => {
-    if (!stat) return null;
-    const g = (sz.forma?.g ?? []).slice(0, 10).reverse();
-    const a = (sz.forma?.a ?? []).slice(0, 10).reverse();
-    const n = Math.max(g.length, a.length);
-    if (!n) return null;
-    const x = Array.from({ length: n }, (_, i) => i + 1);
-    const wart = (l: WierszFormy[]) =>
-      Array.from({ length: n }, (_, i) => {
-        const p = para(l[i - (n - l.length)]?.[stat]);
-        return p ? p[0] + p[1] : null;
-      });
-    const l0 = sz.statystyki[stat]?.liga;
-    const lg = l0 && l0.n >= MIN_LIGA ? l0 : null;
-    const dane: AlignedData = [x, wart(g), wart(a), x.map(() => (lg ? lg.gospodarz + lg.gosc : null))];
-    const opcje: Omit<Options, 'width' | 'height'> = {
-      scales: { x: { time: false } },
-      axes: osie({ values: (_u, t) => t.map((v) => (Number.isInteger(v) ? `${v}` : '')) }, { values: (_u, t) => t.map((v) => liczba(v, 0)) }),
-      cursor: { points: { size: 8 }, y: false, drag: { x: false, y: false } },
-      legend: { show: false },
-      series: [
-        {},
-        { label: d.mecz.gospodarz, stroke: token('--color-series'), width: 2.5, points: { size: 7, fill: token('--color-series'), stroke: token('--color-series') }, spanGaps: true },
-        { label: d.mecz.gosc, stroke: zAlfa('--color-series', 0.6), width: 2, dash: [6, 5], points: { size: 6, fill: token('--bg'), stroke: zAlfa('--color-series', 0.85) }, spanGaps: true },
-        { label: S.sredniaLigiMecz, stroke: token('--ink-muted'), width: 1.25, dash: [2, 4], points: { show: false } },
-      ],
-    };
-    return { dane, opcje };
-  }, [sz, stat]);
-
-  if (!dostepne.length) {
+  if (!dostepne.length && !wykresy.length) {
     return <Pusty tytul={S.pusta} opis={(d.mecz.dane && M.statystykiLigi[d.mecz.dane.statystyki]) || undefined} ikona="historia" />;
   }
   return (
     <>
-      <section class="karta panel" style={{ marginTop: 18 }} aria-label={S.srednie}>
+      <section class="karta panel" style={{ marginTop: 'var(--space-4)' }} aria-label={S.srednie}>
         <header>
           <h3>{S.srednie}</h3>
         </header>
         <div class="legenda">
-          <span><i style={{ background: 'var(--color-series)' }} /> {S.za}</span>
-          <span><i style={{ background: 'color-mix(in srgb, var(--color-series) 38%, transparent)' }} /> {S.przeciw}</span>
-          <span><i style={{ background: 'var(--ink)', width: 2, height: 12 }} /> {S.liga}</span>
+          <span><i class="leg-za" /> {S.za}</span>
+          <span><i class="leg-przeciw" /> {S.przeciw}</span>
+          <span><i class="leg-liga" /> {S.liga}</span>
         </div>
         <div class="porownanie">
           <div class="rz naglowki" aria-hidden="true">
@@ -376,23 +339,26 @@ function ZakladkaStatystyki({ d, sz }: { d: PlikMeczu; sz: Szczegoly }) {
         </div>
       </section>
 
-      {wykres && (
-        <section class="karta panel" style={{ marginTop: 16 }} aria-label={S.wykres(nazwaStat(stat))}>
+      {wykresy.length > 0 && (
+        <section class="karta panel wykresy-statystyk" aria-label={S.wykresy}>
           <header>
-            <h3>{S.wykres(nazwaStat(stat))}</h3>
+            <h3>{S.wykresy}</h3>
             <span class="pole">
-              <label class="sr-only" for="stat-wyk">{S.statystyka}</label>
-              <select id="stat-wyk" value={stat} onChange={(e) => setStat((e.target as HTMLSelectElement).value)}>
-                {dostepne.map((s) => <option key={s} value={s}>{nazwaStat(s)}</option>)}
+              <label class="sr-only" for="stat-odniesienie">{S.odniesienie}</label>
+              <select id="stat-odniesienie" value={odniesienie} onChange={(e) => setWybrane((e.target as HTMLSelectElement).value as Odniesienie)}>
+                {odniesienia.map((o) => <option key={o} value={o}>{S.odniesienia[o]}</option>)}
               </select>
             </span>
           </header>
-          <div class="legenda">
-            <span><i style={{ background: 'var(--color-series)' }} /> {d.mecz.gospodarz}</span>
-            <span><i style={{ background: 'repeating-linear-gradient(90deg, color-mix(in srgb, var(--color-series) 85%, transparent) 0 5px, transparent 5px 8px)' }} /> {d.mecz.gosc}</span>
-            {(sz.statystyki[stat]?.liga?.n ?? 0) >= MIN_LIGA && <span><i style={{ background: 'repeating-linear-gradient(90deg, var(--ink-muted) 0 2px, transparent 2px 5px)' }} /> {S.sredniaLigiMecz}</span>}
-          </div>
-          <Wykres dane={wykres.dane} opcje={wykres.opcje} wysokosc={220} opis={S.wykres(nazwaStat(stat))} />
+          {wykresy.map(({ s, g, a }) => (
+            <section class="wykres-statystyki" key={s} aria-label={nazwaStat(s)}>
+              <h4>{nazwaStat(s)}</h4>
+              <div class="wykres-statystyki__para">
+                {wykres(s, 'g', g)}
+                {wykres(s, 'a', a)}
+              </div>
+            </section>
+          ))}
         </section>
       )}
     </>
@@ -423,10 +389,10 @@ function ZakladkaH2H({ d, sz }: { d: PlikMeczu; sz: Szczegoly }) {
   }
   return (
     <>
-      <section class="karta panel" style={{ marginTop: 18 }}>
+      <section class="karta panel" style={{ marginTop: 'var(--space-4)' }}>
         <header>
           <h3>{H.bilans(lista.length)}</h3>
-          <span class="mute num" style={{ fontSize: 14 }}>
+          <span class="mute num" style={{ fontSize: 'var(--text-label)' }}>
             {H.srGoli} {liczba(gole / lista.length, 1)}
             {nRozne ? ` · ${H.srRoznych} ${liczba(rozne / nRozne, 1)}` : ''}
           </span>
@@ -437,7 +403,7 @@ function ZakladkaH2H({ d, sz }: { d: PlikMeczu; sz: Szczegoly }) {
           <div><b>{a}</b><small>{d.mecz.gosc}</small></div>
         </div>
       </section>
-      <section class="karta panel" style={{ marginTop: 16 }}>
+      <section class="karta panel" style={{ marginTop: 'var(--space-4)' }}>
         <div class="przewijana">
           <table class="tabela">
             <thead>
@@ -548,7 +514,7 @@ export function EkranMecz({ t }: { t: Extract<Trasa, { ekran: 'mecz' }> }) {
           <div id="panel-meczu" role="tabpanel" aria-labelledby={`zak-${t.zakladka}`}>
             {t.zakladka === 'typy' && <ZakladkaTypy key={d.mecz.id} d={d} />}
             {t.zakladka !== 'typy' && !sz && (
-              <div style={{ marginTop: 18 }}>
+              <div style={{ marginTop: 'var(--space-4)' }}>
                 <Pusty tytul={M.brakSzczegolow} opis={M.brakSzczegolowOpis} ikona="historia" />
               </div>
             )}

@@ -39,7 +39,7 @@ export function Logowanie() {
 
   return (
     <Okno otwarte={oknoLogowania.value} tytul={K.tytul} onZamknij={zamknij}>
-      <p class="mute" style={{ fontSize: 14.5 }}>{K.wstep}</p>
+      <p class="mute" style={{ fontSize: 'var(--text-label)' }}>{K.wstep}</p>
       {bramka.przyciskGoogle ? (
         <PrzyciskGoogle czeka={czeka} onCredential={(c) => void zaloguj(c)} />
       ) : (
@@ -57,7 +57,7 @@ export function Logowanie() {
       <p class="mute logowanie-stopka">
         <a href={`${BAZA}prywatnosc.html`} target="_blank" rel="noopener">{K.prywatnosc}</a>
       </p>
-      {bramka.rodzaj === 'atrapa' && <p class="mute" style={{ fontSize: 12.5 }}>{K.demoPodpowiedz}</p>}
+      {bramka.rodzaj === 'atrapa' && <p class="mute" style={{ fontSize: 'var(--text-small)' }}>{K.demoPodpowiedz}</p>}
     </Okno>
   );
 }

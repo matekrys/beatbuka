@@ -1,4 +1,4 @@
-// Ekran Mecze (strona startowa): lista meczów z kursami 1X2, insight „Najlepsze pokrycie”, dni, ligi, filtry.
+// Ekran Mecze (strona startowa): lista meczów z kursami 1X2, insight „Najlepsze pokrycie”, ligi, filtry.
 // Czyste funkcje bez DOM (testy: mecze.test.ts).
 import type { Indeks, MeczNaglowek, TypWIndeksie } from '../typy';
 import { etykieta, nazwaLigi } from './etykieta';
@@ -6,7 +6,7 @@ import { dzienPL } from './format';
 import { MIN_KURS_DOMYSLNY } from './minKurs';
 import { widokModelu, type Model } from './model';
 import { maHistorie } from '../../../kupony/kupony.ts';
-import { doSzukania, pasujeDoSzukania } from './filtry';
+import { meczWOknie, minKursFiltra, pasujeDoSzukania, slowaSzukania, zawezaZdarzenia, zdarzeniePrzezFiltr, type Filtry } from './filtry';
 
 /** Insight pokazujemy, gdy najlepsze zdarzenie meczu ma pewność od tego progu (decyzja autora: główna liczba = pewność). */
 export const PROG_INSIGHTU = 0.8;
@@ -88,19 +88,40 @@ export function wierszeMeczow(ind: Indeks, model: Model, teraz: Date = new Date(
     .sort((a, b) => a.m.start_utc.localeCompare(b.m.start_utc) || a.m.gospodarz.localeCompare(b.m.gospodarz, 'pl'));
 }
 
+/**
+ * Wiersze po filtrach paska (te same co na Pokryciach). Mecz zostaje, gdy ma co najmniej jedno zdarzenie spełniające
+ * filtry i szukajkę; przy filtrach domyślnych zostają też mecze bez zdarzeń (przy wpisie w szukajce: gdy pasuje drużyna
+ * albo liga). „Najlepsze pokrycie” wybierane jest tą samą regułą, ale tylko ze zdarzeń, które przeszły filtry.
+ * `bezLig`: widok jednej ligi (#/liga/<id>), filtr lig nie działa.
+ */
+export function filtrujMecze(
+  ind: Indeks,
+  wiersze: WierszMeczu[],
+  f: Filtry,
+  model: Model,
+  { szukaj = '', teraz = new Date(), poMeczu = typyMeczow(ind), bezLig = false }: { szukaj?: string; teraz?: Date; poMeczu?: Map<string, TypWIndeksie[]>; bezLig?: boolean } = {},
+): WierszMeczu[] {
+  const slowa = slowaSzukania(szukaj);
+  const ligi = new Set(bezLig ? [] : f.ligi);
+  const zawezone = zawezaZdarzenia(f);
+  const minKurs = minKursFiltra(f);
+  const out: WierszMeczu[] = [];
+  for (const w of wiersze) {
+    const m = w.m;
+    if (!meczWOknie(m, f.okno, teraz) || (ligi.size && !ligi.has(m.liga))) continue;
+    const typy = (poMeczu.get(m.id) ?? []).filter((t) => zdarzeniePrzezFiltr(t, m, f, { rynki: ind.rynki, ligi: ind.ligi, model, slowa }));
+    if (!typy.length && (zawezone || !pasujeDoSzukania(slowa, m.gospodarz, m.gosc, nazwaLigi(ind.ligi, m.liga)))) continue;
+    out.push({ ...w, insight: najlepszeZdarzenie(typy, ind, m, model, minKurs) });
+  }
+  return out;
+}
+
 export const maPokrycie = (w: WierszMeczu): boolean => !!w.insight?.pokrycie && w.insight.pokrycie[0] / w.insight.pokrycie[1] >= PROG_POKRYCIA - 1e-9;
 
 export function pasujeFiltr(w: WierszMeczu, f: FiltrMeczow): boolean {
   if (f === 'pokrycie') return maPokrycie(w);
   if (f === 'betbuilder') return w.betbuilder;
   return true;
-}
-
-/** Dni z meczami (YYYY-MM-DD, rosnąco) z liczbą meczów. */
-export function dniMeczow(w: WierszMeczu[]): { dzien: string; n: number }[] {
-  const mapa = new Map<string, number>();
-  for (const x of w) mapa.set(x.dzien, (mapa.get(x.dzien) ?? 0) + 1);
-  return [...mapa].sort((a, b) => a[0].localeCompare(b[0])).map(([dzien, n]) => ({ dzien, n }));
 }
 
 // ---------------------------------------------------------------- ligi i kraje
@@ -162,7 +183,7 @@ export function grupujPoLidze(w: WierszMeczu[], menu: KrajMenu[]): { liga: LigaM
 
 /** Mecze pasujące do wpisu (drużyny i liga, bez wielkości liter i polskich znaków), najbliższe pierwsze. */
 export function szukajMeczow(ind: Pick<Indeks, 'mecze' | 'ligi'>, wpis: string, teraz: Date = new Date(), ile = 8): MeczNaglowek[] {
-  const slowa = doSzukania(wpis).split(' ').filter(Boolean);
+  const slowa = slowaSzukania(wpis);
   if (!slowa.length) return [];
   const t0 = teraz.getTime();
   return ind.mecze
@@ -172,9 +193,6 @@ export function szukajMeczow(ind: Pick<Indeks, 'mecze' | 'ligi'>, wpis: string, 
 }
 
 // ---------------------------------------------------------------- terminarz (widok „Godziny”)
-
-/** Zakładka „Wszystkie dni” na liście meczów. */
-export const WSZYSTKIE_DNI = 'wszystkie';
 
 /**
  * Terminarz: mecze w jednej liście chronologicznej pogrupowanej po dniach (Polska), rosnąco albo malejąco po dacie

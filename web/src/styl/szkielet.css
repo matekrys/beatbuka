@@ -32,32 +32,32 @@
 
 /* konto w pasku */
 .konto-pasek { position: relative; display: flex; align-items: center; gap: var(--space-2); }
-.konto-pasek__btn { appearance: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); padding: 0 var(--space-3) 0 var(--space-1); border-radius: var(--radius-pill); border: 1px solid var(--line); background: transparent; color: var(--ink); font: 600 14px/18px var(--font-sans); cursor: pointer; }
+.konto-pasek__btn { appearance: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--row-h); padding: 0 var(--space-3) 0 var(--space-1); border-radius: var(--radius-pill); border: 1px solid var(--line); background: transparent; color: var(--ink); font: 600 var(--text-label)/1.29 var(--font-sans); cursor: pointer; }
 .konto-pasek__btn:hover { background: var(--surface-2); }
 .konto-pasek__btn:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
-.konto-pasek__btn .bb-avatar { width: 34px; height: 34px; }
+.konto-pasek__btn .bb-avatar { width: 30px; height: 30px; }
 .konto-pasek__btn .bb-ico { color: var(--ink-muted); }
 .konto-pasek__ksywka { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .konto-pasek__menu { position: absolute; right: 0; top: calc(100% + var(--space-2)); width: 300px; padding: var(--space-3); z-index: 50; box-shadow: var(--shadow-card); }
 
 .menu-konta { display: grid; gap: var(--space-1); }
-.menu-konta__osoba { appearance: none; display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 56px; padding: var(--space-2) var(--space-3); margin-bottom: var(--space-2); border: 0; border-radius: var(--radius-md); background: var(--surface-2); color: var(--ink); text-align: left; cursor: pointer; }
+.menu-konta__osoba { appearance: none; display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--tap-min); padding: var(--space-2) var(--space-3); margin-bottom: var(--space-2); border: 0; border-radius: var(--radius-md); background: var(--surface-2); color: var(--ink); text-align: left; cursor: pointer; }
 .menu-konta__osoba:hover { background: var(--surface-3); }
 .menu-konta__osoba .kto { display: grid; min-width: 0; flex: 1; }
-.menu-konta__osoba .kto b { font: 600 15px/20px var(--font-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.menu-konta__osoba .kto span { font: 500 13px/18px var(--font-sans); color: var(--ink-muted); }
+.menu-konta__osoba .kto b { font: 600 var(--text-body)/1.33 var(--font-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-konta__osoba .kto span { font: 500 var(--text-small)/1.38 var(--font-sans); color: var(--ink-muted); }
 .menu-konta__osoba > .bb-ico { color: var(--ink-muted); }
 .menu-konta > .bb-btn { margin-bottom: var(--space-2); }
-.menu-konta__poz { appearance: none; display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap-min); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); text-decoration: none; text-align: left; font: 600 14px/18px var(--font-sans); cursor: pointer; }
+.menu-konta__poz { appearance: none; display: flex; align-items: center; gap: var(--space-3); min-height: var(--row-h); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); text-decoration: none; text-align: left; font: 600 var(--text-label)/1.29 var(--font-sans); cursor: pointer; }
 .menu-konta__poz:hover { background: var(--surface-2); }
 .menu-konta__poz .bb-ico { color: var(--ink-muted); }
 .menu-konta__poz[aria-current="page"] { background: var(--brand-soft); color: var(--brand-ink); }
 .menu-konta__poz[aria-current="page"] .bb-ico { color: currentColor; }
 .menu-konta__osoba:focus-visible, .menu-konta__poz:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
-.menu-konta__motyw { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 52px; padding: 0 var(--space-1) 0 var(--space-3); font: 600 14px/18px var(--font-sans); }
+.menu-konta__motyw { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--row-h); padding: 0 var(--space-1) 0 var(--space-3); font: 600 var(--text-label)/1.29 var(--font-sans); }
 .menu-konta__motyw .segment button { display: inline-flex; align-items: center; gap: 6px; }
-.menu-konta__motyw .segment svg { width: 16px; height: 16px; }
-.menu-konta .link-test { display: flex; align-items: center; min-height: var(--tap-min); padding: 0 var(--space-3); }
+.menu-konta__motyw .segment svg { width: 14px; height: 14px; }
+.menu-konta .link-test { display: flex; align-items: center; min-height: var(--row-h); padding: 0 var(--space-3); }
 .menu-konta .bb-help { padding: var(--space-2) var(--space-3) 0; margin: 0; }
 
 /* ------------------------------------------------------------ wyszukiwarka */
@@ -69,8 +69,8 @@
 .szukaj-panel__pole .bb-leg__x { margin: 0; }
 .szukaj-panel__info { margin: 0; padding: var(--space-2) var(--space-1); }
 .szukaj-panel__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.szukaj-panel__lista a { display: grid; gap: 2px; min-height: var(--tap-min); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); color: var(--ink); text-decoration: none; }
-.szukaj-panel__lista b { font: 600 15px/20px var(--font-sans); }
+.szukaj-panel__lista a { display: grid; gap: 2px; min-height: var(--row-h); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); color: var(--ink); text-decoration: none; }
+.szukaj-panel__lista b { font: 600 var(--text-body)/1.33 var(--font-sans); }
 .szukaj-panel__lista [aria-selected="true"] a { background: var(--surface-2); }
 .szukaj-panel__lista a:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
 
@@ -80,8 +80,8 @@
 @media (min-width: 768px) { .tresc { padding-top: var(--space-6); } }
 
 .stopka-strony { width: 100%; max-width: calc(var(--content-max) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter) var(--space-6); display: grid; gap: var(--space-2); }
-.stopka-strony__linki { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-4); font: 500 13px/18px var(--font-sans); color: var(--ink-muted); }
-.stopka-strony__linki a { display: inline-flex; align-items: center; min-height: var(--tap-min); color: var(--ink-muted); text-underline-offset: 3px; }
+.stopka-strony__linki { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-4); font: 500 var(--text-small)/1.38 var(--font-sans); color: var(--ink-muted); }
+.stopka-strony__linki a { display: inline-flex; align-items: center; min-height: var(--row-h); color: var(--ink-muted); text-underline-offset: 3px; }
 .stopka-strony__linki a:hover { color: var(--ink); }
 .stopka-strony__linki a:focus-visible { outline: none; box-shadow: var(--shadow-focus); border-radius: var(--radius-xs); }
 .stopka-strony__linki > span { padding: var(--space-3) 0; }
@@ -98,16 +98,16 @@
 /* ------------------------------------------------------------ tabbar (telefon) */
 .dol-strony { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; grid-template-columns: repeat(4, minmax(0, 1fr)); height: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)); }
 @media (min-width: 768px) { .dol-strony { display: none; } }
-.bb-tabbar button { appearance: none; display: grid; justify-items: center; align-content: center; gap: 2px; border: 0; background: none; color: var(--ink-muted); font: 600 11px/14px var(--font-sans); position: relative; cursor: pointer; }
-.bb-tabbar button .bb-ico { width: 22px; height: 22px; }
+.bb-tabbar button { appearance: none; display: grid; justify-items: center; align-content: center; gap: 2px; border: 0; background: none; color: var(--ink-muted); font: 600 var(--text-caption)/1.27 var(--font-sans); position: relative; cursor: pointer; }
+.bb-tabbar button .bb-ico { width: 19px; height: 19px; }
 .bb-tabbar button[aria-current="page"] { color: var(--brand-ink); }
 .bb-tabbar button:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
 .bb-tabbar a:focus-visible { border-radius: var(--radius-sm); }
 
 /* pasek kuponu nad tabbarem (telefon, tablet) */
-.pasek-kuponu { appearance: none; position: fixed; left: var(--space-4); right: var(--space-4); bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + var(--space-2)); z-index: 35; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-lg); background: var(--brand); color: var(--on-brand); box-shadow: var(--shadow-sheet); font: 500 14px/20px var(--font-sans); text-align: left; cursor: pointer; }
+.pasek-kuponu { appearance: none; position: fixed; left: var(--space-4); right: var(--space-4); bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + var(--space-2)); z-index: 35; display: flex; align-items: center; gap: var(--space-2-5); min-height: 44px; padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-lg); background: var(--brand); color: var(--on-brand); box-shadow: var(--shadow-sheet); font: 500 var(--text-label)/1.43 var(--font-sans); text-align: left; cursor: pointer; }
 .pasek-kuponu .bb-count { background: var(--on-brand); color: var(--brand); }
-.pasek-kuponu .bb-total { margin-left: auto; font: 800 17px/22px var(--font-sans); font-variant-numeric: tabular-nums; }
+.pasek-kuponu .bb-total { margin-left: auto; font: 800 var(--text-title)/1.29 var(--font-sans); font-variant-numeric: tabular-nums; }
 .pasek-kuponu:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
 @media (min-width: 768px) { .pasek-kuponu { bottom: var(--space-4); left: auto; width: 360px; } }
 /* ekrany z kolumną kuponu chowają pasek, gdy kolumna jest widoczna (Mecze od 1024 px, Pokrycia i Mecz od 1280 px) */
@@ -134,23 +134,22 @@ dialog.okno.arkusz .cialo { padding-top: var(--space-2); }
 .mecze-uklad__kupon { max-height: calc(100dvh - var(--gora-h) - var(--pasek-test-h) - 2 * var(--space-6)); overflow-y: auto; scrollbar-width: thin; border-radius: var(--radius-lg); }
 
 /* przycisk „Dodaj do kuponu” przy zdarzeniu (wzorzec Button/OddsButton: domyślny surface-2, dodany brand + ptaszek) */
-.kupon-plus { appearance: none; display: inline-grid; place-items: center; flex: none; width: var(--tap-min); height: var(--tap-min); padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--ink); cursor: pointer; transition: background var(--motion-fast), border-color var(--motion-fast); }
-.kupon-plus .bb-ico { width: 18px; height: 18px; }
+.kupon-plus { appearance: none; display: inline-grid; place-items: center; flex: none; width: var(--row-h); height: var(--row-h); padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--ink); cursor: pointer; transition: background var(--motion-fast), border-color var(--motion-fast); }
+.kupon-plus .bb-ico { width: 16px; height: 16px; }
 .kupon-plus:hover { background: var(--surface-3); }
 .kupon-plus[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
 .kupon-plus:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
-@media (min-width: 1024px) { .kupon-plus.zwarty { width: 36px; height: 36px; } }
+@media (min-width: 1024px) { .kupon-plus.zwarty { width: var(--control-h-sm); height: var(--control-h-sm); } }
 
 /* ------------------------------------------------------------ elementy bb-* w stronie: dotyk i fokus */
 .bb-btn:focus-visible, .bb-iconbtn:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
 a.bb-btn { text-decoration: none; }
-.bb-leg__x { width: var(--tap-min); height: var(--tap-min); margin: -12px -14px -8px -6px; }
+.bb-leg__x { width: var(--row-h); height: var(--row-h); margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) calc(-1 * var(--space-2)) -6px; }
 .bb-leg__x:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
-@media (max-width: 767px) { .bb-chip { min-height: var(--tap-min); } }
-.bb-chip .bb-ico { width: 16px; height: 16px; }
-.bb-tab__n { font: 600 12px/16px var(--font-sans); color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.bb-chip .bb-ico { width: 14px; height: 14px; }
+.bb-tab__n { font: 600 var(--text-caption)/1.33 var(--font-sans); color: var(--ink-faint); font-variant-numeric: tabular-nums; }
 .bb-tab[aria-selected="true"] .bb-tab__n { color: var(--ink-muted); }
-.bb-empty__tytul { display: block; margin-bottom: var(--space-1); color: var(--ink); font: 600 16px/22px var(--font-sans); }
+.bb-empty__tytul { display: block; margin-bottom: var(--space-1); color: var(--ink); font: 600 var(--text-title)/1.38 var(--font-sans); }
 .bb-avatar { font-family: var(--font-display); }
 
 /* ------------------------------------------------------------ ekran Mecze */
@@ -161,27 +160,27 @@ a.bb-btn { text-decoration: none; }
   .mecze-uklad__kupon { display: block; position: sticky; top: calc(var(--gora-h) + var(--pasek-test-h) + var(--space-6)); }
 }
 @media (min-width: 1200px) {
-  .mecze-uklad { grid-template-columns: 220px minmax(0, 1fr) var(--slip-w); }
+  .mecze-uklad { grid-template-columns: 190px minmax(0, 1fr) var(--slip-w); }
   .mecze-uklad__bok { display: block; position: sticky; top: calc(var(--gora-h) + var(--pasek-test-h) + var(--space-6)); max-height: calc(100dvh - var(--gora-h) - var(--pasek-test-h) - 2 * var(--space-6)); overflow-y: auto; scrollbar-width: thin; margin: 0 calc(-1 * var(--space-2)); padding: 0 var(--space-2); }
   .mecze-chipy__ligi { display: none; }
 }
 
 /* menu lig (bb-side) */
 .menu-lig { padding-bottom: var(--space-4); }
-.menu-lig a { min-height: 40px; }
+.menu-lig a { min-height: var(--control-h-sm); }
 .menu-lig a:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
 .menu-lig__nazwa { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.menu-lig__n { font: 600 12px/16px var(--font-sans); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.menu-lig__n { font: 600 var(--text-caption)/1.33 var(--font-sans); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .menu-lig a[aria-current="page"] .menu-lig__n { color: currentColor; }
 .menu-lig__kraj { display: grid; gap: 2px; margin-top: var(--space-3); }
-.menu-lig__etykieta { padding: 0 var(--space-3); font: 600 12px/16px var(--font-sans); color: var(--ink-muted); }
+.menu-lig__etykieta { padding: 0 var(--space-3); font: 600 var(--text-caption)/1.33 var(--font-sans); color: var(--ink-muted); }
 .menu-lig__kraj a { padding-left: var(--space-3); font-weight: 500; }
-@media (max-width: 1199px) { .menu-lig a { min-height: var(--tap-min); } }
+@media (max-width: 1199px) { .menu-lig a { min-height: var(--row-h); } }
 
 /* nagłówek: liga / wszystkie mecze, zakładki dni */
 .mecze-glowa { display: grid; gap: var(--space-1); }
-.mecze-glowa__tytul { margin: 0 0 var(--space-2); font-size: 28px; line-height: 32px; }
-@media (min-width: 768px) { .mecze-glowa__tytul { font-size: 40px; line-height: 44px; } }
+.mecze-glowa__tytul { margin: 0 0 var(--space-2); font-size: var(--text-display-l); line-height: 1.2; }
+@media (min-width: 768px) { .mecze-glowa__tytul { font-size: var(--text-display-xl); line-height: var(--row-h); } }
 .mecze-chipy { margin: var(--space-4) calc(-1 * var(--gutter)) var(--space-4); padding: 0 var(--gutter) 2px; }
 @media (min-width: 1024px) { .mecze-chipy { margin-inline: 0; padding-inline: 0; flex-wrap: wrap; } }
 
@@ -190,9 +189,9 @@ a.bb-btn { text-decoration: none; }
 .mecze-grupa { display: grid; gap: var(--space-3); }
 .mecze-grupa + .mecze-grupa { margin-top: var(--space-5); }
 .mecze-grupa__glowa { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font: inherit; }
-.mecze-grupa__glowa > .bb-display, .mecze-grupa__glowa a > .bb-display { font-size: 20px; line-height: 24px; }
-.mecze-grupa__glowa a { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-3); min-height: var(--tap-min); padding-top: var(--space-2); color: var(--ink); text-decoration: none; border-radius: var(--radius-xs); }
-.mecze-grupa__glowa a .bb-ico { align-self: center; color: var(--ink-faint); width: 16px; height: 16px; }
+.mecze-grupa__glowa > .bb-display, .mecze-grupa__glowa a > .bb-display { font-size: var(--text-display-m); line-height: 1.2; }
+.mecze-grupa__glowa a { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-3); min-height: var(--row-h); padding-top: var(--space-2); color: var(--ink); text-decoration: none; border-radius: var(--radius-xs); }
+.mecze-grupa__glowa a .bb-ico { align-self: center; color: var(--ink-faint); width: 14px; height: 14px; }
 .mecze-grupa__glowa a:hover .bb-display { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
 .mecze-grupa__glowa a:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
 
@@ -200,29 +199,29 @@ a.bb-btn { text-decoration: none; }
    (przy 1200 px lista między menu lig a kuponem ma ok. 540 px i kafle 1X2 gubiłyby etykiety) */
 .mecze-uklad__srodek { container-type: inline-size; min-width: 0; }
 @container (max-width: 600px) { .bb-match { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); } }
-.mecz-wiersz__druzyny { color: var(--ink); text-decoration: none; border-radius: var(--radius-sm); min-height: var(--tap-min); }
+.mecz-wiersz__druzyny { color: var(--ink); text-decoration: none; border-radius: var(--radius-sm); min-height: var(--row-h); }
 .mecz-wiersz__druzyny:hover .bb-match__team { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
 .mecz-wiersz__druzyny:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
 .bb-match__team { display: block; }
 .bb-match__odds .bb-odds:focus-visible { z-index: 1; }
-.mecz-wiersz__wiecej { display: grid; place-items: center; min-width: var(--tap-min); min-height: var(--tap-min); padding: 0 var(--space-1); border-radius: var(--radius-sm); text-decoration: none; font-variant-numeric: tabular-nums; }
+.mecz-wiersz__wiecej { display: grid; place-items: center; min-width: var(--row-h); min-height: var(--row-h); padding: 0 var(--space-1); border-radius: var(--radius-sm); text-decoration: none; font-variant-numeric: tabular-nums; }
 .mecz-wiersz__wiecej:hover { background: var(--surface-2); color: var(--ink); }
 .mecz-wiersz__wiecej:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
 .bb-match__insight { flex-wrap: wrap; row-gap: var(--space-1); }
 .insight__tekst { flex: 1 1 220px; min-width: 0; }
 .insight__liczby { display: inline-flex; align-items: center; gap: var(--space-3); margin-left: auto; white-space: nowrap; }
-.insight__liczby .bb-pct { min-width: 44px; height: 22px; }
-.insight__pokrycie { font: 700 13px/16px var(--font-sans); font-variant-numeric: tabular-nums; }
+.insight__liczby .bb-pct { min-width: var(--row-h); height: 22px; }
+.insight__pokrycie { font: 700 var(--text-small)/1.23 var(--font-sans); font-variant-numeric: tabular-nums; }
 .insight__pokrycie.dobry { color: var(--hit); }
 .insight__pokrycie.sredni { color: var(--mid); }
 .insight__pokrycie.slaby { color: var(--miss); }
-.insight__kurs { color: var(--ink); font: 700 14px/18px var(--font-sans); font-variant-numeric: tabular-nums; }
+.insight__kurs { color: var(--ink); font: 700 var(--text-label)/1.29 var(--font-sans); font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) {
   .bb-match { padding: var(--space-3) var(--space-3) var(--space-3); }
   .bb-match__insight { padding: var(--space-2); gap: var(--space-2); }
   .insight__tekst { flex-basis: calc(100% - 30px); }
 }
-.mecze-uklad .swiezosc { margin-top: 0; }
+.mecze-uklad .swiezosc { margin-top: var(--space-3); }
 
 /* ------------------------------------------------------------ kupon (BetSlip) */
 .kupon-wlasny__pozycje { display: grid; }
@@ -235,14 +234,14 @@ a.bb-btn { text-decoration: none; }
 .kupon-poz .bb-leg__odds { grid-area: odds; }
 .kupon-poz .bb-leg__x { grid-area: x; }
 .kupon-poz .bb-leg__sub { grid-area: sub; align-self: center; }
-.kupon-poz .pew-przelacznik { justify-self: end; min-height: var(--tap-min); margin: -10px -10px -10px 0; padding-right: 10px; }
-.kupon-poz .pew-przelacznik.bez { padding-right: 10px; }
-.kupon-poz .pew-liczba { font: 700 15px/20px var(--font-sans); font-variant-numeric: tabular-nums; }
+.kupon-poz .pew-przelacznik { justify-self: end; min-height: var(--row-h); margin: calc(-1 * var(--space-2-5)) calc(-1 * var(--space-2-5)) calc(-1 * var(--space-2-5)) 0; padding-right: var(--space-2-5); }
+.kupon-poz .pew-przelacznik.bez { padding-right: var(--space-2-5); }
+.kupon-poz .pew-liczba { font: 700 var(--text-body)/1.33 var(--font-sans); font-variant-numeric: tabular-nums; }
 .kupon-poz .kupon-pokrycia { padding: var(--space-2) 0 0; }
 .kupon-grupa { border-left: 3px solid var(--brand); }
 .kupon-grupa.sprzeczna { border-left-color: var(--miss); }
 .kupon-grupa .bb-leg { padding-left: calc(var(--space-4) - 3px); }
-.kupon-grupa__razem { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4) var(--space-3) calc(var(--space-4) - 3px); border-bottom: 1px solid var(--line); font: 600 13px/18px var(--font-sans); color: var(--ink-muted); }
+.kupon-grupa__razem { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4) var(--space-3) calc(var(--space-4) - 3px); border-bottom: 1px solid var(--line); font: 600 var(--text-small)/1.38 var(--font-sans); color: var(--ink-muted); }
 .kupon-grupa__szansa { margin-left: auto; color: var(--ink); }
 .kupon-grupa__kurs { color: var(--ink); font-weight: 700; }
 .kupon-grupa__blad { color: var(--miss); }
@@ -256,14 +255,20 @@ a.bb-btn { text-decoration: none; }
 .mecze-narzedzia { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-4); }
 .mecze-narzedzia:empty { display: none; }
 .mecze-narzedzia__sort { gap: var(--space-2); }
-.mecze-narzedzia__sort .bb-ico { width: 16px; height: 16px; }
-@media (max-width: 767px) { .mecze-narzedzia .segment button, .mecze-narzedzia__sort { min-height: var(--tap-min); } }
-.mecze-narzedzia + .mecze-chipy { margin-top: var(--space-3); }
-.kupon-wlasny .bb-slip__hd { min-height: 52px; }
+.mecze-narzedzia__sort .bb-ico { width: 14px; height: 14px; }
+.mecze-narzedzia .mecze-chipy { margin-block: 0; flex: 1 1 auto; min-width: 0; }
+@media (max-width: 1023px) { .mecze-narzedzia .mecze-chipy { flex-basis: 100%; } }
+.mecze-dalsze { justify-self: start; }
+@media (max-width: 767px) {
+  .mecze-narzedzia { flex-wrap: nowrap; }
+  .mecze-narzedzia > .segment { flex: none; }
+  .mecze-narzedzia .mecze-chipy { flex-basis: 0; margin-inline: 0 calc(-1 * var(--gutter)); padding-inline: 0 var(--gutter); }
+}
+.kupon-wlasny .bb-slip__hd { min-height: var(--row-h); }
 .kupon-wlasny__wyczysc { margin-left: auto; }
 .kupon-wlasny__pusty { border: 0; background: none; padding: var(--space-6) var(--space-4); }
 .kupon-wlasny__rg { padding: 0 var(--space-4) var(--space-4); }
-.kupon-wlasny__rg .bb-rg { font-size: 12px; line-height: 16px; }
+.kupon-wlasny__rg .bb-rg { font-size: var(--text-caption); line-height: 1.35; }
 .kupon-wlasny .bb-slip__sum .bb-help { margin: 0; }
 .kupon-wlasny.w-oknie { border: 0; background: none; margin: 0 calc(-1 * var(--space-4)); }
 .kupon-wlasny.w-oknie .bb-slip__hd .bb-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -272,10 +277,10 @@ a.bb-btn { text-decoration: none; }
 .wiersz-typu .kupon-kol { grid-area: kupon; display: flex; justify-content: flex-end; align-self: center; }
 .wiersz-typu { grid-template-columns: minmax(0, 1fr) auto auto auto; grid-template-areas: 'nazwa nazwa nazwa kupon' 'pew value kurs kupon' 'pokr pokr pokr pokr' 'rozw rozw rozw rozw'; }
 @media (min-width: 720px) and (max-width: 1023px) {
-  .wiersz-typu { grid-template-columns: minmax(0, 1fr) 130px 84px 84px auto; grid-template-areas: 'nazwa pew kurs value kupon' 'pokr pokr pokr pokr pokr' 'rozw rozw rozw rozw rozw'; }
+  .wiersz-typu { grid-template-columns: minmax(0, 1fr) 112px 74px 74px auto; grid-template-areas: 'nazwa pew kurs value kupon' 'pokr pokr pokr pokr pokr' 'rozw rozw rozw rozw rozw'; }
 }
 @media (min-width: 1024px) {
-  .wiersz-typu, .naglowek-zdarzen.mecz-kol { grid-template-columns: minmax(0, 1fr) repeat(6, 62px) 116px 84px 84px 36px; }
+  .wiersz-typu, .naglowek-zdarzen.mecz-kol { grid-template-columns: minmax(0, 1fr) repeat(6, 60px) 100px 74px 74px 30px; row-gap: 0; }
   .wiersz-typu .kupon-kol { grid-area: auto; }
 }
 .tabela-typow th.kol-kupon, .tabela-typow td.kol-kupon { width: 36px; padding-left: 4px; text-align: right; }
@@ -286,11 +291,8 @@ a.bb-btn { text-decoration: none; }
 @media (max-width: 560px) { .zrodla-wiersz { grid-template-columns: minmax(0, 1fr); } .zrodla-wiersz > span > span { white-space: normal; } }
 
 /* ekran meczu, zakładka Typy: jedna lista zdarzeń, nad nią chipy rynków i przełącznik niskich kursów (2026-12-11) */
-.lista-meczu-filtry { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-4); }
-.lista-meczu-filtry .bb-chips { flex: 1 1 auto; min-width: 0; }
 .lista-meczu { margin-top: var(--space-4); }
 .lista-meczu .rozwin { margin-top: var(--space-2); }
-@media (max-width: 767px) { .lista-meczu-filtry .przelacznik { min-height: var(--tap-min); } }
 /* telefon: „Value” nad liczbą (jak „z pokryć” pod kursem), bo „Value ★ +0,4%” w jednej linii nachodził na pewność */
 @media (max-width: 719px) {
   .wiersz-typu .value-kol .et-tel { display: block; margin: 0 0 2px; line-height: 1.1; }
@@ -301,3 +303,79 @@ a.bb-btn { text-decoration: none; }
 @media (max-width: 640px) {
   .segment-z-i .objasnienie-dymek { left: auto; right: -8px; width: min(300px, calc(100vw - 32px)); }
 }
+
+/* ---------- wspólny pasek filtrów (Pokrycia, Mecze, ekran meczu): komponenty/PasekFiltrow.tsx ---------- */
+.pasek-filtrow { display: grid; gap: var(--space-2); margin-top: var(--space-3); min-width: 0; }
+.pasek-filtrow > * { min-width: 0; }
+.pasek-filtrow__gora { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.pasek-filtrow .przelacznik-modelu { margin: 0; }
+.pasek-filtrow__szukaj { display: flex; align-items: center; gap: var(--space-2); flex: 1 1 260px; min-width: 0; }
+.pasek-filtrow__szukaj .wyszukiwarka { flex: 1 1 auto; min-width: 0; }
+.pasek-filtrow__przycisk { flex: none; padding: 0 var(--space-3); }
+.pasek-filtrow .filtry { margin: 0; gap: var(--space-2); }
+.pasek-filtrow .chip-n { opacity: .7; font-variant-numeric: tabular-nums; }
+.pasek-filtrow .chip-wyczysc { border-style: dashed; }
+@media (min-width: 768px) { .pasek-filtrow__przycisk { display: none; } .pasek-filtrow .chipy { flex-wrap: wrap; } }
+@media (max-width: 767px) { .pasek-filtrow .filtry:not(.rozwiniete) { display: none; } }
+
+/* ---------- wykres słupkowy statystyki (komponenty/WykresSlupkowy.tsx) ---------- */
+.wykresy-statystyk { margin-top: var(--space-4); }
+.wykresy-statystyk > header { flex-wrap: wrap; }
+.wykresy-statystyk > header .pole { max-width: 100%; min-width: 0; }
+.wykresy-statystyk > header .pole select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+.wykres-statystyki { padding: var(--space-3) 0 var(--space-4); border-top: 1px solid var(--line); }
+.wykres-statystyki h4 { margin: 0 0 var(--space-2); font: 600 var(--text-title)/1.4 var(--font-sans); }
+.wykres-statystyki__para { display: grid; gap: var(--space-4) var(--space-8); }
+@media (min-width: 768px) { .wykres-statystyki__para { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.slupki { --slupki-opis: 18px; --slupki-prawa: 36px; min-width: 0; }
+.slupki__glowa { display: flex; align-items: baseline; gap: var(--space-2); font: 500 var(--text-small)/1.4 var(--font-sans); color: var(--ink-muted); }
+.slupki__druzyna { color: var(--ink); font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slupki__srednia { flex: 1 1 auto; white-space: nowrap; }
+.slupki__licznik { color: var(--ink); font-size: var(--text-label); font-weight: 700; }
+.slupki__pusto { margin: var(--space-2) 0; color: var(--ink-muted); font-size: var(--text-small); }
+.slupki__pole { position: relative; height: 112px; padding-right: var(--slupki-prawa); }
+.slupki__siatka { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: 100%; border-bottom: 1px solid var(--line-strong); }
+.slupek { appearance: none; min-width: 0; height: 100%; padding: var(--slupki-opis) 2px 0; border: 0; background: none; color: var(--ink); cursor: default; border-radius: var(--radius-xs); }
+.slupek:hover { background: var(--surface-2); }
+.slupek:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+.slupek__tor { display: flex; align-items: flex-end; justify-content: center; height: 100%; }
+.slupek__tor > i { position: relative; width: 100%; max-width: 30px; min-height: 3px; border-radius: 2px 2px 0 0; background: var(--ink-faint); }
+.slupek.pokryty .slupek__tor > i { background: var(--hit); }
+.slupek.niepokryty .slupek__tor > i { background: var(--miss); }
+.slupek.brak .slupek__tor > i { height: 20px; background: none; border: 1px dashed var(--ink-faint); border-bottom: 0; }
+.slupek__tor b { position: absolute; z-index: 2; left: 50%; bottom: calc(100% + 1px); transform: translateX(-50%); padding: 0 2px; border-radius: 2px; background: var(--surface-1); font: 700 var(--text-caption)/1.25 var(--font-sans); font-variant-numeric: tabular-nums; }
+.slupek.brak .slupek__tor b { bottom: 2px; background: none; color: var(--ink-muted); }
+.slupki__linia { position: absolute; inset: var(--slupki-opis) 0 1px; pointer-events: none; }
+.slupki__linia > span { position: absolute; left: 0; right: var(--slupki-prawa); border-top: 2px solid var(--ink); transform: translateY(50%); }
+.slupki__linia b { position: absolute; left: calc(100% + 4px); top: -1px; transform: translateY(-50%); color: var(--ink); font: 700 var(--text-caption)/1.2 var(--font-sans); }
+.slupki__dymek { bottom: calc(100% + 4px); top: auto; max-width: 100%; white-space: normal; }
+.slupki__daty { display: flex; justify-content: space-between; padding: 2px var(--slupki-prawa) 0 0; color: var(--ink-muted); font-size: var(--text-caption); line-height: 1.35; }
+
+/* ---------- telefon i ekrany dotykowe: element może wyglądać na mniejszy, pole dotyku ma min. 44 px ---------- */
+@media (max-width: 767px), (pointer: coarse) {
+  .chip, .bb-chip, .przelacznik, .bb-btn--sm { position: relative; }
+  .chip::after, .bb-chip::after, .przelacznik::after, .bb-btn--sm::after { content: ''; position: absolute; inset: calc((var(--control-h-sm) - var(--tap-min)) / 2 - 1px) 0; }
+  .objasnienie-i, .pokrycia-przelacznik, .wstecz, .przycisk.maly, .bb-odds, .bb-topbar .logo, .wiecej-ustawien, .pew-przelacznik { position: relative; }
+  .objasnienie-i::after, .pokrycia-przelacznik::after, .wstecz::after, .przycisk.maly::after, .bb-odds::after, .bb-topbar .logo::after, .wiecej-ustawien::after, .pew-przelacznik::after {
+    content: ''; position: absolute; inset-inline: 0; top: 50%; height: var(--tap-min); transform: translateY(-50%);
+  }
+  .objasnienie-i::after { inset-inline: -10px; }
+  .chipy, .bb-chips { padding-block: 4px; margin-block: -4px; }
+  .mecze-narzedzia .mecze-chipy { margin-block: -4px; }
+  .segment { padding: 4px; }
+  .segment button { position: relative; }
+  .segment button::after { content: ''; position: absolute; inset: -4px 0; }
+  .pole select, .pole-kursu input, .pole-szukaj input, .wyszukiwarka input { min-height: var(--tap-min); }
+  /* 16 px: przy mniejszym tekście iPhone sam przybliża stronę po dotknięciu pola */
+  input:not(.duze), select, textarea { font-size: var(--text-input) !important; }
+}
+
+/* ---------- zwarty początek ekranów: odstęp od góry daje .tresc ---------- */
+.wstecz { margin-top: 0; margin-bottom: var(--space-1); }
+.naglowek-ekranu { padding: 0 0 var(--space-3); }
+.glowa-meczu { margin-top: 0; padding: var(--space-3) var(--space-4) var(--space-4); }
+.glowa-meczu .druzyny { margin: var(--space-2) 0 var(--space-3); }
+.kursy-1x2 > div { gap: 0; padding: var(--space-2) 6px; }
+.zrodla { margin-top: var(--space-2); padding: var(--space-2) var(--space-4); gap: var(--space-1); }
+@media (max-width: 767px) { .tresc { padding-top: var(--space-2); } .zrodla { font-size: var(--text-small); } }
+@media (max-width: 560px) { .zrodla-wiersz { grid-template-columns: 92px minmax(0, 1fr); } }

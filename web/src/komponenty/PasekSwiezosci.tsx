@@ -142,7 +142,7 @@ export function PasekSwiezosci() {
             <b>{lim.limit == null ? S.bezLimitu : S.limitStan(lim.uzyte, lim.limit)}</b>
           </div>
         )}
-        {bramka.rodzaj === 'atrapa' && <p class="mute" style={{ fontSize: 12.5 }}>{S.demo}</p>}
+        {bramka.rodzaj === 'atrapa' && <p class="mute" style={{ fontSize: 'var(--text-small)' }}>{S.demo}</p>}
       </Okno>}
     </>
   );

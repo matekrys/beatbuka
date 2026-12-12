@@ -126,8 +126,8 @@ export interface MeczH2H {
   [stat: string]: Para | null | string;
 }
 export interface StatystykaMeczu {
-  g: { za: number | null; przeciw: number | null; za_dom?: number | null; przeciw_dom?: number | null; n: number } | null;
-  a: { za: number | null; przeciw: number | null; za_wyj?: number | null; przeciw_wyj?: number | null; n: number } | null;
+  g: { za: number | null; przeciw: number | null; za_dom?: number | null; przeciw_dom?: number | null; n: number; n_dom?: number } | null;
+  a: { za: number | null; przeciw: number | null; za_wyj?: number | null; przeciw_wyj?: number | null; n: number; n_wyj?: number } | null;
   liga: { gospodarz: number; gosc: number; n: number } | null;
   model?: Para | null;
   rynek?: Para | null;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PlikMeczu, Typ } from '../typy';
-import { KURS_MIN_MECZU, LISTA_DOMYSLNA, listaMeczu, type UstawieniaListy } from './zdarzeniaMeczu';
+import { FILTRY_DOMYSLNE, type Filtry } from './filtry';
+import { listaMeczu, SORT_DOMYSLNY, type SortMeczu } from './zdarzeniaMeczu';
 
 const typ = (rynek: number, wybor: string, linia: number | null, p: number | null, k: number): Typ => ({
   rynek, wybor, linia, kurs: k, laczony: false, pewnosc: p, pokrycia: null,
@@ -25,17 +26,18 @@ const d = {
     typ(3, 'pon', 12.5, null, 1.3), // bez pewności w modelu: poza listą
   ],
 } as unknown as PlikMeczu;
-const u = (z: Partial<UstawieniaListy> = {}): UstawieniaListy => ({ ...LISTA_DOMYSLNA, ...z });
+const u = (z: Partial<Filtry> = {}): Filtry => ({ ...FILTRY_DOMYSLNE, ...z });
+const sort = (s: SortMeczu) => listaMeczu(d, 'stat', u(), s);
 const klucze = (x: ReturnType<typeof listaMeczu>) => x.typy.map((t) => `${t.rynek}:${t.wybor}:${t.linia ?? ''}`);
 
 describe('lista zdarzeń meczu (jedna lista bez grup rynków)', () => {
   it('domyślnie wszystkie rynki w jednej liście po pewności malejąco, bez kursów poniżej 1,15', () => {
-    expect(LISTA_DOMYSLNA).toEqual({ grupy: [], niskie: false, sort: 'pewnosc', kierunek: 'malejaco' });
+    expect(SORT_DOMYSLNY).toEqual({ sort: 'pewnosc', kierunek: 'malejaco' });
     const w = listaMeczu(d, 'stat', u());
     expect(klucze(w)).toEqual(['3:pow:7.5', '4:pow:3.5', '2:pow:2.5', '1:2:', '5:3:6:']);
     expect(w.typy.map((t) => t.pm)).toEqual([...w.typy.map((t) => t.pm)].sort((a, b) => b - a));
-    expect(w.niskich).toBe(1);
-    expect(w.typy.every((t) => t.kurs >= KURS_MIN_MECZU)).toBe(true);
+    expect(w.typy.every((t) => t.kurs >= 1.15)).toBe(true);
+    expect(w.wszystkich).toBe(6);
   });
   it('dokładny wynik z kursem 300 i pewnością ~0% nie ląduje na górze domyślnej listy', () => {
     expect(listaMeczu(d, 'stat', u()).typy.at(-1)!.kurs).toBe(300);
@@ -44,20 +46,25 @@ describe('lista zdarzeń meczu (jedna lista bez grup rynków)', () => {
     const w = listaMeczu(d, 'stat', u());
     expect(w.wGrupach).toEqual({ wynik: 2, gole: 1, rozne: 1, kartki: 1 });
     expect(klucze(listaMeczu(d, 'stat', u({ grupy: ['gole'] })))).toEqual(['2:pow:2.5']);
-    expect(listaMeczu(d, 'stat', u({ grupy: ['gole'] })).niskich).toBe(1);
     expect(klucze(listaMeczu(d, 'stat', u({ grupy: ['rozne', 'kartki'] })))).toEqual(['3:pow:7.5', '4:pow:3.5']);
-    expect(listaMeczu(d, 'stat', u({ grupy: ['rozne'] })).niskich).toBe(0);
   });
-  it('przełącznik niskich kursów dokłada je do listy i do liczników', () => {
-    const w = listaMeczu(d, 'stat', u({ niskie: true }));
+  it('min. kurs, pewność i value jak na Pokryciach; liczniki grup liczą to, co przeszło', () => {
+    const w = listaMeczu(d, 'stat', u({ minKurs: 1.05 }));
     expect(klucze(w)[0]).toBe('2:pow:1.5');
-    expect(w.niskich).toBe(0);
     expect(w.wGrupach.gole).toBe(2);
+    expect(klucze(listaMeczu(d, 'stat', u({ minPewnosc: 0.7 })))).toEqual(['3:pow:7.5', '4:pow:3.5']);
+    expect(listaMeczu(d, 'stat', u({ tylkoValue: true })).typy.every((t) => t.value > 0)).toBe(true);
+  });
+  it('okres i ligi nie dotyczą jednego meczu, a szukajka szuka w zdarzeniu', () => {
+    expect(listaMeczu(d, 'stat', u({ okno: 'dzis', ligi: ['inna'] })).typy).toHaveLength(5);
+    const nazwa = listaMeczu(d, 'stat', u()).typy[0]!.nazwa;
+    expect(listaMeczu(d, 'stat', u(), SORT_DOMYSLNY, nazwa).typy[0]!.nazwa).toBe(nazwa);
+    expect(listaMeczu(d, 'stat', u(), SORT_DOMYSLNY, 'niematakiego').typy).toEqual([]);
   });
   it('sortowanie po kolumnach w obu kierunkach (jak na Pokryciach)', () => {
-    expect(listaMeczu(d, 'stat', u({ sort: 'kurs', kierunek: 'malejaco' })).typy.map((t) => t.kurs)).toEqual([300, 2.2, 1.85, 1.6, 1.4]);
-    expect(listaMeczu(d, 'stat', u({ sort: 'kurs', kierunek: 'rosnaco' })).typy.map((t) => t.kurs)).toEqual([1.4, 1.6, 1.85, 2.2, 300]);
-    expect(listaMeczu(d, 'stat', u({ sort: 'pewnosc', kierunek: 'rosnaco' })).typy[0]!.kurs).toBe(300);
+    expect(sort({ sort: 'kurs', kierunek: 'malejaco' }).typy.map((t) => t.kurs)).toEqual([300, 2.2, 1.85, 1.6, 1.4]);
+    expect(sort({ sort: 'kurs', kierunek: 'rosnaco' }).typy.map((t) => t.kurs)).toEqual([1.4, 1.6, 1.85, 2.2, 300]);
+    expect(sort({ sort: 'pewnosc', kierunek: 'rosnaco' }).typy[0]!.kurs).toBe(300);
   });
   it('nazwy zdarzeń jak na ekranie i value bez podatku', () => {
     const t = listaMeczu(d, 'stat', u()).typy[0]!;

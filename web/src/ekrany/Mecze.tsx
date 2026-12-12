@@ -1,21 +1,23 @@
 // Ekran Mecze (strona startowa) wg wzorców ScreenWeb / ScreenMobile / MatchRow / FilterChips design systemu BeatBuka:
-// nagłówek ligi, zakładki dni (z „Wszystkie dni”), widok „Ligi” (grupy lig) albo „Godziny” (terminarz chronologiczny
+// nagłówek ligi, wspólny pasek filtrów (ten sam co na Pokryciach), widok „Ligi” (grupy lig) albo „Godziny” (terminarz chronologiczny
 // z nagłówkami dni, rosnąco lub malejąco), chipy filtrów, insight „Najlepsze pokrycie”. Klik w kurs 1X2 dodaje
 // zdarzenie do kuponu (drugi klik usuwa). Od 1200 px po lewej menu lig (bb-side), od 1024 px po prawej kupon.
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Ikona } from '../komponenty/Ikona';
 import { KuponWirtualny } from '../komponenty/Kupon';
+import { PasekFiltrow } from '../komponenty/PasekFiltrow';
 import { Segment } from '../komponenty/Segment';
 import { Okno } from '../komponenty/Okno';
 import { PasekSwiezosci } from '../komponenty/PasekSwiezosci';
 import { Szkielet } from '../komponenty/Stany';
 import { PustyStan } from '../komponenty/Wspolne';
 import { etykietaDnia, godzina, kiedyDS, kurs, procent } from '../logika/format';
-import { dniMeczow, grupujPoLidze, krajILiga, maPokrycie, menuLig, pasujeFiltr, terminarz, typyMeczow, wierszeMeczow, WSZYSTKIE_DNI, type FiltrMeczow, type KrajMenu, type WierszMeczu } from '../logika/mecze';
+import { filtrujMecze, grupujPoLidze, krajILiga, maPokrycie, menuLig, pasujeFiltr, terminarz, typyMeczow, wierszeMeczow, type FiltrMeczow, type KrajMenu, type WierszMeczu } from '../logika/mecze';
 import { pozycja1x2 } from '../logika/kupon';
+import { FILTRY_DOMYSLNE, meczWOknie, type Okres } from '../logika/filtry';
 import { nazwaLigi } from '../logika/etykieta';
 import { KLASA_DS, poziomPewnosci, poziomPokryc } from '../logika/progi';
-import { indeks, modelKuponow, przelaczWKuponie, widokMeczow, wKuponie, zaladujIndeks } from '../stan';
+import { filtryMeczow, indeks, modelKuponow, przelaczWKuponie, widokMeczow, wKuponie, zaladujIndeks } from '../stan';
 import { T } from '../teksty';
 import type { Indeks, TypWIndeksie } from '../typy';
 
@@ -147,25 +149,31 @@ function Lista({ ind, liga }: { ind: Indeks; liga?: string }) {
   const model = modelKuponow.value;
   const { widok, kierunek } = widokMeczow.value;
   const [filtr, setFiltr] = useState<FiltrMeczow>('wszystko');
-  const [dzien, setDzien] = useState<string | null>(null);
+  const [szukaj, setSzukaj] = useState('');
+  const f = filtryMeczow.value;
   const [ligiOtwarte, setLigiOtwarte] = useState(false);
   const poMeczu = useMemo(() => typyMeczow(ind), [ind]);
   const wszystkie = useMemo(() => wierszeMeczow(ind, model, new Date(), poMeczu), [ind, model, poMeczu]);
   const menu = useMemo(() => menuLig(ind, wszystkie), [ind, wszystkie]);
-  const wLidze = liga ? wszystkie.filter((w) => w.m.liga === liga) : wszystkie;
-  const dni = dniMeczow(wLidze);
-  const zakladki = dni.length > 1 ? [...dni, { dzien: WSZYSTKIE_DNI, n: wLidze.length }] : dni;
-  const dzienAkt = dzien && zakladki.some((d) => d.dzien === dzien) ? dzien : (dni[0]?.dzien ?? null);
-  const wDniu = dzienAkt === WSZYSTKIE_DNI ? wLidze : wLidze.filter((w) => w.dzien === dzienAkt);
-  const lista = wDniu.filter((w) => pasujeFiltr(w, filtr));
-  const nPokrycie = wDniu.filter(maPokrycie).length;
-  const nBB = wDniu.filter((w) => w.betbuilder).length;
+  const wLidze = useMemo(() => (liga ? wszystkie.filter((w) => w.m.liga === liga) : wszystkie), [wszystkie, liga]);
+  // Najpierw filtry bez okresu, potem okres: wiadomo, ile pasujących meczów zostaje dalej niż 72 h.
+  const pasujace = useMemo(
+    () => filtrujMecze(ind, wLidze, { ...f, okno: 'wszystkie' }, model, { szukaj, poMeczu, bezLig: !!liga }),
+    [ind, wLidze, f, model, szukaj, poMeczu, liga],
+  );
+  const teraz = new Date();
+  const wOkresie = pasujace.filter((w) => meczWOknie(w.m, f.okno, teraz));
+  const dalsze = f.okno === '72h' ? pasujace.length - wOkresie.length : 0;
+  // „Wszystkie” tylko, gdy oferta sięga dalej niż 72 h (inaczej to to samo co „72 h”)
+  const okna: Okres[] = f.okno === 'wszystkie' || wszystkie.some((w) => !meczWOknie(w.m, '72h', teraz)) ? ['dzis', '24h', '72h', 'wszystkie'] : ['dzis', '24h', '72h'];
+  const lista = wOkresie.filter((w) => pasujeFiltr(w, filtr));
+  const nPokrycie = wOkresie.filter(maPokrycie).length;
+  const nBB = wOkresie.filter((w) => w.betbuilder).length;
   // „Godziny” (i widok jednej ligi): terminarz chronologiczny z nagłówkami dni; „Ligi”: grupy lig w kolejności menu
   const chronologicznie = !!liga || widok === 'godziny';
   const grupy = chronologicznie ? null : grupujPoLidze(lista, menu);
   const dniListy = chronologicznie ? terminarz(lista, kierunek) : null;
   const ligiKrotko = useMemo(() => Object.fromEntries(menu.flatMap((k) => k.ligi.map((l) => [l.id, l.nazwa]))), [menu]);
-  useEffect(() => setDzien(null), [liga]);
 
   const nazwa = liga ? nazwaLigi(ind.ligi, liga) : null;
   const { kraj, liga: nazwaKrotka } = nazwa ? krajILiga(nazwa) : { kraj: '', liga: '' };
@@ -180,15 +188,17 @@ function Lista({ ind, liga }: { ind: Indeks; liga?: string }) {
     </button>
   );
 
-  const ruszDzien = (e: KeyboardEvent) => {
-    const i = zakladki.findIndex((d) => d.dzien === dzienAkt);
-    const n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? zakladki.length - 1 : null;
-    if (n == null || !zakladki[n]) return;
-    e.preventDefault();
-    setDzien(zakladki[n]!.dzien);
-    requestAnimationFrame(() => document.getElementById(`dzien-${zakladki[n]!.dzien}`)?.focus());
+  const czasWiersza = chronologicznie || f.okno === 'dzis' ? 'godzina' : 'pelny';
+  const pokazWszystkie = () => {
+    filtryMeczow.value = { ...FILTRY_DOMYSLNE };
+    setSzukaj('');
+    setFiltr('wszystko');
   };
-  const czasWiersza = dzienAkt === WSZYSTKIE_DNI && !chronologicznie ? 'pelny' : 'godzina';
+  const przyciskDalsze = dalsze > 0 && (
+    <button type="button" class="bb-btn bb-btn--secondary bb-btn--sm mecze-dalsze" onClick={() => (filtryMeczow.value = { ...f, okno: 'wszystkie' })}>
+      {M.dalsze(dalsze)}
+    </button>
+  );
   const wiersz = (w: WierszMeczu, zLiga: boolean) => (
     <Wiersz key={w.m.id} w={w} czas={czasWiersza} ind={ind} typy={poMeczu.get(w.m.id) ?? []} liga={zLiga ? ligiKrotko[w.m.liga] : undefined} />
   );
@@ -203,27 +213,9 @@ function Lista({ ind, liga }: { ind: Indeks; liga?: string }) {
         <header class="mecze-glowa">
           {kraj && kraj !== 'Inne' && <span class="bb-meta">{kraj}</span>}
           <h1 class="bb-display mecze-glowa__tytul">{nazwa ? nazwaKrotka : M.wszystkie}</h1>
-          {zakladki.length > 0 && (
-            <div class="bb-tabs" role="tablist" aria-label={M.dni} onKeyDown={ruszDzien}>
-              {zakladki.map((d) => (
-                <button
-                  key={d.dzien}
-                  id={`dzien-${d.dzien}`}
-                  type="button"
-                  class="bb-tab"
-                  role="tab"
-                  aria-selected={d.dzien === dzienAkt}
-                  aria-controls="lista-meczow"
-                  tabIndex={d.dzien === dzienAkt ? 0 : -1}
-                  onClick={() => setDzien(d.dzien)}
-                >
-                  {d.dzien === WSZYSTKIE_DNI ? M.wszystkieDni : etykietaDnia(d.dzien)}
-                  <span class="bb-tab__n">{d.n}</span>
-                </button>
-              ))}
-            </div>
-          )}
         </header>
+
+        <PasekFiltrow id="m" filtry={filtryMeczow} szukaj={szukaj} onSzukaj={setSzukaj} ligi={liga ? null : ind} okna={okna} />
 
         <div class="mecze-narzedzia">
           {!liga && (
@@ -247,22 +239,21 @@ function Lista({ ind, liga }: { ind: Indeks; liga?: string }) {
               <span aria-hidden="true">{kierunek === 'rosnaco' ? '↑' : '↓'}</span>
             </button>
           )}
-        </div>
-
-        <div class="bb-chips mecze-chipy" role="group" aria-label={M.filtry}>
-          {chip('wszystko', M.fWszystko, wDniu.length)}
-          {chip('pokrycie', M.fPokrycie, nPokrycie, M.fPokrycieOpis)}
-          {chip('betbuilder', M.fBetbuilder, nBB, M.betbuilderOpis)}
-          <button type="button" class="bb-chip mecze-chipy__ligi" aria-pressed={!!liga} aria-haspopup="dialog" onClick={() => setLigiOtwarte(true)}>
-            <Ikona n="lista" klasa="bb-ico" />
-            {nazwa ? nazwaKrotka : M.ligi}
-            <Ikona n="dol" klasa="bb-ico" />
-          </button>
+          <div class="bb-chips mecze-chipy" role="group" aria-label={M.filtry}>
+            {chip('wszystko', M.fWszystko, wOkresie.length)}
+            {chip('pokrycie', M.fPokrycie, nPokrycie, M.fPokrycieOpis)}
+            {chip('betbuilder', M.fBetbuilder, nBB, M.betbuilderOpis)}
+            <button type="button" class="bb-chip mecze-chipy__ligi" aria-pressed={!!liga} aria-haspopup="dialog" onClick={() => setLigiOtwarte(true)}>
+              <Ikona n="lista" klasa="bb-ico" />
+              {nazwa ? nazwaKrotka : M.ligi}
+              <Ikona n="dol" klasa="bb-ico" />
+            </button>
+          </div>
         </div>
 
         <PasekSwiezosci />
 
-        <section id="lista-meczow" role="tabpanel" aria-labelledby={dzienAkt ? `dzien-${dzienAkt}` : undefined} class="mecze-lista">
+        <section id="lista-meczow" aria-label={M.tytul} class="mecze-lista">
           {wszystkie.length === 0 ? (
             <PustyStan tytul={M.pustaOferta} opis={M.pustaOfertaOpis} />
           ) : wLidze.length === 0 ? (
@@ -270,8 +261,8 @@ function Lista({ ind, liga }: { ind: Indeks; liga?: string }) {
               <a class="bb-btn bb-btn--secondary bb-btn--sm" href="#/">{M.pokazWszystkie}</a>
             </PustyStan>
           ) : lista.length === 0 ? (
-            <PustyStan tytul={M.pustyFiltr} opis={M.pustyFiltrOpis}>
-              <button type="button" class="bb-btn bb-btn--secondary bb-btn--sm" onClick={() => setFiltr('wszystko')}>{M.pokazWszystkie}</button>
+            <PustyStan tytul={szukaj.trim() ? M.pustySzukaj(szukaj.trim()) : M.pustyFiltr} opis={M.pustyFiltrOpis}>
+              <button type="button" class="bb-btn bb-btn--secondary bb-btn--sm" onClick={pokazWszystkie}>{M.pokazWszystkie}</button>
             </PustyStan>
           ) : grupy ? (
             grupy.map((g) => (
@@ -297,6 +288,7 @@ function Lista({ ind, liga }: { ind: Indeks; liga?: string }) {
               </section>
             ))
           )}
+          {przyciskDalsze}
         </section>
       </div>
 

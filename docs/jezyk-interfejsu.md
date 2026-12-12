@@ -25,6 +25,7 @@ Wszystkie teksty strony są w jednym pliku: [`web/src/teksty.ts`](../web/src/tek
 | betbuilder | kilka zdarzeń z jednego meczu na jednym kuponie; w interfejsie **BetBuilder** (plakietka, filtr „Rodzaj kuponu: Dowolny · Tylko BetBuilder · Bez BetBuildera”, odmiana: BetBuildera, BetBuilderze), w kodzie i dokumentacji „betbuilder” | bet builder, SuperBets, Superbets |
 | Siła drużyn (Zalecany) / Same pokrycia | przełącznik modelu pewności na ekranach Pokrycia, Mecz i Kupony (w kodzie: model statystyczny / Model pokryć). Opis tylko w dymku (i) przy przełączniku, prostym językiem, 3–4 krótkie zdania bez liczb typu „średnio 3,0 gola” (decyzja autora 2026-12-11): „Same pokrycia” = jak często zdarzenie wchodziło (8 na 10 = ok. 80%), „Siła drużyn” = też z kim drużyny grały (przykład z poprawką na rywala, 9/10 → np. 60%). Od 2026-12-11 bez „i rynek” i bez wzmianek o Pinnacle w interfejsie | Siła drużyn i rynek, model AI, Model statystyczny, Pinnacle |
 | pokrycia | okna Forma 5 · Forma 10 · D/W 5 · D/W 10 · H2H · Górna ½ · Średnia, zapis „x/y” | hit rate |
+| średnia ligi / drużyny / u siebie / na wyjeździe / średnio traci rywal | średnia, do której odnoszą się słupki w Statystykach meczu; podpis wykresu zawsze nazywa średnią faktycznie użytą | benchmark, średnia referencyjna |
 | kurs | kurs Superbetu bez podatku | cena, mnożnik |
 | kurs uczciwy | 1 / pewność | fair odds |
 | pewność | szansa wejścia zdarzenia, w procentach | prawdopodobieństwo AI |

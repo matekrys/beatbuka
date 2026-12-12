@@ -146,3 +146,36 @@ na tych samych danych: `mecz-lista`, `mecz-dymek-sila`, `mecz-dymek-pokrycia`, `
   przebiegi bez limitu oraz do 4, 3 i 2, więc wynik nie jest gorszy niż przy żadnej opcji z listy. Migracja pamięci
   przeglądarki: filtry dostają `wersja: 2`; zapis bez wersji z „do 2” (dawne domyślne) przechodzi na „Dowolnie”, a „do 3”
   i „do 4” zostają.
+
+### Etap 1, poprawki autora 3 (2026-12-12): mniejsza skala, wspólne filtry, kolory i słupki w statystykach
+
+Zrzuty: `docs/zrzuty/test-nowy-wyglad/poprawki3/` (1440×900 i 390×844; „stara” = fe9a0b1, te same dane i ta sama godzina):
+`pokrycia`, `mecze`, `mecz-typy`, `statystyki` (cały ekran, ciemny i jasny), `kupony`, `historia` oraz `*-filtry-rozwiniete` na telefonie.
+
+- **Mniejsza skala całej strony** (komputer ok. 15%, telefon ok. 10%), przez prawdziwe rozmiary: tokeny `--text-*`, `--space-*`,
+  `--control-h-sm`, `--row-h`, `--odds-h`, `--topbar-h`, `--slip-w`. Źródło: `design/beatbuka/tokens/`, kopia w `tokeny.css`;
+  wartości telefonu w bloku `@media (max-width: 767px), (pointer: coarse)`. `--tap-min` zostaje 44 px: mniejsze chipy i przyciski
+  mają na telefonie pole dotyku powiększone przez `::after`. Pola wpisywania na telefonie 16 px, żaden tekst poniżej 11 px.
+- Wiersze widoczne w całości bez przewijania (stara → nowa):
+
+  | Ekran | 1440×900 | 390×844 |
+  |---|---|---|
+  | Pokrycia | 3 → 8 | 0 → 2 |
+  | Mecze | 2 → 3 | 1 → 1 |
+  | Mecz, lista zdarzeń | 1 → 6 | 0 → 1 |
+
+- **Wspólny pasek filtrów** (`web/src/komponenty/PasekFiltrow.tsx`) na Pokryciach, w Meczach i na ekranie meczu. Na telefonie widać
+  model, szukajkę i przycisk „Filtry” z liczbą zmienionych; reszta się rozwija. Każdy ekran pamięta filtry osobno
+  (`bb.filtry.mecze`, `bb.filtry.mecz`). W Meczach „Dziś / 24 h / 72 h” zastępuje zakładki dni; gdy są mecze dalej niż 72 h, dochodzi
+  „Wszystkie” i przycisk „Pokaż mecze po 72 h (N)”. Mecz zostaje, gdy co najmniej jedno jego zdarzenie spełnia wszystkie filtry,
+  a „Najlepsze pokrycie” wybierane jest z tych zdarzeń. Przy filtrach domyślnych widać też mecze bez zdarzeń. W widoku jednej
+  ligi filtr lig nie działa. Ekran meczu: bez okresu i lig, „Min. kurs” zamiast przycisku „Kursy poniżej 1,15”.
+- Lista Meczów filtruje po rankingu z `indeks.json` (do 40 najlepszych zdarzeń meczu na model), tak jak Pokrycia, a nie po pełnej ofercie.
+- **Średnie z ostatnich 10 meczów:** zdobyte `--brand`, stracone `--ink-muted`, średnia ligi jako kreska `--ink` z obwódką.
+- **Ostatnie 10 meczów:** wszystkie statystyki jedna pod drugą, po dwa wykresy słupkowe (`WykresSlupkowy.tsx`, logika `srednie.ts`).
+  Słupek = wartość drużyny w meczu, `--hit` gdy równa średniej lub wyższa, `--miss` gdy niższa, licznik „7/10” tylko z meczów
+  z danymi. Zero = niski słupek z „0”, brak danych = przerywana ramka z kreską.
+- Jedna lista „do jakiej średniej”: ligi (domyślna; gospodarz do średniej gospodarzy, gość do średniej gości), drużyny (10 meczów),
+  u siebie / na wyjeździe (5), tego, co traci rywal (10). Gdy liga ma mniej niż 20 meczów z daną statystyką (np. rożne
+  w Ekstraklasie), wykres używa średniej drużyny i tak ją podpisuje. Średnie w danych mają 2 miejsca po przecinku i z taką
+  wartością porównywane są słupki.

@@ -64,15 +64,16 @@
 }
 :root {
   --space-0-5: 2px;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-10: 40px;
-  --space-12: 48px;
+  --space-1: 3px;
+  --space-2: 6px;
+  --space-2-5: 8px;
+  --space-3: 10px;
+  --space-4: 13px;
+  --space-5: 16px;
+  --space-6: 18px;
+  --space-8: 26px;
+  --space-10: 32px;
+  --space-12: 38px;
   --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -80,13 +81,27 @@
   --radius-xl: 24px;
   --radius-pill: 999px;
   --tap-min: 44px;
-  --odds-h: 44px;
-  --odds-h-compact: 36px;
-  --bar-h: 6px;
-  --topbar-h: 64px;
-  --tabbar-h: 64px;
+  --control-h-sm: 30px;
+  --row-h: 34px;
+  --odds-h: 34px;
+  --odds-h-compact: 30px;
+  --bar-h: 5px;
+  --topbar-h: 52px;
+  --tabbar-h: 56px;
   --content-max: 1280px;
-  --slip-w: 340px;
+  --slip-w: 300px;
+  --text-caption: 11px;
+  --text-small: 11.5px;
+  --text-label: 12px;
+  --text-body: 13px;
+  --text-title: 14px;
+  --text-lead: 16px;
+  --text-display-m: 17px;
+  --text-odds-l: 19px;
+  --text-display-l: 24px;
+  --text-stat-xl: 29px;
+  --text-display-xl: 34px;
+  --text-input: 13px;
   --bp-tablet: 768px;
   --bp-desktop: 1200px;
   --motion-fast: 120ms;
@@ -95,14 +110,41 @@
   --font-display: Archivo, "Arial Narrow", system-ui, sans-serif;
   --font-sans: Inter, system-ui, "Segoe UI", Roboto, sans-serif;
 }
-.display-xl { font-family: var(--font-display); font-size: 40px; line-height: 44px; font-weight: 800; letter-spacing: -0.01em; font-stretch: 112%; }
-.display-l { font-family: var(--font-display); font-size: 28px; line-height: 32px; font-weight: 800; letter-spacing: -0.01em; font-stretch: 112%; }
-.display-m { font-family: var(--font-display); font-size: 20px; line-height: 24px; font-weight: 800; font-stretch: 112%; }
-.title { font-family: var(--font-sans); font-size: 16px; line-height: 22px; font-weight: 600; }
-.body { font-family: var(--font-sans); font-size: 15px; line-height: 22px; font-weight: 400; }
-.body-s { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 500; }
-.label { font-family: var(--font-sans); font-size: 13px; line-height: 16px; font-weight: 600; }
-.caption { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 600; }
-.odds { font-family: var(--font-sans); font-size: 15px; line-height: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.odds-l { font-family: var(--font-sans); font-size: 22px; line-height: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.stat-xl { font-family: var(--font-display); font-size: 34px; line-height: 36px; font-weight: 800; font-stretch: 112%; font-variant-numeric: tabular-nums; }
+/* telefon i ekrany dotykowe: skala ok. 10% mniejsza od pierwotnej (komputer ok. 15%) */
+@media (max-width: 767px), (pointer: coarse) { :root {
+  --space-1: 4px;
+  --space-2: 7px;
+  --space-2-5: 9px;
+  --space-4: 14px;
+  --space-5: 17px;
+  --space-6: 20px;
+  --space-8: 28px;
+  --space-10: 36px;
+  --space-12: 42px;
+  --control-h-sm: 36px;
+  --row-h: 44px;
+  --odds-h: 40px;
+  --odds-h-compact: 36px;
+  --topbar-h: 50px;
+  --text-small: 12px;
+  --text-label: 13px;
+  --text-body: 13.5px;
+  --text-title: 15px;
+  --text-display-m: 18px;
+  --text-odds-l: 20px;
+  --text-display-l: 25px;
+  --text-stat-xl: 31px;
+  --text-display-xl: 36px;
+  --text-input: 16px;
+} }
+.display-xl { font-family: var(--font-display); font-size: var(--text-display-xl); line-height: 1.1; font-weight: 800; letter-spacing: -0.01em; font-stretch: 112%; }
+.display-l { font-family: var(--font-display); font-size: var(--text-display-l); line-height: 1.15; font-weight: 800; letter-spacing: -0.01em; font-stretch: 112%; }
+.display-m { font-family: var(--font-display); font-size: var(--text-display-m); line-height: 1.2; font-weight: 800; font-stretch: 112%; }
+.title { font-family: var(--font-sans); font-size: var(--text-title); line-height: 1.4; font-weight: 600; }
+.body { font-family: var(--font-sans); font-size: var(--text-body); line-height: 1.45; font-weight: 400; }
+.body-s { font-family: var(--font-sans); font-size: var(--text-small); line-height: 1.4; font-weight: 500; }
+.label { font-family: var(--font-sans); font-size: var(--text-small); line-height: 1.25; font-weight: 600; }
+.caption { font-family: var(--font-sans); font-size: var(--text-caption); line-height: 1.35; font-weight: 600; }
+.odds { font-family: var(--font-sans); font-size: var(--text-body); line-height: 1.35; font-weight: 700; font-variant-numeric: tabular-nums; }
+.odds-l { font-family: var(--font-sans); font-size: var(--text-odds-l); line-height: 1.3; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stat-xl { font-family: var(--font-display); font-size: var(--text-stat-xl); line-height: 1.06; font-weight: 800; font-stretch: 112%; font-variant-numeric: tabular-nums; }
