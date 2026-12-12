@@ -191,6 +191,19 @@ def test_zuzycie_z_licznikow(tmp_path):
     assert w["superbet"]["zapytania"] == 74
 
 
+def test_zuzycie_po_odswiezeniu_nie_nadpisuje_wpisow_z_limitem(tmp_path):
+    (tmp_path / "data/stan").mkdir(parents=True)
+    (tmp_path / "data/wyjscie").mkdir(parents=True)
+    (tmp_path / "data/stan/zuzycie.json").write_text(json.dumps({
+        "apif": {"2026-12-02": 90}, "oddspapi": {"2026-12-02": 6},
+        "limity": {"apif": {"2026-12-02": {"limit": 100, "po": 85, "przed": 0}}}}))
+    (tmp_path / "data/wyjscie/przebieg.json").write_text(json.dumps({
+        "tryb": "odswiezenie", "superbet": {"zapytania": 74, "mecze": 72}, "apif": {"limit_po": 85}}))
+    a = Atrapa()
+    br.zuzycie(tmp_path, a.bramka(), TERAZ)
+    assert [x["zrodlo"] for x in a.posty("/actions/zuzycie-api")[0]["wpisy"]] == ["superbet"]
+
+
 def test_mapa_meczow_z_plikow_modelu(tmp_path):
     wy = tmp_path / "data/wyjscie"
     (wy / "mecze").mkdir(parents=True)

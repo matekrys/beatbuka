@@ -164,7 +164,7 @@ Testy: `npm test` (formatowanie liczb i czasu, filtry, „czy warto”, statysty
 
 ## Etap 2: dane
 
-Workflow **Pobierz dane** ([`.github/workflows/pobierz-dane.yml`](.github/workflows/pobierz-dane.yml)) rusza codziennie o 5:00 czasu polskiego (dwa crony w UTC, decyduje [`beatbuka/czas.py`](beatbuka/czas.py)) i z przycisku. Plan: [`docs/superpowers/plans/2026-12-01-etap-2-dane.md`](docs/superpowers/plans/2026-12-01-etap-2-dane.md). Ostatni raport: [`reports/dane/`](reports/dane/).
+Workflow **Pobierz dane** ([`.github/workflows/pobierz-dane.yml`](.github/workflows/pobierz-dane.yml)) rusza codziennie o 5:07 (pełny przebieg) oraz o 11:07 i 16:07 (odświeżenie samej oferty Superbetu, bez zapytań do API-Football i OddsPapi) czasu polskiego, i z przycisku. Budzi go cron bramki, a crony GitHuba są zapasem; o rodzaju przebiegu decyduje [`beatbuka/czas.py`](beatbuka/czas.py). Skąd te godziny: [`docs/swieze-kursy.md`](docs/swieze-kursy.md). Plan: [`docs/superpowers/plans/2026-12-01-etap-2-dane.md`](docs/superpowers/plans/2026-12-01-etap-2-dane.md). Ostatni raport: [`reports/dane/`](reports/dane/).
 
 | Źródło | Co bierzemy | Jak oszczędzamy |
 | --- | --- | --- |

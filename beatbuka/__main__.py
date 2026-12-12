@@ -14,6 +14,8 @@ def main(argv: list[str] | None = None) -> int:
     d = sub.add_parser("pobierz", help="przebieg „Pobierz dane”")
     d.add_argument("--zdarzenie", default="workflow_dispatch", help="schedule albo workflow_dispatch")
     d.add_argument("--migawka", default="auto", choices=["auto", "tak", "nie"], help="migawka OddsPapi")
+    d.add_argument("--tryb", default="pelny", choices=["pelny", "odswiezenie", "auto"],
+                   help="pelny, odswiezenie (sama oferta Superbetu, bez limitów API) albo auto (decyduje beatbuka/czas.py)")
     d.add_argument("--root", default=".")
     m = sub.add_parser("model", help="Etap 3: typy z oferty (po pobraniu danych)")
     m.add_argument("--root", default=".")
@@ -49,7 +51,7 @@ def main(argv: list[str] | None = None) -> int:
         return przebieg_modelu.uruchom(a.root)
     if a.cmd == "pobierz":
         from beatbuka import przebieg
-        return przebieg.uruchom(a.root, a.zdarzenie, a.migawka)
+        return przebieg.uruchom(a.root, a.zdarzenie, a.migawka, tryb=a.tryb)
     if a.cmd == "rozpoznanie":
         from beatbuka import rozpoznanie
         return rozpoznanie.runda2(a.out) if a.runda == 2 else rozpoznanie.main(a.out)

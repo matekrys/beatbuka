@@ -1,11 +1,15 @@
 name: Pobierz dane
 
-# 5:00 czasu polskiego: cron zna tylko UTC, więc dwa crony (3:02 UTC = 5:02 latem, 4:02 UTC = 5:02 zimą).
-# O tym, który przebieg rusza, decyduje beatbuka/czas.py (pierwszy o 5:00 lub później danego dnia).
+# Główny wyzwalacz: cron Workera bramki o 5:07, 11:07 i 16:07 czasu polskiego (gateway/src/pobieranie.ts, tryb „auto”).
+# Crony niżej to zapas, bo GitHub potrafi je spóźnić o wiele godzin (10 i 11.12.2026: o ok. 14–15 h). Znają tylko UTC:
+# 3:02 = 5:02 latem, 4:02 = 5:02 zimą, 10:32 = 11:32 zimą i 12:32 latem, 15:32 = 16:32 zimą i 17:32 latem.
+# Czy przebieg ma być pełny, odświeżyć samą ofertę, czy nic nie robić, decyduje beatbuka/czas.py.
 on:
   schedule:
     - cron: "2 3 * * *"
     - cron: "2 4 * * *"
+    - cron: "32 10 * * *"
+    - cron: "32 15 * * *"
   workflow_dispatch:
     inputs:
       migawka:
@@ -13,6 +17,11 @@ on:
         default: auto
         type: choice
         options: [auto, tak, nie]
+      tryb:
+        description: "pelny = wszystkie źródła; odswiezenie = sama oferta Superbetu (bez limitów API); auto = decyduje stan dnia"
+        default: pelny
+        type: choice
+        options: [pelny, odswiezenie, auto]
 
 permissions:
   contents: write
@@ -26,7 +35,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      # Gałąź, nie commit z chwili wyzwolenia: przebieg czekający w kolejce musi widzieć stan zapisany przez poprzedni.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-python@v5
         with:
@@ -50,7 +62,7 @@ jobs:
           APIFOOTBALL_KEY: ${{ secrets.APIFOOTBALL_KEY }}
         run: |
           set +e
-          python -m beatbuka pobierz --zdarzenie "${{ github.event_name }}" --migawka "${{ inputs.migawka || 'auto' }}"
+          python -m beatbuka pobierz --zdarzenie "${{ github.event_name }}" --migawka "${{ inputs.migawka || 'auto' }}" --tryb "${{ inputs.tryb || 'auto' }}"
           echo "kod=$?" >> "$GITHUB_OUTPUT"
 
       - name: Model (Etap 3) — typy, pewność, value, kalibracja
@@ -98,7 +110,7 @@ jobs:
       - name: Publikacja plików wyjściowych na gałąź dane
         if: always()
         run: |
-          if [ ! -f data/wyjscie/przebieg.json ]; then echo "Brak plików wyjściowych (przebieg pominięty)."; exit 0; fi
+          if [ ! -f data/wyjscie/oferta.json ]; then echo "Brak nowej oferty (przebieg pominięty albo bez oferty): zostają poprzednie dane."; exit 0; fi
           cp -r data/wyjscie "$RUNNER_TEMP/wyjscie"
           if [ -d data/wyjscie-test ]; then cp -r data/wyjscie-test "$RUNNER_TEMP/wyjscie-test"; fi
           git checkout -q --orphan dane-publikacja

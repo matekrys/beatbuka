@@ -4,7 +4,8 @@ compatibility_date = "2026-11-15"
 workers_dev = true
 preview_urls = false
 
-# Co godzinę (minuta 7) bramka sprawdza, czy któreś zlecenie kuponów apki jest do wykonania.
+# Co godzinę (minuta 7) bramka sprawdza, czy któreś zlecenie kuponów apki jest do wykonania
+# i czy o tej porze trzeba pobrać dane (GODZINY_DANYCH).
 [triggers]
 crons = ["7 * * * *"]
 
@@ -12,6 +13,9 @@ crons = ["7 * * * *"]
 GH_REPO = "matekrys/beatbuka"
 GH_REF = "main"
 WORKFLOW_DANYCH = "pobierz-dane.yml"
+# Godziny (czas polski) automatycznego pobierania: pierwsza = pełny przebieg, kolejne = odświeżenie oferty.
+# Te same co GODZINY w beatbuka/czas.py. Pusta wartość wyłącza wyzwalacz bramki (zostaje cron GitHuba).
+GODZINY_DANYCH = "5,11,16"
 # Workflow zleceń kuponów apki (Etap 5): .github/workflows/kupony-apki.yml, wejście „zlecenia”.
 WORKFLOW_KUPONOW_APKI = "kupony-apki.yml"
 # Adresy plików danych, po przecinku: strona (Etap 4) i gałąź dane (Etap 2). Wygrywa najświeższy swiezosc.json.

@@ -1,6 +1,6 @@
 import json
 import shutil
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import httpx
@@ -102,3 +102,69 @@ def test_pelny_przebieg_i_przyrostowosc(tmp_path, mock_client):
     calls.clear()
     przebieg.uruchom(root, "schedule", "auto", env, TERAZ, mock_client(handler(calls)))
     assert calls == []
+
+
+ENV = {"APIFOOTBALL_KEY": "AFKEY", "ODDSPAPI_KEY": "OPKEY"}
+
+
+def stan_plikow(root: Path, *foldery: str) -> dict[str, bytes]:
+    return {str(p.relative_to(root)): p.read_bytes() for f in foldery for p in (root / f).rglob("*")
+            if p.is_file() and p.name != "harmonogram.json"}
+
+
+def test_odswiezenie_tylko_superbet_i_bez_zmian_stanu(tmp_path, mock_client):
+    root = przygotuj(tmp_path)
+    calls = []
+    przebieg.uruchom(root, "workflow_dispatch", "auto", ENV, TERAZ, mock_client(handler(calls)), tryb="auto")
+    assert any("api-sports" in c for c in calls) and any("oddspapi" in c for c in calls)
+    przed = stan_plikow(root, "data/stan", "data/historia")
+    migawka = (root / "data/wyjscie/migawka-kursow.json").read_bytes()
+
+    calls.clear()
+    teraz = TERAZ + timedelta(hours=6)
+    kod = przebieg.uruchom(root, "workflow_dispatch", "auto", ENV, teraz, mock_client(handler(calls)), tryb="auto")
+    assert kod == 0
+    assert calls and all("superbet" in c for c in calls)          # zero zapytań do źródeł z limitem
+    assert stan_plikow(root, "data/stan", "data/historia") == przed
+    assert (root / "data/wyjscie/migawka-kursow.json").read_bytes() == migawka
+    oferta = json.loads((root / "data/wyjscie/oferta.json").read_text(encoding="utf-8"))
+    assert oferta["wygenerowano"] == teraz.isoformat()
+    assert oferta["mecze"][0]["dopasowania"]["apif"]["id"] == "77"     # dopasowania z porannego stanu
+    assert oferta["mecze"][0]["dopasowania"]["oddspapi"] == "idA"
+    p = json.loads((root / "data/wyjscie/przebieg.json").read_text(encoding="utf-8"))
+    assert p["tryb"] == "odswiezenie" and p["apif"]["limit_po"] == 10 and p["apif"]["limit_dzienny"] == 100
+    md = sorted((root / "reports/dane").glob("*.md"))[-1].read_text(encoding="utf-8")
+    assert "odświeżenie samej oferty" in md
+
+    # zapasowy cron GitHuba pół godziny później: nic do zrobienia
+    calls.clear()
+    przebieg.uruchom(root, "schedule", "auto", ENV, teraz + timedelta(minutes=30), mock_client(handler(calls)))
+    assert calls == []
+
+
+def test_dwa_wyzwalacze_jeden_pelny_przebieg(tmp_path, mock_client):
+    root = przygotuj(tmp_path)
+    for pierwszy, drugi in (("schedule", "workflow_dispatch"), ("workflow_dispatch", "schedule")):
+        shutil.rmtree(root / "data/stan", ignore_errors=True)
+        calls = []
+        przebieg.uruchom(root, pierwszy, "auto", ENV, TERAZ, mock_client(handler(calls)), tryb="auto")
+        assert any("api-sports" in c for c in calls)
+        calls.clear()
+        przebieg.uruchom(root, drugi, "auto", ENV, TERAZ + timedelta(minutes=20), mock_client(handler(calls)), tryb="auto")
+        assert calls == []
+
+
+def test_przebieg_bez_oferty_nie_liczy_sie_jako_dzienny(tmp_path, mock_client):
+    root = przygotuj(tmp_path)
+    kod = przebieg.uruchom(root, "schedule", "auto", {}, TERAZ, mock_client(lambda req: httpx.Response(404)))
+    assert kod == 1
+    calls = []
+    przebieg.uruchom(root, "schedule", "auto", ENV, TERAZ + timedelta(hours=1), mock_client(handler(calls)))
+    assert any("api-sports" in c for c in calls)                  # następny wyzwalacz robi pełny przebieg
+
+
+def test_odswiezenie_bez_migawki_zostawia_poprzednie_dane(tmp_path, mock_client):
+    root = przygotuj(tmp_path)
+    calls = []
+    kod = przebieg.uruchom(root, "workflow_dispatch", "auto", ENV, TERAZ, mock_client(handler(calls)), tryb="odswiezenie")
+    assert kod == 1 and calls == [] and not (root / "data/wyjscie/przebieg.json").exists()

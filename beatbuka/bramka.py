@@ -346,6 +346,8 @@ def wpisy_zuzycia(root: Path, teraz: datetime) -> list[dict]:
     przebieg: dict = json.loads(prz.read_text(encoding="utf-8")) if prz.exists() else {}
     mies = dzien.strftime("%Y-%m")
     wpisy = []
+    if przebieg.get("tryb") == "odswiezenie":
+        licz = {}  # API-Football i OddsPapi bez zmian: w bramce zostaje wpis z pełnego przebiegu
     lim = (licz.get("limity", {}).get("apif", {}) or {}).get(d) or {}
     apif = przebieg.get("apif") or {}
     zuzyte = lim.get("po") if lim.get("po") is not None else licz.get("apif", {}).get(d)

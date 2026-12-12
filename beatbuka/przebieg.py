@@ -4,6 +4,9 @@ Kolejność: Superbet (bez oferty nie ma czego liczyć) -> football-data (bez li
 (kolejka w budżecie) -> dopasowania -> OddsPapi (raz dziennie) -> zapis magazynu, stanu, wyjścia i raportu.
 Błąd jednego źródła nie przerywa przebiegu; przebieg kończy się kodem 1 tylko bez oferty Superbetu.
 
+Odświeżenie (tryb „odswiezenie”, beatbuka/czas.py): tylko Superbet i dopasowania z zapisanego stanu. Zero zapytań do
+API-Football, OddsPapi i football-data; magazyn, kolejka, liczniki i poranna migawka kursów zostają bez zmian.
+
 Źródło oferty jest wymienialne: moduł buka ma funkcję pobierz_oferte(client, konfig, katalog, teraz)
 -> (mecze, raport) i zwraca mecze w tym samym kształcie co zrodla/superbet.py. Kupony składamy zawsze
 z oferty Superbetu (decyzja autora), więc innych modułów ofert nie ma. Kursy są surowe, bez podatku.
@@ -152,17 +155,22 @@ def oferta_zwiezla(mecze: list[dict], teraz: datetime) -> dict:
 
 
 def uruchom(root: str | Path = ".", zdarzenie: str = "workflow_dispatch", migawka_tryb: str = "auto",
-            env: dict | None = None, teraz: datetime | None = None, client=None) -> int:
+            env: dict | None = None, teraz: datetime | None = None, client=None, tryb: str = czas.PELNY) -> int:
     env = env if env is not None else dict(os.environ)
     sc = Sciezki(root)
     teraz = teraz or czas.teraz()
     pl = czas.polski(teraz)
     dzis = pl.date()
     harm = _json(sc.stan / "harmonogram.json", {})
-    ok, powod = czas.czy_uruchomic(teraz, zdarzenie, harm.get("ostatni"))
-    print(f"Decyzja: {'START' if ok else 'POMIJAM'} — {powod}")
-    if not ok:
+    tryb, powod = czas.wybierz_tryb(teraz, zdarzenie, tryb, harm)
+    print(f"Decyzja: {'START' if tryb else 'POMIJAM'} — {powod}")
+    if not tryb:
         return 0
+    odswiezenie = tryb == czas.ODSWIEZENIE
+    if odswiezenie and not (sc.wyjscie / "migawka-kursow.json").exists():
+        # bez kursów Pinnacle z rana model straciłby kontrolę rynkiem: lepsze starsze typy niż takie
+        print("::error::Odświeżenie przerwane: brak migawka-kursow.json z gałęzi dane. Zostają poprzednie dane.")
+        return 1
     start_t = time.monotonic()
     log: list[str] = []
     konfig = konfig_mod.wczytaj(sc.ligi)
@@ -174,53 +182,56 @@ def uruchom(root: str | Path = ".", zdarzenie: str = "workflow_dispatch", migawk
     stan_apif = _json(sc.stan / "apif.json", {})
     stan_op = _json(sc.stan / "oddspapi.json", {})
     r: dict[str, Any] = {"czas_utc": teraz.isoformat(), "czas_pl": pl.strftime("%Y-%m-%d %H:%M"),
-                         "zdarzenie": zdarzenie, "powod": powod, "wersja": _git_sha(sc.root)}
+                         "zdarzenie": zdarzenie, "tryb": tryb, "powod": powod, "wersja": _git_sha(sc.root)}
     own = client is None
     client = client or klient()
     try:
         mecze, r["superbet"] = ZRODLO_OFERTY.pobierz_oferte(client, konfig, katalog, teraz)
-        r["fd"] = footballdata.aktualizuj(client, konfig, magazyn, stan_pliki, dzis)
-
-        key_af = (env.get("APIFOOTBALL_KEY") or "").strip()
         mapa_op = stan_op.get("betradar", {})
-        dop: dict[str, Any] = {}
-
-        def oferta_po_listach() -> set:
-            nonlocal dop
-            dop = dopasuj_oferte(mecze, konfig, magazyn, stan_apif, mapa_op, powiazania, teraz)
-            return druzyny_oferty(mecze)
-
-        if key_af:
-            api = apifootball.Api(client, key_af)
-            cur, lim = api.limit()
-            liczniki.ustaw_limit("apif", dzis, przed=cur, limit=lim)
-            budzet = budzet_apif(cur, lim)
-            r["apif"] = apifootball.uzupelnij(api, konfig, magazyn, stan_apif, dzis, oferta_po_listach, powiazania,
-                                              budzet, log.append)
-            liczniki.dodaj("apif", dzis, api.zapytania)
-            cur2, _ = api.limit()
-            liczniki.ustaw_limit("apif", dzis, przed=cur, po=cur2, limit=lim)
-            r["apif"].update({"limit_przed": cur, "limit_po": cur2, "limit_dzienny": lim, "budzet": budzet,
-                              "zapytania": api.zapytania})
+        if odswiezenie:
+            r.update(_zrodla_bez_zapytan(liczniki, dzis))
         else:
-            r["apif"] = {"status": "pominięte (brak klucza APIFOOTBALL_KEY)"}
+            r["fd"] = footballdata.aktualizuj(client, konfig, magazyn, stan_pliki, dzis)
 
-        key_op = (env.get("ODDSPAPI_KEY") or "").strip()
-        if key_op:
-            wynik_op, r["oddspapi"] = oddspapi.migawka(client, key_op, mecze, liczniki, stan_op, dzis, migawka_tryb,
-                                                       oddspapi.wczytaj_rynki(sc.rynki_oddspapi))
-            if wynik_op is not None:
-                nowe = {str(m["betradar"]): wynik_op["mecze"][str(m["sb_id"])]["oddspapi_id"]
-                        for m in mecze if str(m["sb_id"]) in wynik_op["mecze"]}
-                _zapisz_json(sc.wyjscie / "migawka-kursow.json", wynik_op, zwiezle=True)
-                mapa_op = {**mapa_op, **nowe}
-            # w stanie zostają tylko powiązania meczów z bieżącej oferty
-            stan_op["betradar"] = {str(m["betradar"]): mapa_op[str(m["betradar"])] for m in mecze
-                                   if str(m.get("betradar")) in mapa_op}
-        else:
-            r["oddspapi"] = {"status": "pominięte (brak klucza ODDSPAPI_KEY)"}
-        r["oddspapi"]["dzis"] = liczniki.dzien("oddspapi", dzis)
-        r["oddspapi"]["miesiac"] = liczniki.miesiac("oddspapi", dzis)
+            key_af = (env.get("APIFOOTBALL_KEY") or "").strip()
+            dop: dict[str, Any] = {}
+
+            def oferta_po_listach() -> set:
+                nonlocal dop
+                dop = dopasuj_oferte(mecze, konfig, magazyn, stan_apif, mapa_op, powiazania, teraz)
+                return druzyny_oferty(mecze)
+
+            if key_af:
+                api = apifootball.Api(client, key_af)
+                cur, lim = api.limit()
+                liczniki.ustaw_limit("apif", dzis, przed=cur, limit=lim)
+                budzet = budzet_apif(cur, lim)
+                r["apif"] = apifootball.uzupelnij(api, konfig, magazyn, stan_apif, dzis, oferta_po_listach, powiazania,
+                                                  budzet, log.append)
+                liczniki.dodaj("apif", dzis, api.zapytania)
+                cur2, _ = api.limit()
+                liczniki.ustaw_limit("apif", dzis, przed=cur, po=cur2, limit=lim)
+                r["apif"].update({"limit_przed": cur, "limit_po": cur2, "limit_dzienny": lim, "budzet": budzet,
+                                  "zapytania": api.zapytania})
+            else:
+                r["apif"] = {"status": "pominięte (brak klucza APIFOOTBALL_KEY)"}
+
+            key_op = (env.get("ODDSPAPI_KEY") or "").strip()
+            if key_op:
+                wynik_op, r["oddspapi"] = oddspapi.migawka(client, key_op, mecze, liczniki, stan_op, dzis, migawka_tryb,
+                                                           oddspapi.wczytaj_rynki(sc.rynki_oddspapi))
+                if wynik_op is not None:
+                    nowe = {str(m["betradar"]): wynik_op["mecze"][str(m["sb_id"])]["oddspapi_id"]
+                            for m in mecze if str(m["sb_id"]) in wynik_op["mecze"]}
+                    _zapisz_json(sc.wyjscie / "migawka-kursow.json", wynik_op, zwiezle=True)
+                    mapa_op = {**mapa_op, **nowe}
+                # w stanie zostają tylko powiązania meczów z bieżącej oferty
+                stan_op["betradar"] = {str(m["betradar"]): mapa_op[str(m["betradar"])] for m in mecze
+                                       if str(m.get("betradar")) in mapa_op}
+            else:
+                r["oddspapi"] = {"status": "pominięte (brak klucza ODDSPAPI_KEY)"}
+            r["oddspapi"]["dzis"] = liczniki.dzien("oddspapi", dzis)
+            r["oddspapi"]["miesiac"] = liczniki.miesiac("oddspapi", dzis)
         dop = dopasuj_oferte(mecze, konfig, magazyn, stan_apif, mapa_op, powiazania, teraz)
         r["dopasowania"] = dop
     finally:
@@ -230,15 +241,19 @@ def uruchom(root: str | Path = ".", zdarzenie: str = "workflow_dispatch", migawk
     r["log"] = log
     r["czas_s"] = round(time.monotonic() - start_t)
     r["ligi_bez_meczow"] = [l.klucz for l in konfig.ligi if l.klucz not in r["superbet"].get("po_lidze", {})]
-    zapisane = magazyn.zapisz()
-    r["magazyn_pliki"] = len(zapisane)
-    liczniki.przytnij(dzis)
-    liczniki.zapisz()
-    _zapisz_json(sc.stan / "pliki.json", stan_pliki)
-    _zapisz_json(sc.stan / "apif.json", stan_apif)
-    _zapisz_json(sc.stan / "oddspapi.json", stan_op)
-    if zdarzenie == "schedule":
+    if not odswiezenie:
+        zapisane = magazyn.zapisz()
+        r["magazyn_pliki"] = len(zapisane)
+        liczniki.przytnij(dzis)
+        liczniki.zapisz()
+        _zapisz_json(sc.stan / "pliki.json", stan_pliki)
+        _zapisz_json(sc.stan / "apif.json", stan_apif)
+        _zapisz_json(sc.stan / "oddspapi.json", stan_op)
+    # bez oferty przebieg się nie liczy: następny wyzwalacz spróbuje jeszcze raz
+    if mecze and not odswiezenie and pl.hour >= czas.GODZINA:
         harm["ostatni"] = dzis.isoformat()
+    if mecze:
+        harm["ostatnia_oferta"] = pl.isoformat(timespec="minutes")
     harm["ostatni_dowolny"] = pl.isoformat(timespec="minutes")
     _zapisz_json(sc.stan / "harmonogram.json", harm)
     if mecze:
@@ -255,6 +270,19 @@ def uruchom(root: str | Path = ".", zdarzenie: str = "workflow_dispatch", migawk
             f.write(md)
     print(md)
     return 0 if mecze else 1
+
+
+def _zrodla_bez_zapytan(liczniki: Liczniki, dzis) -> dict[str, dict]:
+    """Opis źródeł w przebiegu odświeżającym. Stan limitu API-Football z porannego przebiegu zostaje w przebieg.json,
+    bo czyta go bramka (budżet w podpowiedzi „czy warto odświeżyć”)."""
+    powod = "pominięte (odświeżenie samej oferty)"
+    lim = (liczniki.dane.get("limity", {}).get("apif", {}) or {}).get(dzis.isoformat()) or {}
+    apif: dict[str, Any] = {"status": powod}
+    if lim.get("po") is not None:
+        apif |= {"limit_przed": lim["po"], "limit_po": lim["po"], "limit_dzienny": lim.get("limit")}
+    return {"fd": {"status": powod}, "apif": apif,
+            "oddspapi": {"status": powod, "dzis": liczniki.dzien("oddspapi", dzis),
+                         "miesiac": liczniki.miesiac("oddspapi", dzis)}}
 
 
 def _przytnij_raporty(folder: Path, dzis, dni: int = 60) -> None:

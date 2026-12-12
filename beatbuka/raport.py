@@ -21,9 +21,12 @@ def markdown(r: dict[str, Any], konfig) -> str:
     L.append(f"| Superbet | {sb.get('mecze', 0)} meczów w 72 h, {sb.get('zapytania', 0)} zapytań; kursy: "
              f"{k.get('rozpoznane', 0)} rozpoznanych, {k.get('pominiete', 0)} pominiętych, "
              f"{k.get('nieznane', 0)} nieznanych{_bledy(sb)} |")
-    L.append(f"| football-data | pobrane pliki {fd.get('pobrane', 0)}, bez zmian {fd.get('bez_zmian', 0)}, "
-             f"zakończone sezony pominięte {fd.get('pominiete_kompletne', 0)}; nowe mecze {fd.get('dodane', 0)}, "
-             f"uzupełnione {fd.get('uzupelnione', 0)}{_bledy(fd)} |")
+    if fd.get("status"):
+        L.append(f"| football-data | {fd['status']} |")
+    else:
+        L.append(f"| football-data | pobrane pliki {fd.get('pobrane', 0)}, bez zmian {fd.get('bez_zmian', 0)}, "
+                 f"zakończone sezony pominięte {fd.get('pominiete_kompletne', 0)}; nowe mecze {fd.get('dodane', 0)}, "
+                 f"uzupełnione {fd.get('uzupelnione', 0)}{_bledy(fd)} |")
     if "zapytania" in af:
         L.append(f"| API-Football | zapytania {af['zapytania']} (budżet {af.get('budzet')}); limit dnia "
                  f"{af.get('limit_przed')} → {af.get('limit_po')} z {af.get('limit_dzienny')}; zapisane mecze "

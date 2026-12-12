@@ -13,6 +13,8 @@ export interface Env {
   GH_REPO: string;
   GH_REF: string;
   WORKFLOW_DANYCH: string;
+  /** Godziny automatycznego pobierania danych w Polsce, np. „5,11,16”. Brak albo pusta = wyłączone. */
+  GODZINY_DANYCH?: string;
   WORKFLOW_KUPONOW_APKI: string;
   DANE_URL: string;
   DOZWOLONE_ORIGINY: string;

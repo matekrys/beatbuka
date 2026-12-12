@@ -1,4 +1,5 @@
 import { obsluz, sprzataj, uruchomNalezneZlecenia, type Zaleznosci } from "./app";
+import { uruchomPobieranie } from "./pobieranie";
 import type { Env } from "./typy";
 
 const zaleznosci: Zaleznosci = {
@@ -15,6 +16,7 @@ export default {
     ctx.waitUntil(
       Promise.all([
         uruchomNalezneZlecenia(env, zaleznosci.fetch, new Date()).then((w) => console.log(`Zlecenia kuponów apki: ${w}`)),
+        uruchomPobieranie(env, zaleznosci).then((w) => console.log(`Pobieranie danych: ${w}`)),
         sprzataj(env.DB, new Date()),
       ]),
     );
