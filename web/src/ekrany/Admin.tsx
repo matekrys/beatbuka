@@ -8,6 +8,7 @@ import { Segment } from '../komponenty/Segment';
 import { Blad, Pusty, SzkieletLista } from '../komponenty/Stany';
 import { pokaz } from '../komunikat';
 import { dataKrotka, dzienPL, ileTemu, jednostki, kiedy, procent } from '../logika/format';
+import { nazwaZrodla } from '../logika/zrodlo';
 import { daneIndeksu, idz, oknoLogowania, uzytkownik } from '../stan';
 import { T } from '../teksty';
 import { WidokHistorii } from './Historia';
@@ -236,7 +237,7 @@ function Api() {
                 {l ? <span class="tor" role="img" aria-label={`${Math.round((v / l) * 100)}%`}><i class={v / l > 0.8 ? 'duzo' : ''} style={{ width: `${Math.min(100, (v / l) * 100)}%` }} /></span> : <span class="mute">{P.bezLimitu}</span>}
               </div>
             );
-            return <tr key={x.zrodlo}><td><b>{x.zrodlo}</b></td><td>{pas(x.dzis, x.limitDzien)}</td><td>{pas(x.miesiac, x.limitMiesiac)}</td></tr>;
+            return <tr key={x.zrodlo}><td><b>{nazwaZrodla(x.zrodlo)}</b></td><td>{pas(x.dzis, x.limitDzien)}</td><td>{pas(x.miesiac, x.limitMiesiac)}</td></tr>;
           })}
         </tbody>
       </Tabela>

@@ -192,7 +192,7 @@ const kursTekst = (x: number) => x.toFixed(2).replace('.', ',');
 const blokady: Record<string, boolean> = { '4': true };
 const rozliczenia: WpisRozliczenia[] = [
   { czas: new Date(Date.now() - 26 * 3_600_000).toISOString(), kto: 'Autor', obiekt: 'zdarzenie', opis: 'Odra Opole – Ruch Chorzów: Kartki: powyżej 4,5', z: 'reczny (automat)', na: 'przegrany', uwagi: 'Dane z relacji meczowej' },
-  { czas: new Date(Date.now() - 50 * 3_600_000).toISOString(), kto: 'Autor', obiekt: 'kupon', opis: 'Kupon #812, kurs 4,12', z: 'przegrany', na: 'zwrot', uwagi: 'Superbet unieważnił kupon' },
+  { czas: new Date(Date.now() - 50 * 3_600_000).toISOString(), kto: 'Autor', obiekt: 'kupon', opis: 'Kupon #812, kurs 4,12', z: 'przegrany', na: 'zwrot', uwagi: 'Bukmacher unieważnił kupon' },
 ];
 
 // ---------------------------------------------------------------- atrapa
@@ -402,7 +402,7 @@ export function utworzAtrape(swiezosc: () => Promise<Swiezosc | null>): Bramka {
         return [
           { zrodlo: 'API-Football', dzis: 81, limitDzien: 100, miesiac: 81, limitMiesiac: null },
           { zrodlo: 'OddsPapi', dzis: 3, limitDzien: 8, miesiac: 3, limitMiesiac: 240 },
-          { zrodlo: 'Superbet', dzis: 214, limitDzien: null, miesiac: 214, limitMiesiac: null },
+          { zrodlo: 'Oferta', dzis: 214, limitDzien: null, miesiac: 214, limitMiesiac: null },
           { zrodlo: 'football-data.co.uk', dzis: 0, limitDzien: null, miesiac: 68, limitMiesiac: null },
         ];
       },

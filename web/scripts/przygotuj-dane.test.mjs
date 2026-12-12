@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { cpSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { bezDubli, przygotuj, typZWiersza, KOLUMNY_DOMYSLNE } from './przygotuj-dane.mjs';
+import { bezDubli, bezNazwy, przygotuj, typZWiersza, KOLUMNY_DOMYSLNE } from './przygotuj-dane.mjs';
 
 const PRZYKLAD = resolve(__dirname, '../../docs/kontrakty/przyklad');
 const czytaj = (p) => JSON.parse(readFileSync(p, 'utf8'));
@@ -50,6 +50,26 @@ describe('przygotuj-dane (kontrakt Etapu 3)', () => {
     // rozbicie na drużyny (2026-12-04): pokrycia_gosp na stronie, część gospodarza int[10] w kupony.json
     expect(m.typy.some((t) => Array.isArray(t.pokrycia_gosp) && t.pokrycia_gosp.length === 4)).toBe(true);
     expect(k.zdarzenia.filter((z) => z[15]).every((z) => z[15].length === 10)).toBe(true);
+  });
+
+  it('nazwa bukmachera nie trafia do plików strony', () => {
+    expect(bezNazwy('superbet')).toBe('oferta');
+    expect(bezNazwy('Superbet: HTTP 503, brak oferty w Superbecie')).toBe('bukmacher: HTTP 503, brak oferty w bukmacher');
+    expect(bezNazwy('Lech Poznań')).toBe('Lech Poznań');
+    const kat = mkdtempSync(join(tmpdir(), 'bb-'));
+    const we = join(kat, 'we');
+    cpSync(PRZYKLAD, we, { recursive: true });
+    const typy = czytaj(join(we, 'typy.json'));
+    const i = typy.kolumny_typu.indexOf('zrodlo_kursu');
+    expect(typy.mecze[0].typy.some((t) => t[i] === 'superbet')).toBe(true); // kontrakt modelu bez zmian
+    const przebieg = existsSync(join(we, 'przebieg.json')) ? czytaj(join(we, 'przebieg.json')) : {};
+    writeFileSync(join(we, 'przebieg.json'), JSON.stringify({ ...przebieg, superbet: { bledy: ['Superbet: HTTP 503'] } }));
+    const wy = join(kat, 'wy');
+    mkdirSync(wy);
+    przygotuj({ wejscie: we, wyjscie: wy, teraz: new Date('2026-12-02T08:00:00Z') });
+    for (const f of ['indeks.json', 'kupony.json', 'swiezosc.json', 'mecz/14828560.json']) expect(readFileSync(join(wy, f), 'utf8'), f).not.toMatch(/superbe[tc]/i);
+    expect(czytaj(join(wy, 'indeks.json')).bledy).toEqual(['bukmacher: HTTP 503']);
+    expect(czytaj(join(wy, 'mecz', '14828560.json')).typy.some((t) => t.zrodlo_kursu === 'oferta')).toBe(true);
   });
 
   it('bezDubli: „liczba goli” 0,5 i „strzeli gola” to jedno zdarzenie, zostaje lepszy kurs (błąd 2026-12-04)', () => {

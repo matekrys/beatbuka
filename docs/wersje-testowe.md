@@ -193,3 +193,15 @@ Zrzuty: `docs/zrzuty/test-nowy-wyglad/poprawki4/` (1440 i 390 px, ciemny i jasny
   według krajów, z liczbą meczów; „Wszystkie mecze” w tym oknie wraca do całej listy. Zastępuje chip „Ligi” z końca
   przewijanego rzędu. Lista lig w „Filtrach” (kilka lig naraz) zostaje w Meczach tylko od 1200 px, obok bocznego menu; na węższym
   ekranie wcześniej zapisany wybór lig nie działa, żeby nie zawężał listy po cichu. W Pokryciach filtr lig bez zmian.
+
+### Etap 1, poprawki autora 5 (2026-12-12): strona bez nazwy bukmachera
+
+Decyzja autora: na stronie nie ma żadnej informacji, z oferty którego bukmachera są kursy. Zrzuty: `docs/zrzuty/test-nowy-wyglad/poprawki5/`
+(1440 i 390 px, „stara” = 7778126, te same dane): `stopka`, `kupony-betbuilder-dymek`, `zapis-kuponu`, `admin-api`, `admin-rozliczenia`.
+
+- **Teksty** (`web/src/teksty.ts`, opis strony w `web/index.html`): „bukmacher”, „oferta bukmachera”, „kurs u bukmachera”.
+- **Administracja → Zużycie API:** źródło z ofertą ma na ekranie nazwę „Oferta” (`nazwaZrodla` w `web/src/logika/zrodlo.ts`). Bramka bez zmian.
+- **Pliki danych:** `przygotuj-dane.mjs` zapisuje `zrodlo_kursu: "oferta"`, a nazwę w pozostałych tekstach (np. błędy pobierania) zamienia na
+  „bukmacher”. Kontrakt modelu (`typy.json`) bez zmian.
+- **Kontrola:** `npm run build` kończy się skryptem `web/scripts/sprawdz-paczke.mjs`, który przerywa budowanie, gdy nazwa jest w `web/dist`.
+  Jedyny wyjątek to pole kodu `superbets` z `kupony/` (pliki `.js`), niewidoczne na ekranie.

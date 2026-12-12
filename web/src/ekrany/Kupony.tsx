@@ -349,7 +349,7 @@ export function EkranKupony() {
           {wynik.stan === 'liczenie' && <SzkieletyKuponow />}
           {wynik.stan === 'blad' && <Blad opis={wynik.opis} onPonow={() => setPonow((n) => n + 1)} />}
           {wynik.stan === 'zly-filtr' && <Pusty tytul={K.zlyFiltr} opis={K.zlyFiltrOpis} ikona="filtr" />}
-          {wynik.stan === 'ok' && lista.length === 0 && <Pusty tytul={K.brak} opis={f.rodzaj === 'tylko' ? K.brakSuperBetsOpis : K.brakOpis} ikona="filtr" />}
+          {wynik.stan === 'ok' && lista.length === 0 && <Pusty tytul={K.brak} opis={f.rodzaj === 'tylko' ? K.brakBetBuilderaOpis : K.brakOpis} ikona="filtr" />}
           {wynik.stan === 'ok' && lista.length > 0 && (
             <>
               <div class="kupony-wynik">

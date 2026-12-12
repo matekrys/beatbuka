@@ -1,5 +1,6 @@
 import { kurs, procent, value as fmtValue } from '../logika/format';
 import { poziomPewnosci } from '../logika/progi';
+import { zOferty } from '../logika/zrodlo';
 import { T } from '../teksty';
 
 export function Pewnosc({ p }: { p: number }) {
@@ -26,16 +27,12 @@ export function Value({ v, v12 }: { v: number; v12?: number | null }) {
 
 export const Kurs = ({ k }: { k: number }) => <span class="kurs">{kurs(k)}</span>;
 
-/** Nazwa źródła kursu z kontraktu (`zrodlo_kursu`); Superbet to domyślne źródło i nie jest podpisywany. */
-const ZRODLA: Record<string, string> = { superbet: 'Superbet' };
-export const nazwaZrodla = (z: string) => ZRODLA[z] ?? z.charAt(0).toUpperCase() + z.slice(1);
-
 /**
  * Kurs zdarzenia z „z pokryć x,xx” pod spodem (kurs uczciwy według średniej pokryć), jak na ekranie Kupony.
- * Gdy kurs nie pochodzi z Superbetu, pod kursem jest podpis źródła.
+ * Gdy kurs nie pochodzi z oferty (domyślne źródło), pod kursem jest podpis źródła.
  */
 export function KursZPokryc(p: { k: number; zPokryc?: number | null; uczciwy?: number | null; zrodlo?: string | null; class?: string }) {
-  const obce = p.zrodlo && p.zrodlo !== 'superbet' ? nazwaZrodla(p.zrodlo) : null;
+  const obce = p.zrodlo && !zOferty(p.zrodlo) ? p.zrodlo.charAt(0).toUpperCase() + p.zrodlo.slice(1) : null;
   return (
     <span class={`kurs-zp${p.class ? ` ${p.class}` : ''}`} title={p.uczciwy != null ? `${T.typy.kolumny.uczciwy}: ${kurs(p.uczciwy)}` : undefined}>
       <b class="kurs num">{kurs(p.k)}</b>

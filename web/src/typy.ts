@@ -36,7 +36,7 @@ export interface Typ {
   pewnosc_pokrycia?: number | null;
   value_pokrycia?: number | null;
   value_12_pokrycia?: number | null;
-  /** Kurs do porównania z kursem z pokryć i jego źródło (kontrakt: zawsze `superbet`). */
+  /** Kurs do porównania z kursem z pokryć i jego źródło (w plikach strony „oferta”, patrz przygotuj-dane.mjs). */
   kurs_porownawczy?: number | null;
   zrodlo_kursu?: string | null;
   /** Część gospodarza w oknach dw10 i górna [traf, n, traf, n] (rozbicie na drużyny); null w starszych danych. */

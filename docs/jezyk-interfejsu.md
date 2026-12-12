@@ -14,6 +14,9 @@ Wszystkie teksty strony są w jednym pliku: [`web/src/teksty.ts`](../web/src/tek
 8. **Wartość nieznana** to „—” albo jawny komunikat („Brak statystyk”), nigdy zero.
 
 9. **Bez opisów małym drukiem** (decyzja autora 2026-12-11: „wyjeb wszędzie te zbędne opisy małym drukiem co, czym jest”). Bez podtytułów ekranów, objaśnień pod polami i dopisków „wkrótce”. Liczby i dane zostają (np. „z pokryć 1.07”, liczba zdarzeń). Objaśnienia tylko w dymku ikony (i) albo w `title`. Na stałe zostają: pasek 18+ (jedno zdanie), pasek „Wersja testowa” i jedna linia świeżości danych.
+10. **W interfejsie nie podajemy nazwy bukmachera** (decyzja autora 2026-12-12). Piszemy „bukmacher”, „oferta bukmachera”, „kurs u bukmachera”, a źródło
+    kursów w Administracji to „Oferta”. Dotyczy wszystkiego, co dostaje przeglądarka: tekstów, `index.html`, kodu i plików danych. Nie wpisujemy też
+    innego bukmachera ani nieprawdziwego źródła. Pilnuje tego `web/scripts/sprawdz-paczke.mjs` na końcu `npm run build`.
 
 ## Słowniczek
 
@@ -26,7 +29,7 @@ Wszystkie teksty strony są w jednym pliku: [`web/src/teksty.ts`](../web/src/tek
 | Siła drużyn (Zalecany) / Same pokrycia | przełącznik modelu pewności na ekranach Pokrycia, Mecz i Kupony (w kodzie: model statystyczny / Model pokryć). Opis tylko w dymku (i) przy przełączniku, prostym językiem, 3–4 krótkie zdania bez liczb typu „średnio 3,0 gola” (decyzja autora 2026-12-11): „Same pokrycia” = jak często zdarzenie wchodziło (8 na 10 = ok. 80%), „Siła drużyn” = też z kim drużyny grały (przykład z poprawką na rywala, 9/10 → np. 60%). Od 2026-12-11 bez „i rynek” i bez wzmianek o Pinnacle w interfejsie | Siła drużyn i rynek, model AI, Model statystyczny, Pinnacle |
 | pokrycia | okna Forma 5 · Forma 10 · D/W 5 · D/W 10 · H2H · Górna ½ · Średnia, zapis „x/y” | hit rate |
 | średnia ligi / drużyny / u siebie / na wyjeździe / średnio traci rywal | średnia, do której odnoszą się słupki w Statystykach meczu; podpis wykresu zawsze nazywa średnią faktycznie użytą | benchmark, średnia referencyjna |
-| kurs | kurs Superbetu bez podatku | cena, mnożnik |
+| kurs | kurs bukmachera bez podatku | cena, mnożnik |
 | kurs uczciwy | 1 / pewność | fair odds |
 | pewność | szansa wejścia zdarzenia, w procentach | prawdopodobieństwo AI |
 | value | pewność × kurs × (1 − podatek) − 1 | przewaga, okazja |
