@@ -52,9 +52,9 @@ Zrzuty stara vs nowa: `docs/zrzuty/test-nowy-wyglad/<etap>/` (`<ekran>-stara-<sz
 
 - **Nawigacja** (wzorzec Navigation): na komputerze i tablecie pasek `bb-topbar` z logo z `design/beatbuka/logo/`,
   sekcje **Mecze · Pokrycia · Kupony · Historia**, lupa (wyszukiwarka meczów: drużyna albo liga, strzałki i Enter),
-  przełącznik motywu, „Zaloguj” albo awatar z menu konta (Administracja, motyw, instrukcja, wyloguj). Na telefonie
+  przełącznik motywu, „Zaloguj” albo awatar z menu konta (Administracja, motyw, wyloguj). Na telefonie
   nagłówek ze znakiem i lupą oraz `bb-tabbar` **Mecze · Pokrycia · Kupon · Konto** (Konto: logowanie, Historia,
-  Administracja, motyw, instrukcja). „Na żywo”, „Społeczność”, „Wpłać” i saldo celowo pominięte (decyzja autora).
+  Administracja, motyw). „Na żywo”, „Społeczność”, „Wpłać” i saldo celowo pominięte (decyzja autora).
 - **Mecze = nowa strona startowa** (`#/`, liga: `#/liga/<id>`): nagłówek „Piłka nożna / kraj” + nazwa ligi albo
   „Wszystkie mecze” (Archivo), zakładki dni (Dziś · Jutro · Niedz., 13 gru z liczbą meczów), chipy **Wszystko ·
   Pokrycie ≥ 80% · BetBuilder** (z licznikami; poniżej 1200 px także „Ligi” z oknem wyboru), lista pogrupowana po
@@ -205,3 +205,4 @@ Decyzja autora: na stronie nie ma żadnej informacji, z oferty którego bukmache
   „bukmacher”. Kontrakt modelu (`typy.json`) bez zmian.
 - **Kontrola:** `npm run build` kończy się skryptem `web/scripts/sprawdz-paczke.mjs`, który przerywa budowanie, gdy nazwa jest w `web/dist`.
   Jedyny wyjątek to pole kodu `superbets` z `kupony/` (pliki `.js`), niewidoczne na ekranie.
+- **Bez linku „Instrukcja”** w stopce i w menu konta (decyzja autora 2026-12-12): prowadził do README, w którym jest nazwa bukmachera.

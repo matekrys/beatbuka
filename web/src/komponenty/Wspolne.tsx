@@ -49,7 +49,6 @@ export function Stopka() {
       <Odpowiedzialnie />
       <div class="stopka-strony__linki">
         <span>{T.stopka.dane}</span>
-        <a href="https://github.com/matekrys/beatbuka#readme" target="_blank" rel="noopener">{T.stopka.instrukcja}</a>
         <a href={`${BAZA}prywatnosc.html`} target="_blank" rel="noopener">{T.stopka.prywatnosc}</a>
         {ISTNIEJE_TEST && !WERSJA_TESTOWA && <a href={`${BAZA}test/${location.hash}`}>{T.test.linkDoTestu(ISTNIEJE_TEST)}</a>}
         {bramka.rodzaj === 'atrapa' && <span title={T.aplikacja.demoOpis}>{T.aplikacja.demo}</span>}

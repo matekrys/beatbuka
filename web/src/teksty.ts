@@ -31,7 +31,6 @@ export const T = {
     strona404: 'Nie znaleziono strony',
     strona404Opis: 'Adres jest nieprawidłowy lub nieaktualny.',
     wrocDoTypow: 'Przejdź do meczów',
-    instrukcja: 'Instrukcja',
     demo: 'Tryb demonstracyjny',
     demoOpis: 'Logowanie, limity, historia i panel administratora działają na danych przykładowych do czasu uruchomienia bramki.',
     demoAkcja: 'Funkcja niedostępna w trybie demonstracyjnym.',
@@ -162,7 +161,6 @@ export const T = {
   },
 
   stopka: {
-    instrukcja: 'Instrukcja',
     prywatnosc: 'Polityka prywatności',
     dane: 'Dane: oferta bukmachera i statystyki meczów.',
   },

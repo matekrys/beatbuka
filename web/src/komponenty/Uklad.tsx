@@ -180,9 +180,6 @@ function MenuKonta({ zamknij, telefon }: { zamknij: () => void; telefon: boolean
         </a>
       )}
       <WyborMotywu />
-      <a href="https://github.com/matekrys/beatbuka#readme" target="_blank" rel="noopener" class="menu-konta__poz">
-        <Ikona n="ksiazka" klasa="bb-ico" /> {T.aplikacja.instrukcja}
-      </a>
       {ISTNIEJE_TEST && !WERSJA_TESTOWA && <LinkDoTestu />}
       {u && (
         <button type="button" class="menu-konta__poz" onClick={() => { zamknij(); void wyloguj(); }}>

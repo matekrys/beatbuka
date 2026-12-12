@@ -28,7 +28,6 @@ const SCIEZKI: Record<string, string> = {
   pilka: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7l4 3-1.5 4.5h-5L8 10zM12 3v4M16 10l4.5-1.5M14.5 14.5l2.5 4M9.5 14.5L7 18.5M8 10L3.5 8.5',
   filtr: 'M4 5h16l-6 8v6l-4-2v-4z',
   sygnal: 'M3 12h4l3-8 4 16 3-8h4',
-  ksiazka: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7',
   // ikony z wzorców design systemu (ScreenWeb, ScreenMobile, OddsButton)
   mecze: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7l4 3-1.5 4.5h-5L8 10zM12 3v4M20.5 9.5L16 10M17.5 19.5l-3-5M6.5 19.5l3-5M3.5 9.5L8 10',
   pokrycia: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
