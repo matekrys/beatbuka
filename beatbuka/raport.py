@@ -21,6 +21,11 @@ def markdown(r: dict[str, Any], konfig) -> str:
     L.append(f"| Superbet | {sb.get('mecze', 0)} meczów w 72 h, {sb.get('zapytania', 0)} zapytań; kursy: "
              f"{k.get('rozpoznane', 0)} rozpoznanych, {k.get('pominiete', 0)} pominiętych, "
              f"{k.get('nieznane', 0)} nieznanych{_bledy(sb)} |")
+    bb = sb.get("betbuilder")
+    if bb:
+        L.append(f"| Superbet, BetBuilder | mecze z listą {bb['mecze_z_lista']}, bez BetBuildera {bb['mecze_bez']}, "
+                 f"nie wiadomo {bb['mecze_nie_wiadomo']}; {bb['kursy']} z {k.get('rozpoznane', 0)} rozpoznanych kursów "
+                 f"wchodzi; {bb['zapytania']} zapytań, {bb['mb']} MB{_bledy(bb)} |")
     if fd.get("status"):
         L.append(f"| football-data | {fd['status']} |")
     else:

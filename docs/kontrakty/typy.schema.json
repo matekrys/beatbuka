@@ -386,6 +386,12 @@
         "gosc": {
           "type": "string"
         },
+        "betbuilder": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "dane": {
           "type": "object",
           "required": [

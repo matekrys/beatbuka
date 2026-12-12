@@ -376,6 +376,7 @@ def policz(root: Path, oferta: dict, migawka: dict | None, h: Historia, teraz: d
         mecze_out.append({
             "id": int(m["sb_id"]), "betradar": None if m.get("betradar") is None else str(m["betradar"]),
             "liga": liga, "start_utc": m["start_utc"], "gospodarz": m["gospodarz"], "gosc": m["gosc"],
+            "betbuilder": m.get("betbuilder"),
             "dane": {"statystyki": poziom, "rynek": bool(pin),
                      "mecze_g": int(model.sily["gole"].n_mecze[dg]) if dg is not None and "gole" in model.sily else 0,
                      "mecze_a": int(model.sily["gole"].n_mecze[da]) if da is not None and "gole" in model.sily else 0,

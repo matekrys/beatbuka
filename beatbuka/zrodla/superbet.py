@@ -4,7 +4,12 @@ Sprawdzone z GitHub Actions (Etap 1 i rozpoznanie Etapu 2):
 - /events/by-date?startDate&endDate (czas UTC) daje listę zdarzeń wszystkich sportów z kilkoma rynkami,
 - /events/{eventId} daje pełną ofertę meczu (pole odds: marketId, name, code, price, specifiers, tags),
 - /struct daje nazwy turniejów (tournaments[].localNames['pl-PL']).
-Piłka nożna to sportId 5. Kurs z tagiem „Combinable” Superbet dopuszcza w betbuilderze.
+Piłka nożna to sportId 5.
+
+BetBuilder (sprawdzone 2026-12-12): osobny host, też bez logowania:
+- /getBetbuilderEvents daje id meczów z BetBuilderem,
+- /getBetbuilderMarketsForMatch?match_id daje kursy dopuszczone w BetBuilderze meczu; `uuid` = `uuid` kursu z oferty.
+Tag „Combinable” z oferty ma tylko kilka rynków i nie mówi, co wchodzi do BetBuildera, więc go nie używamy.
 """
 from __future__ import annotations
 
@@ -20,6 +25,9 @@ from beatbuka.siec import pobierz
 
 BASE = "https://production-superbet-offer-pl.freetls.fastly.net/v2/pl-PL"
 HEADERS = {"Origin": "https://superbet.pl", "Referer": "https://superbet.pl/", "Accept": "application/json"}
+BASE_BB = "https://production-superbet-bmb.freetls.fastly.net/betbuilder/v2"
+CEL_BB = "SB_PL"
+MAKS_BLEDOW_BB = 3   # tyle błędów z rzędu = host nie działa: reszta meczów „nie wiadomo”, przebieg idzie dalej
 PILKA = 5
 OKNO_H = 72
 
@@ -51,6 +59,64 @@ def wybierz_mecze(zdarzenia: list[dict], konfig: Konfig, teraz: datetime, okno_h
     return sorted(wynik, key=lambda e: (e["utcDate"], e["eventId"]))
 
 
+class BetBuilder:
+    """Listy BetBuildera w jednym przebiegu. `kursy_meczu` zwraca zbiór uuid, pusty zbiór (mecz na pewno bez
+    BetBuildera) albo None (nie wiadomo: błąd, zły format). Nigdy nie rzuca wyjątku i nie przerywa przebiegu."""
+
+    def __init__(self, client: httpx.Client) -> None:
+        self.client = client
+        self.raport: dict[str, Any] = {"zapytania": 0, "mb": 0.0, "bledy": [], "mecze_z_lista": 0, "mecze_bez": 0,
+                                       "mecze_nie_wiadomo": 0, "kursy": 0}
+        self._bledy_z_rzedu = 0
+        dane = self._pobierz("getBetbuilderEvents", "lista meczów")
+        ev = dane.get("events") if isinstance(dane, dict) else None
+        # pusta lista to raczej awaria niż dzień bez BetBuildera: wtedy pytamy o każdy mecz osobno
+        self.mecze = {str(x) for x in ev} if isinstance(ev, list) and ev else None
+        if dane is not None and self.mecze is None:
+            self.raport["bledy"].append("lista meczów: pusta albo w nieznanym formacie")
+
+    def _pobierz(self, sciezka: str, opis: str, **params: str) -> Any:
+        if self._bledy_z_rzedu >= MAKS_BLEDOW_BB:
+            return None
+        odp = pobierz(self.client, f"{BASE_BB}/{sciezka}", headers=HEADERS, params={**params, "target": CEL_BB},
+                      proby=2)
+        self.raport["zapytania"] += 1
+        self.raport["mb"] += len(odp.tekst) / 1e6
+        if odp.ok:
+            self._bledy_z_rzedu = 0
+            return odp.dane
+        self._bledy_z_rzedu += 1
+        self.raport["bledy"].append(f"{opis}: {odp.blad}" + (
+            "; kolejne mecze bez pytania" if self._bledy_z_rzedu == MAKS_BLEDOW_BB else ""))
+        return None
+
+    def kursy_meczu(self, event_id: Any) -> set[str] | None:
+        if self.mecze is not None and str(event_id) not in self.mecze:
+            return set()
+        dane = self._pobierz("getBetbuilderMarketsForMatch", f"mecz {event_id}", match_id=str(event_id), lang="pl-PL")
+        if dane is None:
+            return None
+        try:
+            return {o["uuid"] for m in dane["markets"] for o in m["odds"] if str(o["status"]).lower() == "active"}
+        except (KeyError, TypeError):
+            self.raport["bledy"].append(f"mecz {event_id}: nieznany format listy")
+            return None
+
+
+def oznacz_betbuilder(mecz: dict, uuidy: list[str | None], lista: set[str] | None, raport: dict) -> None:
+    """Ustawia `combinable` kursów i `betbuilder` meczu: True (lista znana), False (mecz bez BetBuildera), None (nie
+    wiadomo; wtedy `combinable` = False niczego nie znaczy). uuidy: `uuid` kolejnych kursów meczu."""
+    trafione = [u is not None and u in lista for u in uuidy] if lista else [False] * len(uuidy)
+    if lista and uuidy and not any(trafione):
+        raport["bledy"].append(f"mecz {mecz['sb_id']}: żaden kurs z listy nie pasuje do oferty")
+        lista = None
+    mecz["betbuilder"] = None if lista is None else bool(lista)
+    for k, t in zip(mecz["kursy"], trafione):
+        k["combinable"] = t
+    raport["mecze_nie_wiadomo" if lista is None else "mecze_z_lista" if lista else "mecze_bez"] += 1
+    raport["kursy"] += sum(trafione)
+
+
 def normalizuj_mecz(det: dict, liga: str, katalog: Katalog, nieznane: dict, pominiete: dict | None = None) -> dict:
     gospodarz, gosc = [x.strip() for x in str(det["matchName"]).split("·", 1)]
     kursy, licz = [], Counter()
@@ -76,11 +142,10 @@ def normalizuj_mecz(det: dict, liga: str, katalog: Katalog, nieznane: dict, pomi
             n["mecze"].add(det.get("eventId"))
             continue
         licz["rozpoznane"] += 1
-        tags = str(o.get("tags") or "")
         kursy.append({
             "rynek": o.get("marketId"), "stat": info.statystyka, "zakres": info.zakres, "podmiot": info.podmiot,
             "typ": info.typ, "wybor": info.wybor, "linia": info.linia, "kurs": o.get("price"),
-            "combinable": "combinable" in tags.lower(), "outcome": o.get("outcomeId"),
+            "combinable": False, "uuid": o.get("uuid"), "outcome": o.get("outcomeId"),
         })
     return {
         "sb_id": det.get("eventId"), "betradar": str(det.get("betradarId") or "") or None, "liga": liga,
@@ -113,6 +178,7 @@ def pobierz_oferte(client: httpx.Client, konfig: Konfig, katalog: Katalog, teraz
     nieznane: dict = {}
     pominiete: dict = {}
     mecze = []
+    bb = BetBuilder(client)
     for e in lista:
         odp = pobierz(client, f"{BASE}/events/{e['eventId']}", headers=HEADERS)
         raport["zapytania"] += 1
@@ -124,9 +190,11 @@ def pobierz_oferte(client: httpx.Client, konfig: Konfig, katalog: Katalog, teraz
             raport["bledy"].append(f"mecz {e.get('matchName')}: pusta odpowiedź")
             continue
         m = normalizuj_mecz(det, turnieje[e["tournamentId"]].klucz, katalog, nieznane, pominiete)
+        oznacz_betbuilder(m, [k.pop("uuid") for k in m["kursy"]], bb.kursy_meczu(e["eventId"]), bb.raport)
         raport["kursy"].update(m["liczniki"])
         mecze.append(m)
     raport["mecze"] = len(mecze)
+    raport["betbuilder"] = bb.raport | {"mb": round(bb.raport["mb"], 1)}
     raport["kursy"] = dict(raport["kursy"])
     raport["nieznane_rynki"] = sorted(
         ({**n, "mecze": len(n["mecze"])} for n in nieznane.values()), key=lambda n: (-n["kursy"], str(n["marketId"])))

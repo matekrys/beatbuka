@@ -52,7 +52,7 @@ def _oferta():
              "200714": {"stat": "spalone", "zakres": "mecz", "podmiot": "suma", "typ": "ou"}}
     return {"wygenerowano": "2026-12-01T17:00:00+00:00", "rynki": rynki, "mecze": [
         {"sb_id": 1, "betradar": "9", "liga": "anglia-1", "start_utc": "2026-12-02T19:30:00Z", "gospodarz": "Lech P.",
-         "gosc": "Legia W.", "dopasowania": {"fd": {"gospodarz": "Lech", "gosc": "Legia"}}, "kursy": k},
+         "gosc": "Legia W.", "betbuilder": True, "dopasowania": {"fd": {"gospodarz": "Lech", "gosc": "Legia"}}, "kursy": k},
         {"sb_id": 2, "betradar": None, "liga": "polska-2", "start_utc": "2026-12-02T17:00:00Z", "gospodarz": "Wisla",
          "gosc": "Ruch", "dopasowania": {}, "kursy": k[:5] + [k[5]]}]}
 
@@ -68,6 +68,7 @@ def test_typy_zgodne_ze_schematem_i_spojne(W, tmp_path):
     for d in szcz.values():
         jsonschema.validate(d, SCHEMAT_M)
     m1, m2 = sorted(typy["mecze"], key=lambda m: m["id"])
+    assert m1["betbuilder"] is True and m2["betbuilder"] is None   # stara oferta bez znacznika = nie wiadomo
     assert m1["dane"]["statystyki"] == "pelne" and m1["dane"]["rynek"] is True
     t = {(x[0], x[1], x[2]): x for x in m1["typy"]}
     # bez korekty kalibracji pow + pon = 1, 1X2 sumuje się do 1

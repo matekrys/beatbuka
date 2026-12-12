@@ -19,7 +19,7 @@ def det(eid, name, utc, br, odds):
 
 
 ODDS = [{"marketId": 547, "name": "1", "code": "1", "price": 1.4, "status": "active", "tags": "Combinable"},
-        {"marketId": 704, "name": "powyżej 9.5", "code": "/0+", "price": 1.8, "specifiers": {"total": "9.5"},
+        {"marketId": 704, "name": "powyżej 9.5", "code": "/0+", "price": 1.8, "specifiers": {"total": "9.5"}, "uuid": "u704",
          "status": "active", "tags": "Combinable"},
         {"marketId": 888888, "marketName": "Inter Mediolan - nowy rynek", "name": "x", "price": 2.0,
          "status": "active"}]
@@ -32,6 +32,10 @@ def handler(calls):
         u, host = req.url, req.url.host
         calls.append(f"{host}{u.path}?{u.query.decode()}")
         if "superbet" in host:
+            if u.path.endswith("getBetbuilderEvents"):
+                return httpx.Response(200, json={"events": ["1"]})
+            if u.path.endswith("getBetbuilderMarketsForMatch"):
+                return httpx.Response(200, json={"markets": [{"odds": [{"uuid": "u704", "status": "ACTIVE"}]}]})
             if "by-date" in u.path:
                 return httpx.Response(200, json={"data": EVENTS})
             eid = int(u.path.rsplit("/", 1)[1])
@@ -81,12 +85,14 @@ def test_pelny_przebieg_i_przyrostowosc(tmp_path, mock_client):
     assert m1["dopasowania"]["fd"] == {"gospodarz": "Inter", "gosc": "Genoa"}
     assert m1["dopasowania"]["apif"]["id"] == "77" and m1["dopasowania"]["oddspapi"] == "idA"
     assert oferta["mecze"][1]["dopasowania"]["fd"] == {"gospodarz": "Milan", "gosc": "Lazio"}
-    assert m1["kursy"][1] == [704, "pow", 9.5, 1.8, 1]
+    assert m1["kursy"][0][4] == 0 and m1["kursy"][1] == [704, "pow", 9.5, 1.8, 1]
+    assert m1["betbuilder"] is True and oferta["mecze"][1]["betbuilder"] is False
     assert (root / "data/historia/wlochy-1/2627.csv").exists()
     raporty = list((root / "reports/dane").glob("*.md"))
     md = raporty[0].read_text(encoding="utf-8")
     assert "888888" in md and "Gospodarz - nowy rynek" in md
     assert "## Rynki Superbetu bez statystyki w źródłach" in md
+    assert "mecze z listą 1, bez BetBuildera 1, nie wiadomo 0; 1 z 4 rozpoznanych" in md
     # prywatność: żadnych kluczy ani danych konta w plikach
     for p in root.rglob("*"):
         if p.is_file() and p.suffix in (".json", ".md", ".csv"):

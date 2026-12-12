@@ -72,6 +72,8 @@ Czerwone kartki mają grupę `kartki`.
   "liga": "puchar-hiszpania",
   "start_utc": "2026-12-01T18:00:00Z",
   "gospodarz": "Antequera", "gosc": "Levante",       // nazwy z Superbetu
+  "betbuilder": true,              // true = znamy listę BetBuildera meczu; false = Superbet nie ma go dla tego meczu;
+                                   // null albo brak pola = nie wiadomo (błąd pobrania, stare dane): nie czytaj `combinable`
   "dane": {
     "statystyki": "pelne",          // pelne | tylko_gole | brak (brak = nawet goli za mało: same kursy rynku)
     "rynek": true,                  // czy była migawka Pinnacle dla tego meczu
@@ -123,7 +125,7 @@ Najważniejsze w pucharach krajowych i europejskich, gdzie drużyny są z różn
 | 1 | `wybor` | str | kod wyniku z Etapu 2: `1`, `X`, `2`, `1X`, `X2`, `12`, `pow`, `pon`, `tak`, `nie`, `2:1`, `parz`, `nieparz`, `1/X`, `2-3`, `3+`, `1p`, `2p` |
 | 2 | `linia` | float/null | linia (2.5, −1, 9.5); przy handicapie to handicap wskazanej drużyny |
 | 3 | `kurs` | float | kurs Superbetu bez podatku |
-| 4 | `combinable` | 0/1 | tag Superbetu: można dodać do betbuildera |
+| 4 | `combinable` | 0/1 | 1 = ten kurs był przy pobraniu oferty aktywny na liście BetBuildera tego meczu. 0 = nie wchodzi, ale tylko gdy `betbuilder` meczu nie jest `null`. Do 2026-12-12 był tu tag „Combinable” z oferty, który tego nie mówił |
 | 5 | `pewnosc` | float/null | **szansa wejścia**, skalibrowana, po kontroli rynkiem. `null` = model nie umie tego policzyć (brak statystyk), wtedy pola 6–9 też są `null` |
 | 6 | `uczciwy` | float/null | uczciwy kurs = 1 / `pewnosc` |
 | 7 | `value` | float/null | `pewnosc × kurs − 1` (podatek 0%) |

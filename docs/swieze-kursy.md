@@ -40,7 +40,8 @@ Stąd godziny (czas polski):
   ostatni termin (`GODZINY_DANYCH` w `gateway/wrangler.toml`). Crony GitHuba są zapasem.
 - O rodzaju przebiegu decyduje `beatbuka/czas.py` na podstawie `data/stan/harmonogram.json`: pełny raz dziennie,
   potem tylko odświeżenia, a gdy oferta jest już z tego terminu, nic. Gdy rano się nie uda, pełny robi następny wyzwalacz.
-- Odświeżenie pyta tylko Superbet (ok. 150–180 zapytań, jedno na sekundę). API-Football, OddsPapi i football-data:
+- Odświeżenie pyta tylko Superbet (ok. 150–180 zapytań o ofertę i drugie tyle o listy BetBuildera, jedno na
+  sekundę do każdego z dwóch adresów). API-Football, OddsPapi i football-data:
   zero zapytań. Kursy Pinnacle zostają z porannej migawki. Bez tej migawki odświeżenie się przerywa i zostają poprzednie dane.
 - Historia, kolejka i liczniki limitów zostają bez zmian. Migawki kalibracji meczów przed startem nadpisują się jak dotąd
   (liczy się ostatni stan przed meczem). Kupony apki z tego dnia zostają: bramka oddaje listę zapisanych, a brakujące
@@ -60,3 +61,26 @@ Nie trzeba żadnego nowego sekretu ani ustawienia w Cloudflare.
 
 **Wycofanie:** `GODZINY_DANYCH = ""` w `gateway/wrangler.toml` na `main` wyłącza wyzwalacz bramki; pełne cofnięcie to
 `git revert` scalenia. Baza D1 się nie zmienia.
+
+## BetBuilder: co wchodzi w danym meczu
+
+Przy każdym pobraniu oferty (pełnym i odświeżeniu) pobieramy też listę BetBuildera każdego meczu. Kolumna `combinable`
+mówi, czy ten konkretny kurs był na niej aktywny, a pole meczu `betbuilder`, czy listę w ogóle znamy: `true` (znana),
+`false` (mecz bez BetBuildera), `null` (nie wiadomo, np. błąd pobrania). Błąd listy nie przerywa przebiegu; po trzech
+błędach z rzędu nie pytamy już o resztę meczów. Liczby są w raporcie przebiegu, w wierszu „Superbet, BetBuilder”.
+
+Próba na żywo 2026-12-12 (odświeżenie, 144 mecze, 72 h): listy znane dla 144 meczów, wchodzi 70 851 z 91 016 kursów (78%).
+Pobranie oferty razem z listami trwało 168 s, model 244 s (na komputerze autora). Listy dokładają ok. 146 MB do pobrania
+(przed kompresją), nie są zapisywane. Limit zadania to 45 minut.
+
+Na stronie z `main` nic się nie zmienia: kolumna jest przepisywana, ale żaden filtr ani reguła kuponu jej nie używa.
+
+### Czy konkretne zdarzenia wchodzą razem (sprawdzone, niewdrożone)
+
+Strona Superbetu ma do tego publiczne zapytanie, bez logowania i tokenu (sprawdzone 2026-12-12 na jednym meczu):
+`GET https://production-superbet-bmb.freetls.fastly.net/betbuilder/v2/getSgaOddPrice?match_id=…&selected_odds_uuids=uuid1,uuid2&lang=pl-PL&target=SB_PL`
+
+- Da się połączyć: `status: ACTIVE` i łączny kurs w `price`. Przykład: 1,53 i 2,77 dały 3,75, a nie 4,24 z mnożenia.
+- Nie da się: `status: BLOCKED`, `statusReason: CONFLICTING_LEGS`, `price: 1` (tej jedynki nie wolno brać za kurs).
+- Jedno zapytanie to jeden zestaw zdarzeń, więc nadaje się do sprawdzania gotowych kuponów, nie wszystkich kombinacji.
+- Potrzebny jest `uuid` kursu, którego dziś nie zapisujemy w `oferta.json` ani `typy.json`.
