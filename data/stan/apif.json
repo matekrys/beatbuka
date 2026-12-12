@@ -28796,26 +28796,6 @@
    "w_magazynie_v": "FT|None",
    "wstecz": true
   },
-  "1280666": {
-   "a": "Galatasaray",
-   "aid": 645,
-   "data": "2024-08-21",
-   "g": "BSC Young Boys",
-   "gid": 565,
-   "gole": [
-    3,
-    2
-   ],
-   "gole_1p": [
-    2,
-    0
-   ],
-   "liga": "uefa-lm",
-   "start": "2024-08-21T19:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
   "1280867": {
    "a": "London Lions",
    "aid": 12104,
@@ -30852,66 +30832,6 @@
    ],
    "liga": "uefa-lk",
    "start": "2024-08-29T16:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1287616": {
-   "a": "Ajax",
-   "aid": 194,
-   "data": "2024-08-22",
-   "g": "Jagiellonia",
-   "gid": 336,
-   "gole": [
-    1,
-    4
-   ],
-   "gole_1p": [
-    1,
-    2
-   ],
-   "liga": "uefa-le",
-   "start": "2024-08-22T18:45:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1287618": {
-   "a": "Shamrock Rovers",
-   "aid": 652,
-   "data": "2024-08-22",
-   "g": "PAOK",
-   "gid": 619,
-   "gole": [
-    4,
-    0
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "uefa-le",
-   "start": "2024-08-22T17:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1287620": {
-   "a": "Borac Banja Luka",
-   "aid": 3364,
-   "data": "2024-08-22",
-   "g": "Ferencvarosi TC",
-   "gid": 651,
-   "gole": [
-    0,
-    0
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "uefa-le",
-   "start": "2024-08-22T19:00:00+00:00",
    "status": "FT",
    "w_magazynie_v": "FT|None",
    "wstecz": true
