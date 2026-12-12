@@ -30,6 +30,9 @@ export interface Filtry {
 }
 export const FILTRY_DOMYSLNE: Filtry = { okno: '72h', ligi: [], grupy: [], minPewnosc: 0, tylkoValue: false, sort: 'pewnosc', kierunek: 'malejaco', minKurs: MIN_KURS_DOMYSLNY };
 
+/** „Wyczyść filtry”: filtry domyślne, wybrane sortowanie zostaje (ma własne pole i nagłówki tabeli). */
+export const wyczyszczoneFiltry = (f: Filtry): Filtry => ({ ...FILTRY_DOMYSLNE, sort: f.sort, kierunek: f.kierunek });
+
 /** Które części paska filtrów ma ekran: ekran meczu nie ma okresu ani lig, widok jednej ligi nie ma lig. */
 export interface ZakresFiltrow {
   okno?: boolean;

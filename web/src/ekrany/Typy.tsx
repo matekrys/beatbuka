@@ -7,7 +7,8 @@ import { KomorkaPokryc, PokryciaZwijane, kolumnyPokryc, kontekstTypu } from '../
 import { PasekSwiezosci } from '../komponenty/PasekSwiezosci';
 import { PasekFiltrow } from '../komponenty/PasekFiltrow';
 import { Blad, Pusty, SzkieletLista } from '../komponenty/Stany';
-import { filtrujTypy, FILTRY_DOMYSLNE, kierunekPoczatkowy, type Filtry, type Sort, type TypZMeczem } from '../logika/filtry';
+import { filtrujTypy, kierunekPoczatkowy, wyczyszczoneFiltry, type Sort, type TypZMeczem } from '../logika/filtry';
+import { KOLUMNY, OPCJE_SORTOWANIA, poSortowaniu } from '../logika/kolumnyTypow';
 import { nazwaLigi } from '../logika/etykieta';
 import { kiedy } from '../logika/format';
 import { T } from '../teksty';
@@ -17,25 +18,25 @@ import type { Indeks } from '../typy';
 const NA_STRONE = 50;
 const TT = T.typy;
 
-const zmien = (z: Partial<Filtry>) => (filtry.value = { ...filtry.value, ...z });
-
-const KK = TT.kolumny;
 const P = T.pokrycia;
-interface Kolumna { id: Sort | null; nazwa: string; klasa?: string; opis?: string }
-const KOLUMNY: Kolumna[] = [
-  { id: 'start', nazwa: KK.mecz },
-  { id: 'zdarzenie', nazwa: KK.zdarzenie },
-  ...P.okna.map((o): Kolumna => ({ id: o.id as Sort, nazwa: o.nazwa, klasa: 'kol-pp', opis: o.opis })),
-  { id: 'pewnosc', nazwa: KK.pewnosc, klasa: 'kol-pew' },
-  { id: 'kurs', nazwa: KK.kurs, klasa: 'prawo kol-kurs' },
-  { id: 'value', nazwa: KK.value, klasa: 'prawo kol-value' },
-  { id: null, nazwa: T.kupon.tytul, klasa: 'kol-kupon' },
-];
-/** Klik w nagłówek: ta sama kolumna odwraca kierunek, inna zaczyna od swojego kierunku początkowego. */
-const sortuj = (id: Sort) => {
-  const f = filtry.value;
-  zmien(f.sort === id ? { kierunek: f.kierunek === 'rosnaco' ? 'malejaco' : 'rosnaco' } : { sort: id, kierunek: kierunekPoczatkowy(id) });
-};
+const sortuj = (id: Sort) => (filtry.value = poSortowaniu(filtry.value, id));
+
+/** Sortowanie tam, gdzie zamiast tabeli są karty (poniżej 1024 px): te same kolumny i ten sam stan co nagłówki tabeli. */
+function Sortowanie() {
+  const { sort, kierunek } = filtry.value;
+  const nazwa = TT.sortowanie[sort];
+  return (
+    <div class="sortowanie">
+      <label for="t-sortuj">{TT.sortujEtykieta}</label>
+      <select id="t-sortuj" value={sort} onChange={(e) => sortuj((e.target as HTMLSelectElement).value as Sort)}>
+        {OPCJE_SORTOWANIA.map((o) => <option key={o.id} value={o.id}>{o.nazwa}</option>)}
+      </select>
+      <button type="button" class="bb-btn bb-btn--secondary sortowanie__kierunek" aria-label={TT.sortujKierunek(nazwa, kierunek !== 'rosnaco')} title={TT.sortujKierunek(nazwa, kierunek !== 'rosnaco')} onClick={() => sortuj(sort)}>
+        <span aria-hidden="true">{kierunek === 'rosnaco' ? '↑' : '↓'}</span>
+      </button>
+    </div>
+  );
+}
 
 function Tabela({ typy, ind }: { typy: TypZMeczem[]; ind: Indeks }) {
   const f = filtry.value;
@@ -150,6 +151,7 @@ export function EkranTypy() {
       {ind && (
         <>
           <PasekFiltrow id="t" filtry={filtry} szukaj={szukaj} onSzukaj={setSzukaj} ligi={ind} />
+          <Sortowanie />
           <div class="podsumowanie" aria-live="polite">
             <span class="num">{TT.licznik(typy.length, new Set(typy.map((t) => t.mecz)).size)}</span>
             <span class="info-podsum">
@@ -167,7 +169,7 @@ export function EkranTypy() {
               </Pusty>
             ) : (
               <Pusty tytul={TT.pustyFiltr} opis={f.tylkoValue ? TT.pustyValueOpis : TT.pustyFiltrOpis} ikona="filtr">
-                <button class="przycisk" onClick={() => (filtry.value = FILTRY_DOMYSLNE)}>{TT.wyczysc}</button>
+                <button class="przycisk" onClick={() => (filtry.value = wyczyszczoneFiltry(f))}>{TT.wyczysc}</button>
               </Pusty>
             )
           ) : (

@@ -220,3 +220,7 @@ Autor: filtry na komputerze mają być ukryte tak jak na telefonie, z domyślnym
 - **Start z domyślnych:** filtry tych trzech ekranów nie są już zapisywane w przeglądarce (dawne klucze `filtry`, `filtry.mecze`,
   `filtry.mecz` są pomijane). Wybór trwa do końca wizyty, odświeżenie strony go kasuje. Filtry kuponów, wybór modelu, widok
   „Ligi / Godziny”, motyw i ustawienia zapamiętują się jak dotąd.
+- **Sortowanie Pokryć na telefonie** (poniżej 1024 px, gdzie zamiast tabeli są karty): pole „Sortuj” i przycisk kierunku ↑/↓, widoczne bez
+  otwierania „Filtrów”. Kolumny pochodzą z tej samej definicji co nagłówki tabeli (`KOLUMNY` w `web/src/logika/kolumnyTypow.ts`), stan też
+  jest wspólny. Nie liczy się do licznika filtrów, „Wyczyść filtry” go nie zmienia, a po odświeżeniu wraca pewność malejąco.
+  Zrzuty 390 px: `sortowanie-stara`, `sortowanie-domyslne-nowa`, `sortowanie-kurs-nowa`.

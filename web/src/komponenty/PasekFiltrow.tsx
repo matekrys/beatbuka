@@ -6,7 +6,7 @@
 import type { Signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { nazwaLigi } from '../logika/etykieta';
-import { FILTRY_DOMYSLNE, ileZmienionych, meczWOknie, type Filtry, type Okres } from '../logika/filtry';
+import { ileZmienionych, meczWOknie, wyczyszczoneFiltry, type Filtry, type Okres } from '../logika/filtry';
 import { GRUPY, procent, type Grupa } from '../logika/format';
 import { minKursPoprawny } from '../logika/minKurs';
 import { T } from '../teksty';
@@ -121,9 +121,8 @@ export function PasekFiltrow({ id, filtry, szukaj, onSzukaj, ligi = null, okna =
   const f = filtry.value;
   const zmien = (z: Partial<Filtry>) => (filtry.value = { ...filtry.value, ...z });
   const n = ileZmienionych(f, { okno: !!okna, ligi: !!ligi });
-  const inneSortowanie = f.sort !== FILTRY_DOMYSLNE.sort || f.kierunek !== FILTRY_DOMYSLNE.kierunek;
   const wyczysc = () => {
-    filtry.value = { ...FILTRY_DOMYSLNE };
+    filtry.value = wyczyszczoneFiltry(f);
     przycisk.current?.focus(); // „Wyczyść filtry” znika po kliknięciu, fokus nie może zginąć razem z nim
   };
   const grupy = wGrupach ? GRUPY.filter((g) => wGrupach[g.id] || f.grupy.includes(g.id)) : GRUPY;
@@ -145,7 +144,7 @@ export function PasekFiltrow({ id, filtry, szukaj, onSzukaj, ligi = null, okna =
             {TT.filtry}
             {n > 0 && <span class="bb-count" aria-label={TT.filtryZmienione(n)}>{n}</span>}
           </button>
-          {(n > 0 || inneSortowanie) && (
+          {n > 0 && (
             <button type="button" class="bb-btn bb-btn--secondary pasek-filtrow__przycisk pasek-filtrow__wyczysc" aria-label={TT.wyczysc} title={TT.wyczysc} onClick={wyczysc}>
               <Ikona n="zamknij" klasa="bb-ico" />
               <span>{TT.wyczysc}</span>
