@@ -1,0 +1,101 @@
+{
+ "mecze": 113,
+ "typy": 66185,
+ "z_pewnoscia": 60581,
+ "z_rynkiem": 13542,
+ "bez_druzyny": [],
+ "staty": {
+  "gole": 113,
+  "rozne": 93,
+  "kartki": 93,
+  "strzaly": 93,
+  "celne": 93,
+  "faule": 93,
+  "czerwone": 93,
+  "spalone": 8,
+  "obrony": 8
+ },
+ "migawki": 113,
+ "podejrzane": 334,
+ "z_rynkiem_mecze": 113,
+ "mala_proba_usuniete": 4407,
+ "czas_s": 34.5,
+ "rozmiar": {
+  "typy_kb": 19719,
+  "typy_gzip_kb": 3042,
+  "mecze_kb": 854
+ },
+ "kalibracja": {
+  "rozliczone_mecze": 0,
+  "rozliczone_typy": 0,
+  "czekaja": 18,
+  "bez_wyniku_usuniete": 0
+ },
+ "korekta": {
+  "celne": {
+   "a": 0.0155,
+   "b": 0.9406,
+   "typow": 49382
+  },
+  "faule": {
+   "a": 0.0134,
+   "b": 0.8288,
+   "typow": 19749
+  },
+  "gole": {
+   "a": 0.0343,
+   "b": 1.0092,
+   "typow": 94977
+  },
+  "gole+rynek": {
+   "a": -0.0082,
+   "b": 0.9285,
+   "typow": 164595
+  },
+  "kartki": {
+   "a": -0.2486,
+   "b": 1.115,
+   "typow": 59039
+  },
+  "kartki+rynek": {
+   "a": -0.0217,
+   "b": 0.901,
+   "typow": 9045
+  },
+  "obrony": {
+   "a": -0.0188,
+   "b": 0.6395,
+   "typow": 2448
+  },
+  "rozne": {
+   "a": -0.0081,
+   "b": 0.958,
+   "typow": 121522
+  },
+  "rozne+rynek": {
+   "a": 0.0259,
+   "b": 1.0876,
+   "typow": 28383
+  },
+  "spalone": {
+   "a": 0.0268,
+   "b": 0.7161,
+   "typow": 1137
+  },
+  "strzaly": {
+   "a": 0.047,
+   "b": 0.976,
+   "typow": 67505
+  },
+  "wynik": {
+   "a": 0.0041,
+   "b": 1.038,
+   "typow": 87072
+  },
+  "wynik+rynek": {
+   "a": -0.0058,
+   "b": 0.9878,
+   "typow": 112587
+  }
+ }
+}

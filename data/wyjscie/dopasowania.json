@@ -1,0 +1,177 @@
+{
+ "pokrycie": {
+  "anglia-1": {
+   "apif": 6,
+   "apif_pozniej": 1,
+   "fd": 7,
+   "mecze": 7,
+   "oddspapi": 7
+  },
+  "anglia-2": {
+   "apif": 1,
+   "fd": 1,
+   "mecze": 1,
+   "oddspapi": 1
+  },
+  "austria-1": {
+   "apif": 4,
+   "fd": 4,
+   "mecze": 4,
+   "oddspapi": 4
+  },
+  "belgia-1": {
+   "apif": 7,
+   "fd": 6,
+   "mecze": 7,
+   "oddspapi": 7
+  },
+  "czechy-1": {
+   "apif": 4,
+   "apif_pozniej": 1,
+   "mecze": 5,
+   "oddspapi": 5
+  },
+  "francja-1": {
+   "apif": 7,
+   "fd": 8,
+   "mecze": 8,
+   "oddspapi": 8
+  },
+  "francja-2": {
+   "apif": 1,
+   "apif_pozniej": 1,
+   "fd": 2,
+   "mecze": 2,
+   "oddspapi": 2
+  },
+  "grecja-1": {
+   "apif": 4,
+   "apif_pozniej": 1,
+   "fd": 5,
+   "mecze": 5,
+   "oddspapi": 5
+  },
+  "hiszpania-1": {
+   "apif": 6,
+   "apif_pozniej": 1,
+   "fd": 7,
+   "mecze": 7,
+   "oddspapi": 7
+  },
+  "hiszpania-2": {
+   "apif": 5,
+   "apif_pozniej": 1,
+   "fd": 8,
+   "mecze": 8,
+   "oddspapi": 8
+  },
+  "holandia-1": {
+   "apif": 7,
+   "fd": 7,
+   "mecze": 7,
+   "oddspapi": 7
+  },
+  "niemcy-1": {
+   "apif": 4,
+   "fd": 4,
+   "mecze": 4,
+   "oddspapi": 4
+  },
+  "niemcy-2": {
+   "apif": 4,
+   "fd": 4,
+   "mecze": 4,
+   "oddspapi": 4
+  },
+  "polska-1": {
+   "apif": 5,
+   "apif_pozniej": 1,
+   "fd": 6,
+   "mecze": 6,
+   "oddspapi": 6
+  },
+  "polska-2": {
+   "apif": 3,
+   "apif_pozniej": 1,
+   "mecze": 4,
+   "oddspapi": 4
+  },
+  "portugalia-1": {
+   "apif": 6,
+   "apif_pozniej": 1,
+   "fd": 7,
+   "mecze": 7,
+   "oddspapi": 7
+  },
+  "szkocja-1": {
+   "apif": 1,
+   "fd": 1,
+   "mecze": 1,
+   "oddspapi": 1
+  },
+  "szwajcaria-1": {
+   "apif": 6,
+   "fd": 6,
+   "mecze": 6,
+   "oddspapi": 6
+  },
+  "turcja-1": {
+   "apif": 3,
+   "apif_pozniej": 1,
+   "fd": 5,
+   "mecze": 5,
+   "oddspapi": 5
+  },
+  "wlochy-1": {
+   "apif": 6,
+   "apif_pozniej": 2,
+   "fd": 8,
+   "mecze": 8,
+   "oddspapi": 8
+  },
+  "wlochy-2": {
+   "apif": 7,
+   "fd": 7,
+   "mecze": 7,
+   "oddspapi": 7
+  }
+ },
+ "pominiete": [
+  {
+   "liga": "francja-1",
+   "mecz": "PSG – Paris FC",
+   "powod": "za słabe podobieństwo (0.27): Paris Saint Germain – Paris FC",
+   "start": "2026-12-12T16:15:00Z",
+   "zrodlo": "API-Football"
+  },
+  {
+   "liga": "hiszpania-2",
+   "mecz": "Real Oviedo – Real Sociedad B",
+   "powod": "za słabe podobieństwo (0.00): Cadiz – Sabadell",
+   "start": "2026-12-12T17:30:00Z",
+   "zrodlo": "API-Football"
+  },
+  {
+   "liga": "hiszpania-2",
+   "mecz": "Las Palmas – Celta Vigo B",
+   "powod": "za słabe podobieństwo (0.00): Las Palmas – Celta de Vigo II",
+   "start": "2026-12-12T20:00:00Z",
+   "zrodlo": "API-Football"
+  },
+  {
+   "liga": "turcja-1",
+   "mecz": "Kocaelispor – Genclerbirligi",
+   "powod": "za słabe podobieństwo (0.25): Rizespor – Başakşehir",
+   "start": "2026-12-13T10:30:00Z",
+   "zrodlo": "API-Football"
+  },
+  {
+   "liga": "belgia-1",
+   "mecz": "Mechelen – Royale Union SG",
+   "powod": "Royale Union SG: brak pewnej pary (najbliżej: Cercle Brugge 0.43)",
+   "start": "2026-12-13T17:30:00Z",
+   "zrodlo": "football-data"
+  }
+ ],
+ "wygenerowano": "2026-12-12T16:07:48+00:00"
+}

@@ -1,0 +1,17 @@
+{
+ "format": 1,
+ "galaz": "test/nowy-wyglad",
+ "commit": "9608ab02fbfcf1f6ab500c9d8a6796dfe111797f",
+ "czas_commita": "2026-12-12T15:47:39+01:00",
+ "zmienione_pliki": [
+  "beatbuka/model/typy.py"
+ ],
+ "wygenerowano": "2026-12-12T16:13:46+00:00",
+ "z_przebiegu": "2026-12-12T16:07:48+00:00",
+ "uruchomiono": "2026-12-12T16:12:44+00:00",
+ "wejscie": {
+  "main": "37753420331b16c0c98c1b86c562497739098235",
+  "oferta_z": "2026-12-12T16:07:48+00:00",
+  "typy_glowne_z": "2026-12-12T16:11:15+00:00"
+ }
+}
