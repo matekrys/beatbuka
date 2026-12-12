@@ -1591,6 +1591,14 @@
 "liga": "anglia-2",
 "start_utc": "2026-12-12T12:30:00Z"
 },
+"14980468": {
+"a": "Genoa",
+"g": "Atalanta",
+"gosc": "Genoa",
+"gospodarz": "Atalanta",
+"liga": "wlochy-1",
+"start_utc": "2026-12-14T17:30:00Z"
+},
 "14980469": {
 "a": "Venezia",
 "g": "Cagliari",
@@ -1710,6 +1718,14 @@
 "gospodarz": "Śląsk Wrocław",
 "liga": "polska-1",
 "start_utc": "2026-12-12T19:15:00Z"
+},
+"14980493": {
+"a": "Zaglebie",
+"g": "Piast Gliwice",
+"gosc": "Zagłębie Lubin",
+"gospodarz": "Piast Gliwice",
+"liga": "polska-1",
+"start_utc": "2026-12-14T18:00:00Z"
 },
 "14980494": {
 "a": "Rakow",
@@ -2190,6 +2206,14 @@
 "gospodarz": "Club Brugge",
 "liga": "belgia-1",
 "start_utc": "2026-12-13T15:00:00Z"
+},
+"14995710": {
+"a": "Besiktas",
+"g": "Gaziantep",
+"gosc": "Besiktas",
+"gospodarz": "Gaziantep",
+"liga": "turcja-1",
+"start_utc": "2026-12-14T17:00:00Z"
 },
 "14995711": {
 "a": "Galatasaray",
@@ -3071,6 +3095,22 @@
 "liga": "czechy-1",
 "start_utc": "2026-12-13T17:00:00Z"
 },
+"15770267": {
+"a": "Plzen",
+"g": "Zlin",
+"gosc": "Viktoria Plzen",
+"gospodarz": "Zlin",
+"liga": "czechy-1",
+"start_utc": "2026-12-14T16:00:00Z"
+},
+"15770268": {
+"a": "Sparta Praha",
+"g": "Teplice",
+"gosc": "Sparta Praga",
+"gospodarz": "Teplice",
+"liga": "czechy-1",
+"start_utc": "2026-12-14T18:00:00Z"
+},
 "15770269": {
 "a": "Baník Ostrava",
 "g": "Artis",
@@ -3711,6 +3751,14 @@
 "liga": "grecja-1",
 "start_utc": "2026-12-13T17:30:00Z"
 },
+"16081341": {
+"a": "OFI Crete",
+"g": "Kifisia",
+"gosc": "OFI Crete",
+"gospodarz": "Kifisia",
+"liga": "grecja-1",
+"start_utc": "2026-12-14T17:00:00Z"
+},
 "16092377": {
 "a": "Mallorca",
 "g": null,
@@ -3798,6 +3846,14 @@
 "gospodarz": "Austria Lustenau",
 "liga": "austria-1",
 "start_utc": "2026-12-11T18:30:00Z"
+},
+"16136987": {
+"a": "Stal Rzeszów",
+"g": "Chrobry Głogów",
+"gosc": "Stal Rzeszów",
+"gospodarz": "Chrobry Głogów",
+"liga": "polska-2",
+"start_utc": "2026-12-14T17:00:00Z"
 },
 "16140528": {
 "a": "Reading",
