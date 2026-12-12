@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { doSzukania, filtrujTypy, ileZmienionych, zawezaZdarzenia, kierunekPoczatkowy, naprawFiltry, valueTypu, valueZTypu, FILTRY_DOMYSLNE, type Filtry } from './filtry';
+import { doSzukania, filtrujTypy, ileZmienionych, zawezaZdarzenia, kierunekPoczatkowy, valueTypu, valueZTypu, FILTRY_DOMYSLNE, type Filtry } from './filtry';
 import type { Indeks, TypWIndeksie } from '../typy';
 
 const teraz = new Date('2026-12-01T17:00:00Z'); // 18:00 PL
@@ -67,14 +67,11 @@ describe('filtry typów', () => {
     expect(filtrujTypy(ind, f({ sort: 'kurs', kierunek: 'rosnaco' }), 0, teraz).map((t) => t.kurs)).toEqual([1.2, 1.5, 1.6, 1.9]);
     expect(filtrujTypy(ind, f({ sort: 'pewnosc', kierunek: 'rosnaco' }), 0, teraz).map((t) => t.pewnosc)).toEqual([0.6, 0.7, 0.8, 0.95]);
   });
-  it('kierunek początkowy i pamięć: liczby malejąco, start i zdarzenie rosnąco; zły kierunek naprawiany', () => {
+  it('kierunek początkowy: liczby malejąco, start i zdarzenie rosnąco', () => {
     expect(kierunekPoczatkowy('value')).toBe('malejaco');
     expect(kierunekPoczatkowy('f5')).toBe('malejaco');
     expect(kierunekPoczatkowy('start')).toBe('rosnaco');
     expect(kierunekPoczatkowy('zdarzenie')).toBe('rosnaco');
-    expect(naprawFiltry({ sort: 'kurs', kierunek: 'rosnaco' })).toMatchObject({ sort: 'kurs', kierunek: 'rosnaco' });
-    expect(naprawFiltry({ sort: 'zdarzenie', kierunek: 'bokiem' })).toMatchObject({ sort: 'zdarzenie', kierunek: 'rosnaco' });
-    expect(naprawFiltry({ sort: 'srednia' })).toMatchObject({ sort: 'pewnosc', kierunek: 'malejaco' }); // sort usuniętej kolumny
   });
   it('sort po zdarzeniu alfabetycznie, po oknie pokryć: brak meczów w oknie na końcu w obu kierunkach', () => {
     const z = { ...ind, typy: [
@@ -129,7 +126,7 @@ describe('filtry typów', () => {
     expect(filtrujTypy(z, f({ sort: 'f10' }), 0, teraz).map((t) => `${t.mecz}${t.rynek}`)).toEqual(['b3', 'c3', 'b2', 'c1']); // 10/10 przed 1/1: przy równym udziale wyżej większa próba
   });
 
-  it('min. kurs: domyślnie 1,15, próg włącznie, błędny wpis nie chowa listy; pamięć przeglądarki naprawiana, zapisane ręcznie 1,10 zostaje', () => {
+  it('min. kurs: domyślnie 1,15, próg włącznie, błędny wpis nie chowa listy', () => {
     expect(FILTRY_DOMYSLNE.minKurs).toBe(1.15);
     const ind = { mecze: [{ id: 'm', liga: 'l', start_utc: '2026-12-05T15:00:00Z' }], rynki: {}, typy: [1.05, 1.1, 1.2, 1.5].map((kurs, i) => ({ mecz: 'm', rynek: 'r', wybor: String(i), kurs, pewnosc: 0.8 })) } as unknown as Indeks;
     const teraz = new Date('2026-12-05T10:00:00Z');
@@ -138,21 +135,6 @@ describe('filtry typów', () => {
     expect(kursy({ minKurs: 1.1 })).toEqual([1.1, 1.2, 1.5]);
     expect(kursy({ minKurs: 1.3 })).toEqual([1.5]);
     expect(kursy({ minKurs: NaN })).toEqual([1.05, 1.1, 1.2, 1.5]);
-    expect(naprawFiltry({ minKurs: null, sort: 'zle', okno: '24h' })).toMatchObject({ minKurs: 1.15, sort: 'pewnosc', okno: '24h' });
-    expect(naprawFiltry({ minKurs: 1.1, wersja: 2 }).minKurs).toBe(1.1);
-    expect(naprawFiltry(null)).toEqual(FILTRY_DOMYSLNE);
-  });
-});
-
-describe('min. kurs Typów: nowy domyślny 1,15 także u tych, którzy niczego nie ustawiali (2026-12-11)', () => {
-  it('stary zapis bez wersji z dawnym domyślnym 1,20 albo 1,10 → 1,15; ręczny inny próg zostaje; nowy zapis z 1,20 zostaje', async () => {
-    const { naprawFiltry, FILTRY_DOMYSLNE } = await import('./filtry');
-    expect(FILTRY_DOMYSLNE.minKurs).toBe(1.15);
-    expect(naprawFiltry({ minKurs: 1.2 }).minKurs).toBe(1.15);
-    expect(naprawFiltry({ minKurs: 1.1 }).minKurs).toBe(1.15);
-    expect(naprawFiltry({ minKurs: 1.3 }).minKurs).toBe(1.3);
-    expect(naprawFiltry({ minKurs: 1.2, wersja: 2 }).minKurs).toBe(1.2);
-    expect(naprawFiltry({}).wersja).toBe(2);
   });
 });
 
@@ -168,9 +150,5 @@ describe('wspólny pasek filtrów', () => {
     expect(zawezaZdarzenia(f({ okno: 'dzis', ligi: ['polska-1'], minKurs: 1.05 }))).toBe(false);
     expect(zawezaZdarzenia(f({ minKurs: 1.3 }))).toBe(true);
     expect(zawezaZdarzenia(f({ tylkoValue: true }))).toBe(true);
-  });
-  it('„wszystkie” z pamięci przechodzi tylko tam, gdzie jest dozwolone', () => {
-    expect(naprawFiltry({ ...FILTRY_DOMYSLNE, okno: 'wszystkie' }).okno).toBe('72h');
-    expect(naprawFiltry({ ...FILTRY_DOMYSLNE, okno: 'wszystkie' }, ['dzis', '24h', '72h', 'wszystkie']).okno).toBe('wszystkie');
   });
 });

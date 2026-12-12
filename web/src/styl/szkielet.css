@@ -315,13 +315,15 @@ a.bb-btn { text-decoration: none; }
 .pasek-filtrow__gora { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
 .pasek-filtrow .przelacznik-modelu { margin: 0; }
 .pasek-filtrow__szukaj { display: flex; align-items: center; gap: var(--space-2); flex: 1 1 260px; min-width: 0; }
-.pasek-filtrow__szukaj .wyszukiwarka { flex: 1 1 auto; min-width: 0; }
+.pasek-filtrow__szukaj .wyszukiwarka { flex: 1 1 auto; min-width: 0; max-width: none; }
 .pasek-filtrow__przycisk { flex: none; padding: 0 var(--space-3); }
 .pasek-filtrow .filtry { margin: 0; gap: var(--space-2); }
 .pasek-filtrow .chip-n { opacity: .7; font-variant-numeric: tabular-nums; }
-.pasek-filtrow .chip-wyczysc { border-style: dashed; }
-@media (min-width: 768px) { .pasek-filtrow__przycisk { display: none; } .pasek-filtrow .chipy { flex-wrap: wrap; } }
-@media (max-width: 767px) { .pasek-filtrow .filtry:not(.rozwiniete) { display: none; } }
+.pasek-filtrow .filtry:not(.rozwiniete) { display: none; }
+@media (min-width: 768px) { .pasek-filtrow .chipy { flex-wrap: wrap; } }
+/* mało miejsca (telefon, środkowa kolumna Meczów): „Wyczyść filtry” jako sam krzyżyk (nazwa w aria-label), żeby szukajka nie znikała */
+.pasek-filtrow__szukaj { container-type: inline-size; }
+@container (max-width: 480px) { .pasek-filtrow__wyczysc { min-width: var(--row-h); padding: 0; } .pasek-filtrow__wyczysc > span { display: none; } }
 
 /* ---------- wykres słupkowy statystyki (komponenty/WykresSlupkowy.tsx) ---------- */
 .wykresy-statystyk { margin-top: var(--space-4); }

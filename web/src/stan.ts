@@ -7,7 +7,7 @@ import { bezWygaslych, czytajKupon, przelaczPozycje, sprzecznaWSymulacji, usunPo
 import { T } from './teksty';
 import type { Rozklad } from '../../symulator/symulator.ts';
 import { FILTRY_KUPONOW, naprawFiltryKuponow, zWersji3, type FiltryKuponow } from './kupony/filtr';
-import { FILTRY_DOMYSLNE, naprawFiltry, type Filtry } from './logika/filtry';
+import { FILTRY_DOMYSLNE, type Filtry } from './logika/filtry';
 import type { Indeks, PlikKuponow } from './typy';
 
 // ---------------------------------------------------------------- pamięć przeglądarki
@@ -43,13 +43,11 @@ export interface Ustawienia {
 }
 export const ustawienia = signal<Ustawienia>(czytaj(`${P}ustawienia`, { podatek: 0.12, podatekHistoria: 'jak' }));
 pamietaj(`${P}ustawienia`, ustawienia);
-export const filtry = signal<Filtry>(czytaj(`${P}filtry`, FILTRY_DOMYSLNE, (x) => naprawFiltry(x)));
-pamietaj(`${P}filtry`, filtry);
-// Ten sam pasek filtrów na liście Meczów i na ekranie meczu; każdy ekran pamięta swoje ustawienia pod własnym kluczem.
-export const filtryMeczow = signal<Filtry>(czytaj(`${P}filtry.mecze`, FILTRY_DOMYSLNE, (x) => naprawFiltry(x, ['dzis', '24h', '72h', 'wszystkie'])));
-pamietaj(`${P}filtry.mecze`, filtryMeczow);
-export const filtryMeczu = signal<Filtry>(czytaj(`${P}filtry.mecz`, FILTRY_DOMYSLNE, (x) => naprawFiltry(x)));
-pamietaj(`${P}filtry.mecz`, filtryMeczu);
+// Wspólny pasek filtrów: Pokrycia, lista Meczów i ekran meczu, każdy z własnym wyborem. Bez zapisu w przeglądarce (decyzja autora
+// 2026-12-12): wybór trwa do końca wizyty, a po otwarciu albo odświeżeniu strony wracają ustawienia domyślne.
+export const filtry = signal<Filtry>({ ...FILTRY_DOMYSLNE });
+export const filtryMeczow = signal<Filtry>({ ...FILTRY_DOMYSLNE });
+export const filtryMeczu = signal<Filtry>({ ...FILTRY_DOMYSLNE });
 
 export { FILTRY_KUPONOW, type FiltryKuponow };
 // v4 (2026-12-11): cel kursu zamiast przedziału, pewność „Automatyczna”, min. kurs 1,15. Bez v4 czytamy v3 i przenosimy

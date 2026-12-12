@@ -1,7 +1,7 @@
 import type { Indeks, MeczNaglowek, Typ, TypWIndeksie } from '../typy';
 import { etykieta, nazwaLigi } from './etykieta';
 import { dzienPL, grupaRynku, type Grupa } from './format';
-import { MIN_KURS_DOMYSLNY, STARE_DOMYSLNE_MIN_KURSU, minKursPoprawny } from './minKurs';
+import { MIN_KURS_DOMYSLNY, minKursPoprawny } from './minKurs';
 import { widokModelu, type Model } from './model';
 
 export type Okno = 'dzis' | '24h' | '72h';
@@ -27,37 +27,8 @@ export interface Filtry {
   kierunek: Kierunek;
   /** Minimalny kurs zdarzenia (1,01–5,00), osobny od Kuponów; NaN = błędny wpis (lista bez tego progu, z komunikatem). */
   minKurs: number;
-  /**
-   * Wersja domyślnych (2 od 2026-12-11, min. kurs 1,15). Zapis bez niej pochodzi ze starszej strony: min. kurs równy
-   * dawnemu domyślnemu (1,20 albo 1,10) nie był ustawiony ręcznie i dostaje nowy domyślny.
-   */
-  wersja?: number;
 }
-export const WERSJA_FILTROW = 2;
-export const FILTRY_DOMYSLNE: Filtry = { okno: '72h', ligi: [], grupy: [], minPewnosc: 0, tylkoValue: false, sort: 'pewnosc', kierunek: 'malejaco', minKurs: MIN_KURS_DOMYSLNY, wersja: WERSJA_FILTROW };
-
-/** Filtry z pamięci przeglądarki: pola spoza dozwolonych wartości wracają do domyślnych. `okna`: okresy dostępne na danym ekranie. */
-export function naprawFiltry(x: unknown, okna: readonly Okres[] = ['dzis', '24h', '72h']): Filtry {
-  const d = FILTRY_DOMYSLNE;
-  if (!x || typeof x !== 'object') return { ...d };
-  const o = x as Record<string, unknown>;
-  const sorty: Sort[] = ['pewnosc', 'value', 'kurs', 'start', 'zdarzenie', ...SORT_OKNA];
-  const sort = sorty.includes(o.sort as Sort) ? (o.sort as Sort) : d.sort;
-  return {
-    okno: okna.includes(o.okno as Okres) ? (o.okno as Okres) : d.okno,
-    ligi: Array.isArray(o.ligi) ? o.ligi.filter((l): l is string => typeof l === 'string') : d.ligi,
-    grupy: Array.isArray(o.grupy) ? (o.grupy.filter((g) => typeof g === 'string') as Grupa[]) : d.grupy,
-    minPewnosc: typeof o.minPewnosc === 'number' && Number.isFinite(o.minPewnosc) ? o.minPewnosc : d.minPewnosc,
-    tylkoValue: typeof o.tylkoValue === 'boolean' ? o.tylkoValue : d.tylkoValue,
-    sort,
-    kierunek: o.kierunek === 'malejaco' || o.kierunek === 'rosnaco' ? o.kierunek : kierunekPoczatkowy(sort),
-    minKurs:
-      minKursPoprawny(o.minKurs as number) && !(o.wersja !== WERSJA_FILTROW && STARE_DOMYSLNE_MIN_KURSU.some((k) => Math.abs(k - (o.minKurs as number)) < 1e-9))
-        ? (o.minKurs as number)
-        : d.minKurs,
-    wersja: WERSJA_FILTROW,
-  };
-}
+export const FILTRY_DOMYSLNE: Filtry = { okno: '72h', ligi: [], grupy: [], minPewnosc: 0, tylkoValue: false, sort: 'pewnosc', kierunek: 'malejaco', minKurs: MIN_KURS_DOMYSLNY };
 
 /** Które części paska filtrów ma ekran: ekran meczu nie ma okresu ani lig, widok jednej ligi nie ma lig. */
 export interface ZakresFiltrow {

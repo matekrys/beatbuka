@@ -1,7 +1,8 @@
 // Wspólny pasek filtrów (decyzja autora 2026-12-12: „filtry z Pokryć takie same w Meczach”): Pokrycia, lista Meczów
 // i ekran meczu. Przełącznik modelu, szukajka, okres, ligi, pewność, min. kurs, value, rynki, „Wyczyść filtry”.
-// Każdy ekran podaje swój sygnał filtrów (stan.ts). Na telefonie widać model, szukajkę i przycisk „Filtry (N)”,
-// który rozwija resztę; od 768 px wszystko jest rozwinięte.
+// Każdy ekran podaje swój sygnał filtrów (stan.ts). Na każdej szerokości widać model, szukajkę i przycisk
+// „Filtry” z liczbą zmienionych, który rozwija resztę (decyzja autora 2026-12-12). „Wyczyść filtry” stoi obok przycisku,
+// więc do domyślnych da się wrócić także przy zwiniętym panelu.
 import type { Signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { nazwaLigi } from '../logika/etykieta';
@@ -116,10 +117,15 @@ export interface OpcjePaska {
 
 export function PasekFiltrow({ id, filtry, szukaj, onSzukaj, ligi = null, okna = OKNA, wGrupach }: OpcjePaska) {
   const [rozwiniete, setRozwiniete] = useState(false);
+  const przycisk = useRef<HTMLButtonElement>(null);
   const f = filtry.value;
   const zmien = (z: Partial<Filtry>) => (filtry.value = { ...filtry.value, ...z });
   const n = ileZmienionych(f, { okno: !!okna, ligi: !!ligi });
   const inneSortowanie = f.sort !== FILTRY_DOMYSLNE.sort || f.kierunek !== FILTRY_DOMYSLNE.kierunek;
+  const wyczysc = () => {
+    filtry.value = { ...FILTRY_DOMYSLNE };
+    przycisk.current?.focus(); // „Wyczyść filtry” znika po kliknięciu, fokus nie może zginąć razem z nim
+  };
   const grupy = wGrupach ? GRUPY.filter((g) => wGrupach[g.id] || f.grupy.includes(g.id)) : GRUPY;
   return (
     <section class="pasek-filtrow" aria-label={TT.filtry}>
@@ -128,6 +134,7 @@ export function PasekFiltrow({ id, filtry, szukaj, onSzukaj, ligi = null, okna =
         <div class="pasek-filtrow__szukaj">
           <Wyszukiwarka id={`${id}-szukaj`} wartosc={szukaj} onZmiana={onSzukaj} />
           <button
+            ref={przycisk}
             type="button"
             class="bb-btn bb-btn--secondary pasek-filtrow__przycisk"
             aria-expanded={rozwiniete}
@@ -138,6 +145,12 @@ export function PasekFiltrow({ id, filtry, szukaj, onSzukaj, ligi = null, okna =
             {TT.filtry}
             {n > 0 && <span class="bb-count" aria-label={TT.filtryZmienione(n)}>{n}</span>}
           </button>
+          {(n > 0 || inneSortowanie) && (
+            <button type="button" class="bb-btn bb-btn--secondary pasek-filtrow__przycisk pasek-filtrow__wyczysc" aria-label={TT.wyczysc} title={TT.wyczysc} onClick={wyczysc}>
+              <Ikona n="zamknij" klasa="bb-ico" />
+              <span>{TT.wyczysc}</span>
+            </button>
+          )}
         </div>
       </div>
       <div class={`filtry${rozwiniete ? ' rozwiniete' : ''}`} id={`${id}-panel`}>
@@ -174,11 +187,6 @@ export function PasekFiltrow({ id, filtry, szukaj, onSzukaj, ligi = null, okna =
               {wGrupach && <span class="chip-n">{wGrupach[g.id] ?? 0}</span>}
             </button>
           ))}
-          {(n > 0 || inneSortowanie) && (
-            <button type="button" class="chip chip-wyczysc" onClick={() => (filtry.value = { ...FILTRY_DOMYSLNE })}>
-              <Ikona n="zamknij" /> {TT.wyczysc}
-            </button>
-          )}
         </div>
       </div>
     </section>

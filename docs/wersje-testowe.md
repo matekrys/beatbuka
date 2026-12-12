@@ -165,8 +165,8 @@ Zrzuty: `docs/zrzuty/test-nowy-wyglad/poprawki3/` (1440×900 i 390×844; „star
   | Mecz, lista zdarzeń | 1 → 6 | 0 → 1 |
 
 - **Wspólny pasek filtrów** (`web/src/komponenty/PasekFiltrow.tsx`) na Pokryciach, w Meczach i na ekranie meczu. Na telefonie widać
-  model, szukajkę i przycisk „Filtry” z liczbą zmienionych; reszta się rozwija. Każdy ekran pamięta filtry osobno
-  (`bb.filtry.mecze`, `bb.filtry.mecz`). W Meczach „Dziś / 24 h / 72 h” zastępuje zakładki dni; gdy są mecze dalej niż 72 h, dochodzi
+  model, szukajkę i przycisk „Filtry” z liczbą zmienionych; reszta się rozwija. Każdy ekran ma własne filtry
+  (od poprawek 6 bez zapisu w przeglądarce). W Meczach „Dziś / 24 h / 72 h” zastępuje zakładki dni; gdy są mecze dalej niż 72 h, dochodzi
   „Wszystkie” i przycisk „Pokaż mecze po 72 h (N)”. Mecz zostaje, gdy co najmniej jedno jego zdarzenie spełnia wszystkie filtry,
   a „Najlepsze pokrycie” wybierane jest z tych zdarzeń. Przy filtrach domyślnych widać też mecze bez zdarzeń. W widoku jednej
   ligi filtr lig nie działa. Ekran meczu: bez okresu i lig, „Min. kurs” zamiast przycisku „Kursy poniżej 1,15”.
@@ -206,3 +206,17 @@ Decyzja autora: na stronie nie ma żadnej informacji, z oferty którego bukmache
 - **Kontrola:** `npm run build` kończy się skryptem `web/scripts/sprawdz-paczke.mjs`, który przerywa budowanie, gdy nazwa jest w `web/dist`.
   Jedyny wyjątek to pole kodu `superbets` z `kupony/` (pliki `.js`), niewidoczne na ekranie.
 - **Bez linku „Instrukcja”** w stopce i w menu konta (decyzja autora 2026-12-12): prowadził do README, w którym jest nazwa bukmachera.
+
+### Etap 1, poprawki autora 6 (2026-12-12): filtry pod przyciskiem „Filtry” także na komputerze
+
+Autor: filtry na komputerze mają być ukryte tak jak na telefonie, z domyślnymi ustawieniami. Zrzuty: `docs/zrzuty/test-nowy-wyglad/poprawki6/`
+(1440 i 390 px, „stara” = a4e95af, te same dane): `mecze`, `pokrycia`, `mecz` w stanach `zwiniete`, `rozwiniete` i `zmienione`
+(dwa filtry zmienione, panel zwinięty). Stara wersja na 1440 px nie miała zwijania, więc ma po jednym zrzucie.
+
+- **Na każdej szerokości** pasek pokazuje przełącznik modelu, szukajkę i przycisk „Filtry”. Okres, ligi, pewność, min. kurs, value i rynki
+  rozwija kliknięcie. Dotyczy Meczów, Pokryć i ekranu meczu; Kupony bez zmian.
+- **Zmienione filtry widać przy zwiniętym panelu:** liczba na przycisku „Filtry”, a obok „Wyczyść filtry” (przy małej ilości miejsca sam
+  krzyżyk). Po wyczyszczeniu fokus wraca na „Filtry”.
+- **Start z domyślnych:** filtry tych trzech ekranów nie są już zapisywane w przeglądarce (dawne klucze `filtry`, `filtry.mecze`,
+  `filtry.mecz` są pomijane). Wybór trwa do końca wizyty, odświeżenie strony go kasuje. Filtry kuponów, wybór modelu, widok
+  „Ligi / Godziny”, motyw i ustawienia zapamiętują się jak dotąd.
