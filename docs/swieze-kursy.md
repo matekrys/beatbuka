@@ -53,7 +53,7 @@ Stąd godziny (czas polski):
 Nie trzeba żadnego nowego sekretu ani ustawienia w Cloudflare.
 
 1. Sprawdzić w **Actions**, że „Pobierz dane” nie trwa. Najlepiej wdrażać co najmniej pół godziny przed 5:07, 11:07 albo 16:07.
-2. Scalić `dane/swieze-kursy` do `main` i wypchnąć. Workflow „Bramka — testy i wdrożenie” sam wdroży Workera (2–3 min).
+2. Scalić `swieze-kursy` do `main` i wypchnąć. Workflow „Bramka — testy i wdrożenie” sam wdroży Workera (2–3 min).
 3. Po najbliższym terminie wejść w **Actions** → **Pobierz dane**. Nowy przebieg powinien być z ok. X:07, a w kroku
    „Pobierz dane” wiersz `Decyzja: START — automat…`.
 4. Jeśli przebiegu nie ma 10 minut po terminie: **Actions** → „Bramka — testy i wdrożenie” ma być zielony. Jeśli jest, to
