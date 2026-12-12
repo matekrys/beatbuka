@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { StatystykaMeczu, WierszFormy } from '../typy';
-import { dostepneOdniesienia, pokrycieSredniej, pokrywa, slupkiDruzyny, sredniaLigi, sredniaStatystyki, sredniaWykresu, type Srednia } from './srednie';
+import { ODNIESIENIA, dostepneOdniesienia, pokrycieSredniej, pokrywa, slupkiDruzyny, sredniaLigi, sredniaStatystyki, sredniaWykresu, type Srednia } from './srednie';
 
 const st = (n: number): StatystykaMeczu => ({
   g: { za: 5.5, przeciw: 4.2, za_dom: 6.2, n: 10, n_dom: 5 },
@@ -11,10 +11,11 @@ const w = (data: string, rozne: unknown): WierszFormy => ({ data, rywal: 'R', do
 const s5 = (wartosc: number): Srednia => ({ rodzaj: 'liga', wartosc, n: 100 });
 
 describe('średnia, do której odnoszą się słupki', () => {
-  it('liga: gospodarz do średniej gospodarzy, gość do średniej gości', () => {
-    expect(sredniaLigi(st(300), 'g')?.wartosc).toBe(5.31);
-    expect(sredniaLigi(st(300), 'a')?.wartosc).toBe(4.47);
+  it('liga: jedna wspólna średnia (gospodarze i goście razem), ta sama dla obu drużyn', () => {
+    expect(sredniaLigi(st(300))?.wartosc).toBeCloseTo(4.89, 9);
+    expect(sredniaStatystyki(st(300), 'g', 'liga')).toEqual(sredniaStatystyki(st(300), 'a', 'liga'));
   });
+  it('średnia drużyny jest pierwsza na liście, czyli domyślna', () => expect(ODNIESIENIA[0]).toBe('druzyna'));
   it('drużyna, miejsce i rywal z właściwej strony', () => {
     expect(sredniaStatystyki(st(300), 'g', 'druzyna')).toEqual({ rodzaj: 'druzyna', wartosc: 5.5, n: 10 });
     expect(sredniaStatystyki(st(300), 'g', 'miejsce')).toEqual({ rodzaj: 'miejsce', wartosc: 6.2, n: 5 });
@@ -22,12 +23,12 @@ describe('średnia, do której odnoszą się słupki', () => {
     expect(sredniaStatystyki(st(300), 'g', 'rywal')).toEqual({ rodzaj: 'rywal', wartosc: 4.8, n: 9 });
   });
   it('za mała próba ligi: średnia drużyny i prawdziwa nazwa użytej średniej', () => {
-    expect(sredniaLigi(st(19), 'g')).toBeNull();
+    expect(sredniaLigi(st(19))).toBeNull();
     expect(sredniaWykresu(st(19), 'g', 'liga')).toEqual({ rodzaj: 'druzyna', wartosc: 5.5, n: 10 });
     expect(sredniaWykresu(st(20), 'g', 'liga')?.rodzaj).toBe('liga');
   });
   it('lista wyboru bez średnich, których nie ma w danych', () => {
-    expect(dostepneOdniesienia({ rozne: st(300) })).toEqual(['liga', 'druzyna', 'miejsce', 'rywal']);
+    expect(dostepneOdniesienia({ rozne: st(300) })).toEqual(['druzyna', 'liga', 'miejsce', 'rywal']);
     expect(dostepneOdniesienia({ rozne: st(5) })).toEqual(['druzyna', 'miejsce', 'rywal']);
     expect(dostepneOdniesienia({ rozne: { g: { za: 1, przeciw: null, n: 3 }, a: null, liga: null } })).toEqual(['druzyna']);
     expect(dostepneOdniesienia({})).toEqual([]);

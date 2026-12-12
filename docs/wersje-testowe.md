@@ -179,3 +179,17 @@ Zrzuty: `docs/zrzuty/test-nowy-wyglad/poprawki3/` (1440×900 i 390×844; „star
   u siebie / na wyjeździe (5), tego, co traci rywal (10). Gdy liga ma mniej niż 20 meczów z daną statystyką (np. rożne
   w Ekstraklasie), wykres używa średniej drużyny i tak ją podpisuje. Średnie w danych mają 2 miejsca po przecinku i z taką
   wartością porównywane są słupki.
+
+### Etap 1, poprawki autora 4 (2026-12-12): wspólna średnia ligi, domyślnie średnia drużyny, wybór ligi na telefonie
+
+Zrzuty: `docs/zrzuty/test-nowy-wyglad/poprawki4/` (1440 i 390 px, ciemny i jasny; „stara” = 47a06e5, te same dane): `statystyki`,
+`mecze`, a na 390 px też `lista-lig` (otwarte okno) i `liga` (widok jednej ligi).
+
+- **Jedna średnia ligi** zamiast osobnej dla gospodarzy i gości: średnia z obu liczb w pliku meczu (pochodzą z tych samych meczów),
+  podpis „średnia ligi”. Ta sama liczba jest na słupkach i jako kreska w „Średnich z ostatnich 10 meczów”, przy „zdobyte”
+  i „stracone” (`sredniaLigi` w `web/src/logika/srednie.ts`). Próg 20 meczów i zastępcza średnia drużyny bez zmian.
+- **Słupki domyślnie do średniej drużyny** (ostatnie 10 meczów); ta opcja jest pierwsza na liście.
+- **Wybór ligi w Meczach poniżej 1200 px:** przycisk obok tytułu z nazwą ligi albo „Wszystkie ligi”. Otwiera okno ze wszystkimi ligami
+  według krajów, z liczbą meczów; „Wszystkie mecze” w tym oknie wraca do całej listy. Zastępuje chip „Ligi” z końca
+  przewijanego rzędu. Lista lig w „Filtrach” (kilka lig naraz) zostaje w Meczach tylko od 1200 px, obok bocznego menu; na węższym
+  ekranie wcześniej zapisany wybór lig nie działa, żeby nie zawężał listy po cichu. W Pokryciach filtr lig bez zmian.

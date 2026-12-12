@@ -1,7 +1,8 @@
 // Ekran Mecze (strona startowa) wg wzorców ScreenWeb / ScreenMobile / MatchRow / FilterChips design systemu BeatBuka:
 // nagłówek ligi, wspólny pasek filtrów (ten sam co na Pokryciach), widok „Ligi” (grupy lig) albo „Godziny” (terminarz chronologiczny
 // z nagłówkami dni, rosnąco lub malejąco), chipy filtrów, insight „Najlepsze pokrycie”. Klik w kurs 1X2 dodaje
-// zdarzenie do kuponu (drugi klik usuwa). Od 1200 px po lewej menu lig (bb-side), od 1024 px po prawej kupon.
+// zdarzenie do kuponu (drugi klik usuwa). Od 1200 px po lewej menu lig (bb-side), od 1024 px po prawej kupon. Poniżej
+// 1200 px ligę wybiera się jednym przyciskiem obok tytułu (okno z tym samym menu), a filtru kilku lig nie ma.
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Ikona } from '../komponenty/Ikona';
 import { KuponWirtualny } from '../komponenty/Kupon';
@@ -23,6 +24,20 @@ import type { Indeks, TypWIndeksie } from '../typy';
 
 const M = T.mecze;
 const WYBORY = ['1', 'X', '2'] as const;
+
+/** Czy widać boczne menu lig (ten sam próg co w szkielet.css); reaguje na zmianę szerokości okna. */
+const MENU_BOCZNE = '(min-width: 1200px)';
+function useMenuBoczne(): boolean {
+  const [jest, setJest] = useState(() => matchMedia(MENU_BOCZNE).matches);
+  useEffect(() => {
+    const q = matchMedia(MENU_BOCZNE);
+    const zmiana = () => setJest(q.matches);
+    zmiana();
+    q.addEventListener('change', zmiana);
+    return () => q.removeEventListener('change', zmiana);
+  }, []);
+  return jest;
+}
 
 // ---------------------------------------------------------------- menu lig (bb-side)
 
@@ -152,14 +167,16 @@ function Lista({ ind, liga }: { ind: Indeks; liga?: string }) {
   const [szukaj, setSzukaj] = useState('');
   const f = filtryMeczow.value;
   const [ligiOtwarte, setLigiOtwarte] = useState(false);
+  // filtr kilku lig tylko przy bocznym menu: bez niego wybór zapisany wcześniej nie może po cichu zawężać listy
+  const filtrLig = useMenuBoczne() && !liga;
   const poMeczu = useMemo(() => typyMeczow(ind), [ind]);
   const wszystkie = useMemo(() => wierszeMeczow(ind, model, new Date(), poMeczu), [ind, model, poMeczu]);
   const menu = useMemo(() => menuLig(ind, wszystkie), [ind, wszystkie]);
   const wLidze = useMemo(() => (liga ? wszystkie.filter((w) => w.m.liga === liga) : wszystkie), [wszystkie, liga]);
   // Najpierw filtry bez okresu, potem okres: wiadomo, ile pasujących meczów zostaje dalej niż 72 h.
   const pasujace = useMemo(
-    () => filtrujMecze(ind, wLidze, { ...f, okno: 'wszystkie' }, model, { szukaj, poMeczu, bezLig: !!liga }),
-    [ind, wLidze, f, model, szukaj, poMeczu, liga],
+    () => filtrujMecze(ind, wLidze, { ...f, okno: 'wszystkie' }, model, { szukaj, poMeczu, bezLig: !filtrLig }),
+    [ind, wLidze, f, model, szukaj, poMeczu, filtrLig],
   );
   const teraz = new Date();
   const wOkresie = pasujace.filter((w) => meczWOknie(w.m, f.okno, teraz));
@@ -212,10 +229,16 @@ function Lista({ ind, liga }: { ind: Indeks; liga?: string }) {
       <div class="mecze-uklad__srodek">
         <header class="mecze-glowa">
           {kraj && kraj !== 'Inne' && <span class="bb-meta">{kraj}</span>}
-          <h1 class="bb-display mecze-glowa__tytul">{nazwa ? nazwaKrotka : M.wszystkie}</h1>
+          <div class="mecze-glowa__rzad">
+            <h1 class="bb-display mecze-glowa__tytul">{nazwa ? nazwaKrotka : M.wszystkie}</h1>
+            <button type="button" class="bb-btn bb-btn--secondary mecze-glowa__ligi" aria-haspopup="dialog" aria-label={`${M.wybierzLige}: ${nazwa ?? M.wszystkieLigi}`} onClick={() => setLigiOtwarte(true)}>
+              <span>{nazwa ? nazwaKrotka : M.wszystkieLigi}</span>
+              <Ikona n="dol" klasa="bb-ico" />
+            </button>
+          </div>
         </header>
 
-        <PasekFiltrow id="m" filtry={filtryMeczow} szukaj={szukaj} onSzukaj={setSzukaj} ligi={liga ? null : ind} okna={okna} />
+        <PasekFiltrow id="m" filtry={filtryMeczow} szukaj={szukaj} onSzukaj={setSzukaj} ligi={filtrLig ? ind : null} okna={okna} />
 
         <div class="mecze-narzedzia">
           {!liga && (
@@ -243,11 +266,6 @@ function Lista({ ind, liga }: { ind: Indeks; liga?: string }) {
             {chip('wszystko', M.fWszystko, wOkresie.length)}
             {chip('pokrycie', M.fPokrycie, nPokrycie, M.fPokrycieOpis)}
             {chip('betbuilder', M.fBetbuilder, nBB, M.betbuilderOpis)}
-            <button type="button" class="bb-chip mecze-chipy__ligi" aria-pressed={!!liga} aria-haspopup="dialog" onClick={() => setLigiOtwarte(true)}>
-              <Ikona n="lista" klasa="bb-ico" />
-              {nazwa ? nazwaKrotka : M.ligi}
-              <Ikona n="dol" klasa="bb-ico" />
-            </button>
           </div>
         </div>
 

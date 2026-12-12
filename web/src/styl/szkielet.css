@@ -162,7 +162,7 @@ a.bb-btn { text-decoration: none; }
 @media (min-width: 1200px) {
   .mecze-uklad { grid-template-columns: 190px minmax(0, 1fr) var(--slip-w); }
   .mecze-uklad__bok { display: block; position: sticky; top: calc(var(--gora-h) + var(--pasek-test-h) + var(--space-6)); max-height: calc(100dvh - var(--gora-h) - var(--pasek-test-h) - 2 * var(--space-6)); overflow-y: auto; scrollbar-width: thin; margin: 0 calc(-1 * var(--space-2)); padding: 0 var(--space-2); }
-  .mecze-chipy__ligi { display: none; }
+  .mecze-glowa .mecze-glowa__ligi { display: none; }
 }
 
 /* menu lig (bb-side) */
@@ -179,7 +179,12 @@ a.bb-btn { text-decoration: none; }
 
 /* nagłówek: liga / wszystkie mecze, zakładki dni */
 .mecze-glowa { display: grid; gap: var(--space-1); }
-.mecze-glowa__tytul { margin: 0 0 var(--space-2); font-size: var(--text-display-l); line-height: 1.2; }
+.mecze-glowa__rzad { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.mecze-glowa__ligi { flex: none; max-width: 52%; padding: 0 var(--space-3); font-size: var(--text-label); }
+.mecze-glowa__ligi > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mecze-glowa__ligi .bb-ico { flex: none; width: 14px; height: 14px; }
+.mecze-glowa__tytul { margin: 0 0 var(--space-2); min-width: 0; font-size: var(--text-display-l); line-height: 1.2; }
+@media (max-width: 767px) { .mecze-glowa__tytul { margin: 0; font-size: var(--text-odds-l); } .mecze-glowa + .pasek-filtrow { margin-top: var(--space-0-5); } }
 @media (min-width: 768px) { .mecze-glowa__tytul { font-size: var(--text-display-xl); line-height: var(--row-h); } }
 .mecze-chipy { margin: var(--space-4) calc(-1 * var(--gutter)) var(--space-4); padding: 0 var(--gutter) 2px; }
 @media (min-width: 1024px) { .mecze-chipy { margin-inline: 0; padding-inline: 0; flex-wrap: wrap; } }

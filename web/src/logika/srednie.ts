@@ -1,6 +1,6 @@
 // Zakładka Statystyki meczu: słupki z ostatnich 10 meczów drużyny i średnia, do której się odnoszą (decyzja autora
 // 2026-12-12). Średnie są gotowe w pliku meczu (docs/kontrakty/typy.md, liczy je beatbuka/model/pokrycia.py):
-// - liga: mecze rozgrywek tego meczu z ostatnich 400 dni, osobno średnia gospodarzy i gości,
+// - liga: mecze rozgrywek tego meczu z ostatnich 400 dni, jedna wspólna średnia na drużynę w meczu,
 // - druzyna: do 10 ostatnich meczów drużyny ze statystyką, dom i wyjazd razem,
 // - miejsce: do 5 ostatnich meczów gospodarza u siebie albo gościa na wyjeździe,
 // - rywal: ile w ostatnich (do 10) meczach dzisiejszego rywala miały drużyny grające przeciw niemu.
@@ -13,7 +13,8 @@ export const MIN_LIGA = 20;
 export const MECZE_WYKRESU = 10;
 
 export type Strona = 'g' | 'a';
-export const ODNIESIENIA = ['liga', 'druzyna', 'miejsce', 'rywal'] as const;
+/** Kolejność na liście wyboru; pierwsza jest domyślna (decyzja autora 2026-12-12: średnia drużyny). */
+export const ODNIESIENIA = ['druzyna', 'liga', 'miejsce', 'rywal'] as const;
 export type Odniesienie = (typeof ODNIESIENIA)[number];
 
 export interface Srednia {
@@ -27,10 +28,13 @@ export interface Srednia {
 const srednia = (rodzaj: Odniesienie, wartosc: number | null | undefined, n: number | null | undefined): Srednia | null =>
   wartosc != null && Number.isFinite(wartosc) && (n ?? 0) > 0 ? { rodzaj, wartosc, n: n! } : null;
 
-/** Średnia ligi po stronie drużyny w tym meczu: gospodarz → średnia gospodarzy ligi, gość → średnia gości. Null poniżej MIN_LIGA. */
-export function sredniaLigi(st: StatystykaMeczu | null | undefined, strona: Strona): Srednia | null {
+/**
+ * Wspólna średnia ligi na drużynę w meczu (decyzja autora 2026-12-12). Plik ma osobno średnią gospodarzy i gości z tych
+ * samych meczów, więc wspólna to średnia tych dwóch liczb. Ta sama dla obu drużyn, „zdobyte” i „stracone”. Null poniżej MIN_LIGA.
+ */
+export function sredniaLigi(st: StatystykaMeczu | null | undefined): Srednia | null {
   const l = st?.liga;
-  return l && l.n >= MIN_LIGA ? srednia('liga', strona === 'g' ? l.gospodarz : l.gosc, l.n) : null;
+  return l && l.n >= MIN_LIGA ? srednia('liga', (l.gospodarz + l.gosc) / 2, l.n) : null;
 }
 
 /** Wybrana średnia bez zastępowania innej; null = brak danych. */
@@ -38,7 +42,7 @@ export function sredniaStatystyki(st: StatystykaMeczu | null | undefined, strona
   if (!st) return null;
   switch (rodzaj) {
     case 'liga':
-      return sredniaLigi(st, strona);
+      return sredniaLigi(st);
     case 'druzyna':
       return srednia('druzyna', st[strona]?.za, st[strona]?.n);
     case 'miejsce':

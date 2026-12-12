@@ -85,6 +85,7 @@ export const T = {
     najlepsze: 'Najlepsze pokrycia',
     ligi: 'Ligi',
     wybierzLige: 'Wybierz ligę',
+    wszystkieLigi: 'Wszystkie ligi',
     filtry: 'Filtry listy meczów',
     fWszystko: 'Wszystko',
     fPokrycie: 'Pokrycie ≥ 80%',
@@ -385,14 +386,14 @@ export const T = {
       odniesienie: 'Średnia odniesienia',
       /** Lista wyboru: co dokładnie znaczy każda średnia (docs/kontrakty/typy.md, beatbuka/model/pokrycia.py). */
       odniesienia: {
-        liga: 'Średnia ligi',
         druzyna: 'Średnia drużyny (ostatnie 10 meczów)',
+        liga: 'Średnia ligi',
         miejsce: 'Średnia u siebie / na wyjeździe (ostatnie 5)',
         rywal: 'Średnia tego, co traci rywal (ostatnie 10)',
       },
       /** Nazwa faktycznie użytej średniej przy wykresie drużyny. */
       nazwaSredniej: {
-        liga: (g: boolean) => (g ? 'średnia ligi, gospodarze' : 'średnia ligi, goście'),
+        liga: (_g: boolean, _n: number) => 'średnia ligi',
         druzyna: (_g: boolean, n: number) => `średnia drużyny, ${n} ${liczbaMnoga(n, 'mecz', 'mecze', 'meczów')}`,
         miejsce: (g: boolean, n: number) => `${g ? 'średnia u siebie' : 'średnia na wyjeździe'}, ${n} ${liczbaMnoga(n, 'mecz', 'mecze', 'meczów')}`,
         rywal: (_g: boolean, n: number) => `średnio traci rywal, ${n} ${liczbaMnoga(n, 'mecz', 'mecze', 'meczów')}`,

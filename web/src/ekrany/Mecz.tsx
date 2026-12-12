@@ -13,7 +13,7 @@ import { nazwaLigi } from '../logika/etykieta';
 import { FILTRY_DOMYSLNE, kierunekPoczatkowy, type Sort } from '../logika/filtry';
 import { listaMeczu, POKAZ_MECZU, SORT_DOMYSLNY, type SortMeczu } from '../logika/zdarzeniaMeczu';
 import { dataKrotka, kiedy, kurs, liczba, procent, STATY } from '../logika/format';
-import { dostepneOdniesienia, MIN_LIGA, slupkiDruzyny, sredniaWykresu, STATY_POKAZ, type Odniesienie, type Slupek, type Strona } from '../logika/srednie';
+import { dostepneOdniesienia, ODNIESIENIA, slupkiDruzyny, sredniaLigi, sredniaWykresu, STATY_POKAZ, type Odniesienie, type Slupek, type Strona } from '../logika/srednie';
 import { daneIndeksu, filtryMeczu, modelKuponow, type Trasa } from '../stan';
 import { T } from '../teksty';
 import type { MeczH2H, Para, PlikMeczu, Szczegoly, WierszFormy } from '../typy';
@@ -263,8 +263,8 @@ const S = M.statystyki;
 function ZakladkaStatystyki({ d, sz }: { d: PlikMeczu; sz: Szczegoly }) {
   const dostepne = STATY_POKAZ.filter((s) => sz.statystyki[s]?.g?.n || sz.statystyki[s]?.a?.n);
   const odniesienia = useMemo(() => dostepneOdniesienia(sz.statystyki), [sz]);
-  const [wybrane, setWybrane] = useState<Odniesienie>('liga');
-  const odniesienie = odniesienia.includes(wybrane) ? wybrane : (odniesienia[0] ?? 'druzyna');
+  const [wybrane, setWybrane] = useState<Odniesienie>(ODNIESIENIA[0]);
+  const odniesienie = odniesienia.includes(wybrane) ? wybrane : (odniesienia[0] ?? ODNIESIENIA[0]);
   const wykresy = useMemo(
     () =>
       STATY_POKAZ.map((s) => ({ s, g: slupkiDruzyny(sz.forma?.g, s), a: slupkiDruzyny(sz.forma?.a, s) })).filter((x) =>
@@ -309,12 +309,12 @@ function ZakladkaStatystyki({ d, sz }: { d: PlikMeczu; sz: Szczegoly }) {
           </div>
           {dostepne.map((s) => {
             const st = sz.statystyki[s]!;
-            const lg = st.liga && st.liga.n >= MIN_LIGA ? st.liga : null;
-            const max = Math.max(st.g?.za ?? 0, st.g?.przeciw ?? 0, st.a?.za ?? 0, st.a?.przeciw ?? 0, lg?.gospodarz ?? 0, lg?.gosc ?? 0) * 1.1 || 1;
-            const belka = (v: number | null | undefined, przeciw: boolean, lewa: boolean, ligaV: number | undefined) => (
+            const lg = sredniaLigi(st)?.wartosc;
+            const max = Math.max(st.g?.za ?? 0, st.g?.przeciw ?? 0, st.a?.za ?? 0, st.a?.przeciw ?? 0, lg ?? 0) * 1.1 || 1;
+            const belka = (v: number | null | undefined, przeciw: boolean, lewa: boolean) => (
               <span class={`belka${przeciw ? ' przeciw' : ''}`}>
                 <i style={{ width: `${((v ?? 0) / max) * 100}%` }} />
-                {ligaV != null && <span class="liga" style={{ [lewa ? 'right' : 'left']: `${(ligaV / max) * 100}%` }} />}
+                {lg != null && <span class="liga" style={{ [lewa ? 'right' : 'left']: `${(lg / max) * 100}%` }} />}
               </span>
             );
             const fm = (v: number | null | undefined) => (v != null ? liczba(v, 1) : T.aplikacja.brakDanych);
@@ -322,16 +322,16 @@ function ZakladkaStatystyki({ d, sz }: { d: PlikMeczu; sz: Szczegoly }) {
             return (
               <div class="rz" key={s}>
                 <div class="kol">
-                  <span class="strona lewa">{belka(st.g?.za, false, true, lg?.gospodarz)}<b>{fm(st.g?.za)}</b></span>
-                  <span class="strona lewa">{belka(st.g?.przeciw, true, true, lg?.gosc)}<b class="mute">{fm(st.g?.przeciw)}</b></span>
+                  <span class="strona lewa">{belka(st.g?.za, false, true)}<b>{fm(st.g?.za)}</b></span>
+                  <span class="strona lewa">{belka(st.g?.przeciw, true, true)}<b class="mute">{fm(st.g?.przeciw)}</b></span>
                 </div>
                 <span class="nazwa-st">
                   {nazwaStat(s)}
                   {k && <small class="prognoza" title={S.prognozaOpis}>{S.prognoza} {liczba(k[0], 1)}:{liczba(k[1], 1)}</small>}
                 </span>
                 <div class="kol">
-                  <span class="strona">{belka(st.a?.za, false, false, lg?.gosc)}<b>{fm(st.a?.za)}</b></span>
-                  <span class="strona">{belka(st.a?.przeciw, true, false, lg?.gospodarz)}<b class="mute">{fm(st.a?.przeciw)}</b></span>
+                  <span class="strona">{belka(st.a?.za, false, false)}<b>{fm(st.a?.za)}</b></span>
+                  <span class="strona">{belka(st.a?.przeciw, true, false)}<b class="mute">{fm(st.a?.przeciw)}</b></span>
                 </div>
               </div>
             );
