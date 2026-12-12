@@ -4,7 +4,7 @@ import { T } from '../teksty';
 import { Ikona } from './Ikona';
 
 /** Okno na <dialog>: fokus w środku, Esc i kliknięcie tła zamykają. */
-export function Okno(p: { otwarte: boolean; tytul: string; onZamknij: () => void; children: ComponentChildren; stopka?: ComponentChildren }) {
+export function Okno(p: { otwarte: boolean; tytul: string; onZamknij: () => void; children: ComponentChildren; stopka?: ComponentChildren; klasa?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -15,7 +15,7 @@ export function Okno(p: { otwarte: boolean; tytul: string; onZamknij: () => void
   return (
     <dialog
       ref={ref}
-      class="okno"
+      class={`okno${p.klasa ? ` ${p.klasa}` : ''}`}
       aria-labelledby="okno-tytul"
       onClose={p.onZamknij}
       onClick={(e) => {

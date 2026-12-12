@@ -1,63 +1,207 @@
-/* Kopia brand/zlota-noc-tokens.css (źródło: matekrys/design-system) + tokeny strony. */
+/* BeatBuka · design system (limonkowy, ciemny motyw domyślny).
+ * ŹRÓDŁO PRAWDY: design/beatbuka/tokens/tokens.css (generowany z tokens.json). Ten blok to jego kopia
+ * bez @import Google Fonts (fonty są hostowane ze strony: @fontsource-variable/archivo + inter, patrz main.tsx).
+ * Zgodność kopii pilnuje test web/scripts/tokeny.test.mjs. Zmiana koloru = najpierw tokens.json/tokens.css w design/,
+ * potem tutaj. Nie dopisuj tu własnych kolorów.
+ */
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0B0D11;
+  --surface-1: #14171D;
+  --surface-2: #1C2028;
+  --surface-3: #262B35;
+  --line: #2A303B;
+  --line-strong: #606B7D;
+  --ink: #F2F4F8;
+  --ink-muted: #9AA3B2;
+  --ink-faint: #6B7485;
+  --brand: #C6F432;
+  --brand-hover: #D4FF4F;
+  --brand-soft: #2A3410;
+  --brand-ink: #D4F56A;
+  --on-brand: #0E1116;
+  --hit: #2BD99A;
+  --hit-soft: #0F2E24;
+  --mid: #F5B53D;
+  --mid-soft: #33270F;
+  --miss: #FF6B78;
+  --miss-soft: #3A1A20;
+  --live: var(--miss);
+  --odds-up: var(--hit);
+  --odds-down: var(--miss);
+  --focus: #D4F56A;
+  --scrim: #000000b3;
+  --shadow-card: 0 1px 0 #ffffff0a inset, 0 8px 24px #00000059;
+  --shadow-sheet: 0 -12px 40px #000000a6;
+  --shadow-focus: 0 0 0 2px #0B0D11, 0 0 0 4px #D4F56A;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F4F6FA;
+  --surface-1: #FFFFFF;
+  --surface-2: #EDF0F5;
+  --surface-3: #E1E6EE;
+  --line: #D6DCE5;
+  --line-strong: #7A8495;
+  --ink: #0E1116;
+  --ink-muted: #545E6E;
+  --ink-faint: #8A94A4;
+  --brand: #B8E62A;
+  --brand-hover: #A8D41E;
+  --brand-soft: #F1FBD0;
+  --brand-ink: #4A6600;
+  --on-brand: #0E1116;
+  --hit: #087A54;
+  --hit-soft: #DCF5EA;
+  --mid: #8A5905;
+  --mid-soft: #FBEFD6;
+  --miss: #BE1E35;
+  --miss-soft: #FCE2E5;
+  --live: var(--miss);
+  --odds-up: var(--hit);
+  --odds-down: var(--miss);
+  --focus: #4A6600;
+  --scrim: #0e111666;
+  --shadow-card: 0 1px 2px #0e111614, 0 8px 24px #0e11160f;
+  --shadow-sheet: 0 -12px 40px #0e111633;
+  --shadow-focus: 0 0 0 2px #FFFFFF, 0 0 0 4px #4A6600;
+}
 :root {
-  --color-bg: #0A0A0B;
-  --color-surface: #141416;
-  --color-surface2: #1E1E22;
-  --color-line: #2A2A30;
-  --color-ink: #F5F5F6;
-  --color-mute: #9B9BA5;
-  --color-accent: #FFD60A;
-  --color-accent-ink: #111111;
-  --color-selected: #FFFFFF;
-  --color-selected-ink: #0A0A0B;
-  --color-win: #2FD67B;
-  --color-loss: #FF4D5E;
-  --color-live: #FF4D5E;
-  --color-draw: #8A8A94;
-  --font-display: 'Inter Tight', sans-serif;
-  --font-body: Inter, sans-serif;
-  --font-numeric: 'Inter Tight', sans-serif;
-  --font-display-weight: 800;
-  --font-display-tracking: -0.03em;
-  --font-display-case: none;
-  --radius-card: 12px;
-  --radius-button: 10px;
-  --radius-control: 8px;
+  --space-0-5: 2px;
+  --space-1: 3px;
+  --space-2: 6px;
+  --space-2-5: 8px;
+  --space-3: 10px;
+  --space-4: 13px;
+  --space-5: 16px;
+  --space-6: 18px;
+  --space-8: 26px;
+  --space-10: 32px;
+  --space-12: 38px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
   --radius-pill: 999px;
-  --effects-card-shadow: none;
-  --effects-glow: radial-gradient(60% 50% at 95% 0%, rgba(255,214,10,.10), transparent 70%);
+  --tap-min: 44px;
+  --control-h-sm: 30px;
+  --row-h: 34px;
+  --odds-h: 34px;
+  --odds-h-compact: 30px;
+  --bar-h: 5px;
+  --topbar-h: 52px;
+  --tabbar-h: 56px;
+  --content-max: 1280px;
+  --slip-w: 300px;
+  --text-caption: 11px;
+  --text-small: 11.5px;
+  --text-label: 12px;
+  --text-body: 13px;
+  --text-title: 14px;
+  --text-lead: 16px;
+  --text-display-m: 17px;
+  --text-odds-l: 19px;
+  --text-display-l: 24px;
+  --text-stat-xl: 29px;
+  --text-display-xl: 34px;
+  --text-input: 13px;
+  --bp-tablet: 768px;
+  --bp-desktop: 1200px;
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
+  --font-display: 'Archivo Variable', Archivo, "Arial Narrow", system-ui, sans-serif;
+  --font-sans: 'Inter Variable', Inter, system-ui, "Segoe UI", Roboto, sans-serif;
+}
+/* telefon i ekrany dotykowe: skala ok. 10% mniejsza od pierwotnej (komputer ok. 15%) */
+@media (max-width: 767px), (pointer: coarse) { :root {
   --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-10: 40px;
-  --space-12: 48px;
+  --space-2: 7px;
+  --space-2-5: 9px;
+  --space-4: 14px;
+  --space-5: 17px;
+  --space-6: 20px;
+  --space-8: 28px;
+  --space-10: 36px;
+  --space-12: 42px;
+  --control-h-sm: 36px;
+  --row-h: 44px;
+  --odds-h: 40px;
+  --odds-h-compact: 36px;
+  --topbar-h: 50px;
+  --text-small: 12px;
+  --text-label: 13px;
+  --text-body: 13.5px;
+  --text-title: 15px;
+  --text-display-m: 18px;
+  --text-odds-l: 20px;
+  --text-display-l: 25px;
+  --text-stat-xl: 31px;
+  --text-display-xl: 36px;
+  --text-input: 16px;
+} }
+
+/* ---------------------------------------------------------------------------
+ * Warstwa zgodności: stare nazwy używane w app.css (z czasów „Złotej Nocy”)
+ * wskazują na tokeny BeatBuka. W NOWYM kodzie używaj nazw DS (--bg, --surface-1, --brand, --hit…),
+ * nie tych aliasów i nie wpisuj kolorów na sztywno.
+ * ------------------------------------------------------------------------- */
+:root {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface-1);
+  --color-surface2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-mute: var(--ink-muted);
+  /* akcent = limonka DS: akcje, zaznaczenie, value; tekst na limonce zawsze ciemny */
+  --color-accent: var(--brand);
+  --color-accent-hover: var(--brand-hover);
+  --color-accent-ink: var(--on-brand);
+  --color-accent-soft: color-mix(in srgb, var(--brand) 12%, transparent);
+  /* zaznaczenie w segmentach i chipach: jasne tło, ciemny tekst (jak bb-chip[aria-pressed]) */
+  --color-selected: var(--ink);
+  --color-selected-ink: var(--bg);
+  /* trafienie / pudło */
+  --color-win: var(--hit);
+  --color-win-soft: color-mix(in srgb, var(--hit) 14%, transparent);
+  --color-loss: var(--miss);
+  --color-loss-soft: color-mix(in srgb, var(--miss) 12%, transparent);
+  --color-live: var(--live);
+  --color-draw: var(--ink-faint);
+  /* progi pokryć (logika/progi.ts): średni pasek jasnoszary, słaby ciemniejszy */
+  --color-neutralny: var(--ink-muted);
+  /* seria na wykresach i stany informacyjne: limonka DS */
+  --color-series: var(--brand);
+  --color-series-soft: color-mix(in srgb, var(--brand) 16%, transparent);
+  /* BetBuilder: plakietka limonkowa z ciemnym tekstem i limonkowy pasek przy zdarzeniach grupy */
+  --color-betbuilder: var(--brand);
+  --color-betbuilder-ink: var(--on-brand);
+  /* nazwy drużyn na karcie kuponu: tekst podstawowy */
+  --color-druzyny: var(--ink);
+  --color-ink-soft: color-mix(in srgb, var(--ink) 8%, transparent);
+
+  --font-body: var(--font-sans);
+  --font-numeric: var(--font-sans);
+  --font-display-weight: 800;
+  --font-display-tracking: -0.01em;
+  --font-display-stretch: 112%;
+
+  --radius-card: var(--radius-md);
+  --radius-button: var(--radius-md);
+  --radius-control: var(--radius-sm);
+  --effects-glow: radial-gradient(60% 50% at 95% 0%, color-mix(in srgb, var(--brand) 9%, transparent), transparent 70%);
+
   --font-size-xs: 13px;
   --font-size-sm: 14px;
-  --font-size-base: 16px;
+  --font-size-base: 15px;
   --font-size-lg: 20px;
   --font-size-xl: 28px;
-  --font-size-2xl: 36px;
-  --font-size-3xl: 52px;
-  --touch-target: 44px;
-}
-/* Uzupełnienia strony (spec: Ekrany i wygląd) */
-:root {
-  --color-series: #4DA3FF;
-  /* średni poziom progów (logika/progi.ts): tekst w kolorze podstawowym (--color-ink), pasek neutralny jasnoszary */
-  --color-neutralny: #C9C9D1;
-  /* BetBuilder: plakietka (biały tekst, kontrast 4,75:1) i pasek przy zdarzeniach grupy */
-  --color-betbuilder: #E11D2E;
-  /* nazwy drużyn na karcie kuponu: jasny chłodny niebieski (8,3:1 na --color-surface2) */
-  --color-druzyny: #8FB8FF;
-  --color-series-soft: rgba(77, 163, 255, .16);
-  --color-accent-soft: rgba(255, 214, 10, .12);
-  --color-ink-soft: rgba(245, 245, 246, .08);
+  --font-size-2xl: 40px;
+  --touch-target: var(--tap-min);
+
+  /* układ strony */
   --sidebar-w: 248px;
-  --bottom-h: 64px;
-  --content-max: 1240px;
+  --bottom-h: var(--tabbar-h);
   --ease: cubic-bezier(.2, .7, .2, 1);
 }

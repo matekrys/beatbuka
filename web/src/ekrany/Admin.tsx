@@ -8,6 +8,7 @@ import { Segment } from '../komponenty/Segment';
 import { Blad, Pusty, SzkieletLista } from '../komponenty/Stany';
 import { pokaz } from '../komunikat';
 import { dataKrotka, dzienPL, ileTemu, jednostki, kiedy, procent } from '../logika/format';
+import { nazwaZrodla } from '../logika/zrodlo';
 import { daneIndeksu, idz, oknoLogowania, uzytkownik } from '../stan';
 import { T } from '../teksty';
 import { WidokHistorii } from './Historia';
@@ -126,7 +127,6 @@ function Osoby() {
         </div>
         <span class="mute num">{O.liczba(lista.length)}</span>
       </div>
-      <p class="mute opis-panelu">{O.opis}</p>
       {!lista.length ? <Pusty tytul={O.brakWynikow} /> : (
         <Tabela>
           <thead>
@@ -192,7 +192,6 @@ function WidokOsoby({ id }: { id: string }) {
           {przycisk(o)}
         </div>
       </section>
-      <p class="mute opis-panelu" style={{ margin: '12px 0' }}>{T.historia.tylkoOdczyt}</p>
       <WidokHistorii key={id} zakres={`osoba:${id}`} />
       {okno}
     </>
@@ -238,7 +237,7 @@ function Api() {
                 {l ? <span class="tor" role="img" aria-label={`${Math.round((v / l) * 100)}%`}><i class={v / l > 0.8 ? 'duzo' : ''} style={{ width: `${Math.min(100, (v / l) * 100)}%` }} /></span> : <span class="mute">{P.bezLimitu}</span>}
               </div>
             );
-            return <tr key={x.zrodlo}><td><b>{x.zrodlo}</b></td><td>{pas(x.dzis, x.limitDzien)}</td><td>{pas(x.miesiac, x.limitMiesiac)}</td></tr>;
+            return <tr key={x.zrodlo}><td><b>{nazwaZrodla(x.zrodlo)}</b></td><td>{pas(x.dzis, x.limitDzien)}</td><td>{pas(x.miesiac, x.limitMiesiac)}</td></tr>;
           })}
         </tbody>
       </Tabela>
@@ -306,10 +305,8 @@ function Reczne() {
     );
   return (
     <>
-      <p class="mute opis-panelu">{R.opis}</p>
       {lista}
       <h2 class="sekcja-tytul">{R.dziennik}</h2>
-      <p class="mute opis-panelu">{R.dziennikOpis}</p>
       {!dz.s ? <SzkieletLista ile={2} h={44} /> : dz.s.b ? <Blad opis={dz.s.b} onPonow={dz.ponow} /> : !dz.s.d!.length ? <Pusty tytul={R.dziennikPusty} /> : (
         <Tabela>
           <thead><tr><th>{R.dziennikKolumny.kiedy}</th><th>{R.dziennikKolumny.kto}</th><th>{R.dziennikKolumny.obiekt}</th><th>{R.dziennikKolumny.opis}</th><th>{R.dziennikKolumny.zmiana}</th><th>{R.dziennikKolumny.uwagi}</th></tr></thead>
@@ -342,14 +339,13 @@ function Reczne() {
           <>
             <div>
               <b>{cel.zdarzenie}</b>
-              <div class="mute" style={{ fontSize: 13.5 }}>{cel.mecz}{cel.start ? ` · ${kiedy(cel.start)}` : ''} · {R.kolumny.kupony}: {cel.kupony}</div>
+              <div class="mute" style={{ fontSize: 'var(--text-small)' }}>{cel.mecz}{cel.start ? ` · ${kiedy(cel.start)}` : ''} · {R.kolumny.kupony}: {cel.kupony}</div>
             </div>
             <Segment etykieta={T.historia.rozliczZdarzenia} wartosc={wynik} onZmiana={setWynik} opcje={(['wygrane', 'przegrane', 'zwrot'] as const).map((id) => ({ id, nazwa: R[NA_STATUS[id]] }))} />
             <div class="pole-tekst">
               <label for="rr-uwagi">{R.uwagi}</label>
               <input id="rr-uwagi" class="tekst-zwykly" value={uwagi} maxLength={300} placeholder={T.historia.rozliczUwagiPrzyklad} onInput={(e) => setUwagi((e.target as HTMLInputElement).value)} />
             </div>
-            <p class="mute" style={{ fontSize: 13 }}>{T.historia.rozliczOpis}</p>
           </>
         )}
       </Okno>
@@ -382,7 +378,7 @@ function Zlecenia() {
             ))}
           </tbody>
         </Tabela>
-        <button class="przycisk" style={{ marginTop: 12 }} onClick={demo} disabled={WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}><Ikona n="kupony" /> {Z.nowe}</button>
+        <button class="przycisk" style={{ marginTop: 'var(--space-3)' }} onClick={demo} disabled={WERSJA_TESTOWA} title={WERSJA_TESTOWA ? T.test.zapisWylaczony : undefined}><Ikona n="kupony" /> {Z.nowe}</button>
       </>
     )} />
   );
@@ -394,7 +390,6 @@ function Ligi() {
   if (!ind) return <SzkieletLista ile={4} h={44} />;
   return (
     <>
-      <p class="mute" style={{ fontSize: 14, marginBottom: 12 }}>{L.opis}</p>
       <Tabela>
         <thead><tr><th>{L.kolumny.liga}</th><th>{L.kolumny.klucz}</th><th>{L.kolumny.staty}</th><th class="prawo">{L.kolumny.mecze}</th></tr></thead>
         <tbody>
@@ -436,7 +431,6 @@ export function EkranAdmin({ zakladka, id }: { zakladka: string; id?: string }) 
     <div class="naglowek-ekranu">
       <div>
         <h1>{A.tytul}</h1>
-        <p>{A.opis}</p>
       </div>
     </div>
   );
@@ -461,10 +455,10 @@ export function EkranAdmin({ zakladka, id }: { zakladka: string; id?: string }) 
           <a key={z} href={`#/admin/${z}`} aria-selected={akt === z} aria-current={akt === z ? 'page' : undefined}>{A.zakladki[z]}</a>
         ))}
       </nav>
-      <div style={{ marginTop: 18 }}>
+      <div style={{ marginTop: 'var(--space-4)' }}>
         {akt === 'osoby' && id ? <WidokOsoby id={id} /> : <W />}
       </div>
-      {bramka.rodzaj === 'atrapa' && <p class="mute" style={{ fontSize: 12.5, marginTop: 14 }}>{A.demo}</p>}
+      {bramka.rodzaj === 'atrapa' && <p class="mute" style={{ fontSize: 'var(--text-small)', marginTop: 'var(--space-3)' }}>{A.demo}</p>}
     </>
   );
 }

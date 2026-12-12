@@ -8,7 +8,7 @@ Przeglądarkowa apka, która przelicza ofertę piłkarską Superbetu, liczy pewn
 
 - Projekt (źródło prawdy): [Claude Docs](https://claude.ai/artifact/2bV1QMVon6khmMWGXwZ4Xz)
 - Kopia projektu w repo: [`docs/superpowers/specs/2026-12-01-beatbuka-design.md`](docs/superpowers/specs/2026-12-01-beatbuka-design.md)
-- Wygląd: design system „Złota Noc” z [`matekrys/design-system`](https://github.com/matekrys/design-system), tokeny w [`brand/zlota-noc-tokens.css`](brand/zlota-noc-tokens.css)
+- Wygląd: design system BeatBuka (limonkowy, od 2026-12-11) w [`design/beatbuka/`](design/beatbuka/README.md), podgląd: [strona DS](https://claude.ai/artifact/RPD1hj4DNTNPh9t4DUbi6Z). Zasady dla Claude: [`CLAUDE.md`](CLAUDE.md). Wcześniej „Złota Noc” z `matekrys/design-system`.
 
 ## Etapy
 
@@ -24,18 +24,30 @@ Przeglądarkowa apka, która przelicza ofertę piłkarską Superbetu, liczy pewn
 
 Każdy etap powstaje w osobnej sesji Claude Code.
 
+## Wersja testowa test/kupony-proste
+
+Podgląd: https://matekrys.github.io/beatbuka/test/ (Ctrl+F5). Porównanie: [`reports/porownania/test-kupony-proste.md`](reports/porownania/test-kupony-proste.md), zrzuty stara vs nowa: `docs/zrzuty/test-kupony-proste/`.
+
+- **Cel kursu zamiast widełek** (decyzja autora 2026-12-11): `~2,5` · `~3,5` · `~5` · `Własny` (jedna liczba). Kupon ma kurs łączny od celu do celu +15% (~2,5 → 2,50–2,88), a gdy tam nic nie ma, w ±15%; w oknie wygrywa najwyższa szansa (`CELE`, `oknaCelu` w `kupony/kupony.ts`). Przedziały 5–10 i 100+ zniknęły z ekranu (zlecenia admina dalej mają od–do).
+- **Ekran „pyk pyk”:** na wierzchu model, kurs i termin (Dziś / 24 h / 72 h). Reszta pod jednym zwiniętym przyciskiem „Więcej ustawień” z licznikiem zmienionych: pewność (domyślnie **Automatyczna**: najwyższy próg 90 → 70%, przy którym jest kupon w tolerancji kursu; próg na karcie kuponu, alternatywy mogą mieć niższy), rodzaj kuponu, zdarzeń w BetBuilderze, liczba zdarzeń, podatek, min. kurs, value, ligi, rynki, „Przywróć domyślne”.
+- ~~Najwyżej 2 zdarzenia z jednej statystyki na kuponie~~ **odwołane tego samego dnia** (decyzja autora 2026-12-11 wieczorem, gałąź `test/nowy-wyglad`): „wybieramy najlepsze pewności. Jak będą różne, to będą same różne”. Kupony znowu składają się ze zdarzeń o najwyższej pewności bez względu na statystykę, na stronie i w kuponach apki.
+- **Min. kurs zdarzenia 1,15** domyślnie (Kupony, Typy, kupony apki). Zapisane w przeglądarce dawne domyślne (1,20, 1,10) zmieniają się na 1,15; ręcznie ustawione progi zostają (filtry Kuponów: klucz `kupony.v4` z przeniesieniem z `kupony.v3`, Typy: pole `wersja`).
+- **Kupony apki do statystyk:** co rano 3 cele × 5 progów (70–90%) × 2 modele × 3 warianty BetBuildera = 90 kombinacji, z każdej najlepszy kupon i 2 alternatywy (do 270 dziennie). Każdy kupon zapisuje cel, próg, model, wariant i miejsce; Historia ma filtry „BetBuilder” i „Miejsce” oraz zestawienie 90 kombinacji. Wymaga bramki z migracją `0004_kupony_apki_cele.sql` (wstecznie zgodna, opis w raporcie).
+
 ## Wersja testowa test/pokrycia
 
 Podgląd: https://matekrys.github.io/beatbuka/test/ (obok wersji głównej, te same dane z przebiegu). Porównanie modeli:
 [`reports/porownania/test-pokrycia.md`](reports/porownania/test-pokrycia.md). Zrzuty stara vs nowa: `docs/zrzuty/test-pokrycia/`.
 
 - **Dwa modele pewności**, przełącznik na ekranach Typy, Mecz i Kupony, jeden wspólny wybór (pamiętany w przeglądarce):
-  „**Siła drużyn i rynek**” (plakietka „Zalecany”, domyślny; w kodzie model statystyczny) i „**Same pokrycia**”
-  (w kodzie Model pokryć). Opis modelu pod przełącznikiem w Typach i Kuponach. Pewność, value i sortowanie idą za
+  „**Siła drużyn**” (plakietka „Zalecany”, domyślny; w kodzie model statystyczny; do 2026-12-11 „Siła drużyn i rynek”)
+  i „**Same pokrycia**” (w kodzie Model pokryć). Opis modelu tylko w dymku (i) przy przełączniku: „Siła drużyn” liczy
+  pokrycia (jak często zdarzenie wchodziło w ostatnich meczach) i dokłada siłę obu drużyn oraz rywala, z przykładem
+  na prawdziwym meczu; „Same pokrycia” to tylko statystyki, bez siły rywala. Interfejs nie wspomina o Pinnacle. Pewność, value i sortowanie idą za
   wybranym modelem. „Same pokrycia”: tylko zdarzenia z historią obu drużyn (≥ 5 z ostatnich 10), pewność najwyżej 99%,
   wysokie szanse zawyżone (sprawdzenie 2025/26: zapowiedź 80–90%, weszło 76%).
 - **Pokrycia jako paski** zamiast kwadracików: Forma 5 · Forma 10 · D/W 5 · D/W 10 · H2H · Górna ½,
-  każda kolumna „x/y” z paskiem (≥ 80% zielony, 60–79% zwykły tekst, < 60% szary). Średnia pokryć nie ma
+  każda kolumna „x/y” z paskiem (od 2026-12-11: ≥ 80% `--hit`, 60–79% `--mid`, < 60% `--miss`, `web/src/logika/progi.ts`). Średnia pokryć nie ma
   własnej kolumny (zostaje w danych: z niej kurs z pokryć i pewność „Same pokrycia”). Na komputerze to kolumny
   tabeli Typów i wiersza zdarzenia w Meczu, z sortowaniem po kliknięciu nagłówka; na telefonie skrót Forma 5 · D/W 5 · H2H
   z rozwinięciem (pozostałe okna), jak w Kuponach. **Podpowiedź z rozbiciem na drużyny** (najechanie, fokus albo dotknięcie
@@ -62,7 +74,8 @@ Podgląd: https://matekrys.github.io/beatbuka/test/ (obok wersji głównej, te s
   składa kupon wyłącznie z grup ≥ 2 zdarzeń z jednego meczu. „Same pokrycia” bez zdarzeń z flagą „podejrzane”.
 - Kupony (wersja testowa 2026-12-09): **Pewność od 70% (domyślnie) | 75% | 80% | 85% | 90%** w obu modelach, bez
   „dowolna” (zapisane w przeglądarce „dowolna” albo próg poniżej 70% wraca do 70%; Typy bez zmian). **Zdarzeń
-  w BetBuilderze: 2 (domyślnie) | 3 | 4**, ten sam limit (2) w kuponach apki (`maksBB` w filtrze `beatbuka/bramka.py`).
+  w BetBuilderze: Dowolnie (domyślnie od 2026-12-11, `maksBB: 0`: tyle, ile przepuszczą wykluczenia rodziny rynku
+  i limit zdarzeń kuponu) | do 2 | do 3 | do 4**; kupony apki zostają przy 2 (`maksBB` w filtrze `beatbuka/bramka.py`).
   **Monotoniczność:** luźniejszy filtr nigdy nie daje gorszego najlepszego kuponu niż ostrzejszy (próg pewności,
   rozmiar grupy BetBuilder, „Dowolny” wobec „Bez” i „Tylko BetBuilder”); test własności w `kupony/kupony.test.ts`.
 - **Bez kontroli rynkiem poza kuponami** (decyzja autora 2026-12-09, kalibracja na żywo 2–8.12: bez rynku zapowiedź

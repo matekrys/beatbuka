@@ -49,6 +49,8 @@ export interface ZdarzenieKuponu {
 
 /** Model pewności kombinacji kuponu apki. */
 export type ModelKombinacji = 'stat' | 'pokrycia';
+/** Wariant BetBuildera kombinacji kuponu apki (od 2026-12-11): rodzaj kuponu Dowolny / Tylko BetBuilder / Bez BetBuildera. */
+export type WariantBb = 'dowolny' | 'tylko' | 'bez';
 export interface KuponZapisany {
   id: string;
   utworzono: string;
@@ -69,6 +71,9 @@ export interface KuponZapisany {
   model?: ModelKombinacji | null;
   prog?: number | null;
   szansa?: number | null;
+  /** Od 2026-12-11: wariant BetBuildera i miejsce (0 najlepszy, 1–2 alternatywy); null w starszych kuponach. */
+  wariantBb?: WariantBb | null;
+  miejsce?: number | null;
   /** Ręczny wynik całego kuponu ustawiony przez admina (ma pierwszeństwo przed zdarzeniami) i uwagi. */
   statusReczny?: 'wygrany' | 'przegrany' | 'zwrot' | null;
   uwagi?: string | null;
@@ -109,12 +114,17 @@ export interface FiltrKombinacji {
   przedzial?: string | null;
   model?: ModelKombinacji | null;
   prog?: number | null;
+  wariant?: WariantBb | null;
+  /** 0 = najlepszy kupon, 1–2 = alternatywy; puste = wszystkie. */
+  miejsce?: number | null;
 }
-/** Wiersz zestawienia kombinacji kuponów apki (przedział × model × próg pewności). */
+/** Wiersz zestawienia kombinacji kuponów apki (cel kursu × model × próg pewności × wariant BetBuildera). */
 export interface WierszKombinacji {
   przedzial: string;
   model: ModelKombinacji;
   prog: number;
+  /** null: kombinacja sprzed 2026-12-11 (rodzaj Dowolny, sam najlepszy kupon). */
+  wariant: WariantBb | null;
   kupony: number;
   rozliczone: number;
   wygrane: number;
@@ -240,7 +250,7 @@ export interface Bramka {
   poprawKupon(id: string, z: PoprawkaKuponu): Promise<KuponZapisany>;
   statystyki(zakres: ZakresHistorii, podatek: TrybPodatku, filtr: FiltrZagrane, kombinacja?: FiltrKombinacji): Promise<Statystyki>;
   /** Zestawienie 24 kombinacji kuponów apki. */
-  kombinacje(podatek: TrybPodatku): Promise<WierszKombinacji[]>;
+  kombinacje(podatek: TrybPodatku, miejsce?: number | null): Promise<WierszKombinacji[]>;
   admin: {
     osoby(): Promise<Osoba[]>;
     /** Blokada (true) albo odblokowanie konta (zapis). */

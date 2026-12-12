@@ -8,10 +8,15 @@ Wszystkie teksty strony są w jednym pliku: [`web/src/teksty.ts`](../web/src/tek
 2. **Bez emoji, wykrzykników i entuzjazmu.** Nie piszemy „Świetnie!”, „Oto Twoje typy”, „Gotowe do akcji”, „Niestety…”. Bez metafor, żartów i opisów „AI”, „inteligentny”.
 3. **Zwrot do użytkownika** bezosobowy albo na „Ty” w trybie rozkazującym: „Wybierz przedział kursu”, „Zaloguj się, aby zobaczyć historię”. Nie „Możesz teraz wybrać…”.
 4. **Komunikat błędu mówi, co się stało i co zrobić**: „Nie udało się pobrać danych. Spróbuj ponownie za kilka minut.”
-5. **Liczby po polsku**: kurs `2,10` (zawsze dwa miejsca), pewność `86%`, value `+12,5%` i `−1,0%` (minus typograficzny), stawka i bilans w jednostkach `1 j`, `+3,42 j`. Czas zawsze polski: „dziś 20:30”, „jutro 18:00”, „czw 19:00”.
+5. **Liczby po polsku**: kurs bukmachera z kropką `2.10` (zawsze dwa miejsca, jak w design systemie; decyzja autora 2026-12-11, wersja testowa test/nowy-wyglad), także cel kursu kuponu na ekranie „~2.5 · ~3.5 · ~5” (w bramce i kuponach apki zapis „~2,5” zostaje jako klucz kombinacji; `celNaEkranie` w `web/src/logika/format.ts`), pewność `86%`, value `+12,5%` i `−1,0%` (minus typograficzny), stawka i bilans w jednostkach `1 j`, `+3,42 j`. Czas zawsze polski: „dziś 20:30”, „jutro 18:00”, „czw 19:00”.
 6. **Bez długich myślników jako ozdobnika.** Półpauza (–) tylko między drużynami („Lech – Legia”) i w przedziałach („2,5–3,5”). Separator w wierszu informacji: kropka środkowa „·”.
 7. **Wielka litera** tylko na początku etykiety i w nazwach własnych. Bez kropki na końcu etykiet i przycisków; kropka na końcu pełnych zdań w komunikatach.
 8. **Wartość nieznana** to „—” albo jawny komunikat („Brak statystyk”), nigdy zero.
+
+9. **Bez opisów małym drukiem** (decyzja autora 2026-12-11: „wyjeb wszędzie te zbędne opisy małym drukiem co, czym jest”). Bez podtytułów ekranów, objaśnień pod polami i dopisków „wkrótce”. Liczby i dane zostają (np. „z pokryć 1.07”, liczba zdarzeń). Objaśnienia tylko w dymku ikony (i) albo w `title`. Na stałe zostają: pasek 18+ (jedno zdanie), pasek „Wersja testowa” i jedna linia świeżości danych.
+10. **W interfejsie nie podajemy nazwy bukmachera** (decyzja autora 2026-12-12). Piszemy „bukmacher”, „oferta bukmachera”, „kurs u bukmachera”, a źródło
+    kursów w Administracji to „Oferta”. Dotyczy wszystkiego, co dostaje przeglądarka: tekstów, `index.html`, kodu i plików danych. Nie wpisujemy też
+    innego bukmachera ani nieprawdziwego źródła. Pilnuje tego `web/scripts/sprawdz-paczke.mjs` na końcu `npm run build`.
 
 ## Słowniczek
 
@@ -21,9 +26,10 @@ Wszystkie teksty strony są w jednym pliku: [`web/src/teksty.ts`](../web/src/tek
 | typy | ekran z rankingiem zdarzeń | propozycje AI |
 | kupon | zestaw zdarzeń z kursem łącznym | slip, zakład łączony |
 | betbuilder | kilka zdarzeń z jednego meczu na jednym kuponie; w interfejsie **BetBuilder** (plakietka, filtr „Rodzaj kuponu: Dowolny · Tylko BetBuilder · Bez BetBuildera”, odmiana: BetBuildera, BetBuilderze), w kodzie i dokumentacji „betbuilder” | bet builder, SuperBets, Superbets |
-| Siła drużyn i rynek (Zalecany) / Same pokrycia | przełącznik modelu pewności na ekranach Typy, Mecz i Kupony (w kodzie: model statystyczny / Model pokryć) | model AI, Model statystyczny |
+| Siła drużyn (Zalecany) / Same pokrycia | przełącznik modelu pewności na ekranach Pokrycia, Mecz i Kupony (w kodzie: model statystyczny / Model pokryć). Opis tylko w dymku (i) przy przełączniku, prostym językiem, 3–4 krótkie zdania bez liczb typu „średnio 3,0 gola” (decyzja autora 2026-12-11): „Same pokrycia” = jak często zdarzenie wchodziło (8 na 10 = ok. 80%), „Siła drużyn” = też z kim drużyny grały (przykład z poprawką na rywala, 9/10 → np. 60%). Od 2026-12-11 bez „i rynek” i bez wzmianek o Pinnacle w interfejsie | Siła drużyn i rynek, model AI, Model statystyczny, Pinnacle |
 | pokrycia | okna Forma 5 · Forma 10 · D/W 5 · D/W 10 · H2H · Górna ½ · Średnia, zapis „x/y” | hit rate |
-| kurs | kurs Superbetu bez podatku | cena, mnożnik |
+| średnia ligi / drużyny / u siebie / na wyjeździe / średnio traci rywal | średnia, do której odnoszą się słupki w Statystykach meczu; podpis wykresu zawsze nazywa średnią faktycznie użytą | benchmark, średnia referencyjna |
+| kurs | kurs bukmachera bez podatku | cena, mnożnik |
 | kurs uczciwy | 1 / pewność | fair odds |
 | pewność | szansa wejścia zdarzenia, w procentach | prawdopodobieństwo AI |
 | value | pewność × kurs × (1 − podatek) − 1 | przewaga, okazja |
@@ -35,7 +41,11 @@ Wszystkie teksty strony są w jednym pliku: [`web/src/teksty.ts`](../web/src/tek
 | do rozliczenia | czeka na rozliczenie ręczne przez administratora | do ręcznego |
 | aktualizacja danych | przebieg pobierania oferty, statystyk i kursów | przebieg, odpalenie |
 | kod dostępu | logowanie zapasowe administratora (tylko PowerShell, bez pola na stronie) | hasło |
-| kombinacja | kupon dzienny aplikacji: przedział × model × próg pewności, np. „2,5–3,5 · Siła i rynek · od 80%” | wariant, konfiguracja |
+| kombinacja | kupon dzienny aplikacji: cel kursu × model × próg pewności × rodzaj BetBuildera, np. „~2.5 · Siła drużyn · od 80% · Tylko BB” (do 10.12: przedział × model × próg) | wariant, konfiguracja |
+| kupon (wirtualny) | kupon składany przyciskiem „Dodaj do kuponu” (ikona +) przy zdarzeniu albo klikiem w kurs 1X2; na komputerze kolumna „Kupon”, na telefonie pasek „Kupon (N) · @ kurs” i arkusz od dołu; „Pewność kuponu”, „Łączny kurs”, „Stawka”, „Możliwa wygrana”, „Zapisz”, „Wyczyść” | koszyk, slip, zakład |
+| pewność kuponu | łączna szansa zdarzeń kuponu (z korektą BetBuildera i, w modelu „Siła drużyn”, z korektą kalibracyjną kuponu) | szansa wygranej |
+| cel kursu | kurs łączny, do którego algorytm dobiera kupon: „~2.5”, „~3.5”, „~5”, „Własny”; kupon od celu do celu +15%, a gdy tam nic nie ma, do 15% poniżej | przedział (od 11.12) |
+| pewność automatyczna | najwyższy próg pewności zdarzeń (90 → 70%), przy którym da się złożyć kupon o wybranym kursie; próg widać na karcie kuponu | auto, smart |
 | brak kuponu | kombinacja dnia, która nie dała kuponu (bez stawki) | pusty kupon |
 | rozliczone ręcznie | wynik ustawiony przez administratora, ma pierwszeństwo przed automatem | ręczniak |
 | tryb demonstracyjny | strona działa na danych przykładowych bramki | atrapa (w interfejsie) |
@@ -45,7 +55,7 @@ Wszystkie teksty strony są w jednym pliku: [`web/src/teksty.ts`](../web/src/tek
 | Sytuacja | Tekst |
 | --- | --- |
 | przycisk odświeżania | „Odśwież dane” |
-| pasek świeżości | „Ostatnia aktualizacja: dziś 18:51” · „12 min temu · odświeżył: Tomek” |
+| pasek świeżości | jedna linia „Aktualizacja: dziś 18:51” (ile minut temu i kto odświeżył: w dymku) |
 | okno „czy warto” | „Aktualizacja zalecana” / „Aktualizacja możliwa” / „Aktualizacja niepotrzebna” |
 | powód | „Od ostatniej aktualizacji minęło 3 h 30 min (próg: 3 h).” |
 | zalecany termin | „Zalecany termin: po 19:30 (składy: Lech – Legia).” |

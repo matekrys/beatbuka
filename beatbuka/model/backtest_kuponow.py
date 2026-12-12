@@ -30,6 +30,15 @@ from beatbuka.model.historia import czy_puchar
 from beatbuka.model.rozklady import macierze, pewnosc_i_zwrot, szanse
 from beatbuka.rozliczenie import Zdarzenie
 
+# Przedziały backtestu kuponów (kupony apki do 2026-12-10). Od 2026-12-11 apka ma cele kursu (bramka.CELE_APKI),
+# a backtest zostaje przy przedziałach, żeby wyniki w raporcie były porównywalne.
+PRZEDZIALY_BACKTESTU = [
+    {"id": "2.5-3.5", "nazwa": "2,5–3,5", "od": 2.5, "do": 3.5},
+    {"id": "3.5-5", "nazwa": "3,5–5", "od": 3.5, "do": 5},
+    {"id": "5-10", "nazwa": "5–10", "od": 5, "do": 10},
+    {"id": "100+", "nazwa": "100+", "od": 100, "do": None},
+]
+
 OD, DO = date(2025, 8, 1), date(2026, 5, 31)
 R_1X2, R_OU = 547, 200734
 RYNKI = {str(R_1X2): {"stat": "gole", "zakres": "mecz", "podmiot": "suma", "typ": "1x2", "grupa": "wynik", "nazwa": "Mecz"},
@@ -153,8 +162,10 @@ def policz(mecze: list[dict], wyniki: dict, root: Path) -> dict:
                 "filtr": {"od": p["od"], "do": p["do"], "okno": {"od": f"{d}T00:00:00Z", "do": f"{d}T23:59:59Z"},
                           # bez progu pewności 70% (kupony w produkcji go mają): przy 1X2 i golach 2,5 prawie nie ma
                           # zdarzeń ≥ 70% z value ≥ −5%, backtest z progiem dałby pojedyncze kupony w sezonie
-                          "bezBrakuRynku": True, "betbuilder": False}}
-               for d in dni for p in br.PRZEDZIALY_APKI]
+                          # rynki backtestu to tylko 1X2 i gole 2,5: limit 2 zdarzeń z jednej statystyki (2026-12-11)
+                          # zrobiłby z 5–10 i 100+ puste przedziały, więc backtest liczy bez niego
+                          "bezBrakuRynku": True, "betbuilder": False, "maksNaStatystyke": 0}}
+               for d in dni for p in PRZEDZIALY_BACKTESTU]
     typy = {"format": 1, "wygenerowano": None, "kolumny_typu": KOLUMNY, "rynki": RYNKI, "symulator": None, "mecze": mecze}
     with tempfile.TemporaryDirectory() as kat:
         plik = Path(kat) / "typy.json"
@@ -190,7 +201,7 @@ def _tabela(w: dict) -> list[str]:
          "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     f = lambda x, m=1: f"{x:,.{m}f}".replace(",", " ").replace(".", ",").replace("-", "−")
     pr = lambda x: f"{100 * x:.1f}%".replace(".", ",").replace("-", "−")
-    for p in br.PRZEDZIALY_APKI:
+    for p in PRZEDZIALY_BACKTESTU:
         s = w["przedzialy"].get(p["nazwa"])
         if not s or not s["kupony"]:
             L.append(f"| {p['nazwa']} | 0 | – | – | – | – | – | – | – | – | {s['dni_bez'] if s else '–'} |")
@@ -281,7 +292,7 @@ def dopasuj_korekte(kupony: list[dict], pseudo: float = PSEUDO) -> tuple[float, 
     ocz = sum(x["szansa"] for x in kupony)
     c = round(min(1.0, (traf + pseudo) / (ocz + pseudo)), 3) if kupony else 1.0
     diag = []
-    for p in br.PRZEDZIALY_APKI:
+    for p in PRZEDZIALY_BACKTESTU:
         k = [x for x in kupony if x["przedzial"] == p["nazwa"]]
         t, o = sum(x["trafiony"] for x in k), sum(x["szansa"] for x in k)
         diag.append({"od": p["od"], "do": p["do"], "przedzial": p["nazwa"], "wspolczynnik": c, "kuponow": len(k), "trafione": t,

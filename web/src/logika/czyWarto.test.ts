@@ -46,10 +46,10 @@ describe('czy warto odświeżyć', () => {
     expect(w.powody.join(' ')).toContain('poprzedniego dnia');
   });
 
-  it('brak dzisiejszej migawki Pinnacle: warto', () => {
+  it('brak dzisiejszej migawki kursów: warto', () => {
     const w = czyWarto({ ...baza, migawkaDzien: '2026-11-30', teraz: T('2026-12-01T17:00:00Z'), ostatnie: '2026-12-01T16:00:00Z' });
     expect(w.werdykt).toBe('warto');
-    expect(w.powody.join(' ')).toContain('Pinnacle');
+    expect(w.powody.join(' ')).toContain('kursów porównawczych');
   });
 
   it('można: najbliższy dobry moment to upływ 3 h, gdy brak meczów', () => {

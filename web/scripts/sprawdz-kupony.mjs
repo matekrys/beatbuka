@@ -35,12 +35,12 @@ async function stanEkranu(s) {
   return { stan: 'WCZYTYWANIE BEZ KOŃCA', ms: Date.now() - t0 };
 }
 
-async function przypadek(nazwa, { model = 'stat', filtry = {}, bezWorkera = false, oczekiwane = ['kupony', 'pusty'] }) {
+async function przypadek(nazwa, { model = 'stat', filtry = {}, klucz = 'kupony.v4', bezWorkera = false, oczekiwane = ['kupony', 'pusty'] }) {
   const ctx = await przegladarka.newContext({ viewport: { width: 1440, height: 900 } });
-  await ctx.addInitScript(([p, m, f]) => {
+  await ctx.addInitScript(([p, m, f, k]) => {
     localStorage.setItem(`${p}kupony.model`, m);
-    if (f) localStorage.setItem(`${p}kupony.v3`, f);
-  }, [P, model, JSON.stringify(filtry)]);
+    if (f) localStorage.setItem(`${p}${k}`, f);
+  }, [P, model, JSON.stringify(filtry), klucz]);
   if (bezWorkera) await ctx.route(/worker-.*\.js/, (r) => r.fulfill({ status: 404, body: 'Not Found', contentType: 'text/html' }));
   const s = await ctx.newPage();
   const bledyStrony = [];
@@ -53,12 +53,17 @@ async function przypadek(nazwa, { model = 'stat', filtry = {}, bezWorkera = fals
   await ctx.close();
 }
 
+// cel kursu (2026-12-11) × rodzaj kuponu × pewność automatyczna i stała 90%
 for (const model of ['stat', 'pokrycia'])
-  for (const przedzial of ['2.5-3.5', '3.5-5', '5-10', '100+'])
-    for (const rodzaj of ['dowolny', 'tylko', 'bez']) await przypadek(`${model} ${przedzial} ${rodzaj}`, { model, filtry: { przedzial, rodzaj } });
+  for (const cel of ['2.5', '3.5', '5', 'wlasny'])
+    for (const rodzaj of ['dowolny', 'tylko', 'bez'])
+      for (const minPewnosc of ['auto', 0.9]) await przypadek(`${model} ${cel} ${rodzaj} ${minPewnosc}`, { model, filtry: { cel, wlasnyCel: 7, rodzaj, minPewnosc } });
 
-for (const filtry of [{ minKurs: null }, { minKurs: '1,10' }, { przedzial: '1.5-2.5' }, { okno: 'tydzien', grupy: ['zle'] }, { przedzial: 'wlasny', wlasnyOd: 0.5 }])
+for (const filtry of [{ minKurs: null }, { minKurs: '1,10' }, { cel: '1.5' }, { okno: 'tydzien', grupy: ['zle'] }, { cel: 'wlasny', wlasnyCel: 0.5 }, { minPewnosc: 'zla' }])
   await przypadek(`zapisany filtr ${JSON.stringify(filtry)}`, { filtry, oczekiwane: ['kupony', 'pusty'] });
+// filtry sprzed 2026-12-11 (kupony.v3): przenoszone do v4
+for (const filtry of [{ przedzial: '100+', minPewnosc: 0.7, minKurs: 1.2 }, { przedzial: 'wlasny', wlasnyOd: 0.5 }, { przedzial: '1.5-2.5' }])
+  await przypadek(`stary filtr v3 ${JSON.stringify(filtry)}`, { filtry, klucz: 'kupony.v3', oczekiwane: ['kupony', 'pusty'] });
 await przypadek('brak pliku Web Workera', { bezWorkera: true, oczekiwane: ['błąd'] });
 
 await przegladarka.close();

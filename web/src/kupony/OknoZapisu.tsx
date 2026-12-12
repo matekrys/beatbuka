@@ -4,7 +4,7 @@ import { bramka, type KuponZapisany, type NowyKupon } from '../bramka';
 import { Ikona } from '../komponenty/Ikona';
 import { Okno } from '../komponenty/Okno';
 import { Segment } from '../komponenty/Segment';
-import { kiedy, kurs as fmtKurs } from '../logika/format';
+import { celNaEkranie, kiedy, kurs as fmtKurs } from '../logika/format';
 import { idz, odswiezSesje, oknoLogowania, uzytkownik } from '../stan';
 import { T } from '../teksty';
 import { czytajLiczbe } from './filtr';
@@ -126,7 +126,7 @@ export function OknoZapisu(p: { cel: CelZapisu | null; podatekDomyslny: number; 
     >
       <form class="formularz-zapisu" onSubmit={(e) => { e.preventDefault(); void zapisz(); }}>
         <p class="skrot-kuponu">
-          <b>{cel.kupon.przedzial}</b> · {T.kupony.zdarzen(cel.kupon.zdarzenia.length)}: {[...new Set(cel.kupon.zdarzenia.map((z) => z.mecz))].join(', ')}
+          <b>{celNaEkranie(cel.kupon.przedzial)}</b> · {T.kupony.zdarzen(cel.kupon.zdarzenia.length)}: {[...new Set(cel.kupon.zdarzenia.map((z) => z.mecz))].join(', ')}
         </p>
         <div class="pole-zapisu">
           <label for="zapis-kurs">{Z.kurs}</label>

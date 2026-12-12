@@ -105,15 +105,17 @@ def test_zadania_apki_domyslne_po_5_i_zlecenia():
                           "podatek": 0, "termin": "2026-12-02T11:00:00.000Z"},
                          {"id": 8, "do_wykonania": False, "kurs_od": 2, "kurs_do": 3}], TERAZ, True)
     dzienne = [x for x in z if x["id"].startswith("dzien:")]
-    # 4 przedziały × 2 modele × 3 progi = 24 kombinacje
-    assert len(dzienne) == 24 and len({x["id"] for x in dzienne}) == 24
-    assert dzienne[0]["id"] == "dzien:2026-12-02:2.5-3.5:stat:70" and dzienne[-1]["id"] == "dzien:2026-12-02:100+:pokrycia:90"
-    assert {(x["przedzial"], x["model"], x["prog"]) for x in dzienne} == {
-        (p, m, g) for p in ("2,5–3,5", "3,5–5", "5–10", "100+") for m in ("stat", "pokrycia") for g in (0.7, 0.8, 0.9)}
-    for x in dzienne:  # jak domyślnie na stronie przy rodzaju „Dowolny”
+    # 3 cele × 2 modele × 5 progów × 3 warianty BetBuildera = 90 kombinacji (decyzja 2026-12-11)
+    assert len(dzienne) == 90 and len({x["id"] for x in dzienne}) == 90
+    assert dzienne[0]["id"] == "dzien:2026-12-02:2.5:stat:70:dowolny" and dzienne[-1]["id"] == "dzien:2026-12-02:5:pokrycia:90:bez"
+    assert {(x["przedzial"], x["model"], x["prog"], x["wariant_bb"]) for x in dzienne} == {
+        (c, m, g, w) for c in ("~2,5", "~3,5", "~5") for m in ("stat", "pokrycia") for g in (0.7, 0.75, 0.8, 0.85, 0.9)
+        for w in ("dowolny", "tylko", "bez")}
+    for x in dzienne:
         f = x["filtr"]
-        assert f["betbuilder"] is True and f["superbets"] == "dowolny" and f["sbBezRynku"] is True
-        assert f["minKurs"] == 1.2 and f["minPewnosc"] == x["prog"] and f["model"] == x["model"]
+        assert f["cel"] == {"~2,5": 2.5, "~3,5": 3.5, "~5": 5}[x["przedzial"]] and f["od"] == f["cel"]
+        assert f["superbets"] == x["wariant_bb"] and f["betbuilder"] is (x["wariant_bb"] != "bez") and f["sbBezRynku"] is True
+        assert f["minKurs"] == 1.15 and f["minPewnosc"] == x["prog"] and f["model"] == x["model"]
         assert f["maksBB"] == 2  # BetBuilder do 2 zdarzeń (decyzja 2026-12-09)
         assert f["bezBrakuRynku"] is (x["model"] == "stat")
         assert f["okno"] == {"od": "2026-12-02T07:00:00Z", "do": "2026-12-02T22:59:59Z"}
@@ -124,31 +126,41 @@ def test_zadania_apki_domyslne_po_5_i_zlecenia():
 
 
 def test_zadania_apki_pomijaja_kombinacje_juz_zapisane():
-    gotowe = {"dzien:2026-12-02:2.5-3.5:stat:70", "dzien:2026-12-02:100+:pokrycia:90"}
+    # najlepszy kupon (:0) albo „brak kuponu” (:0) = kombinacja zrobiona; sama alternatywa nie wystarcza
+    gotowe = {"dzien:2026-12-02:2.5:stat:70:dowolny:0", "dzien:2026-12-02:5:pokrycia:90:bez:0", "dzien:2026-12-02:3.5:stat:80:tylko:1",
+              "dzien:2026-12-02:2.5-3.5:stat:70"}  # stary format sprzed 2026-12-11 niczego nie blokuje
     z = br.zadania_apki([], TERAZ, True, gotowe)
-    assert len(z) == 22 and not gotowe & {x["id"] for x in z}
+    ids = {x["id"] for x in z}
+    assert len(z) == 88 and "dzien:2026-12-02:2.5:stat:70:dowolny" not in ids and "dzien:2026-12-02:3.5:stat:80:tylko" in ids
 
 
-def test_kupony_apki_wysylaja_kombinacje_i_braki(tmp_path):
-    """Kupon z kombinacją i szansą, „brak kuponu” bez stawki, kombinacje dnia już w bramce pominięte."""
+def test_kupony_apki_wysylaja_najlepszy_i_alternatywy_oraz_braki(tmp_path):
+    """Kombinacja: najlepszy kupon i 2 alternatywy z miejscem i wariantem, „brak kuponu” bez stawki, małe paczki."""
     (tmp_path / "data/wyjscie").mkdir(parents=True)
     (tmp_path / "data/wyjscie/typy.json").write_text("{}", encoding="utf-8")
-    a = Atrapa(gotowe=[f"dzien:2026-12-02:{p}:{m}:{g}" for p in ("3.5-5", "5-10", "100+") for m in ("stat", "pokrycia") for g in (70, 80, 90)])
+    zostaw = {"dzien:2026-12-02:2.5:stat:70:dowolny", "dzien:2026-12-02:2.5:stat:70:tylko", "dzien:2026-12-02:2.5:pokrycia:70:bez"}
+    a = Atrapa(gotowe=[f"{x['id']}:0" for x in br.zadania_apki([], TERAZ, True) if x["id"] not in zostaw])
 
     def cli(root, typy, zadania, teraz):
-        assert len(zadania) == 6  # zostały tylko kombinacje 2,5–3,5
-        return {"wyniki": [{"id": z["id"], "zdarzen": 9, "czas_ms": 1,
-                            "kupony": [{"kurs": 3.1, "szansa": 0.41, "value": 0.2, "zdarzenia": [{"mecz_id": "1"}]}] if z["model"] == "stat" else []}
-                           for z in zadania]}
+        assert {z["id"] for z in zadania} == zostaw
+        k = lambda kurs: {"kurs": kurs, "szansa": 0.41, "value": 0.2, "zdarzenia": [{"mecz_id": "1"}]}
+        wyn = {"dzien:2026-12-02:2.5:stat:70:dowolny": [k(2.5), k(2.6), k(2.7)], "dzien:2026-12-02:2.5:stat:70:tylko": [k(2.8)],
+               "dzien:2026-12-02:2.5:pokrycia:70:bez": []}
+        return {"wyniki": [{"id": z["id"], "zdarzen": 9, "czas_ms": 1, "kupony": wyn[z["id"]]} for z in zadania]}
 
     s = br.kupony_apki(tmp_path, a.bramka(), TERAZ, cli=cli)
-    assert s == {"zadania": 6, "kupony": 3, "braki": 3, "czas_ms": 6}
-    post = a.posty("/actions/kupony-apki")[0]
-    assert {(k["model"], k["prog"], k["szansa"], k["przedzial"]) for k in post["kupony"]} == {("stat", g, 0.41, "2,5–3,5") for g in (0.7, 0.8, 0.9)}
-    assert post["braki"][0] == {"idem": "dzien:2026-12-02:2.5-3.5:pokrycia:70", "dzien": "2026-12-02", "przedzial": "2,5–3,5",
-                                "model": "pokrycia", "prog": 0.7, "zdarzen": 9}
+    assert s == {"zadania": 3, "kupony": 4, "braki": 1, "czas_ms": 3}
+    posty = a.posty("/actions/kupony-apki")
+    wyslane = [k for p in posty for k in p["kupony"]]
+    assert all(len(p["kupony"]) <= br.PACZKA_APKI for p in posty)
+    assert [(k["idem"], k["miejsce"], k["wariant_bb"], k["kurs"]) for k in wyslane] == [
+        ("dzien:2026-12-02:2.5:stat:70:dowolny:0", 0, "dowolny", 2.5), ("dzien:2026-12-02:2.5:stat:70:dowolny:1", 1, "dowolny", 2.6),
+        ("dzien:2026-12-02:2.5:stat:70:dowolny:2", 2, "dowolny", 2.7), ("dzien:2026-12-02:2.5:stat:70:tylko:0", 0, "tylko", 2.8)]
+    assert all(k["przedzial"] == "~2,5" and k["model"] == "stat" and k["prog"] == 0.7 for k in wyslane)
+    assert posty[0]["braki"] == [{"idem": "dzien:2026-12-02:2.5:pokrycia:70:bez:0", "dzien": "2026-12-02", "przedzial": "~2,5",
+                                  "model": "pokrycia", "prog": 0.7, "wariant_bb": "bez", "zdarzen": 9}]
     # Wszystko już zapisane: bez liczenia i bez zapisu.
-    b = Atrapa(gotowe=[z["id"] for z in br.zadania_apki([], TERAZ, True)])
+    b = Atrapa(gotowe=[f"{z['id']}:0" for z in br.zadania_apki([], TERAZ, True)])
     assert br.kupony_apki(tmp_path, b.bramka(), TERAZ, cli=lambda *x: pytest.fail("nie liczy"))["zadania"] == 0
     assert b.posty("/actions/kupony-apki") == []
 
@@ -162,17 +174,21 @@ def test_kupony_apki_przez_node_na_probce_oferty(tmp_path):
     (tmp_path / "symulator").symlink_to(ROOT / "symulator")
     a = Atrapa()
     s = br.kupony_apki(tmp_path, a.bramka(), TERAZ)
-    assert s["zadania"] == 24 and s["kupony"] + s["braki"] == 24
-    post = a.posty("/actions/kupony-apki")[0]
-    wyslane = post["kupony"]
-    assert len(wyslane) >= 3  # próbka sprzed Modelu pokryć: kupony tylko w modelu statystycznym
+    assert s["zadania"] == 90 and s["braki"] <= 90
+    posty = a.posty("/actions/kupony-apki")
+    wyslane = [k for p in posty for k in p["kupony"]]
+    braki = [b for p in posty for b in p["braki"]]
+    assert len(wyslane) == s["kupony"] >= 3 and len(braki) == s["braki"]
+    assert s["kupony"] <= 3 * (90 - s["braki"])
     for k in wyslane:
-        assert k["idem"].startswith("dzien:2026-12-02:") and k["podatek"] == 12
-        assert k["model"] in ("stat", "pokrycia") and k["prog"] in (0.7, 0.8, 0.9) and 0 < k["szansa"] <= 1
-        assert all(":" in z["typ"] and z["kategoria"] and z["kurs"] >= 1.2 - 1e-9 and z["pewnosc"] >= k["prog"] - 1e-9 for z in k["zdarzenia"])
-        od, do = {"2,5–3,5": (2.5, 3.5), "3,5–5": (3.5, 5), "5–10": (5, 10), "100+": (100, 1e9)}[k["przedzial"]]
-        assert od - 0.01 <= k["kurs"] <= do + 0.01
-    assert {b["idem"] for b in post["braki"]}.isdisjoint({k["idem"] for k in wyslane})
+        assert k["idem"].startswith("dzien:2026-12-02:") and k["podatek"] == 12 and k["miejsce"] in (0, 1, 2)
+        assert k["model"] in ("stat", "pokrycia") and k["prog"] in br.PROGI_APKI and 0 < k["szansa"] <= 1
+        assert all(":" in z["typ"] and z["kategoria"] and z["kurs"] >= 1.15 - 1e-9 and z["pewnosc"] >= k["prog"] - 1e-9 for z in k["zdarzenia"])
+        cel = {"~2,5": 2.5, "~3,5": 3.5, "~5": 5}[k["przedzial"]]
+        assert cel * 0.85 - 0.01 <= k["kurs"] <= cel * 1.15 + 0.01
+        if k["wariant_bb"] == "bez":
+            assert not any(z["betbuilder"] for z in k["zdarzenia"])
+    assert {b["idem"] for b in braki}.isdisjoint({k["idem"] for k in wyslane})
 
 
 def test_zuzycie_z_licznikow(tmp_path):

@@ -73,7 +73,8 @@ Próba na żywo 2026-12-12 (odświeżenie, 144 mecze, 72 h): listy znane dla 144
 Pobranie oferty razem z listami trwało 168 s, model 244 s (na komputerze autora). Listy dokładają ok. 146 MB do pobrania
 (przed kompresją), nie są zapisywane. Limit zadania to 45 minut.
 
-Na stronie z `main` nic się nie zmienia: kolumna jest przepisywana, ale żaden filtr ani reguła kuponu jej nie używa.
+Na stronie korzysta z tego etykieta i filtr „BetBuilder” w Meczach. Przy `null` (albo starych danych bez tego pola) etykiety
+nie ma, bo nie wiadomo, czy coś wchodzi. Reguły kuponów tej kolumny nie używają.
 
 ### Czy konkretne zdarzenia wchodzą razem (sprawdzone, niewdrożone)
 

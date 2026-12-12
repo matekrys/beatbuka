@@ -5,7 +5,9 @@ import {
   Probki,
   grupaMeczu,
   koniecDniaPL,
+  oknaCelu,
   oknoCzasu,
+  statystykaRynku,
   rodzina,
   rozneOdSiebie,
   warianty,
@@ -15,6 +17,10 @@ import {
   type Kupon,
   type WejscieK,
   type WierszK,
+  BB_DOWOLNIE,
+  MAKS_ZDARZEN,
+  maksBB,
+  rozmiaryBB,
 } from "./kupony.ts";
 
 const TERAZ = new Date("2026-12-05T10:00:00Z");
@@ -453,14 +459,20 @@ test("Alternatywy bez wspólnych meczów (decyzja 2026-12-04; oferta 2026-12-03:
 
 /** Szansa najlepszego kuponu (0 = brak kuponu). */
 // wąski beam (10 zamiast 200): gwarancja nie zależy od szerokości, a wąski łatwiej gubi kupony, więc test jest ostrzejszy
-const najlepsza = (we: WejscieK, f: Filtr, teraz: Date, pr: Probki) => zlozKupony(we, f, teraz, { szerokosc: 10, alternatyw: 0 }, pr).kupony[0]?.szansa ?? 0;
+// Przy celu kursu kupon z okna [cel, cel +15%] jest lepszy niż każdy z okna ±15% (szerzej): ocena = szansa + 1 albo szansa.
+const najlepsza = (we: WejscieK, f: Filtr, teraz: Date, pr: Probki) => {
+  const k = zlozKupony(we, f, teraz, { szerokosc: 10, alternatyw: 0 }, pr).kupony[0];
+  return k ? k.szansa + (k.szerzej ? 0 : 1) : 0;
+};
 /** Tolerancja: remis szansy do 0,05 pp. rozstrzyga value (tak wybiera algorytm), więc „najlepszy” może mieć szansę niższą o tyle. */
 const TOL = 0.0005;
 
-function sprawdzMonotonicznosc(we: WejscieK, teraz: Date, opis: string, przedzialy: [number, number | null][], model: "stat" | "pokrycia" = "stat") {
+/** Przedział [od, do] albo cel kursu (liczba), min. kurs 1,15. */
+function sprawdzMonotonicznosc(we: WejscieK, teraz: Date, opis: string, przedzialy: ([number, number | null] | number)[], model: "stat" | "pokrycia" = "stat") {
   const pr = new Probki(we);
-  for (const [od, do_] of przedzialy) {
-    const baza: Filtr = { od, do: do_, okno: oknoCzasu("72h", teraz), minPewnosc: 0.7, bezBrakuRynku: model === "stat", betbuilder: true, sbBezRynku: true, model, minKurs: 1.2, superbets: "dowolny" };
+  for (const x of przedzialy) {
+    const [od, do_] = typeof x === "number" ? [x, x] : x;
+    const baza: Filtr = { od, do: do_, ...(typeof x === "number" ? { cel: x } : {}), okno: oknoCzasu("72h", teraz), minPewnosc: 0.7, bezBrakuRynku: model === "stat", betbuilder: true, sbBezRynku: true, model, minKurs: 1.15, superbets: "dowolny" };
     const progi = [0.7, 0.75, 0.8, 0.85, 0.9].map((p) => najlepsza(we, { ...baza, minPewnosc: p }, teraz, pr));
     for (let j = 0; j + 1 < progi.length; j++) {
       assert.ok(progi[j]! >= progi[j + 1]! - TOL, `${opis} ${od}: od ${70 + 5 * j}% ${progi[j]} < od ${75 + 5 * j}% ${progi[j + 1]}`);
@@ -470,8 +482,9 @@ function sprawdzMonotonicznosc(we: WejscieK, teraz: Date, opis: string, przedzia
       const x = najlepsza(we, { ...baza, superbets: r, ...(r === "bez" ? { betbuilder: false } : {}) }, teraz, pr);
       assert.ok(dowolny >= x - TOL, `${opis} ${od}: Dowolny ${dowolny} < ${r} ${x}`);
     }
-    const bb = [2, 3, 4].map((n) => najlepsza(we, { ...baza, maksBB: n }, teraz, pr));
+    const bb = [2, 3, 4, BB_DOWOLNIE].map((n) => najlepsza(we, { ...baza, maksBB: n }, teraz, pr));
     assert.ok(bb[2]! >= bb[1]! - TOL && bb[1]! >= bb[0]! - TOL, `${opis} ${od}: BetBuilder 2/3/4 ${bb}`);
+    assert.ok(bb[3]! >= bb[2]! - TOL, `${opis} ${od}: BetBuilder dowolnie ${bb[3]} < do 4 ${bb[2]}`);
   }
 }
 
@@ -482,6 +495,20 @@ test("warianty: ostrzejsze progi, mniejsze grupy BetBuilder i rodzaje kuponu w f
   assert.deepEqual(v[0], { ...filtr(2.5, 3.5), minPewnosc: 0.8, maksBB: 3, superbets: "dowolny" }, "pierwszy przebieg = filtr użytkownika");
   assert.ok(v.every((x) => x.minPewnosc! >= 0.8 && x.maksBB! <= 3));
   assert.equal(warianty(filtr(2.5, 3.5, { minPewnosc: 0.9, betbuilder: false })).length, 1);
+});
+
+test("BetBuilder „Dowolnie” (0): limit = limit zdarzeń kuponu, przebiegi bez limitu oraz do 4, 3 i 2", () => {
+  assert.equal(maksBB(filtr(2.5, 3.5, { maksBB: BB_DOWOLNIE })), MAKS_ZDARZEN);
+  assert.equal(maksBB(filtr(2.5, 3.5, { maksBB: BB_DOWOLNIE, maksZdarzen: 5 })), 5);
+  assert.equal(maksBB(filtr(2.5, 3.5)), 2, "brak pola = jak dotąd do 2 (kupony apki, zlecenia)");
+  assert.equal(maksBB(filtr(2.5, 3.5, { maksBB: 9 })), 4);
+  assert.deepEqual(rozmiaryBB(filtr(2.5, 3.5, { maksBB: BB_DOWOLNIE })), [BB_DOWOLNIE, 4, 3, 2]);
+  assert.deepEqual(rozmiaryBB(filtr(2.5, 3.5, { maksBB: BB_DOWOLNIE, maksZdarzen: 3 })), [BB_DOWOLNIE, 2]);
+  assert.deepEqual(rozmiaryBB(filtr(2.5, 3.5, { maksBB: 3 })), [3, 2]);
+  const v = warianty(filtr(2.5, 3.5, { minPewnosc: 0.9, maksBB: BB_DOWOLNIE, superbets: "dowolny" }));
+  // próg 90 × (Dowolny 0/4/3/2, Bez, Tylko 0/4/3/2)
+  assert.equal(v.length, 9);
+  assert.equal(v[0]!.maksBB, BB_DOWOLNIE, "pierwszy przebieg = filtr użytkownika");
 });
 
 test("monotoniczność na losowych ofertach: luźniejszy filtr nie daje gorszego najlepszego kuponu", () => {
@@ -503,12 +530,85 @@ test("monotoniczność na losowych ofertach: luźniejszy filtr nie daje gorszego
         z.push(w(m, r, wy, l, k, p));
       }
     }
-    sprawdzMonotonicznosc(dane(z, mecze), TERAZ, `oferta ${oferta}`, [[2.5, 3.5], [3.5, 5], [5, 10]]);
+    sprawdzMonotonicznosc(dane(z, mecze), TERAZ, `oferta ${oferta}`, [[2.5, 3.5], [3.5, 5], [5, 10], 2.5, 3.5, 5]);
   }
 });
 
 test("monotoniczność na prawdziwej ofercie (2026-12-03), oba modele", () => {
   const we = JSON.parse(readFileSync(new URL("./test/alternatywy-2026-12-03.json", import.meta.url), "utf8")) as WejscieK;
   const teraz = new Date("2026-12-03T19:40:00Z");
-  for (const model of ["stat", "pokrycia"] as const) sprawdzMonotonicznosc(we, teraz, `2026-12-03 ${model}`, [[2.5, 3.5], [3.5, 5], [5, 10]], model);
+  for (const model of ["stat", "pokrycia"] as const) sprawdzMonotonicznosc(we, teraz, `2026-12-03 ${model}`, [[2.5, 3.5], [3.5, 5], [5, 10], 2.5, 3.5, 5], model);
+});
+
+// ------------------------------------------------------------------ cel kursu, pewność automatyczna, limit statystyki (2026-12-11)
+
+const STATY: Record<string, string> = { "547": "wynik", "531": "wynik", "526": "gole", "540": "gole", "704": "rozne" };
+const grupyKuponu = (k: Kupon) => k.mecze.flatMap((m) => m.zdarzenia.map((x) => STATY[String(x.rynek)]!));
+const ileNaStat = (k: Kupon) => grupyKuponu(k).reduce<Record<string, number>>((a, g) => ((a[g] = (a[g] ?? 0) + 1), a), {});
+
+test("bez limitu statystyki (decyzja 2026-12-11 wieczorem): najlepsze pewności, także same rożne", () => {
+  // rożne są najtańsze w szansie: kupon składa się z samych rożnych, a stare pole maksNaStatystyke nic nie zmienia
+  const z: WierszK[] = [];
+  for (let m = 0; m < 6; m++) z.push(w(m, 704, "pow", 7.5, 1.3, 0.82), w(m, 526, "pow", 1.5, 1.25, 0.78), w(m, 547, "1", null, 1.4, 0.7));
+  const we = dane(z, [0, 1, 2, 3, 4, 5].map((m) => mecz(String(m + 1), m + 2)));
+  const k = zlozKupony(we, filtr(3.5, 5, { maksBB: 3 }), TERAZ).kupony[0]!;
+  assert.ok((ileNaStat(k).rozne ?? 0) > 2, "same rożne");
+  const zPolem = zlozKupony(we, filtr(3.5, 5, { maksBB: 3, maksNaStatystyke: 1 }), TERAZ).kupony[0]!;
+  assert.equal(zPolem.klucz, k.klucz, "maksNaStatystyke nie działa");
+});
+
+test("cel kursu: kupon w [cel, cel +15%], bez kuponu tam okno ±15% (szerzej)", () => {
+  assert.deepEqual(oknaCelu(2.5), [{ od: 2.5, do: 2.875, szerzej: false }, { od: 2.125, do: 2.875, szerzej: true }]);
+  const z: WierszK[] = [];
+  for (let m = 0; m < 6; m++) z.push(w(m, 547, "1", null, 1.3 + m * 0.03, 0.74 - m * 0.01), w(m, 704, "pow", 8.5, 1.22, 0.8));
+  const we = dane(z, [0, 1, 2, 3, 4, 5].map((m) => mecz(String(m + 1), m + 2)));
+  for (const cel of [2.5, 3.5, 5]) {
+    const r = zlozKupony(we, filtr(0, 0, { cel }), TERAZ);
+    assert.ok(r.kupony.length > 0, `~${cel}`);
+    for (const k of r.kupony) {
+      assert.ok(k.kurs >= cel - 1e-9 && k.kurs <= cel * 1.15 + 1e-9, `~${cel}: ${k.kurs}`);
+      assert.ok(!k.szerzej);
+    }
+  }
+  // jedno zdarzenie 2,30: w [2,5; 2,875] nic, w ±15% jest
+  const sam = zlozKupony(dane([w(0, 547, "2", null, 2.3, 0.45)]), filtr(0, 0, { cel: 2.5 }), TERAZ).kupony;
+  assert.equal(sam.length, 1);
+  assert.equal(sam[0]!.szerzej, true);
+  assert.equal(zlozKupony(dane([w(0, 547, "2", null, 2.0, 0.5)]), filtr(0, 0, { cel: 2.5 }), TERAZ).kupony.length, 0, "poza ±15%");
+});
+
+test("pewność automatyczna: najwyższy próg z kuponem w tolerancji, alternatywy z niższych progów, próg na kuponie", () => {
+  // mecze 1–2: zdarzenia 91% (para ~2,6); mecze 3–6: 76–79%
+  const z: WierszK[] = [
+    w(0, 547, "1", null, 1.6, 0.91), w(1, 547, "1", null, 1.62, 0.91),
+    w(2, 547, "1", null, 1.6, 0.79), w(3, 547, "1", null, 1.62, 0.78), w(4, 547, "1", null, 1.6, 0.77), w(5, 547, "1", null, 1.63, 0.76),
+  ];
+  const we = dane(z, [0, 1, 2, 3, 4, 5].map((m) => mecz(String(m + 1), m + 2)));
+  const r = zlozKupony(we, filtr(0, 0, { cel: 2.5, pewnoscAuto: true, minPewnosc: 0.7 }), TERAZ);
+  assert.equal(r.kupony.length, 3);
+  assert.equal(r.kupony[0]!.prog, 0.9);
+  assert.deepEqual(r.kupony[0]!.mecze.map((m) => m.id), ["1", "2"]);
+  assert.equal(r.kupony[1]!.prog, 0.75);
+  assert.equal(r.kupony[2]!.prog, 0.75);
+  const mecze = r.kupony.map((k) => new Set(k.mecze.map((m) => m.id)));
+  for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) assert.ok([...mecze[a]!].every((m) => !mecze[b]!.has(m)));
+  // bez zdarzeń ≥ 70%: brak kuponu
+  assert.equal(zlozKupony(dane([w(0, 547, "1", null, 1.6, 0.6), w(1, 547, "1", null, 1.6, 0.6)]), filtr(0, 0, { cel: 2.5, pewnoscAuto: true }), TERAZ).kupony.length, 0);
+});
+
+test("prawdziwa oferta (2026-12-03): kupony w tolerancji celu, oba modele (bez limitu statystyki)", () => {
+  const we = JSON.parse(readFileSync(new URL("./test/alternatywy-2026-12-03.json", import.meta.url), "utf8")) as WejscieK;
+  const teraz = new Date("2026-12-03T19:40:00Z");
+  const pr = new Probki(we);
+  for (const model of ["stat", "pokrycia"] as const) {
+    for (const cel of [2.5, 3.5, 5]) {
+      const f: Filtr = { od: 0, do: null, cel, pewnoscAuto: true, okno: oknoCzasu("72h", teraz), bezBrakuRynku: model === "stat", betbuilder: true, superbets: "dowolny", model, minKurs: 1.15 };
+      const kupony = zlozKupony(we, f, teraz, {}, pr).kupony;
+      assert.ok(kupony.length > 0, `${model} ~${cel}`);
+      for (const k of kupony) {
+        for (const m of k.mecze) for (const x of m.zdarzenia) assert.ok(statystykaRynku(we.rynki[String(x.rynek)]) !== "?");
+        assert.ok(k.kurs >= cel * 0.85 - 1e-9 && k.kurs <= cel * 1.15 + 1e-9);
+      }
+    }
+  }
 });

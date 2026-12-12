@@ -1,0 +1,22 @@
+<!-- @dsCard group="Zakłady" height=260 subtitle="Kafel kursu: stany i warianty" -->
+<!doctype html>
+<html lang="pl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BeatBuka</title>
+<style></style></head>
+<body>
+<div class="bb-col" style="padding:16px;max-width:560px">
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<button class="bb-odds" type="button" aria-pressed="false"><span class="bb-odds__lbl">1</span><span class="bb-odds__val">1.97</span></button><button class="bb-odds" type="button" aria-pressed="true"><span class="bb-odds__lbl">X</span><span class="bb-odds__val">3.50</span></button><button class="bb-odds" type="button" aria-pressed="false"><span class="bb-odds__lbl">2</span><span class="bb-odds__val">3.90</span></button>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<button class="bb-odds  is-up" type="button" aria-pressed="false"><span class="bb-odds__lbl">1</span><span class="bb-odds__val">2.10</span></button><button class="bb-odds  is-down" type="button" aria-pressed="false"><span class="bb-odds__lbl">X</span><span class="bb-odds__val">3.70</span></button><button class="bb-odds" type="button" aria-pressed="false" disabled><span class="bb-odds__lbl">2</span><span class="bb-odds__val"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span></button>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<button class="bb-odds bb-odds--stack" type="button" aria-pressed="false"><span class="bb-odds__lbl">Powyżej 2.5</span><span class="bb-odds__val">1.85</span><span class="bb-odds__cov"><i style="width:80%;--cov:var(--hit)"></i></span></button>
+<button class="bb-odds bb-odds--stack" type="button" aria-pressed="true"><span class="bb-odds__lbl">Poniżej 2.5</span><span class="bb-odds__val">1.95</span><span class="bb-odds__cov"><i style="width:20%"></i></span></button>
+<button class="bb-odds bb-odds--stack" type="button" aria-pressed="false"><span class="bb-odds__lbl">BTTS – tak</span><span class="bb-odds__val">1.72</span><span class="bb-odds__cov"><i style="width:60%;--cov:var(--mid)"></i></span></button>
+</div>
+<p class="bb-meta" style="margin:0">Rząd 1: domyślny, zaznaczony, domyślny · Rząd 2: kurs w górę, w dół, zawieszony · Rząd 3: wariant stack z mini-paskiem pokrycia</p>
+</div>
+</body>
+</html>

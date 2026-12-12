@@ -129,6 +129,8 @@ function kuponZ(k: J): KuponZapisany {
     model: k.model === 'stat' || k.model === 'pokrycia' ? k.model : null,
     prog: k.prog ?? null,
     szansa: k.szansa ?? null,
+    wariantBb: k.wariant_bb === 'dowolny' || k.wariant_bb === 'tylko' || k.wariant_bb === 'bez' ? k.wariant_bb : null,
+    miejsce: k.miejsce ?? null,
     statusReczny: k.status_reczny ?? null,
     uwagi: k.uwagi ?? null,
   };
@@ -141,12 +143,14 @@ export function parametryKombinacji(f?: FiltrKombinacji): string {
   if (f.przedzial) q.push(`przedzial=${encodeURIComponent(f.przedzial)}`);
   if (f.model) q.push(`model=${f.model}`);
   if (f.prog != null) q.push(`prog=${Math.round(f.prog * 100)}`);
+  if (f.wariant) q.push(`wariant=${f.wariant}`);
+  if (f.miejsce != null) q.push(`miejsce=${f.miejsce}`);
   return q.length ? `&${q.join('&')}` : '';
 }
 
 function kombinacjaZ(w: J): WierszKombinacji {
   return {
-    przedzial: w.przedzial, model: w.model, prog: w.prog, kupony: w.kupony ?? 0, rozliczone: w.rozliczone ?? 0, wygrane: w.wygrane ?? 0,
+    przedzial: w.przedzial, model: w.model, prog: w.prog, wariant: w.wariant_bb ?? null, kupony: w.kupony ?? 0, rozliczone: w.rozliczone ?? 0, wygrane: w.wygrane ?? 0,
     przegrane: w.przegrane ?? 0, otwarte: w.otwarte ?? 0, braki: w.braki ?? 0, skutecznosc: w.skutecznosc ?? null, bilans: w.bilans ?? 0,
     roi: w.roi ?? null, sredniKurs: w.sredni_kurs ?? null, szansaZapowiedziana: w.szansa_zapowiedziana ?? null, szansaFaktyczna: w.szansa_faktyczna ?? null,
   };
@@ -284,8 +288,8 @@ export function utworzHttp(adres: string, googleClientId: string | undefined): B
     async statystyki(zakres, podatek, filtr, kombinacja) {
       return statystykiZ(await api('GET', `/statystyki?zakres=${encodeURIComponent(zakres)}&podatek=${podatek}&filtr=${filtr}${parametryKombinacji(kombinacja)}`));
     },
-    async kombinacje(podatek) {
-      return ((await api('GET', `/statystyki/kombinacje?podatek=${podatek}`)).kombinacje ?? []).map(kombinacjaZ);
+    async kombinacje(podatek, miejsce) {
+      return ((await api('GET', `/statystyki/kombinacje?podatek=${podatek}${miejsce != null ? `&miejsce=${miejsce}` : ''}`)).kombinacje ?? []).map(kombinacjaZ);
     },
     admin: {
       async osoby() {

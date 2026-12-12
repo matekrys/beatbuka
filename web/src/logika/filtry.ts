@@ -1,10 +1,12 @@
-import type { Indeks, MeczNaglowek, TypWIndeksie } from '../typy';
+import type { Indeks, MeczNaglowek, Typ, TypWIndeksie } from '../typy';
 import { etykieta, nazwaLigi } from './etykieta';
 import { dzienPL, grupaRynku, type Grupa } from './format';
 import { MIN_KURS_DOMYSLNY, minKursPoprawny } from './minKurs';
 import { widokModelu, type Model } from './model';
 
 export type Okno = 'dzis' | '24h' | '72h';
+/** Okres listy. „wszystkie” (bez końca okresu) ma tylko lista Meczów, gdy w ofercie są mecze dalej niż 72 h. */
+export type Okres = Okno | 'wszystkie';
 /** Okna pokryć w kolejności `pokrycia_okna` (kontrakt Etapu 3). Sortu po średniej pokryć nie ma (kolumna usunięta 2026-12-04). */
 export const SORT_OKNA = ['f5', 'f10', 'dw5', 'dw10', 'h2h', 'gorna'] as const;
 export type SortOkna = (typeof SORT_OKNA)[number];
@@ -16,7 +18,7 @@ export type Kierunek = 'malejaco' | 'rosnaco';
  */
 export const kierunekPoczatkowy = (s: Sort): Kierunek => (s === 'start' || s === 'zdarzenie' ? 'rosnaco' : 'malejaco');
 export interface Filtry {
-  okno: Okno;
+  okno: Okres;
   ligi: string[];
   grupy: Grupa[];
   minPewnosc: number;
@@ -28,24 +30,27 @@ export interface Filtry {
 }
 export const FILTRY_DOMYSLNE: Filtry = { okno: '72h', ligi: [], grupy: [], minPewnosc: 0, tylkoValue: false, sort: 'pewnosc', kierunek: 'malejaco', minKurs: MIN_KURS_DOMYSLNY };
 
-/** Filtry Typów z pamięci przeglądarki: pola spoza dozwolonych wartości wracają do domyślnych. */
-export function naprawFiltry(x: unknown): Filtry {
-  const d = FILTRY_DOMYSLNE;
-  if (!x || typeof x !== 'object') return { ...d };
-  const o = x as Record<string, unknown>;
-  const sorty: Sort[] = ['pewnosc', 'value', 'kurs', 'start', 'zdarzenie', ...SORT_OKNA];
-  const sort = sorty.includes(o.sort as Sort) ? (o.sort as Sort) : d.sort;
-  return {
-    okno: (['dzis', '24h', '72h'] as Okno[]).includes(o.okno as Okno) ? (o.okno as Okno) : d.okno,
-    ligi: Array.isArray(o.ligi) ? o.ligi.filter((l): l is string => typeof l === 'string') : d.ligi,
-    grupy: Array.isArray(o.grupy) ? (o.grupy.filter((g) => typeof g === 'string') as Grupa[]) : d.grupy,
-    minPewnosc: typeof o.minPewnosc === 'number' && Number.isFinite(o.minPewnosc) ? o.minPewnosc : d.minPewnosc,
-    tylkoValue: typeof o.tylkoValue === 'boolean' ? o.tylkoValue : d.tylkoValue,
-    sort,
-    kierunek: o.kierunek === 'malejaco' || o.kierunek === 'rosnaco' ? o.kierunek : kierunekPoczatkowy(sort),
-    minKurs: minKursPoprawny(o.minKurs as number) ? (o.minKurs as number) : d.minKurs,
-  };
+/** „Wyczyść filtry”: filtry domyślne, wybrane sortowanie zostaje (ma własne pole i nagłówki tabeli). */
+export const wyczyszczoneFiltry = (f: Filtry): Filtry => ({ ...FILTRY_DOMYSLNE, sort: f.sort, kierunek: f.kierunek });
+
+/** Które części paska filtrów ma ekran: ekran meczu nie ma okresu ani lig, widok jednej ligi nie ma lig. */
+export interface ZakresFiltrow {
+  okno?: boolean;
+  ligi?: boolean;
 }
+
+/** Ile filtrów różni się od domyślnych (licznik na przycisku „Filtry” i widoczność „Wyczyść filtry”). Sortowanie to nie filtr. */
+export function ileZmienionych(f: Filtry, { okno = true, ligi = true }: ZakresFiltrow = {}): number {
+  const d = FILTRY_DOMYSLNE;
+  return [okno && f.okno !== d.okno, ligi && f.ligi.length > 0, f.grupy.length > 0, f.minPewnosc !== d.minPewnosc, f.tylkoValue, f.minKurs !== d.minKurs].filter(Boolean).length;
+}
+
+/** Czy filtry zawężają zdarzenia bardziej niż domyślne (wtedy mecz bez pasującego zdarzenia znika z listy Meczów). */
+export const zawezaZdarzenia = (f: Filtry): boolean =>
+  f.grupy.length > 0 || f.minPewnosc > 0 || f.tylkoValue || (minKursPoprawny(f.minKurs) && f.minKurs > MIN_KURS_DOMYSLNY + 1e-9);
+
+/** Min. kurs z filtra; przy błędnym wpisie domyślny (reguła „Najlepszego pokrycia” zawsze ma dolny próg kursu). */
+export const minKursFiltra = (f: Filtry): number => (minKursPoprawny(f.minKurs) ? f.minKurs : MIN_KURS_DOMYSLNY);
 
 /** Value = pewność × kurs × (1 − podatek) − 1 (spec: Model). */
 export const valueTypu = (p: number, kurs: number, podatek: number): number => p * kurs * (1 - podatek) - 1;
@@ -88,35 +93,56 @@ export function udzialOkna(t: Pick<TypWIndeksie, 'pokrycia_okna'>, okno: SortOkn
   return o && n > 0 ? o[2 * j]! / n + n * 1e-6 : -1;
 }
 
-export function meczWOknie(m: MeczNaglowek, okno: Okno, teraz: Date): boolean {
+export function meczWOknie(m: Pick<MeczNaglowek, 'start_utc'>, okno: Okres, teraz: Date): boolean {
   const t = Date.parse(m.start_utc);
   if (t <= teraz.getTime()) return false;
+  if (okno === 'wszystkie') return true;
   if (okno === 'dzis') return dzienPL(m.start_utc) === dzienPL(teraz);
   const h = okno === '24h' ? 24 : 72;
   return t - teraz.getTime() <= h * 3_600_000;
 }
 
+/** Słowa wpisu z szukajki (małe litery, bez polskich znaków). */
+export const slowaSzukania = (wpis: string): string[] => doSzukania(wpis).split(' ').filter(Boolean);
+
+export interface KontekstFiltra {
+  rynki: Indeks['rynki'];
+  ligi?: Indeks['ligi'];
+  model: Model;
+  podatek?: number;
+  /** Słowa z `slowaSzukania`. */
+  slowa?: string[];
+}
+
+/**
+ * Jedno zdarzenie przez filtry rynków, pewności, kursu, value i szukajki: wspólna reguła Pokryć, listy Meczów i ekranu
+ * meczu. Null, gdy nie pasuje albo wybrany model nie ma dla niego pewności. Okres i ligi sprawdza lista (dotyczą meczu).
+ */
+export function zdarzeniePrzezFiltr(t: Typ, m: MeczNaglowek, f: Filtry, k: KontekstFiltra): TypZMeczem | null {
+  const w = widokModelu(t, k.model);
+  if (!w) return null;
+  const r = k.rynki[t.rynek];
+  if (f.grupy.length && (!r || !f.grupy.includes(grupaRynku(r)))) return null;
+  if (w.pewnosc < f.minPewnosc) return null;
+  // błędny wpis min. kursu nie chowa listy: działa jak brak progu (komunikat przy polu)
+  if (minKursPoprawny(f.minKurs) && t.kurs < f.minKurs - 1e-9) return null;
+  const podatek = k.podatek ?? 0;
+  const value = k.model === 'stat' ? valueZTypu(t, podatek)! : podatek > 0 ? w.value12! : w.value;
+  if (f.tylkoValue && value <= 0) return null;
+  const nazwa = etykieta(t, k.rynki, m);
+  if (k.slowa?.length && !pasujeDoSzukania(k.slowa, m.gospodarz, m.gosc, nazwa, nazwaLigi(k.ligi ?? {}, m.liga))) return null;
+  return { ...t, mecz: m.id, m, value, pm: w.pewnosc, v12: w.value12, nazwa };
+}
+
 export function filtrujTypy(ind: Indeks, f: Filtry, podatek: number, teraz: Date = new Date(), model: Model = 'stat', szukaj = ''): TypZMeczem[] {
-  const slowa = doSzukania(szukaj).split(' ').filter(Boolean);
-  const mecze = new Map(ind.mecze.filter((m) => meczWOknie(m, f.okno, teraz)).map((m) => [m.id, m]));
+  const k: KontekstFiltra = { rynki: ind.rynki, ligi: ind.ligi, model, podatek, slowa: slowaSzukania(szukaj) };
   const ligi = new Set(f.ligi);
-  const grupy = new Set(f.grupy);
+  const mecze = new Map(ind.mecze.filter((m) => meczWOknie(m, f.okno, teraz) && (!ligi.size || ligi.has(m.liga))).map((m) => [m.id, m]));
   const out: TypZMeczem[] = [];
   for (const t of ind.typy) {
     const m = mecze.get(t.mecz);
-    const w = m ? widokModelu(t, model) : null;
-    if (!m || !w) continue;
-    if (ligi.size && !ligi.has(m.liga)) continue;
-    const r = ind.rynki[t.rynek];
-    if (grupy.size && (!r || !grupy.has(grupaRynku(r)))) continue;
-    if (w.pewnosc < f.minPewnosc) continue;
-    // błędny wpis min. kursu nie chowa listy: działa jak brak progu (komunikat przy polu)
-    if (minKursPoprawny(f.minKurs) && t.kurs < f.minKurs - 1e-9) continue;
-    const value = model === 'stat' ? valueZTypu(t, podatek)! : podatek > 0 ? w.value12! : w.value;
-    if (f.tylkoValue && value <= 0) continue;
-    const nazwa = etykieta(t, ind.rynki, m);
-    if (slowa.length && !pasujeDoSzukania(slowa, m.gospodarz, m.gosc, nazwa, nazwaLigi(ind.ligi ?? {}, m.liga))) continue;
-    out.push({ ...t, m, value, pm: w.pewnosc, v12: w.value12, nazwa });
+    const x = m && zdarzeniePrzezFiltr(t, m, f, k);
+    if (x) out.push(x);
   }
   return sortujTypy(out, f.sort, f.kierunek);
 }

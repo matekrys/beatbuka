@@ -7,7 +7,7 @@
 //   - kontekst: nazwy drużyn, rynek i część gospodarza w oknach (rozbicie na drużyny w podpowiedzi),
 //   - kompakt: mniejsze odstępy (karta kuponu na telefonie, wiersz tabeli).
 // Każda kolumna to „x/y” i cienki pasek wypełniony w proporcji x/y, w kolorze progu pokryć z logika/progi.ts
-// (≥ 80% zielony, 60–79% zwykły tekst z jasnoszarym paskiem, < 60% szary). Okno bez meczów: „—” i pusty pasek.
+// (≥ 80% --hit, 60–79% --mid, < 60% --miss; logika/progi.ts). Okno bez meczów: „—” i pusty pasek.
 // H2H wchodzi do średniej dopiero od 3 meczów (kontrakt), więc przy 1–2 meczach jest przygaszone.
 // Średnia pokryć (`srednia_pokryc`) nie ma własnej kolumny (decyzja autora 2026-12-04): zostaje w danych,
 // bo z niej liczy się kurs z pokryć i pewność modelu „Same pokrycia”.
@@ -17,7 +17,8 @@ import type { ComponentChildren } from 'preact';
 import { createPortal } from 'preact/compat';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { oknaGospodarza } from '../../../kupony/kupony.ts';
-import { poziomPokryc, type Poziom } from '../logika/progi';
+import { procent } from '../logika/format';
+import { poziomPewnosci, poziomPokryc, type Poziom } from '../logika/progi';
 import { T } from '../teksty';
 
 const P = T.pokrycia;
@@ -304,5 +305,50 @@ export function LiniaPokryc({ id, okna, kontekst }: { id: string; okna: number[]
         );
       })}
     </div>
+  );
+}
+
+/**
+ * Pewność zdarzenia („85% ⌄”, liczba w kolorze progu) z ptaszkiem, który rozwija pod zdarzeniem linię pokryć
+ * (LiniaPokryc: Forma 5, Forma 10, D/W 5, D/W 10, H2H, Górna ½). Wspólne dla kart w Kuponach i wirtualnego kuponu
+ * (decyzja autora 2026-12-11: w kuponie bez „Pokrycie x/10” i paska, tylko pewność rozwijana jak na kartach).
+ * Zwraca przycisk (grid-area pew) i panel (grid-area pokr) obok siebie: rodzic układa je w swojej siatce.
+ * Bez okien pokryć (np. kupon zapisany w przeglądarce przez starszą stronę) sama liczba bez ptaszka.
+ */
+export function PewnoscZPokryciami({ id, pewnosc, okna, kontekst }: { id: string; pewnosc: number | null; okna: number[] | null | undefined; kontekst?: KontekstPokryc }) {
+  const [otwarte, setOtwarte] = useState(false);
+  const pew =
+    pewnosc == null ? (
+      <b class="pew-liczba num" title={T.zdarzenie.brakPewnosci}>—</b>
+    ) : (
+      <b class={`pew-liczba num ${poziomPewnosci(pewnosc)}`} title={`${T.zdarzenie.pewnosc(procent(pewnosc))}\n${T.zdarzenie.legendaPewnosci}`}>
+        {procent(pewnosc)}
+      </b>
+    );
+  const jestPokryc = Array.isArray(okna) && okna.length >= 12 && kolumnyPokryc(okna).some((k) => k.n != null);
+  if (!jestPokryc) return <span class="pew-przelacznik bez">{pew}</span>;
+  return (
+    <>
+      <button
+        type="button"
+        class="pew-przelacznik"
+        aria-expanded={otwarte}
+        aria-controls={id}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setOtwarte(!otwarte);
+        }}
+      >
+        {pew}
+        <span class="sr-only">{otwarte ? P.ukryj : P.pokazPokrycia}</span>
+        <svg class="szewron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+      {otwarte && (
+        <div class="kupon-pokrycia" onClick={(e) => e.stopPropagation()}>
+          <LiniaPokryc id={id} okna={okna!} kontekst={kontekst} />
+        </div>
+      )}
+    </>
   );
 }

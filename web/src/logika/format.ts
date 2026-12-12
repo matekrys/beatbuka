@@ -16,7 +16,20 @@ export function liczba(x: number, miejsca = 0): string {
   return x < 0 && s.replace(/[0,]/g, '') !== '' ? MINUS + s : s;
 }
 
-export const kurs = (x: number): string => staloprzecinkowa(x, 2);
+/**
+ * Kurs bukmachera: kropka i dwa miejsca (1.97, 37.00), jak w design systemie BeatBuka (decyzja autora 2026-12-11).
+ * Kwoty i jednostki zostają po polsku z przecinkiem (`kwota`, `jednostki`).
+ */
+export const kurs = (x: number): string => staloprzecinkowa(x, 2).replace(',', '.');
+
+/**
+ * Cel albo przedział kursu kuponu na ekranie z kropką jak kurs („~2,5” → „~2.5”, „2,5–3,5” → „2.5–3.5”). W bramce i kuponach apki zostaje zapis „~2,5”
+ * (klucz kombinacji, zgodność z historią), zmienia się tylko wyświetlanie.
+ */
+export const celNaEkranie = (s: string): string => s.replace(/(\d),(\d)/g, '$1.$2');
+
+/** Kwota lub stawka bez znaku, po polsku: 2,21 (jednostkę „j” albo „zł” dopisuje miejsce użycia). */
+export const kwota = (x: number): string => staloprzecinkowa(x, 2);
 
 export const procent = (p: number, miejsca = 0): string => `${staloprzecinkowa(p * 100, miejsca)}%`;
 
@@ -71,6 +84,28 @@ export function kiedy(t: string | Date, teraz: Date = new Date()): string {
   if (roz > 1 && roz < 7) return `${DNI[new Date(`${dz}T12:00:00Z`).getUTCDay()]} ${g}`;
   const [, mm, dd] = dz.split('-');
   return `${dd}.${mm} ${g}`;
+}
+
+const fmtDzienDlugi = new Intl.DateTimeFormat('pl-PL', { timeZone: STREFA, weekday: 'long', day: 'numeric', month: 'long' });
+const fmtDzienKrotki = new Intl.DateTimeFormat('pl-PL', { timeZone: STREFA, weekday: 'short', day: 'numeric', month: 'short' });
+
+/** Nagłówek dnia na liście meczów: „Piątek, 11 grudnia”. */
+export function dzienNaglowek(t: string | Date): string {
+  const s = fmtDzienDlugi.format(d(t));
+  return wielka(s);
+}
+
+/** Etykieta zakładki dnia: „Dziś”, „Jutro”, dalej „Niedz., 13 gru” (styl dat z design systemu). */
+export function etykietaDnia(dz: string, teraz: Date = new Date()): string {
+  const roz = roznicaDni(dz, dzienPL(teraz));
+  if (roz === 0) return T.czas.dzisDuze;
+  if (roz === 1) return T.czas.jutroDuze;
+  return wielka(fmtDzienKrotki.format(new Date(`${dz}T12:00:00Z`)));
+}
+
+/** Start meczu w stylu design systemu: „Dziś, 18:00”, „Jutro, 17:30”, „Niedz., 13 gru, 15:00”. */
+export function kiedyDS(t: string | Date, teraz: Date = new Date()): string {
+  return `${etykietaDnia(dzienPL(t), teraz)}, ${godzina(t)}`;
 }
 
 /** Krótka data meczu z historii: 14.09.25 */

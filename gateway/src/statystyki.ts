@@ -173,36 +173,48 @@ export function policzStatystyki(kupony: KuponWyjscie[], tryb: TrybPodatku) {
   };
 }
 
-// ---------- Zestawienie kombinacji kuponów apki (przedział × model × próg) ----------
+// ---------- Zestawienie kombinacji kuponów apki (cel × model × próg × wariant BetBuildera) ----------
 
 export interface BrakApki {
   przedzial: string;
   model: string;
   prog: number;
+  wariant_bb?: string | null;
 }
 
 /**
- * 24 wiersze kombinacji (także puste, żeby było widać, które nie dały kuponu). Szansa zapowiedziana = średnia
- * szansa algorytmu z rozliczonych kuponów (wygrane i przegrane), faktyczna = odsetek wygranych w tych samych kuponach.
+ * Wiersze kombinacji: siatka `wymiary` (także puste, żeby było widać, które nie dały kuponu) i każda kombinacja z danych
+ * spoza siatki (np. przedziały sprzed 2026-12-11, wariant_bb = null). Miejsca (najlepszy i alternatywy) sumują się
+ * w jednym wierszu; zawęża je `miejsce`. Szansa zapowiedziana = średnia szansa algorytmu z rozliczonych kuponów
+ * (wygrane i przegrane), faktyczna = odsetek wygranych w tych samych kuponach.
  */
 export function kombinacjeApki(
   kupony: KuponWyjscie[],
   braki: BrakApki[],
   tryb: TrybPodatku,
-  wymiary: { przedzialy: readonly string[]; modele: readonly string[]; progi: readonly number[] },
+  wymiary: { przedzialy: readonly string[]; modele: readonly string[]; progi: readonly number[]; warianty?: readonly (string | null)[] },
 ) {
-  const klucz = (p: string, m: string, g: number) => `${p}|${m}|${Math.round(g * 100)}`;
-  const wiersze = new Map<string, { przedzial: string; model: string; prog: number; g: Grupa; otwarte: number; braki: number; sumaKursow: number; sumaSzans: number; zSzansa: number }>();
+  const klucz = (p: string, m: string, g: number, w: string | null | undefined) => `${p}|${m}|${Math.round(g * 100)}|${w ?? ""}`;
+  type Wiersz = { przedzial: string; model: string; prog: number; wariant_bb: string | null; g: Grupa; otwarte: number; braki: number; sumaKursow: number; sumaSzans: number; zSzansa: number };
+  const wiersze = new Map<string, Wiersz>();
+  const nowy = (p: string, m: string, g: number, w: string | null): Wiersz => ({ przedzial: p, model: m, prog: g, wariant_bb: w, g: pustaGrupa(), otwarte: 0, braki: 0, sumaKursow: 0, sumaSzans: 0, zSzansa: 0 });
   for (const p of wymiary.przedzialy)
     for (const m of wymiary.modele)
-      for (const g of wymiary.progi) wiersze.set(klucz(p, m, g), { przedzial: p, model: m, prog: g, g: pustaGrupa(), otwarte: 0, braki: 0, sumaKursow: 0, sumaSzans: 0, zSzansa: 0 });
+      for (const g of wymiary.progi)
+        for (const w of wymiary.warianty ?? [null]) wiersze.set(klucz(p, m, g, w), nowy(p, m, g, w));
+  const wiersz = (p: string, m: string, g: number, w: string | null | undefined) => {
+    const k = klucz(p, m, g, w);
+    let x = wiersze.get(k);
+    if (!x) wiersze.set(k, (x = nowy(p, m, g, w ?? null)));
+    return x;
+  };
   let bezKombinacji = 0;
   for (const k of kupony) {
-    const w = k.przedzial && k.model && k.prog != null ? wiersze.get(klucz(k.przedzial, k.model, k.prog)) : undefined;
-    if (!w) {
+    if (!(k.przedzial && k.model && k.prog != null)) {
       bezKombinacji++;
       continue;
     }
+    const w = wiersz(k.przedzial, k.model, k.prog, k.wariant_bb);
     w.g.kupony++;
     w.sumaKursow += k.kurs;
     if (k.status === "otwarty" || k.status === "reczne") {
@@ -221,15 +233,13 @@ export function kombinacjeApki(
       w.zSzansa++;
     }
   }
-  for (const b of braki) {
-    const w = wiersze.get(klucz(b.przedzial, b.model, b.prog));
-    if (w) w.braki++;
-  }
+  for (const b of braki) wiersz(b.przedzial, b.model, b.prog, b.wariant_bb).braki++;
   return {
     kombinacje: [...wiersze.values()].map((w) => ({
       przedzial: w.przedzial,
       model: w.model,
       prog: w.prog,
+      wariant_bb: w.wariant_bb,
       ...wynikGrupy(w.g),
       otwarte: w.otwarte,
       braki: w.braki,
@@ -238,5 +248,4 @@ export function kombinacjeApki(
       szansa_faktyczna: w.g.wygrane + w.g.przegrane ? r4(w.g.wygrane / (w.g.wygrane + w.g.przegrane)) : null,
     })),
     bez_kombinacji: bezKombinacji,
-  };
-}
+  }}

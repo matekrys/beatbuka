@@ -2,6 +2,7 @@
 // Etapu 3: docs/kontrakty/typy.md. Pola, których strona nie zna, są ignorowane.
 import type { Korekta, WejscieK } from '../../kupony/kupony.ts';
 import type { Rynek } from './logika/format';
+import type { Wspolne } from '../../symulator/symulator.ts';
 
 export type Para = [number, number];
 
@@ -35,7 +36,7 @@ export interface Typ {
   pewnosc_pokrycia?: number | null;
   value_pokrycia?: number | null;
   value_12_pokrycia?: number | null;
-  /** Kurs do porównania z kursem z pokryć i jego źródło (kontrakt: zawsze `superbet`). */
+  /** Kurs do porównania z kursem z pokryć i jego źródło (w plikach strony „oferta”, patrz przygotuj-dane.mjs). */
   kurs_porownawczy?: number | null;
   zrodlo_kursu?: string | null;
   /** Część gospodarza w oknach dw10 i górna [traf, n, traf, n] (rozbicie na drużyny); null w starszych danych. */
@@ -96,6 +97,8 @@ export interface Indeks {
   model: { wersja: string | null } | null;
   ligi: Record<string, { nazwa: string; statystyki: boolean }>;
   rynki: Record<string, RynekOpis>;
+  /** Wspólne parametry symulatora betbuildera (kontrakt Etapu 3); null w starszych danych. */
+  symulator?: Wspolne | null;
   mecze: MeczNaglowek[];
   typy: TypWIndeksie[];
   bledy: string[];
@@ -123,8 +126,8 @@ export interface MeczH2H {
   [stat: string]: Para | null | string;
 }
 export interface StatystykaMeczu {
-  g: { za: number | null; przeciw: number | null; za_dom?: number | null; przeciw_dom?: number | null; n: number } | null;
-  a: { za: number | null; przeciw: number | null; za_wyj?: number | null; przeciw_wyj?: number | null; n: number } | null;
+  g: { za: number | null; przeciw: number | null; za_dom?: number | null; przeciw_dom?: number | null; n: number; n_dom?: number } | null;
+  a: { za: number | null; przeciw: number | null; za_wyj?: number | null; przeciw_wyj?: number | null; n: number; n_wyj?: number } | null;
   liga: { gospodarz: number; gosc: number; n: number } | null;
   model?: Para | null;
   rynek?: Para | null;

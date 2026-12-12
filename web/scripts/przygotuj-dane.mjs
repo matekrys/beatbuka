@@ -22,17 +22,27 @@ export const KOLUMNY_DOMYSLNE = ['rynek', 'wybor', 'linia', 'kurs', 'combinable'
 
 const czytajJson = (p) => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null);
 const r4 = (x) => (x == null ? null : Math.round(x * 10000) / 10000);
+/**
+ * Nazwa bukmachera nie trafia do plików strony (decyzja autora 2026-12-12): źródło kursu dostaje neutralną wartość
+ * „oferta”, a w pozostałych tekstach (np. treść błędów pobierania) nazwa zamienia się na „bukmacher”. Kontrakt modelu
+ * (typy.json) zostaje bez zmian.
+ */
+export const bezNazwy = (x) => (/^superbet$/i.test(x) ? 'oferta' : x.replace(/superbe(?:t|c)\p{L}*/giu, 'bukmacher'));
+const zapisz = (sciezka, dane) => writeFileSync(sciezka, JSON.stringify(dane, (_k, v) => (typeof v === 'string' ? bezNazwy(v) : v)));
 const bezMs = (iso) => (iso ? new Date(iso).toISOString().replace(/\.\d+Z$/, 'Z') : null);
 
-/** Wiersz typu (lista wg kolumny_typu) → obiekt strony. Nieznane kolumny pomijamy. */
-export function typZWiersza(wiersz, kolumny) {
+/**
+ * Wiersz typu (lista wg kolumny_typu) → obiekt strony. Nieznane kolumny pomijamy.
+ * `betbuilder` = pole meczu: `combinable` wolno czytać tylko przy `true`; `null` albo brak pola = nie wiadomo.
+ */
+export function typZWiersza(wiersz, kolumny, betbuilder) {
   const o = Object.fromEntries(kolumny.map((k, i) => [k, wiersz[i]]));
   return {
     rynek: o.rynek,
     wybor: o.wybor,
     linia: o.linia ?? null,
     kurs: o.kurs,
-    laczony: o.combinable === 1 || o.combinable === true,
+    laczony: betbuilder === true && (o.combinable === 1 || o.combinable === true),
     pewnosc: o.pewnosc ?? null,
     uczciwy: o.uczciwy ?? null,
     value: o.value ?? null,
@@ -112,6 +122,7 @@ export function typyZOferty(oferta) {
         start_utc: m.start_utc,
         gospodarz: m.gospodarz,
         gosc: m.gosc,
+        betbuilder: m.betbuilder ?? null,
         dane: { statystyki: 'brak', rynek: false, mecze_g: 0, mecze_a: 0, uwagi: [] },
         oczekiwane: {},
         symulator: null,
@@ -141,7 +152,7 @@ export function przygotuj({ wejscie, wyjscie, teraz = new Date() }) {
   let szczegolow = 0;
   for (const m of t.mecze) {
     const id = String(m.id);
-    const typy = bezDubli(m.typy.map((w) => typZWiersza(w, kolumny)), t.rynki);
+    const typy = bezDubli(m.typy.map((w) => typZWiersza(w, kolumny, m.betbuilder)), t.rynki);
     const ryn = (x) => t.rynki[x.rynek];
     const k1x2 = (w) => typy.find((x) => ryn(x)?.typ === '1x2' && ryn(x)?.zakres === 'mecz' && ryn(x)?.stat === 'gole' && x.wybor === w) ?? null;
     // Ranking: najlepsze na mecz według każdego modelu (statystyczny i Model pokryć), bez powtórzeń.
@@ -167,16 +178,16 @@ export function przygotuj({ wejscie, wyjscie, teraz = new Date() }) {
 
     const sz = czytajJson(join(wejscie, 'mecze', `${id}.json`));
     if (sz) szczegolow += 1;
-    writeFileSync(
+    zapisz(
       join(wyjscie, 'mecz', `${id}.json`),
-      JSON.stringify({
+      {
         format: 1,
         mecz: naglowek,
         typy,
         rynki: Object.fromEntries([...new Set(typy.map((x) => x.rynek))].map((r) => [r, t.rynki[r]])),
         symulator: m.symulator ?? null,
         szczegoly: sz ? { historia: sz.historia ?? null, forma: sz.forma ?? null, h2h: sz.h2h ?? [], statystyki: sz.statystyki ?? {} } : null,
-      }),
+      },
     );
   }
   indeksMecze.sort((a, b) => a.start_utc.localeCompare(b.start_utc));
@@ -197,24 +208,24 @@ export function przygotuj({ wejscie, wyjscie, teraz = new Date() }) {
     typy: indeksTypy,
     bledy: [przebieg.superbet, przebieg.fd, przebieg.apif, przebieg.oddspapi].flatMap((z) => z?.bledy ?? []).map(String),
   };
-  writeFileSync(join(wyjscie, 'indeks.json'), JSON.stringify(indeks));
+  zapisz(join(wyjscie, 'indeks.json'), indeks);
 
   // Kupony (Etap 5): tylko zdarzenia, które mogą wejść do kuponu, i parametry symulatora betbuildera.
   // Bez modelu (zapas z kursów bez marży) kuponów nie składamy: pewność = kurs rynku, value zawsze ujemne.
   const kupony = typyPlik?.model ? wejscieZTypow(typyPlik) : { format: 1, wygenerowano: t.wygenerowano ?? null, rynki: {}, symulator: null, mecze: [], zdarzenia: [] };
-  writeFileSync(join(wyjscie, 'kupony.json'), JSON.stringify({ ...kupony, ligi: t.ligi ?? {}, korekta: czytajJson(new URL('../../kupony/korekta.json', import.meta.url).pathname), dane_utc: daneUtc, zrodlo_typow: indeks.zrodlo_typow }));
+  zapisz(join(wyjscie, 'kupony.json'), { ...kupony, ligi: t.ligi ?? {}, korekta: czytajJson(new URL('../../kupony/korekta.json', import.meta.url).pathname), dane_utc: daneUtc, zrodlo_typow: indeks.zrodlo_typow });
 
   const za24 = teraz.getTime() + 24 * 3_600_000;
-  writeFileSync(
+  zapisz(
     join(wyjscie, 'swiezosc.json'),
-    JSON.stringify({
+    {
       format: 1,
       dane_utc: daneUtc,
       migawka_dzien: migawkaDzien,
       mecze: indeksMecze
         .filter((m) => Date.parse(m.start_utc) > teraz.getTime() && Date.parse(m.start_utc) <= za24)
         .map((m) => ({ id: m.id, nazwa: `${m.gospodarz} – ${m.gosc}`, start_utc: m.start_utc, sklady: false })),
-    }),
+    },
   );
   return { mecze: indeksMecze.length, typy: indeksTypy.length, szczegolow, zrodlo: indeks.zrodlo_typow, kupony: kupony.zdarzenia.length };
 }

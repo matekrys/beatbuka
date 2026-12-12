@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { doSzukania, filtrujTypy, kierunekPoczatkowy, naprawFiltry, valueTypu, valueZTypu, FILTRY_DOMYSLNE, type Filtry } from './filtry';
+import { doSzukania, filtrujTypy, ileZmienionych, zawezaZdarzenia, kierunekPoczatkowy, valueTypu, valueZTypu, FILTRY_DOMYSLNE, type Filtry } from './filtry';
 import type { Indeks, TypWIndeksie } from '../typy';
 
 const teraz = new Date('2026-12-01T17:00:00Z'); // 18:00 PL
@@ -67,14 +67,11 @@ describe('filtry typów', () => {
     expect(filtrujTypy(ind, f({ sort: 'kurs', kierunek: 'rosnaco' }), 0, teraz).map((t) => t.kurs)).toEqual([1.2, 1.5, 1.6, 1.9]);
     expect(filtrujTypy(ind, f({ sort: 'pewnosc', kierunek: 'rosnaco' }), 0, teraz).map((t) => t.pewnosc)).toEqual([0.6, 0.7, 0.8, 0.95]);
   });
-  it('kierunek początkowy i pamięć: liczby malejąco, start i zdarzenie rosnąco; zły kierunek naprawiany', () => {
+  it('kierunek początkowy: liczby malejąco, start i zdarzenie rosnąco', () => {
     expect(kierunekPoczatkowy('value')).toBe('malejaco');
     expect(kierunekPoczatkowy('f5')).toBe('malejaco');
     expect(kierunekPoczatkowy('start')).toBe('rosnaco');
     expect(kierunekPoczatkowy('zdarzenie')).toBe('rosnaco');
-    expect(naprawFiltry({ sort: 'kurs', kierunek: 'rosnaco' })).toMatchObject({ sort: 'kurs', kierunek: 'rosnaco' });
-    expect(naprawFiltry({ sort: 'zdarzenie', kierunek: 'bokiem' })).toMatchObject({ sort: 'zdarzenie', kierunek: 'rosnaco' });
-    expect(naprawFiltry({ sort: 'srednia' })).toMatchObject({ sort: 'pewnosc', kierunek: 'malejaco' }); // sort usuniętej kolumny
   });
   it('sort po zdarzeniu alfabetycznie, po oknie pokryć: brak meczów w oknie na końcu w obu kierunkach', () => {
     const z = { ...ind, typy: [
@@ -129,8 +126,8 @@ describe('filtry typów', () => {
     expect(filtrujTypy(z, f({ sort: 'f10' }), 0, teraz).map((t) => `${t.mecz}${t.rynek}`)).toEqual(['b3', 'c3', 'b2', 'c1']); // 10/10 przed 1/1: przy równym udziale wyżej większa próba
   });
 
-  it('min. kurs: domyślnie 1,20, próg włącznie, błędny wpis nie chowa listy; pamięć przeglądarki naprawiana, zapisane 1,10 zostaje', () => {
-    expect(FILTRY_DOMYSLNE.minKurs).toBe(1.2);
+  it('min. kurs: domyślnie 1,15, próg włącznie, błędny wpis nie chowa listy', () => {
+    expect(FILTRY_DOMYSLNE.minKurs).toBe(1.15);
     const ind = { mecze: [{ id: 'm', liga: 'l', start_utc: '2026-12-05T15:00:00Z' }], rynki: {}, typy: [1.05, 1.1, 1.2, 1.5].map((kurs, i) => ({ mecz: 'm', rynek: 'r', wybor: String(i), kurs, pewnosc: 0.8 })) } as unknown as Indeks;
     const teraz = new Date('2026-12-05T10:00:00Z');
     const kursy = (zm: Partial<Filtry>) => filtrujTypy(ind, f(zm), 0, teraz).map((t) => t.kurs).sort();
@@ -138,8 +135,20 @@ describe('filtry typów', () => {
     expect(kursy({ minKurs: 1.1 })).toEqual([1.1, 1.2, 1.5]);
     expect(kursy({ minKurs: 1.3 })).toEqual([1.5]);
     expect(kursy({ minKurs: NaN })).toEqual([1.05, 1.1, 1.2, 1.5]);
-    expect(naprawFiltry({ minKurs: null, sort: 'zle', okno: '24h' })).toMatchObject({ minKurs: 1.2, sort: 'pewnosc', okno: '24h' });
-    expect(naprawFiltry({ minKurs: 1.1 }).minKurs).toBe(1.1);
-    expect(naprawFiltry(null)).toEqual(FILTRY_DOMYSLNE);
+  });
+});
+
+describe('wspólny pasek filtrów', () => {
+  it('licznik zmienionych filtrów; sortowanie to nie filtr; ekran bez okresu i lig ich nie liczy', () => {
+    expect(ileZmienionych(f({}))).toBe(0);
+    expect(ileZmienionych(f({ sort: 'kurs', kierunek: 'rosnaco' }))).toBe(0);
+    const z = f({ okno: 'dzis', ligi: ['polska-1'], minPewnosc: 0.7, grupy: ['gole'], tylkoValue: true, minKurs: 1.5 });
+    expect(ileZmienionych(z)).toBe(6);
+    expect(ileZmienionych(z, { okno: false, ligi: false })).toBe(4);
+  });
+  it('okres i liga nie zawężają zdarzeń, niższy min. kurs też nie', () => {
+    expect(zawezaZdarzenia(f({ okno: 'dzis', ligi: ['polska-1'], minKurs: 1.05 }))).toBe(false);
+    expect(zawezaZdarzenia(f({ minKurs: 1.3 }))).toBe(true);
+    expect(zawezaZdarzenia(f({ tylkoValue: true }))).toBe(true);
   });
 });

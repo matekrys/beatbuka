@@ -7,7 +7,8 @@
 // zadania.json: [{"id": "...", "filtr": {Filtr}, "przedzial": "2,5–3,5"}]  (albo {"zadania": [...]})
 // Wejście może być też odchudzonym plikiem strony: --wejscie web/public/dane/kupony.json.
 // Wynik na stdout: {"wersja", "teraz", "wyniki": [{"id", "przedzial", "zdarzen", "kandydatow", "czas_ms",
-//                   "kupony": [{"kurs", "szansa", "value", "betbuilder", "zdarzenia": [format POST /kupony]}]}]}
+//                   "kupony": [{"kurs", "szansa", "value", "betbuilder", "prog", "szerzej"?, "zdarzenia": [format POST /kupony]}]}]}
+// Filtr może mieć cel kursu (`cel`, okna [cel, cel +15%], potem ±15%) zamiast `od`/`do`.
 import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -48,6 +49,8 @@ export function uruchom(we: WejscieK, zadania: Zadanie[], teraz: Date, korekta: 
           value: Math.round(k.value * 1000) / 1000,
           betbuilder: k.betbuilder,
           klucz: k.klucz,
+          prog: k.prog ?? null,
+          ...(k.szerzej ? { szerzej: true } : {}),
           zdarzenia: zdarzeniaDoBramki(we, k),
         })),
       };

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { PRZEDZIALY, zKorekta, zdarzeniaDoBramki, type Kupon, type WynikK } from '../../../kupony/kupony.ts';
+import { CELE, zKorekta, zdarzeniaDoBramki, type Kupon, type WynikK } from '../../../kupony/kupony.ts';
 import { Ikona } from '../komponenty/Ikona';
 import { Objasnienie } from '../komponenty/Liczby';
 import { PoleMinKursu } from '../komponenty/PoleMinKursu';
@@ -7,10 +7,10 @@ import { PrzelacznikModelu } from '../komponenty/PrzelacznikModelu';
 import { Segment } from '../komponenty/Segment';
 import { Blad, Pusty, Szkielet } from '../komponenty/Stany';
 import { nazwaLigi } from '../logika/etykieta';
-import { GRUPY, procent, type Grupa } from '../logika/format';
+import { celNaEkranie, GRUPY, procent, type Grupa } from '../logika/format';
 import type { Okno } from '../logika/filtry';
 import { KartaKuponu } from '../kupony/KartaKuponu';
-import { OPCJE_MAKS_BB, PROGI_KUPONOW, czytajLiczbe, filtrAlgorytmu, jedenNa, minKursPoprawny, naprawProg, przedzialKursu } from '../kupony/filtr';
+import { OPCJE_MAKS_BB, PROGI_KUPONOW, celKursu, czytajLiczbe, filtrAlgorytmu, ileZmienionych, minKursPoprawny, zakresCelu } from '../kupony/filtr';
 import { licz } from '../kupony/klient';
 import { OknoZapisu, type CelZapisu } from '../kupony/OknoZapisu';
 import { FILTRY_KUPONOW, filtryKuponow, kupony, modelKuponow, ustawienia, zaladujKupony, type FiltryKuponow, type ModelKuponow } from '../stan';
@@ -18,9 +18,9 @@ import { T } from '../teksty';
 import type { PlikKuponow } from '../typy';
 
 const K = T.kupony;
-const PRZ: { id: FiltryKuponow['przedzial']; nazwa: string }[] = [...PRZEDZIALY.map((p) => ({ id: p.id, nazwa: p.nazwa })), { id: 'wlasny', nazwa: K.wlasny }];
+const CELE_OPCJE: { id: FiltryKuponow['cel']; nazwa: string }[] = [...CELE.map((c) => ({ id: c.id, nazwa: celNaEkranie(c.nazwa) })), { id: 'wlasny', nazwa: K.wlasny }];
 const OKNA: { id: Okno; nazwa: string }[] = (['dzis', '24h', '72h'] as const).map((id) => ({ id, nazwa: T.typy.okna[id] }));
-const RODZAJE: { id: FiltryKuponow['rodzaj']; nazwa: string }[] = (['dowolny', 'tylko', 'bez'] as const).map((id) => ({ id, nazwa: K.rodzaje[id], ...(id === 'dowolny' ? { plakietka: K.zalecany } : {}) }));
+const RODZAJE: { id: FiltryKuponow['rodzaj']; nazwa: string }[] = (['dowolny', 'tylko', 'bez'] as const).map((id) => ({ id, nazwa: K.rodzaje[id] }));
 const MAKS = [null, 2, 3, 4, 5, 6, 8, 10, 12];
 
 const zmien = (z: Partial<FiltryKuponow>) => (filtryKuponow.value = { ...filtryKuponow.value, ...z });
@@ -89,30 +89,28 @@ function ligiZDanych(d: PlikKuponow): Record<string, { nazwa: string; statystyki
   return out;
 }
 
-function PoleKursu({ id, etykieta, wartosc, onZmiana, pusty }: { id: string; etykieta: string; wartosc: number | null; onZmiana: (v: number | null) => void; pusty?: string }) {
-  const [t, setT] = useState(wartosc == null ? '' : String(wartosc).replace('.', ','));
+/** Pole „własny cel kursu”: jedna liczba (przecinek albo kropka); błędny wpis = NaN w stanie, komunikat pod polami. */
+function PoleCelu({ wartosc, onZmiana }: { wartosc: number; onZmiana: (v: number) => void }) {
+  const [t, setT] = useState(Number.isFinite(wartosc) ? String(wartosc).replace('.', ',') : '');
   return (
-    <span class="pole-kursu">
-      <label for={id}>{etykieta}</label>
+    <span class="pole-kursu pole-celu">
+      <label for="k-cel">{K.wlasnyCel}</label>
       <input
-        id={id}
+        id="k-cel"
         class="num"
         inputMode="decimal"
         autoComplete="off"
-        placeholder={pusty}
         value={t}
+        aria-invalid={!Number.isFinite(wartosc)}
         onInput={(e) => {
           const v = (e.target as HTMLInputElement).value;
           setT(v);
-          const n = czytajLiczbe(v);
-          if (v.trim() === '' && pusty) onZmiana(null);
-          else if (Number.isFinite(n)) onZmiana(n);
+          onZmiana(czytajLiczbe(v));
         }}
       />
     </span>
   );
 }
-
 
 function PrzelacznikPodatku() {
   const pod = ustawienia.value.podatek;
@@ -129,94 +127,123 @@ function PrzelacznikPodatku() {
   );
 }
 
+/** Pole „Więcej ustawień” z podpisem nad kontrolką (na telefonie i komputerze ta sama siatka). */
+function Pole({ etykieta, id, children, szerokie, klasa, dodatek }: { etykieta: string; id?: string; children: preact.ComponentChildren; szerokie?: boolean; klasa?: string; dodatek?: preact.ComponentChildren }) {
+  return (
+    <div class={`ustawienie${szerokie ? ' szerokie' : ''}${klasa ? ` ${klasa}` : ''}`}>
+      <span class="ustawienie-glowa">
+        {id ? <label class="ustawienie-etykieta" for={id}>{etykieta}</label> : <span class="ustawienie-etykieta">{etykieta}</span>}
+        {dodatek}
+      </span>
+      <div class="ustawienie-pole">{children}</div>
+    </div>
+  );
+}
+
+/**
+ * Filtry „pyk pyk” (decyzja autora 2026-12-11): na wierzchu model (nad panelem), cel kursu i termin. Reszta pod jednym
+ * zwiniętym przyciskiem „Więcej ustawień (N zmienionych)” ze stałymi domyślnymi i „Przywróć domyślne” w środku.
+ */
 function PanelFiltrow({ dane }: { dane: PlikKuponow }) {
   const f = filtryKuponow.value;
-  const minPWartosc = naprawProg(f.minPewnosc);
+  const [wiecej, setWiecej] = useState(false);
   const grupy = new Set(f.grupy);
-  const zmienione = (Object.keys(FILTRY_KUPONOW) as (keyof FiltryKuponow)[]).some(
-    (k) => !['przedzial', 'wlasnyOd', 'wlasnyDo'].includes(k) && JSON.stringify(f[k]) !== JSON.stringify(FILTRY_KUPONOW[k]),
-  );
-  const zlyWlasny = f.przedzial === 'wlasny' && !przedzialKursu(f);
+  const pod = ustawienia.value.podatek;
+  const ile = ileZmienionych(f) + (pod !== 0.12 ? 1 : 0);
+  const c = celKursu(f);
+  const zakres = c ? zakresCelu(c.cel) : null;
+  const przywroc = () => {
+    filtryKuponow.value = { ...FILTRY_KUPONOW, cel: f.cel, wlasnyCel: f.wlasnyCel, okno: f.okno };
+    ustawienia.value = { ...ustawienia.value, podatek: 0.12 };
+  };
   return (
     <div class="filtry filtry-kuponow">
-      <div class="rzad">
-        <Segment etykieta={K.przedzial} wartosc={f.przedzial} opcje={PRZ} onZmiana={(przedzial) => zmien({ przedzial })} />
-        {f.przedzial === 'wlasny' && (
-          <span class="wlasny-przedzial">
-            <PoleKursu id="k-od" etykieta={K.wlasnyOd} wartosc={f.wlasnyOd} onZmiana={(v) => zmien({ wlasnyOd: v ?? NaN })} />
-            <span aria-hidden="true">–</span>
-            <PoleKursu id="k-do" etykieta={K.wlasnyDo} wartosc={f.wlasnyDo} pusty={K.wlasnyBezGranicy} onZmiana={(v) => zmien({ wlasnyDo: v })} />
-          </span>
-        )}
-        <span class="segment-z-i">
-          <Segment etykieta={K.rodzaj} wartosc={f.rodzaj} opcje={RODZAJE} onZmiana={(rodzaj) => zmien({ rodzaj })} />
-          <Objasnienie tekst={K.rodzajOpis} etykieta={K.rodzajEtykieta} />
+      <div class="rzad rzad-glowny">
+        <span class="wybor-celu">
+          <Segment etykieta={K.cel} wartosc={f.cel} opcje={CELE_OPCJE} onZmiana={(cel) => zmien({ cel })} />
+          {f.cel === 'wlasny' && <PoleCelu wartosc={f.wlasnyCel} onZmiana={(wlasnyCel) => zmien({ wlasnyCel })} />}
         </span>
-        <span class="rozpycha">
-          <PrzelacznikPodatku />
-        </span>
-      </div>
-      {zlyWlasny && <p class="komunikat-bledu">{K.wlasnyBlad}</p>}
-      {!minKursPoprawny(f.minKurs) && <p class="komunikat-bledu" id="k-minkurs-blad">{K.minKursBlad}</p>}
-      <div class="rzad">
         <Segment etykieta={K.okno} wartosc={f.okno} opcje={OKNA} onZmiana={(okno) => zmien({ okno })} />
-        <WyborLig dane={dane} />
-        <span class="pole">
-          <label class="sr-only" for="k-minp">{K.minPewnosc}</label>
-          <select id="k-minp" value={String(minPWartosc)} onChange={(e) => zmien({ minPewnosc: Number((e.target as HTMLSelectElement).value) })}>
-            {PROGI_KUPONOW.map((p) => (
-              <option key={p} value={String(p)}>{K.minOd(procent(p))}</option>
-            ))}
-          </select>
-        </span>
-        {f.rodzaj !== 'bez' && (
-          <span class="pole">
-            <label class="sr-only" for="k-bb">{K.maksBB}</label>
-            <select id="k-bb" title={K.maksBB} value={String(f.maksBB)} onChange={(e) => zmien({ maksBB: Number((e.target as HTMLSelectElement).value) })}>
-              {OPCJE_MAKS_BB.map((n) => (
-                <option key={n} value={String(n)}>{K.maksBBOd(n)}</option>
-              ))}
-            </select>
-          </span>
-        )}
-        <span class="pole">
-          <label class="sr-only" for="k-maks">{K.maksZdarzen}</label>
-          <select id="k-maks" value={String(f.maksZdarzen ?? '')} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; zmien({ maksZdarzen: v ? Number(v) : null }); }}>
-            {MAKS.map((n) => (
-              <option key={String(n)} value={String(n ?? '')}>{n == null ? K.maksDowolna : K.maksOd(n)}</option>
-            ))}
-          </select>
-        </span>
-        <button class="przelacznik" aria-pressed={f.tylkoValue} onClick={() => zmien({ tylkoValue: !f.tylkoValue })}>
-          <span class="gw" aria-hidden="true">★</span> {K.tylkoValue}
-        </button>
-        <PoleMinKursu id="k-minkurs" etykieta={K.minKurs} wartosc={f.minKurs} bladId="k-minkurs-blad" onZmiana={(minKurs) => zmien({ minKurs })} />
       </div>
-      <div class="rzad">
-        <div class="chipy" role="group" aria-label={K.rynki}>
-          <button class="chip" aria-pressed={grupy.size === 0} onClick={() => zmien({ grupy: [] })}>{K.wszystkieRynki}</button>
-          {GRUPY.map((g) => (
-            <button
-              key={g.id}
-              class="chip"
-              aria-pressed={grupy.has(g.id)}
-              onClick={() => {
-                const s = new Set<Grupa>(grupy);
-                if (s.has(g.id)) s.delete(g.id);
-                else s.add(g.id);
-                zmien({ grupy: [...s] });
-              }}
-            >
-              {g.nazwa}
+      {!(c && zakres) && <p class="komunikat-bledu">{K.wlasnyBlad}</p>}
+      <button type="button" class="wiecej-ustawien" aria-expanded={wiecej} aria-controls="k-wiecej" onClick={() => setWiecej(!wiecej)}>
+        <Ikona n="filtr" />
+        <span>{K.wiecej}</span>
+        {ile > 0 && <span class="licznik-zmian">{K.zmienionych(ile)}</span>}
+        <svg class="szewron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+      {!wiecej && !minKursPoprawny(f.minKurs) && <p class="komunikat-bledu">{K.minKursBlad}</p>}
+      {wiecej && (
+        <div class="panel-ustawien" id="k-wiecej">
+          <Pole etykieta={K.minPewnosc} id="k-minp">
+            <span class="pole"><select id="k-minp" value={String(f.minPewnosc)} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; zmien({ minPewnosc: v === 'auto' ? 'auto' : Number(v) }); }}>
+              <option value="auto">{K.pewnoscAuto}</option>
+              {PROGI_KUPONOW.map((p) => (
+                <option key={p} value={String(p)}>{K.minOd(procent(p))}</option>
+              ))}
+            </select></span>
+          </Pole>
+          <Pole etykieta={K.rodzaj} klasa="podwojne" dodatek={<Objasnienie tekst={K.rodzajOpis} etykieta={K.rodzajEtykieta} />}>
+            <Segment etykieta={K.rodzaj} wartosc={f.rodzaj} opcje={RODZAJE} onZmiana={(rodzaj) => zmien({ rodzaj })} />
+          </Pole>
+          {f.rodzaj !== 'bez' && (
+            <Pole etykieta={K.maksBB} id="k-bb">
+              <span class="pole"><select id="k-bb" value={String(f.maksBB)} onChange={(e) => zmien({ maksBB: Number((e.target as HTMLSelectElement).value) })}>
+                {OPCJE_MAKS_BB.map((n) => (
+                  <option key={n} value={String(n)}>{K.maksBBOd(n)}</option>
+                ))}
+              </select></span>
+            </Pole>
+          )}
+          <Pole etykieta={K.maksZdarzen} id="k-maks">
+            <span class="pole"><select id="k-maks" value={String(f.maksZdarzen ?? '')} onChange={(e) => { const v = (e.target as HTMLSelectElement).value; zmien({ maksZdarzen: v ? Number(v) : null }); }}>
+              {MAKS.map((n) => (
+                <option key={String(n)} value={String(n ?? '')}>{n == null ? K.maksDowolna : K.maksOd(n)}</option>
+              ))}
+            </select></span>
+          </Pole>
+          <Pole etykieta={K.podatek}>
+            <PrzelacznikPodatku />
+          </Pole>
+          <Pole etykieta={K.minKurs}>
+            <PoleMinKursu id="k-minkurs" etykieta={K.minKurs} wartosc={f.minKurs} bladId="k-minkurs-blad" onZmiana={(minKurs) => zmien({ minKurs })} />
+            {!minKursPoprawny(f.minKurs) && <p class="komunikat-bledu" id="k-minkurs-blad">{K.minKursBlad}</p>}
+          </Pole>
+          <Pole etykieta={K.valueKrotko}>
+            <button class="przelacznik" aria-pressed={f.tylkoValue} onClick={() => zmien({ tylkoValue: !f.tylkoValue })}>
+              <span class="gw" aria-hidden="true">★</span> {K.tylkoValue}
             </button>
-          ))}
-          {zmienione && (
-            <button class="chip" style={{ borderStyle: 'dashed' }} onClick={() => (filtryKuponow.value = { ...FILTRY_KUPONOW, przedzial: f.przedzial, wlasnyOd: f.wlasnyOd, wlasnyDo: f.wlasnyDo })}>
+          </Pole>
+          <Pole etykieta={K.ligi}>
+            <WyborLig dane={dane} />
+          </Pole>
+          <Pole etykieta={K.rynki} szerokie>
+            <div class="chipy" role="group" aria-label={K.rynki}>
+              <button class="chip" aria-pressed={grupy.size === 0} onClick={() => zmien({ grupy: [] })}>{K.wszystkieRynki}</button>
+              {GRUPY.map((g) => (
+                <button
+                  key={g.id}
+                  class="chip"
+                  aria-pressed={grupy.has(g.id)}
+                  onClick={() => {
+                    const s = new Set<Grupa>(grupy);
+                    if (s.has(g.id)) s.delete(g.id);
+                    else s.add(g.id);
+                    zmien({ grupy: [...s] });
+                  }}
+                >
+                  {g.nazwa}
+                </button>
+              ))}
+            </div>
+          </Pole>
+          <div class="ustawienia-stopka">
+            <button type="button" class="chip przywroc" disabled={ile === 0} onClick={przywroc}>
               <Ikona n="zamknij" /> {K.wyczysc}
             </button>
-          )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -241,7 +268,7 @@ function SzkieletKuponu() {
         ))}
       </div>
       {[0, 1, 2].map((i) => (
-        <div key={i} style={{ padding: '14px 0', borderTop: '1px solid var(--color-line)', display: 'grid', gap: 8 }}>
+        <div key={i} style={{ padding: 'var(--space-3) 0', borderTop: '1px solid var(--color-line)', display: 'grid', gap: 8 }}>
           <Szkielet w="40%" h={14} />
           <Szkielet w="75%" h={18} />
         </div>
@@ -258,7 +285,7 @@ export function EkranKupony() {
   const dane = w.stan === 'ok' ? w.dane : null;
   const model = modelKuponow.value;
   const [wynik, setWynik] = useState<
-    { stan: 'liczenie' } | { stan: 'ok'; w: WynikK; model: ModelKuponow } | { stan: 'blad'; opis: string } | { stan: 'zly-filtr' }
+    { stan: 'liczenie' } | { stan: 'ok'; w: WynikK; model: ModelKuponow; auto: boolean } | { stan: 'blad'; opis: string } | { stan: 'zly-filtr' }
   >({ stan: 'liczenie' });
   const [cel, setCel] = useState<CelZapisu | null>(null);
   const [ponow, setPonow] = useState(0);
@@ -273,7 +300,7 @@ export function EkranKupony() {
     const t = setTimeout(() => {
       setWynik({ stan: 'liczenie' });
       licz(dane, filtr, new Date())
-        .then((r) => r && setWynik({ stan: 'ok', w: r, model }))
+        .then((r) => r && setWynik({ stan: 'ok', w: r, model, auto: !!filtr.pewnoscAuto }))
         .catch((e: Error) => setWynik({ stan: 'blad', opis: e.message }));
     }, 120);
     return () => clearTimeout(t);
@@ -283,7 +310,7 @@ export function EkranKupony() {
   const modelWyniku = wynik.stan === 'ok' ? wynik.model : model;
   const lista = useMemo(() => (wynik.stan === 'ok' ? wynik.w.kupony.map((k) => zKorekta(k, wynik.model === 'pokrycia' ? null : dane?.korekta)) : []), [wynik, dane]);
   const ligi = useMemo(() => (dane ? ligiZDanych(dane) : {}), [dane]);
-  const p = przedzialKursu(f);
+  const p = celKursu(f);
 
   const zapisz = (k: Kupon) => {
     if (!dane || !p) return;
@@ -299,17 +326,16 @@ export function EkranKupony() {
       <div class="naglowek-ekranu">
         <div>
           <h1>{K.tytul}</h1>
-          <p>{K.opis}</p>
         </div>
       </div>
 
       {w.stan === 'ladowanie' && (
-        <div style={{ marginTop: 20 }}>
+        <div style={{ marginTop: 'var(--space-5)' }}>
           <SzkieletyKuponow />
         </div>
       )}
       {w.stan === 'blad' && (
-        <div style={{ marginTop: 20 }}>
+        <div style={{ marginTop: 'var(--space-5)' }}>
           <Blad opis={w.blad} onPonow={() => void zaladujKupony(true)} />
         </div>
       )}
@@ -317,22 +343,20 @@ export function EkranKupony() {
       {dane && dane.zrodlo_typow === 'model' && dane.mecze.length === 0 && <Pusty tytul={K.pustaOferta} opis={K.pustaOfertaOpis} ikona="pilka" />}
       {dane && dane.zrodlo_typow === 'model' && dane.mecze.length > 0 && (
         <>
-          <PrzelacznikModelu opis />
+          <PrzelacznikModelu objasnienie />
           <PanelFiltrow dane={dane} />
           <div class="sr-only" aria-live="polite">{wynik.stan === 'liczenie' ? K.liczenie : ''}</div>
           {wynik.stan === 'liczenie' && <SzkieletyKuponow />}
           {wynik.stan === 'blad' && <Blad opis={wynik.opis} onPonow={() => setPonow((n) => n + 1)} />}
           {wynik.stan === 'zly-filtr' && <Pusty tytul={K.zlyFiltr} opis={K.zlyFiltrOpis} ikona="filtr" />}
-          {wynik.stan === 'ok' && lista.length === 0 && <Pusty tytul={K.brak} opis={f.rodzaj === 'tylko' ? K.brakSuperBetsOpis : K.brakOpis} ikona="filtr" />}
+          {wynik.stan === 'ok' && lista.length === 0 && <Pusty tytul={K.brak} opis={f.rodzaj === 'tylko' ? K.brakBetBuilderaOpis : K.brakOpis} ikona="filtr" />}
           {wynik.stan === 'ok' && lista.length > 0 && (
             <>
-              {lista[0]!.szansa < 0.05 && <p class="uwaga-100">{K.uwaga100(jedenNa(lista[0]!.szansa) ?? '')}</p>}
               <div class="kupony-wynik">
                 {lista.map((k, i) => (
-                  <KartaKuponu key={k.klucz} kupon={k} tytul={i === 0 ? K.najlepszy : K.alternatywa(i)} najlepszy={i === 0} model={modelWyniku} podatek={pod} ligi={ligi} onZapisz={() => zapisz(k)} />
+                  <KartaKuponu key={k.klucz} kupon={k} tytul={i === 0 ? K.najlepszy : K.alternatywa(i)} najlepszy={i === 0} model={modelWyniku} podatek={pod} ligi={ligi} pewnoscAuto={wynik.auto} onZapisz={() => zapisz(k)} />
                 ))}
               </div>
-              {lista.length === 1 && <p class="mute" style={{ marginTop: 12 }}>{K.brakAlternatyw}</p>}
             </>
           )}
         </>
