@@ -1407,6 +1407,14 @@
 "liga": "francja-2",
 "start_utc": "2026-12-12T13:00:00Z"
 },
+"14966693": {
+"a": "Montpellier",
+"g": "Sochaux",
+"gosc": "Montpellier",
+"gospodarz": "Sochaux",
+"liga": "francja-2",
+"start_utc": "2026-12-14T19:45:00Z"
+},
 "14966698": {
 "a": "Oud-Heverlee Leuven",
 "g": "Genk",
@@ -1623,6 +1631,14 @@
 "liga": "wlochy-1",
 "start_utc": "2026-12-13T14:00:00Z"
 },
+"14980472": {
+"a": "Monza",
+"g": "Juventus",
+"gosc": "Monza",
+"gospodarz": "Juventus",
+"liga": "wlochy-1",
+"start_utc": "2026-12-14T19:45:00Z"
+},
 "14980473": {
 "a": "Roma",
 "g": "Lazio",
@@ -1704,7 +1720,7 @@
 "start_utc": "2026-12-11T19:30:00Z"
 },
 "14980491": {
-"a": null,
+"a": "Wisla",
 "g": "GKS Katowice",
 "gosc": "Wisła Kraków",
 "gospodarz": "GKS Katowice",
@@ -2143,6 +2159,14 @@
 "liga": "portugalia-1",
 "start_utc": "2026-12-13T20:30:00Z"
 },
+"14995691": {
+"a": "Sp Braga",
+"g": "Benfica",
+"gosc": "Braga",
+"gospodarz": "Benfica",
+"liga": "portugalia-1",
+"start_utc": "2026-12-14T20:15:00Z"
+},
 "14995692": {
 "a": "Alverca",
 "g": "Guimaraes",
@@ -2232,7 +2256,7 @@
 "start_utc": "2026-12-12T13:00:00Z"
 },
 "14995714": {
-"a": null,
+"a": "Buyuksehyr",
 "g": "Rizespor",
 "gosc": "Basaksehir",
 "gospodarz": "Rizespor",
@@ -2304,7 +2328,7 @@
 "start_utc": "2026-12-13T15:45:00Z"
 },
 "14995739": {
-"a": null,
+"a": "St. Gilloise",
 "g": "Mechelen",
 "gosc": "Royale Union SG",
 "gospodarz": "Mechelen",
@@ -2358,6 +2382,14 @@
 "gospodarz": "Eibar",
 "liga": "hiszpania-2",
 "start_utc": "2026-12-13T13:00:00Z"
+},
+"14995750": {
+"a": "Andorra",
+"g": "Eldense",
+"gosc": "Andorra",
+"gospodarz": "Eldense",
+"liga": "hiszpania-2",
+"start_utc": "2026-12-14T19:30:00Z"
 },
 "14995751": {
 "a": "Girona",
@@ -2438,6 +2470,14 @@
 "gospodarz": "Elche",
 "liga": "hiszpania-1",
 "start_utc": "2026-12-11T20:00:00Z"
+},
+"14995766": {
+"a": "Celta",
+"g": "Espanol",
+"gosc": "Celta Vigo",
+"gospodarz": "Espanyol",
+"liga": "hiszpania-1",
+"start_utc": "2026-12-14T20:00:00Z"
 },
 "14995768": {
 "a": "Alaves",
@@ -2935,6 +2975,14 @@
 "liga": "puchar-wlochy",
 "start_utc": "2026-12-03T20:00:00Z"
 },
+"15547035": {
+"a": "Tottenham",
+"g": "Hull",
+"gosc": "Tottenham",
+"gospodarz": "Hull City",
+"liga": "anglia-1",
+"start_utc": "2026-12-14T20:00:00Z"
+},
 "15629550": {
 "a": "LASK",
 "g": "SK Rapid",
@@ -3080,7 +3128,7 @@
 "start_utc": "2026-12-13T16:00:00Z"
 },
 "15770265": {
-"a": null,
+"a": "Bohemians 1905",
 "g": "FK Jablonec",
 "gosc": "Bohemians Praga",
 "gospodarz": "Jablonec",
@@ -3673,7 +3721,7 @@
 },
 "16080283": {
 "a": "Pogoń Siedlce",
-"g": "LKS Lodz",
+"g": "ŁKS Łódź",
 "gosc": "Pogoń Siedlce",
 "gospodarz": "ŁKS Łódź",
 "liga": "polska-2",
