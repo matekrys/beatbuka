@@ -2975,6 +2975,14 @@
 "liga": "puchar-wlochy",
 "start_utc": "2026-12-03T20:00:00Z"
 },
+"15340607": {
+"a": "Palermo",
+"g": "Bologna",
+"gosc": "Palermo",
+"gospodarz": "Bologna",
+"liga": "puchar-wlochy",
+"start_utc": "2026-12-15T20:00:00Z"
+},
 "15547035": {
 "a": "Tottenham",
 "g": "Hull",
@@ -4039,6 +4047,30 @@
 "liga": "szkocja-1",
 "start_utc": "2026-12-13T15:00:00Z"
 },
+"16190280": {
+"a": "Oxford",
+"g": "Doncaster",
+"gosc": "Oxford United",
+"gospodarz": "Doncaster Rovers",
+"liga": "anglia-3",
+"start_utc": "2026-12-15T19:45:00Z"
+},
+"16190283": {
+"a": "Milton Keynes Dons",
+"g": "Barnsley",
+"gosc": "Milton Keynes Dons",
+"gospodarz": "Barnsley",
+"liga": "anglia-3",
+"start_utc": "2026-12-15T19:45:00Z"
+},
+"16190285": {
+"a": "Notts County",
+"g": "Peterboro",
+"gosc": "Notts County",
+"gospodarz": "Peterborough United",
+"liga": "anglia-3",
+"start_utc": "2026-12-15T19:45:00Z"
+},
 "16214173": {
 "a": "Stal Rzeszów",
 "g": null,
@@ -4054,5 +4086,13 @@
 "gospodarz": "Górnik Zabrze",
 "liga": "puchar-polska",
 "start_utc": "2026-12-09T14:00:00Z"
+},
+"16263537": {
+"a": "Barcelona",
+"g": "Zaragoza",
+"gosc": "Barcelona",
+"gospodarz": "Zaragoza",
+"liga": "puchar-hiszpania",
+"start_utc": "2026-12-15T20:00:00Z"
 }
 }
