@@ -204,7 +204,7 @@ Decyzja autora: na stronie nie ma żadnej informacji, z oferty którego bukmache
 - **Pliki danych:** `przygotuj-dane.mjs` zapisuje `zrodlo_kursu: "oferta"`, a nazwę w pozostałych tekstach (np. błędy pobierania) zamienia na
   „bukmacher”. Kontrakt modelu (`typy.json`) bez zmian.
 - **Kontrola:** `npm run build` kończy się skryptem `web/scripts/sprawdz-paczke.mjs`, który przerywa budowanie, gdy nazwa jest w `web/dist`.
-  Jedyny wyjątek to pole kodu `superbets` z `kupony/` (pliki `.js`), niewidoczne na ekranie.
+  Wyjątek na pole kodu z `kupony/` zniknął 2026-12-13 (test/betbuilder).
 - **Bez linku „Instrukcja”** w stopce i w menu konta (decyzja autora 2026-12-12): prowadził do README, w którym jest nazwa bukmachera.
 
 ### Etap 1, poprawki autora 6 (2026-12-12): filtry pod przyciskiem „Filtry” także na komputerze
@@ -224,3 +224,21 @@ Autor: filtry na komputerze mają być ukryte tak jak na telefonie, z domyślnym
   otwierania „Filtrów”. Kolumny pochodzą z tej samej definicji co nagłówki tabeli (`KOLUMNY` w `web/src/logika/kolumnyTypow.ts`), stan też
   jest wspólny. Nie liczy się do licznika filtrów, „Wyczyść filtry” go nie zmienia, a po odświeżeniu wraca pewność malejąco.
   Zrzuty 390 px: `sortowanie-stara`, `sortowanie-domyslne-nowa`, `sortowanie-kurs-nowa`.
+
+## test/betbuilder: BetBuilder, który da się złożyć, i prawdziwy łączny kurs (2026-12-13)
+
+Liczby i porównanie kuponów: [`reports/porownania/test-betbuilder.md`](../reports/porownania/test-betbuilder.md). Zrzuty:
+`docs/zrzuty/test-betbuilder/` (1440 i 390 px, „stara” = `main`, te same dane).
+
+- **Reguła:** dwa i więcej zdarzeń z jednego meczu tylko wtedy, gdy wszystkie są na liście BetBuildera tego meczu. Gdy mecz nie ma listy
+  albo jej nie znamy, z meczu wchodzi najwyżej jedno zdarzenie. Strona i kupony apki (`mozeLaczyc` w `kupony/kupony.ts`).
+- **Łączny kurs w Kuponach:** strona składa kupony, sprawdza ich grupy przez bramkę i składa jeszcze raz (do 3 rund, `kupony/sprawdzanie.ts`).
+  Zestaw, którego nie da się złożyć, odpada, a na jego miejsce wchodzi następny. Kupon bez sprawdzonego kursu ma „≈” i dopisek „kurs orientacyjny”.
+- **Własny kupon:** pod zdarzeniami z meczu jest ostrzeżenie „Nie da się połączyć w BetBuilderze: „…”. Zagraj osobno.” albo „Nie wiadomo, czy te
+  zdarzenia da się połączyć.” (brak listy, kupon zapisany przed zmianą). To samo mówi komunikat przy dodawaniu. Kurs sprawdza się chwilę
+  po zmianie kuponu i odświeża co kilka minut.
+- **Bez bramki:** gdy trasy nie ma albo nie odpowiada, strona na 5 minut przestaje pytać i działa z kursem orientacyjnym.
+- **Przed sprawdzeniem prawdziwego kursu na `/test/`** trzeba wdrożyć: zmiany w Pythonie na `main` z jednym przebiegiem „Pobierz dane”
+  (pliki `laczone/`), potem bramkę 1.4.0 z migracją `0005_laczne_kursy.sql`. Dopóki ich nie ma, `/test/` pokazuje kurs orientacyjny.
+- **Nazwa w kodzie:** pole filtra kuponów nazywa się teraz `rodzaj`, a `sprawdz-paczke.mjs` nie ma już żadnego wyjątku. Zapisane filtry
+  zostają, bo przeglądarka trzymała je pod tą nazwą już wcześniej.

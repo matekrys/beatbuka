@@ -12,7 +12,7 @@ import { czytajLiczbe } from './filtr';
 const Z = T.kupony.zapis;
 
 /** Nowy kupon (z ekranu Kupony) albo poprawka zapisanego (z Historii). */
-export type CelZapisu = { rodzaj: 'nowy'; kupon: NowyKupon; betbuilder: boolean } | { rodzaj: 'poprawka'; kupon: KuponZapisany };
+export type CelZapisu = { rodzaj: 'nowy'; kupon: NowyKupon; orientacyjny: boolean } | { rodzaj: 'poprawka'; kupon: KuponZapisany };
 
 const tekstKursu = (k: number) => fmtKurs(k);
 
@@ -109,7 +109,7 @@ export function OknoZapisu(p: { cel: CelZapisu | null; podatekDomyslny: number; 
     );
   }
 
-  const bb = cel.rodzaj === 'nowy' ? cel.betbuilder : cel.kupon.zdarzenia.some((z) => z.betbuilder);
+  const bb = cel.rodzaj === 'nowy' ? cel.orientacyjny : cel.kupon.zdarzenia.some((z) => z.betbuilder);
   return (
     <Okno
       otwarte

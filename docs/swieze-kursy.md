@@ -74,9 +74,9 @@ Pobranie oferty razem z listami trwało 168 s, model 244 s (na komputerze autora
 (przed kompresją), nie są zapisywane. Limit zadania to 45 minut.
 
 Na stronie korzysta z tego etykieta i filtr „BetBuilder” w Meczach. Przy `null` (albo starych danych bez tego pola) etykiety
-nie ma, bo nie wiadomo, czy coś wchodzi. Reguły kuponów tej kolumny nie używają.
+nie ma, bo nie wiadomo, czy coś wchodzi. Od 2026-12-13 (test/betbuilder) kupony łączą zdarzenia z jednego meczu tylko z tej listy.
 
-### Czy konkretne zdarzenia wchodzą razem (sprawdzone, niewdrożone)
+### Czy konkretne zdarzenia wchodzą razem i za ile (test/betbuilder)
 
 Strona Superbetu ma do tego publiczne zapytanie, bez logowania i tokenu (sprawdzone 2026-12-12 na jednym meczu):
 `GET https://production-superbet-bmb.freetls.fastly.net/betbuilder/v2/getSgaOddPrice?match_id=…&selected_odds_uuids=uuid1,uuid2&lang=pl-PL&target=SB_PL`
@@ -84,4 +84,9 @@ Strona Superbetu ma do tego publiczne zapytanie, bez logowania i tokenu (sprawdz
 - Da się połączyć: `status: ACTIVE` i łączny kurs w `price`. Przykład: 1,53 i 2,77 dały 3,75, a nie 4,24 z mnożenia.
 - Nie da się: `status: BLOCKED`, `statusReason: CONFLICTING_LEGS`, `price: 1` (tej jedynki nie wolno brać za kurs).
 - Jedno zapytanie to jeden zestaw zdarzeń, więc nadaje się do sprawdzania gotowych kuponów, nie wszystkich kombinacji.
-- Potrzebny jest `uuid` kursu, którego dziś nie zapisujemy w `oferta.json` ani `typy.json`.
+- Potrzebny jest `uuid` kursu. „Pobierz dane” zapisuje go dla zdarzeń z listy w `data/wyjscie/laczone/<mecz>.json`
+  (`{"format": 1, "zdarzenia": {"704|pow|8.5": "uuid"}}`). Identyfikator nie zmienia się razem z kursem (4 mecze, ok. 3000 kursów).
+- Zdarzenie spoza listy: błąd 404 `ODD_NOT_FOUND`. Przy `BLOCKED` pole `price` bywa też przypadkową liczbą (raz 900).
+
+Strona nie pyta bukmachera, tylko bramkę: `POST /kursy/laczne` (opis w `gateway/README.md`). Bramka zamienia zdarzenia na
+identyfikatory, pyta najwyżej 60 razy na minutę i pamięta wynik 10 minut. Wyniki badania: `reports/porownania/test-betbuilder.md`.

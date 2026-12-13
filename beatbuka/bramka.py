@@ -242,7 +242,7 @@ def filtr_kombinacji(c: dict, model: str, prog: float, wariant: str, teraz: date
     Limitu zdarzeń z jednej statystyki nie ma (odwołany 2026-12-11 wieczorem)."""
     return {"od": c["cel"], "do": None, "cel": c["cel"], "okno": {"od": _iso(teraz), "do": _iso(koniec_dnia_pl(teraz))},
             "minPewnosc": prog, "tylkoValue": False,
-            "bezBrakuRynku": model == "stat", "betbuilder": wariant != "bez", "superbets": wariant, "sbBezRynku": True,
+            "bezBrakuRynku": model == "stat", "betbuilder": wariant != "bez", "rodzaj": wariant, "sbBezRynku": True,
             "model": model, "minKurs": MIN_KURS_ZDARZENIA, "maksBB": MAKS_BB_APKI}
 
 

@@ -45,6 +45,8 @@ Wszystkie teksty strony są w jednym pliku: [`web/src/teksty.ts`](../web/src/tek
 | kupon (wirtualny) | kupon składany przyciskiem „Dodaj do kuponu” (ikona +) przy zdarzeniu albo klikiem w kurs 1X2; na komputerze kolumna „Kupon”, na telefonie pasek „Kupon (N) · @ kurs” i arkusz od dołu; „Pewność kuponu”, „Łączny kurs”, „Stawka”, „Możliwa wygrana”, „Zapisz”, „Wyczyść” | koszyk, slip, zakład |
 | pewność kuponu | łączna szansa zdarzeń kuponu (z korektą BetBuildera i, w modelu „Siła drużyn”, z korektą kalibracyjną kuponu) | szansa wygranej |
 | cel kursu | kurs łączny, do którego algorytm dobiera kupon: „~2.5”, „~3.5”, „~5”, „Własny”; kupon od celu do celu +15%, a gdy tam nic nie ma, do 15% poniżej | przedział (od 11.12) |
+| kurs orientacyjny | łączny kurs BetBuildera wyliczony przez stronę, gdy prawdziwego nie udało się sprawdzić; zawsze ze znakiem „≈” i opisem | kurs szacowany, kurs przybliżony |
+| nie da się połączyć | ostrzeżenie na własnym kuponie: zdarzenia nie wchodzą razem do BetBuildera; podaje, które, i radzi zagrać osobno | zablokowane, niedozwolone |
 | pewność automatyczna | najwyższy próg pewności zdarzeń (90 → 70%), przy którym da się złożyć kupon o wybranym kursie; próg widać na karcie kuponu | auto, smart |
 | brak kuponu | kombinacja dnia, która nie dała kuponu (bez stawki) | pusty kupon |
 | rozliczone ręcznie | wynik ustawiony przez administratora, ma pierwszeństwo przed automatem | ręczniak |

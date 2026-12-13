@@ -17,6 +17,8 @@ export interface Env {
   GODZINY_DANYCH?: string;
   WORKFLOW_KUPONOW_APKI: string;
   DANE_URL: string;
+  /** Katalog plików <mecz>.json z identyfikatorami zdarzeń BetBuildera. Brak = łączne kursy zawsze „nieznany”. */
+  LACZONE_URL?: string;
   DOZWOLONE_ORIGINY: string;
 }
 

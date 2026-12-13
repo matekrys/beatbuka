@@ -87,6 +87,10 @@ def test_pelny_przebieg_i_przyrostowosc(tmp_path, mock_client):
     assert oferta["mecze"][1]["dopasowania"]["fd"] == {"gospodarz": "Milan", "gosc": "Lazio"}
     assert m1["kursy"][0][4] == 0 and m1["kursy"][1] == [704, "pow", 9.5, 1.8, 1]
     assert m1["betbuilder"] is True and oferta["mecze"][1]["betbuilder"] is False
+    # identyfikatory do sprawdzania łącznego kursu: osobny plik meczu z listą, nie w ofercie
+    assert json.loads((root / "data/wyjscie/laczone/1.json").read_text(encoding="utf-8")) == {
+        "format": 1, "zdarzenia": {"704|pow|9.5": "u704"}}
+    assert not (root / "data/wyjscie/laczone/2.json").exists() and "laczone" not in m1
     assert (root / "data/historia/wlochy-1/2627.csv").exists()
     raporty = list((root / "reports/dane").glob("*.md"))
     md = raporty[0].read_text(encoding="utf-8")

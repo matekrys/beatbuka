@@ -103,6 +103,11 @@ class BetBuilder:
             return None
 
 
+def klucz_zdarzenia(k: dict) -> str:
+    """`rynek|wybór|linia`, np. „704|pow|8.5”; ten sam zapis co kluczZdarzenia w kupony/kupony.ts."""
+    return f"{k['rynek']}|{k['wybor']}|{'' if k['linia'] is None else format(k['linia'], 'g')}"
+
+
 def oznacz_betbuilder(mecz: dict, uuidy: list[str | None], lista: set[str] | None, raport: dict) -> None:
     """Ustawia `combinable` kursów i `betbuilder` meczu: True (lista znana), False (mecz bez BetBuildera), None (nie
     wiadomo; wtedy `combinable` = False niczego nie znaczy). uuidy: `uuid` kolejnych kursów meczu."""
@@ -113,6 +118,8 @@ def oznacz_betbuilder(mecz: dict, uuidy: list[str | None], lista: set[str] | Non
     mecz["betbuilder"] = None if lista is None else bool(lista)
     for k, t in zip(mecz["kursy"], trafione):
         k["combinable"] = t
+    # identyfikatory zdarzeń z listy: bramka pyta nimi o prawdziwy łączny kurs (docs/swieze-kursy.md), osobny plik meczu
+    mecz["laczone"] = {klucz_zdarzenia(k): u for k, u, t in zip(mecz["kursy"], uuidy, trafione) if t}
     raport["mecze_nie_wiadomo" if lista is None else "mecze_z_lista" if lista else "mecze_bez"] += 1
     raport["kursy"] += sum(trafione)
 

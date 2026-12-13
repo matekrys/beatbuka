@@ -7,12 +7,14 @@ import {
   bezWygaslych,
   czytajKupon,
   czytajStawke,
+  grupyDoSprawdzenia,
   kluczPozycji,
   kursLaczny,
   mozliwaWygrana,
   naprawKupon,
   pozycjaZTypu,
   podsumuj,
+  pozycja1x2,
   przelaczPozycje,
   sprzecznaWSymulacji,
   sprzecznaZ,
@@ -154,6 +156,54 @@ describe('pewność kuponu', () => {
   });
   it('symulator z wzorca liczy się w ogóle (sanity)', () => {
     expect(symuluj(zSym.mecze.m1!, zSym.wspolne!, 64, 1)).toHaveLength(64);
+  });
+});
+
+describe('BetBuilder na własnym kuponie: co da się połączyć i jaki jest łączny kurs', () => {
+  const sym: Symulacja = { wspolne: null, mecze: {} };
+  const a = poz({ rynek: 1, r: ROU, wybor: 'pow', linia: 1.5, nazwa: 'Gole', laczony: true });
+  const b = poz({ rynek: 2, r: RROZNE, wybor: 'pow', linia: 8.5, nazwa: 'Rożne', laczony: true });
+  const klucz = 'm1#1|pow|1.5&2|pow|8.5';
+
+  it('zdarzenie spoza listy: wskazane, nie zablokowane i bez pytania o kurs', () => {
+    const zle = { ...b, laczony: false };
+    expect(przelaczPozycje([a], zle).dodano).toBe(true);
+    const s = podsumuj([a, zle], 'stat', sym);
+    expect(s.grupy[0]!.przeszkoda).toEqual({ powod: 'spoza', pozycje: [zle] });
+    expect(s.orientacyjny).toBe(true);
+    expect(grupyDoSprawdzenia(s)).toEqual([]);
+    // z różnych meczów nie ma czego łączyć
+    expect(podsumuj([a, { ...zle, mecz: 'm2' }], 'stat', sym).grupy.some((g) => g.przeszkoda)).toBe(false);
+  });
+  it('lista nieznana (także stary zapis kuponu): „nie wiadomo”, ale kurs można sprawdzić', () => {
+    const { laczony: _, ...stara } = b;
+    const s = podsumuj([a, stara], 'stat', sym);
+    expect(s.grupy[0]!.przeszkoda).toEqual({ powod: 'niewiadomo' });
+    expect(grupyDoSprawdzenia(s).map((g) => g.klucz)).toEqual([klucz]);
+    expect(podsumuj([a, stara], 'stat', sym, null, new Map([[klucz, { kurs: 3 }]])).grupy[0]!.przeszkoda).toBeUndefined();
+  });
+  it('sprawdzony kurs zastępuje orientacyjny, szansa bez zmian', () => {
+    const przed = podsumuj([a, b], 'stat', sym);
+    const po = podsumuj([a, b], 'stat', sym, null, new Map([[klucz, { kurs: 3.4 }]]));
+    expect(przed.orientacyjny).toBe(true);
+    expect(po).toMatchObject({ kurs: 3.4, orientacyjny: false, szansa: przed.szansa });
+  });
+  it('zestaw niedostępny: ostrzeżenie, nigdy kurs 1', () => {
+    const s = podsumuj([a, b], 'stat', sym, null, new Map([[klucz, { zablokowana: true as const }]]));
+    expect(s.grupy[0]!.przeszkoda).toEqual({ powod: 'zestaw' });
+    expect(s.kurs).toBeCloseTo(4, 10);
+    expect(s.orientacyjny).toBe(true);
+  });
+  it('pozycja wie z danych, czy jest na liście; bez listy meczu = nie wiadomo', () => {
+    const rynki = { 547: { ...R1X2, nazwa: '1X2' } } as never;
+    const m = { id: 'm1', gospodarz: 'A', gosc: 'B', liga: 'polska-1', start_utc: '2026-12-11T18:00:00Z', kursy_1x2: [2, 3, 4], pewnosci_1x2: [0.5, 0.2, 0.3], dane: null, oczekiwane: {}, laczony_1x2: [true, false, true] } as never as Parameters<typeof pozycja1x2>[0];
+    expect(pozycja1x2({ ...m, betbuilder: true }, '1', rynki)!.laczony).toBe(true);
+    expect(pozycja1x2({ ...m, betbuilder: true }, 'X', rynki)!.laczony).toBe(false);
+    expect(pozycja1x2(m, '1', rynki)!.laczony).toBeNull();
+  });
+  it('pamięć przeglądarki zachowuje tylko true i false', () => {
+    const z = naprawKupon({ wersja: 1, pozycje: [a, { ...b, laczony: 'tak' }] }, TERAZ);
+    expect(z.pozycje.map((p) => p.laczony)).toEqual([true, undefined]);
   });
 });
 

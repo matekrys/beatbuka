@@ -107,6 +107,7 @@ Odpowiedzi to JSON; błąd ma postać `{"blad": "kod_bledu", "komunikat": "zdani
 | `POST /auth/wyloguj` | zalogowany | usuwa bieżącą sesję Google |
 | `GET /stan` | każdy, zalogowany widzi więcej | świeżość danych, ostatnie odświeżenie (godzina, ile minut temu, ksywka albo „automat”), podpowiedź „czy warto”; zalogowany: limity; admin: licznik ręcznych |
 | `POST /odswiez` | admin | gracz: 403 `odswiezanie_tylko_admin` („Odświeżanie danych jest dostępne wyłącznie dla administratora…”). `wynik`: `swieze` (bez limitu), `w_toku` (przebieg już trwa: z przycisku, o 5:00 albo ręczny w Actions; bramka pyta GitHuba) albo `uruchomiono` (zużywa 1 z limitu); `kod`: `dane_aktualne`, `aktualizacja_w_toku`, `aktualizacja_uruchomiona`, `aktualizacja_bez_statystyk` (budżet API-Football wyczerpany: odświeży się tylko oferta i kursy) |
+| `POST /kursy/laczne` | każdy | prawdziwy łączny kurs BetBuildera (niżej) |
 
 `osoba` = `{id, nazwa (ksywka), rola: "gracz" | "admin", limit_odswiezen, limit_kuponow}`. `limity` = `{odswiezenie: {limit, zuzyte, zostalo}, kupon: {…}}` (dla admina `limit: null`).
 
@@ -186,6 +187,23 @@ Decyzja autora z 2026-12-04: bez dziennego limitu zapisów dla ludzi, im więcej
 
 Admin nie ma żadnego z tych ograniczeń poza logowaniem. Nadużycie widać w panelu (lista użytkowników, dziennik), a konto blokuje się przyciskiem **Zablokuj**.
 
+### Łączny kurs BetBuildera (`POST /kursy/laczne`, od 1.4.0)
+
+```jsonc
+// zapytanie: 1–15 zestawów, w każdym 2–20 zdarzeń z jednego meczu jako "rynek|wybór|linia" (linia pusta, gdy jej nie ma)
+{ "grupy": [{ "mecz": "16090663", "zdarzenia": ["704|pow|8.5", "547|1|"] }] }
+// odpowiedź w tej samej kolejności
+{ "kursy": [{ "mecz": "16090663", "zdarzenia": ["704|pow|8.5", "547|1|"], "stan": "dostepny", "kurs": 3.75 }] }
+```
+
+- `stan`: `dostepny` (jest `kurs`), `niedostepny` (nie da się połączyć, `kurs: null`), `nieznany` (nie udało się sprawdzić: limit, awaria,
+  brak danych meczu). Awaria bukmachera nie jest błędem trasy: odpowiedź ma status 200. Złe zapytanie: 400 `zle_zestawy`.
+- Identyfikatory zdarzeń czyta z `LACZONE_URL` (`wrangler.toml`), czyli z plików `laczone/<mecz>.json` na gałęzi `dane`.
+- Wynik pamięta 10 minut (tabela `laczne_kursy`, migracja `0005_laczne_kursy.sql`), „nieznany” nie jest zapamiętywany.
+- Limity: 60 zapytań do bukmachera na minutę łącznie i 40 z jednego adresu IP (adres tylko w pamięci, nie w bazie). Po 2 błędach z rzędu
+  minuta przerwy.
+- Wdrożenie: najpierw migracja, potem Worker. Dane muszą mieć pliki `laczone/` (przebieg „Pobierz dane” po zmianie z test/betbuilder).
+
 ### Zapis kuponu (`POST /kupony`)
 
 ```json
@@ -208,7 +226,7 @@ Admin nie ma żadnego z tych ograniczeń poza logowaniem. Nadużycie widać w pa
 - `kategoria`: `wynik`, `gole`, `rozne`, `kartki`, `strzaly`, `faule`, `spalone`, `inne` (do statystyk rynków).
 - Mecz, który zaczął się ponad 10 min temu, nie wejdzie (żeby nie dało się zapisać kuponu ze znanym wynikiem). Kuponu nie da się usunąć z konta gracza; poprawki tylko do startu pierwszego meczu.
 - Klucz zdarzenia do rozliczenia: `mecz_id|rynek|typ|linia`. Format strony i kuponów apki (Etap 5): `rynek` = etykieta zdarzenia z modelu (np. `Rożne: powyżej 8,5`, to widzi Historia i admin), `typ` = `<marketId>:<wybór>` z kontraktu Etapu 3 (np. `704:pow`), `linia` = linia z kontraktu (`8.5`, `null` bez linii). Skrypt rozliczający (`python -m beatbuka bramka rozlicz`) bierze z `typ` rynek i wybór, a regułę z `config/rynki.toml`. Zdarzenie z innym `typ` trafia do ręcznego rozliczenia.
-- `kurs_orientacyjny: true` przy zdarzeniu oznacza betbuilder z kursem wyliczonym przez stronę; kupony apki go nie mają.
+- `kurs_orientacyjny: true` przy zdarzeniu oznacza betbuilder z kursem wyliczonym przez stronę (sprawdzony łączny kurs go nie ma); kupony apki go nie mają.
 
 ### Rozliczanie
 

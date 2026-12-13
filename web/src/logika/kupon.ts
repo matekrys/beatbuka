@@ -3,9 +3,11 @@
 //
 // Łączna szansa liczy się jak w kuponach apki (kupony/kupony.ts): zdarzenia z różnych meczów = iloczyn pewności,
 // kilka zdarzeń z jednego meczu (BetBuilder) = iloczyn poprawiony o zależność zmierzoną na wspólnej próbce symulatora
-// meczu (Probki.wspolneTrafienia, ta sama próbka i to samo ziarno co w Kuponach), kurs BetBuildera orientacyjny.
+// meczu (Probki.wspolneTrafienia, ta sama próbka i to samo ziarno co w Kuponach). Kurs BetBuildera: sprawdzony łączny kurs
+// (kupony/laczneKursy.ts), a dopóki go nie ma, orientacyjny.
 // Model statystyczny: szansa × korekta kalibracyjna kuponu (kupony/korekta.json), jak na ekranie Kupony.
-import { Probki, oknaGospodarza, rodzina, wspolczynnikKorekty, type Korekta, type RynekK, type WejscieK, type WierszK } from '../../../kupony/kupony.ts';
+import { Probki, oknaGospodarza, rodzina, wspolczynnikKorekty, type Korekta, type KursyGrup, type RynekK, type WejscieK, type WierszK } from '../../../kupony/kupony.ts';
+import { grupaBB, type GrupaBB } from '../../../kupony/sprawdzanie.ts';
 import type { Rozklad, Wspolne } from '../../../symulator/symulator.ts';
 import type { MeczNaglowek, RynekOpis, Typ } from '../typy';
 import { etykieta } from './etykieta';
@@ -48,6 +50,11 @@ export interface PozycjaKuponu {
    */
   okna?: number[] | null;
   oknaGosp?: number[] | null;
+  /**
+   * Zdarzenie jest na liście BetBuildera meczu, więc da się je połączyć z innymi z tego meczu; null albo brak = nie
+   * wiadomo (bukmacher nie podał listy albo kupon zapisała starsza strona).
+   */
+  laczony?: boolean | null;
 }
 
 export const kluczPozycji = (mecz: string, rynek: number, wybor: string, linia: number | null): string => `${mecz}|${rynek}|${wybor}|${linia ?? ''}`;
@@ -137,6 +144,7 @@ function naprawPozycje(x: unknown): PozycjaKuponu | null {
     pokrycie,
     ...(okna ? { okna } : {}),
     ...(oknaGosp ? { oknaGosp } : {}),
+    ...(typeof p.laczony === 'boolean' ? { laczony: p.laczony } : {}),
   };
 }
 
@@ -190,7 +198,7 @@ export interface GrupaKuponu {
   mecz: string;
   pozycje: PozycjaKuponu[];
   betbuilder: boolean;
-  /** Kurs meczu na kuponie: kurs zdarzenia albo orientacyjny kurs BetBuildera. */
+  /** Kurs meczu na kuponie: kurs zdarzenia albo łączny kurs BetBuildera (sprawdzony albo orientacyjny). */
   kurs: number;
   iloczyn: number;
   /** Łączna szansa zdarzeń meczu (0–1); null = brak pewności w wybranym modelu. */
@@ -199,14 +207,23 @@ export interface GrupaKuponu {
   bezKorekty?: boolean;
   /** Zdarzenia z meczu wykluczają się w symulacji (prawie nigdy nie wchodzą razem). */
   sprzeczne?: boolean;
+  /** BetBuilder ze sprawdzonym łącznym kursem; bez tego pola kurs jest orientacyjny. */
+  sprawdzony?: boolean;
+  /** BetBuilder, którego nie da się złożyć albo nie wiadomo, czy się da. */
+  przeszkoda?: PrzeszkodaBB;
 }
+/**
+ * `spoza` = tych zdarzeń nie ma na liście BetBuildera meczu, `zestaw` = wszystkie są na liście, ale razem nie wchodzą,
+ * `niewiadomo` = nie znamy listy meczu. Tylko ostrzeżenie: zdarzenie zostaje na kuponie.
+ */
+export type PrzeszkodaBB = { powod: 'spoza'; pozycje: PozycjaKuponu[] } | { powod: 'zestaw' } | { powod: 'niewiadomo' };
 export interface PodsumowanieKuponu {
   grupy: GrupaKuponu[];
-  /** Kurs łączny (BetBuilder z kursem orientacyjnym). */
+  /** Kurs łączny (BetBuilder ze sprawdzonym kursem, a bez niego z orientacyjnym). */
   kurs: number;
   /** Iloczyn kursów wszystkich zdarzeń. */
   iloczyn: number;
-  /** Czy któryś mecz to BetBuilder (kurs łączny orientacyjny). */
+  /** Czy któryś BetBuilder ma kurs niesprawdzony (kurs łączny orientacyjny). */
   orientacyjny: boolean;
   /** Pewność kuponu (łączna szansa po korekcie); null = któreś zdarzenie bez pewności w modelu. */
   szansa: number | null;
@@ -257,8 +274,35 @@ function probkiGrupy(we: WejscieK, g: PozycjaKuponu[]): Probki {
   return pr;
 }
 
-/** Łączna szansa i kurs zdarzeń z jednego meczu (jak grupaMeczu w kupony.ts, bez odrzucania par nakładających się). */
-export function grupaKuponu(g: PozycjaKuponu[], model: Model, sym: Symulacja): GrupaKuponu {
+const grupaBBKuponu = (g: PozycjaKuponu[]): GrupaBB => grupaBB(g[0]!.mecz, g);
+
+/** Czego brakuje, żeby połączyć zdarzenia z jednego meczu (tylko z list BetBuildera, bez sprawdzania zestawu). */
+export function przeszkodaBB(g: PozycjaKuponu[]): PrzeszkodaBB | null {
+  if (g.length < 2) return null;
+  const spoza = g.filter((p) => p.laczony === false);
+  if (spoza.length) return { powod: 'spoza', pozycje: spoza };
+  return g.some((p) => p.laczony == null) ? { powod: 'niewiadomo' } : null;
+}
+
+/** Grupy kuponu, o których łączny kurs warto zapytać: bez zestawów, które na pewno nie wejdą. */
+export const grupyDoSprawdzenia = (s: PodsumowanieKuponu): GrupaBB[] =>
+  s.grupy.filter((g) => g.betbuilder && !g.sprzeczne && g.przeszkoda?.powod !== 'spoza').map((g) => grupaBBKuponu(g.pozycje));
+
+/**
+ * Łączna szansa i kurs zdarzeń z jednego meczu (jak grupaMeczu w kupony.ts, bez odrzucania par nakładających się).
+ * Sprawdzony kurs zastępuje orientacyjny; zestaw, którego nie da się połączyć, zostaje z kursem orientacyjnym i przeszkodą.
+ */
+export function grupaKuponu(g: PozycjaKuponu[], model: Model, sym: Symulacja, kursy?: KursyGrup): GrupaKuponu {
+  const w = grupaOrientacyjna(g, model, sym);
+  if (!w.betbuilder || w.sprzeczne) return w;
+  const spr = kursy?.get(grupaBBKuponu(g).klucz);
+  if (spr && 'kurs' in spr) return { ...w, kurs: spr.kurs, sprawdzony: true };
+  const lista = przeszkodaBB(g);
+  const przeszkoda = spr && lista?.powod !== 'spoza' ? ({ powod: 'zestaw' } as const) : lista;
+  return przeszkoda ? { ...w, przeszkoda } : w;
+}
+
+function grupaOrientacyjna(g: PozycjaKuponu[], model: Model, sym: Symulacja): GrupaKuponu {
   const iloczyn = kursLaczny(g);
   const p = g.map((x) => pewnoscPozycji(x, model));
   const baza = { mecz: g[0]!.mecz, pozycje: g, betbuilder: g.length > 1, iloczyn };
@@ -276,8 +320,8 @@ export function grupaKuponu(g: PozycjaKuponu[], model: Model, sym: Symulacja): G
 }
 
 /** Pewność i kurs całego kuponu. Korekta kalibracyjna tylko dla modelu statystycznego (jak ekran Kupony). */
-export function podsumuj(lista: PozycjaKuponu[], model: Model, sym: Symulacja, korekta?: Korekta | null): PodsumowanieKuponu {
-  const grupy = grupuj(lista).map((g) => grupaKuponu(g, model, sym));
+export function podsumuj(lista: PozycjaKuponu[], model: Model, sym: Symulacja, korekta?: Korekta | null, kursy?: KursyGrup): PodsumowanieKuponu {
+  const grupy = grupuj(lista).map((g) => grupaKuponu(g, model, sym, kursy));
   const kurs = grupy.reduce((a, g) => a * g.kurs, 1);
   const iloczyn = grupy.reduce((a, g) => a * g.iloczyn, 1);
   const surowa = grupy.some((g) => g.szansa == null) ? null : grupy.reduce((a, g) => a * g.szansa!, 1);
@@ -286,7 +330,7 @@ export function podsumuj(lista: PozycjaKuponu[], model: Model, sym: Symulacja, k
     grupy,
     kurs,
     iloczyn,
-    orientacyjny: grupy.some((g) => g.betbuilder && !g.sprzeczne && Math.abs(g.kurs - g.iloczyn) > 1e-9),
+    orientacyjny: grupy.some((g) => g.betbuilder && !g.sprzeczne && !g.sprawdzony),
     szansa: surowa == null ? null : surowa * c,
     szansaSurowa: surowa,
     bezKorekty: grupy.some((g) => g.bezKorekty),
@@ -309,7 +353,7 @@ export function pokrycieF5(okna: number[] | null | undefined): [number, number] 
 }
 
 /** Pozycja kuponu ze zdarzenia z typy.json / indeks.json (ekrany Pokrycia i Mecz). */
-export function pozycjaZTypu(t: Typ, m: Pick<MeczNaglowek, 'id' | 'gospodarz' | 'gosc' | 'liga' | 'start_utc'>, rynki: Record<string, RynekOpis>): PozycjaKuponu | null {
+export function pozycjaZTypu(t: Typ, m: Pick<MeczNaglowek, 'id' | 'gospodarz' | 'gosc' | 'liga' | 'start_utc' | 'betbuilder'>, rynki: Record<string, RynekOpis>): PozycjaKuponu | null {
   const r = rynki[t.rynek];
   if (!r || !(t.kurs > 1)) return null;
   return {
@@ -329,6 +373,7 @@ export function pozycjaZTypu(t: Typ, m: Pick<MeczNaglowek, 'id' | 'gospodarz' | 
     pokrycie: pokrycieF5(t.pokrycia_okna),
     okna: Array.isArray(t.pokrycia_okna) && t.pokrycia_okna.length >= 12 ? t.pokrycia_okna : null,
     oknaGosp: oknaGospodarza(t.pokrycia, t.pokrycia_gosp),
+    laczony: m.betbuilder == null ? null : t.laczony,
   };
 }
 
@@ -350,7 +395,7 @@ export function pozycja1x2(m: MeczNaglowek, wybor: '1' | 'X' | '2', rynki: Recor
   const t = typyMeczu.find((x) => x.rynek === rynek && x.wybor === wybor);
   if (t) return pozycjaZTypu({ ...t, kurs }, m, rynki);
   const typ: Typ = {
-    rynek, wybor, linia: null, kurs, laczony: false, pewnosc: m.pewnosci_1x2[i] ?? null, uczciwy: null, value: null, value_12: null,
+    rynek, wybor, linia: null, kurs, laczony: m.laczony_1x2?.[i] ?? false, pewnosc: m.pewnosci_1x2[i] ?? null, uczciwy: null, value: null, value_12: null,
     p_model: null, p_rynek: null, zwrot: 0, flagi: [], pokrycia: null, etykieta: '', opis: '',
   };
   return pozycjaZTypu(typ, m, rynki);

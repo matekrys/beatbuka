@@ -85,6 +85,10 @@ export interface MeczNaglowek {
   dane: DaneMeczu | null;
   oczekiwane: Record<string, Para>;
   druzyny?: Druzyny | null;
+  /** Lista BetBuildera meczu: true = znana (pole `laczony` zdarzeń mówi prawdę), false = mecz bez BetBuildera, null albo brak = nie wiadomo. */
+  betbuilder?: boolean | null;
+  /** Czy 1, X i 2 są na liście BetBuildera. */
+  laczony_1x2?: [boolean, boolean, boolean];
   typow?: number;
 }
 

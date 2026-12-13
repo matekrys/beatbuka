@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import time
 from collections import defaultdict
@@ -149,9 +150,18 @@ def oferta_zwiezla(mecze: list[dict], teraz: datetime) -> dict:
             rid = str(k["rynek"])
             rynki.setdefault(rid, {"stat": k["stat"], "zakres": k["zakres"], "podmiot": k["podmiot"], "typ": k["typ"]})
             kursy.append([k["rynek"], k["wybor"], k["linia"], k["kurs"], 1 if k["combinable"] else 0])
-        out.append({kk: v for kk, v in m.items() if kk != "kursy"} | {"kursy": kursy})
+        out.append({kk: v for kk, v in m.items() if kk not in ("kursy", "laczone")} | {"kursy": kursy})
     return {"format": WERSJA_FORMATU, "wygenerowano": teraz.isoformat(), "okno_h": superbet.OKNO_H,
             "kolumny_kursu": ["rynek", "wybor", "linia", "kurs", "combinable"], "rynki": rynki, "mecze": out}
+
+
+def zapisz_laczone(folder: Path, mecze: list[dict]) -> None:
+    """data/wyjscie/laczone/<id>.json: {zdarzenie: identyfikator} dla zdarzeń z listy BetBuildera. Czyta to tylko bramka,
+    gdy sprawdza prawdziwy łączny kurs; strona tych plików nie dostaje. Stare mecze znikają przy każdym przebiegu."""
+    shutil.rmtree(folder, ignore_errors=True)
+    for m in mecze:
+        if m.get("laczone"):
+            _zapisz_json(folder / f"{m['sb_id']}.json", {"format": 1, "zdarzenia": m["laczone"]}, zwiezle=True)
 
 
 def uruchom(root: str | Path = ".", zdarzenie: str = "workflow_dispatch", migawka_tryb: str = "auto",
@@ -258,6 +268,7 @@ def uruchom(root: str | Path = ".", zdarzenie: str = "workflow_dispatch", migawk
     _zapisz_json(sc.stan / "harmonogram.json", harm)
     if mecze:
         _zapisz_json(sc.wyjscie / "oferta.json", oferta_zwiezla(mecze, teraz), zwiezle=True)
+        zapisz_laczone(sc.wyjscie / "laczone", mecze)
     _zapisz_json(sc.wyjscie / "dopasowania.json", {"wygenerowano": teraz.isoformat(), **r.get("dopasowania", {})})
     przebieg = {k: v for k, v in r.items() if k != "dopasowania"}
     _zapisz_json(sc.wyjscie / "przebieg.json", przebieg)

@@ -47,9 +47,9 @@ describe('filtr kuponów', () => {
 
   it('Model pokryć, SuperBets i minimalny kurs zdarzenia (decyzje autora 2026-12-03)', () => {
     const s = filtrAlgorytmu(FILTRY_KUPONOW, TERAZ)!;
-    expect(s).toMatchObject({ model: 'stat', betbuilder: true, superbets: 'dowolny', sbBezRynku: true, minKurs: 1.15, bezBrakuRynku: true });
-    expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, rodzaj: 'tylko' }, TERAZ)).toMatchObject({ betbuilder: true, superbets: 'tylko' });
-    expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, rodzaj: 'bez' }, TERAZ)).toMatchObject({ betbuilder: false, superbets: 'bez' });
+    expect(s).toMatchObject({ model: 'stat', betbuilder: true, rodzaj: 'dowolny', sbBezRynku: true, minKurs: 1.15, bezBrakuRynku: true });
+    expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, rodzaj: 'tylko' }, TERAZ)).toMatchObject({ betbuilder: true, rodzaj: 'tylko' });
+    expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, rodzaj: 'bez' }, TERAZ)).toMatchObject({ betbuilder: false, rodzaj: 'bez' });
     const p = filtrAlgorytmu({ ...FILTRY_KUPONOW, minPewnosc: 0 }, TERAZ, 'pokrycia')!;
     expect(p).toMatchObject({ model: 'pokrycia', bezBrakuRynku: false, minPewnosc: 0.7, maksBB: 0 }); // „dowolna” → 70% w obu modelach
     expect(filtrAlgorytmu({ ...FILTRY_KUPONOW, minKurs: 1.25 }, TERAZ)!.minKurs).toBe(1.25);

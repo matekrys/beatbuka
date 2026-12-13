@@ -41,19 +41,20 @@ function Mecz({ m, ligi }: { m: MeczKuponu; ligi: Record<string, { nazwa: string
       <div class="kiedy num">{kiedy(m.start_utc)} · {nazwaLigi(ligi, m.liga)}</div>
       <ul class="kupon-zdarzenia">
         {m.zdarzenia.map((z) => <Zdarzenie key={z.i} z={z} m={m} />)}
-        {/* BetBuilder: łączna szansa i kurs orientacyjny pod kursami zdarzeń, pogrubione (decyzja autora 2026-12-09) */}
+        {/* BetBuilder: łączna szansa i łączny kurs pod kursami zdarzeń, pogrubione (decyzja autora 2026-12-09);
+            „≈” = kursu nie udało się sprawdzić, jest orientacyjny */}
         {m.betbuilder && (
           <li class="kupon-zdarzenie bb-razem">
             <span class="nazwa">
               {K.bbRazem}
-              <Objasnienie tekst={K.bbLiniaOpis(opisBb, !!m.bezKorekty)} etykieta={K.bbLiniaEtykieta} />
+              <Objasnienie tekst={m.sprawdzony ? K.bbLiniaOpisSprawdzony(kurs(m.iloczyn), !!m.bezKorekty) : K.bbLiniaOpis(opisBb, !!m.bezKorekty)} etykieta={K.bbLiniaEtykieta} />
             </span>
             <span class="pew-przelacznik bez" title={m.bezKorekty ? K.bbSzansaBezKorekty : K.bbSzansa}>
               {/* bez kolorów progu: łączna szansa kilku zdarzeń jest z natury niższa od pewności pojedynczego */}
               <b class="pew-liczba num">{procent(m.szansa)}</b>
             </span>
-            <span class="kurs-zp kurs-zd" title={K.bbKurs}>
-              <b class="kurs num">{kurs(m.kurs)}</b>
+            <span class="kurs-zp kurs-zd" title={m.sprawdzony ? K.bbKursSprawdzony : K.bbKurs}>
+              <b class="kurs num">{m.sprawdzony ? '' : '≈'}{kurs(m.kurs)}</b>
             </span>
           </li>
         )}
@@ -90,13 +91,14 @@ export function KartaKuponu(p: {
         <span class="mute num">
           {K.zdarzen(k.zdarzen)} · {K.meczow(k.mecze.length)}
           {p.pewnoscAuto && k.prog != null && <> · <span class="prog-kuponu" title={K.pewnoscKuponuOpis}>{K.pewnoscKuponu(procent(k.prog))}</span></>}
+          {k.orientacyjny && <> · <span class="prog-kuponu" title={K.kursBbOpis}>{K.kursOrientacyjny}</span></>}
           {k.szerzej && <> · <span class="poza-celem" title={K.pozaCelemOpis}>{K.pozaCelem}</span></>}
         </span>
       </header>
       <dl class="kupon-liczby">
         <div class="kl kurs-laczny">
-          <dt>{K.kursLaczny}{k.betbuilder && <Objasnienie tekst={K.kursBbOpis} etykieta={K.kursBbEtykieta} />}</dt>
-          <dd class="num">{kurs(k.kurs)}</dd>
+          <dt>{K.kursLaczny}{k.orientacyjny && <Objasnienie tekst={K.kursBbOpis} etykieta={K.kursBbEtykieta} />}</dt>
+          <dd class="num">{k.orientacyjny ? '≈' : ''}{kurs(k.kurs)}</dd>
         </div>
         <div class="kl" title={szansaTytul}>
           <dt>

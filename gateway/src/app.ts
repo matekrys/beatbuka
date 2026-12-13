@@ -26,13 +26,14 @@ import {
 } from "./osoby";
 import { stanLimitow } from "./limity";
 import { CELE_APKI, filtrSql, kombinacjaZ, MODELE, PROGI, WARIANTY_BB, poprawKupon, wczytajKupony, zakres, zapiszKuponKodu, type TrybPodatku } from "./kupony";
+import { czytajZestawy, laczneKursy } from "./laczne";
 import { odswiez, stan } from "./odswiez";
 import { czytajWyniki, doRozliczenia, dziennikRozliczen, GODZ_DO_RECZNEGO, kolejkaReczna, przeliczKupony, rozliczKupon, zapiszWyniki } from "./rozliczanie";
 import { bilansKuponu, kombinacjeApki, policzStatystyki, type BrakApki } from "./statystyki";
 import type { Env } from "./typy";
 import { czytajUstawienia, DOMYSLNE, zapiszUstawienia } from "./ustawienia";
 
-export const WERSJA = "1.3.0";
+export const WERSJA = "1.4.0";
 
 export interface Zaleznosci {
   teraz: () => Date;
@@ -101,6 +102,12 @@ trasa("POST", "/auth/wyloguj", async ({ req, env, z }) => {
 trasa("GET", "/stan", async ({ req, env, z }) => {
   const k = await ktoPyta(env, req, z.teraz());
   return json(await stan(env, z, k));
+});
+
+// Bez logowania: kupony na stronie też go nie wymagają. Limity i pamięć podręczna w laczne.ts.
+trasa("POST", "/kursy/laczne", async ({ req, env, z }) => {
+  const zestawy = czytajZestawy(await cialo(req));
+  return json({ kursy: await laczneKursy(env, z, zestawy, req.headers.get("CF-Connecting-IP") ?? "nieznane", z.teraz()) });
 });
 
 trasa("POST", "/odswiez", async ({ req, env, z }) => {

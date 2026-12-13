@@ -169,6 +169,8 @@ export function przygotuj({ wejscie, wyjscie, teraz = new Date() }) {
       gosc: m.gosc,
       kursy_1x2: ['1', 'X', '2'].map((w) => k1x2(w)?.kurs ?? null),
       pewnosci_1x2: ['1', 'X', '2'].map((w) => k1x2(w)?.pewnosc ?? null),
+      betbuilder: m.betbuilder ?? null,
+      laczony_1x2: ['1', 'X', '2'].map((w) => k1x2(w)?.laczony ?? false),
       dane: m.dane ?? null,
       oczekiwane: m.oczekiwane ?? {},
       druzyny: m.druzyny ?? null,

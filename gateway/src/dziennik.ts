@@ -56,5 +56,7 @@ export async function sprzataj(db: D1Database, teraz: Date): Promise<void> {
     db.prepare("DELETE FROM bledne_proby WHERE godzina < ?").bind(dni(1).slice(0, 13)),
     db.prepare("DELETE FROM zuzycie WHERE dzien < ?").bind(dni(60).slice(0, 10)),
     db.prepare("DELETE FROM zuzycie WHERE akcja = 'kupon_tempo' AND dzien < ?").bind(dni(1).slice(0, 16)),
+    db.prepare("DELETE FROM laczne_kursy WHERE czas < ?").bind(dni(1)),
+    db.prepare("DELETE FROM laczne_tempo WHERE minuta < ?").bind(dni(1).slice(0, 16)),
   ]);
 }

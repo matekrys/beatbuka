@@ -9,6 +9,7 @@ i publikuje na gałęzi `dane` obok `oferta.json`:
 ```
 data/wyjscie/typy.json              wszystkie mecze z oferty i wszystkie zdarzenia z pewnością (ekran Typy, Kupony)
 data/wyjscie/mecze/<id>.json        szczegóły jednego meczu: forma, H2H, średnie (ekran Mecz)
+data/wyjscie/laczone/<id>.json      identyfikatory zdarzeń z listy BetBuildera meczu (tylko bramka, POST /kursy/laczne)
 ```
 
 `<id>` to `sb_id` Superbetu, to samo co `mecze[].id` w `typy.json`.
@@ -287,7 +288,7 @@ Zdarzenie z `pewnosc = null` nie może wejść do kuponu.
 | `rozlicz(zdarzenie, statystyki)` | `W` / `P` / `Z` / `PW` / `PP` / `RECZNIE`, te same reguły co `beatbuka/rozliczenie.py` |
 
 - `wspolczynnik` > 1: zdarzenia się wspierają (np. 1 i powyżej 5,5 rożnego gospodarza), < 1: wykluczają.
-  Kurs orientacyjny betbuildera dla strony: iloczyn kursów × (1 / `wspolczynnik`) z dopiskiem „sprawdź w Superbecie”.
+  Kurs orientacyjny betbuildera dla strony: iloczyn kursów × (1 / `wspolczynnik`), gdy bramka nie poda prawdziwego.
 - Losowanie jest deterministyczne (`ziarno`, domyślnie 1), więc ten sam kupon ma zawsze tę samą szansę.
 - Wydajność: 20 000 losowań to około 100–300 ms. Przy przeszukiwaniu wielu kombinacji jednego meczu losuj próbkę
   raz (`symuluj`) i rozliczaj na niej (`rozlicz`), zamiast wołać `szansaLaczna` dla każdej kombinacji.

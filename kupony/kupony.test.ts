@@ -39,6 +39,7 @@ const mecz = (id: string, godz: number, liga = "anglia-1") => ({
   gospodarz: `G${id}`,
   gosc: `A${id}`,
   symulator: { gole: { g: 1.7, a: 1.0, k: null, phi: null, p1: 0.45, rho: -0.05 } },
+  betbuilder: true as boolean | null,
 });
 // [mecz, rynek, wybór, linia, kurs, combinable, pewność, value, flagi, etykieta]
 const w = (m: number, r: number, wy: string, l: number | null, k: number, p: number, c: 0 | 1 = 1, flagi: string[] = []): WierszK =>
@@ -49,6 +50,12 @@ function dane(zdarzenia: WierszK[], mecze = [mecz("1", 2), mecz("2", 3), mecz("3
 }
 /** Fixture'y sprzed 2026-12-09 mają mało zdarzeń z kontrolą rynkiem: testy innych reguł dopuszczają wszystkie statystyki bez rynku. */
 const WSZYSTKIE_BEZ_RYNKU = ["gole", "rozne", "kartki", "kartki_sb", "strzaly", "celne", "faule", "spalone", "obrony"];
+/** Fixture'y sprzed 2026-12-12 nie znają list BetBuildera: testy innych reguł zakładają, że wszystko jest na liście. */
+const naLiscie = (we: WejscieK): WejscieK => ({
+  ...we,
+  mecze: we.mecze.map((m) => ({ ...m, betbuilder: true })),
+  zdarzenia: we.zdarzenia.map((z) => [...z.slice(0, 5), 1, ...z.slice(6)] as WierszK),
+});
 const filtr = (od: number, do_: number | null, reszta: Partial<Filtr> = {}): Filtr => ({ od, do: do_, okno: oknoCzasu("72h", TERAZ), ...reszta });
 
 test("zdarzenia z różnych meczów: kurs i szansa to iloczyny, kurs w przedziale", () => {
@@ -77,7 +84,7 @@ test("najlepszy kupon ma najwyższą szansę; remis szansy rozstrzyga value", ()
 
 test("alternatywy różnią się od najlepszego i od siebie co najmniej 2 zdarzeniami i nie mają wspólnych meczów", () => {
   const z: WierszK[] = [];
-  for (let m = 0; m < 6; m++) z.push(w(m, 547, "1", null, 1.3 + m * 0.05, 0.74 - m * 0.02, 0), w(m, 704, "pow", 8.5, 1.4, 0.7, 0));
+  for (let m = 0; m < 6; m++) z.push(w(m, 547, "1", null, 1.3 + m * 0.05, 0.74 - m * 0.02), w(m, 704, "pow", 8.5, 1.4, 0.7));
   const r = zlozKupony(dane(z, [1, 2, 3, 4, 5, 6].map((m) => mecz(String(m), m + 1))), filtr(2.5, 3.5), TERAZ);
   assert.equal(r.kupony.length, 3);
   const idx = r.kupony.map((k) => k.mecze.flatMap((m) => m.zdarzenia.map((x) => x.i)));
@@ -104,12 +111,31 @@ test("rozneOdSiebie: zamiana jednego zdarzenia to za mało", () => {
   assert.equal(rozneOdSiebie([1], [2]), true);
 });
 
-test("BetBuilder bez tagu combinable: dwa zdarzenia z meczu łączą się (decyzja autora 2026-12-03)", () => {
-  const we = dane([w(0, 547, "1", null, 1.7, 0.7, 0), w(0, 526, "pow", 1.5, 1.6, 0.75, 0)], [mecz("1", 2)]);
-  const r = zlozKupony(we, filtr(2.5, 3.5), TERAZ);
-  assert.equal(r.kupony.length, 1);
-  assert.equal(r.kupony[0]!.mecze[0]!.zdarzenia.length, 2);
-  assert.equal(r.kupony[0]!.betbuilder, true);
+test("BetBuilder tylko ze zdarzeń z listy meczu (decyzja 2026-12-12); zdarzenie spoza listy gra pojedynczo", () => {
+  const para = (c1: 0 | 1, c2: 0 | 1, betbuilder: boolean | null | undefined) =>
+    dane([w(0, 547, "1", null, 1.7, 0.7, c1), w(0, 526, "pow", 1.5, 1.6, 0.75, c2)], [{ ...mecz("1", 2), betbuilder } as ReturnType<typeof mecz>]);
+  const ile = (we: WejscieK, f: Partial<Filtr> = {}) => zlozKupony(we, filtr(2.0, 3.5, f), TERAZ).kupony.length;
+  assert.equal(ile(para(1, 1, true)), 1, "oba na liście");
+  assert.equal(ile(para(1, 0, true)), 0, "drugie spoza listy");
+  assert.equal(ile(para(0, 1, true)), 0, "pierwsze spoza listy");
+  for (const bb of [false, null, undefined]) {
+    assert.equal(ile(para(1, 1, bb)), 0, `betbuilder ${bb}: bez grupy`);
+    assert.equal(ile(para(1, 1, bb), { rodzaj: "tylko" }), 0);
+    // pojedynczo każde zdarzenie dalej może grać
+    assert.equal(zlozKupony(para(1, 1, bb), filtr(1.5, 1.8), TERAZ).kupony[0]!.zdarzen, 1);
+  }
+  // trzecie zdarzenie spoza listy nie wchodzi do grupy, ale z innego meczu tak
+  const we = dane([w(0, 547, "1", null, 1.7, 0.7), w(0, 526, "pow", 1.5, 1.6, 0.75), w(1, 547, "1", null, 1.5, 0.75, 0), w(1, 526, "pow", 1.5, 1.5, 0.75)]);
+  for (const k of zlozKupony(we, filtr(2.0, 8, { maksBB: BB_DOWOLNIE }), TERAZ).kupony) {
+    assert.ok(k.mecze.every((m) => m.zdarzenia.length === 1 || m.zdarzenia.every((z) => z.combinable)));
+  }
+});
+
+test("wejscieZTypow przenosi pole betbuilder meczu; stare pliki bez pola = null", () => {
+  const kol = ["rynek", "wybor", "linia", "kurs", "combinable", "pewnosc", "value", "zwrot", "flagi", "pokrycia", "etykieta"];
+  const pk = [3, 5, 6, 10, 3, 5, 4, 5, 7, 10, 3, 5, 1, 2];
+  const t = { kolumny_typu: kol, rynki: RYNKI, mecze: [true, false, null, undefined].map((betbuilder, i) => ({ ...mecz(String(i), 2), betbuilder, typy: [[547, "1", null, 1.7, 1, 0.6, 0.02, 0, [], pk, "x"]] })) };
+  assert.deepEqual(wejscieZTypow(t).mecze.map((m) => m.betbuilder), [true, false, null, null]);
 });
 
 test("betbuilder: łączna szansa z symulacji, nie iloczyn; kurs orientacyjny = iloczyn × Πp / szansa", () => {
@@ -320,11 +346,11 @@ test("bez kontroli rynkiem: poza kuponami w obu modelach, także w BetBuilderze 
   ];
   const bezRynku = (k: Kupon) => k.mecze.some((m) => m.zdarzenia.some((e) => e.flagi.includes("brak_rynku")));
   for (const model of ["stat", "pokrycia"] as const) {
-    for (const superbets of ["dowolny", "tylko", "bez"] as const) {
+    for (const rodzaj of ["dowolny", "tylko", "bez"] as const) {
       // dawny wyjątek (sbBezRynku, okna pokryć ≥ 70%) już nie działa
-      const f = filtr(2.0, 6, { bezBrakuRynku: model === "stat", betbuilder: true, sbBezRynku: true, model, superbets });
+      const f = filtr(2.0, 6, { bezBrakuRynku: model === "stat", betbuilder: true, sbBezRynku: true, model, rodzaj });
       const r = zlozKupony(dane(z), f, TERAZ);
-      assert.ok(r.kupony.every((k) => !bezRynku(k)), `${model} ${superbets}: zdarzenie bez rynku w kuponie`);
+      assert.ok(r.kupony.every((k) => !bezRynku(k)), `${model} ${rodzaj}: zdarzenie bez rynku w kuponie`);
     }
   }
   // statystyka z listy bez-rynku.json wraca jak zwykłe zdarzenie (wyższa pewność wygrywa)
@@ -334,7 +360,7 @@ test("bez kontroli rynkiem: poza kuponami w obu modelach, także w BetBuilderze 
 
 test("SuperBets na ofercie z 2026-12-03: bez sprzecznych i nakładających się zdarzeń w grupie meczu", () => {
   const t = JSON.parse(readFileSync(new URL("./test/oferta-sb-2026-12-03.json", import.meta.url), "utf8"));
-  const we = wejscieZTypow(t);
+  const we = naLiscie(wejscieZTypow(t));
   assert.ok(we.zdarzenia.some((x) => (x[14] ?? 0) & DOP_SB_BEZ_RYNKU), "fixture ma zdarzenia SuperBets bez rynku");
   const teraz = new Date("2026-12-03T05:30:00Z");
   const pr = new Probki(we);
@@ -384,36 +410,35 @@ test("SuperBets na ofercie z 2026-12-03: bez sprzecznych i nakładających się 
 
 test("Rodzaj kuponu: „Tylko BetBuilder” składa wyłącznie grupy ≥ 2 zdarzeń z meczu, „Bez BetBuildera” po jednym", () => {
   const t = JSON.parse(readFileSync(new URL("./test/oferta-sb-2026-12-03.json", import.meta.url), "utf8"));
-  const we = wejscieZTypow(t);
+  const we = naLiscie(wejscieZTypow(t));
   const teraz = new Date("2026-12-03T05:30:00Z");
   const pr = new Probki(we);
   const sprzeczne = (k: { mecze: { zdarzenia: { i: number }[] }[] }) =>
     k.mecze.some((m) => m.zdarzenia.length > 1 && grupaMeczu(we, pr, m.zdarzenia.map((z) => z.i)) === null);
   for (const model of ["stat", "pokrycia"] as const) {
     const baza: Filtr = { od: 1.5, do: 5, okno: oknoCzasu("72h", teraz), minPewnosc: 0, bezBrakuRynku: model === "stat", sbBezRynku: true, model, minKurs: 1.1, bezRynku: WSZYSTKIE_BEZ_RYNKU };
-    const tylko = zlozKupony(we, { ...baza, superbets: "tylko" }, teraz, {}, pr);
+    const tylko = zlozKupony(we, { ...baza, rodzaj: "tylko" }, teraz, {}, pr);
     if (model === "stat") assert.ok(tylko.kupony.length > 0, "fixture daje kupon Tylko BetBuilder");
     for (const k of tylko.kupony) {
       assert.ok(k.mecze.every((m) => m.zdarzenia.length >= 2 && m.betbuilder), `${model}: każdy mecz ma ≥ 2 zdarzenia`);
       assert.ok(!sprzeczne(k), `${model}: bez sprzecznych zdarzeń`);
       assert.ok(k.kurs >= 1.5 - 1e-9 && k.kurs <= 5 + 1e-9);
     }
-    const bez = zlozKupony(we, { ...baza, superbets: "bez" }, teraz, {}, pr);
+    const bez = zlozKupony(we, { ...baza, rodzaj: "bez" }, teraz, {}, pr);
     if (model === "stat") assert.ok(bez.kupony.length > 0);
     for (const k of bez.kupony) assert.ok(k.mecze.every((m) => m.zdarzenia.length === 1) && !k.betbuilder, `${model}: bez BetBuildera`);
   }
 });
 
 test("BetBuilder, przypadek autora (oferta 2026-12-03): CD Nacional – Benfica, gole poniżej 5,5 + każda drużyna powyżej 5,5 strzałów", () => {
-  const we = JSON.parse(readFileSync(new URL("./test/nacional-benfica-2026-12-03.json", import.meta.url), "utf8")) as WejscieK;
+  const we = naLiscie(JSON.parse(readFileSync(new URL("./test/nacional-benfica-2026-12-03.json", import.meta.url), "utf8")) as WejscieK);
   const teraz = new Date("2026-12-03T19:40:00Z");
-  // oba bez tagu Combinable; strzały bez kontroli rynkiem: do 2026-12-09 dopuszczone w BetBuilderze (okna pokryć ≥ 70%),
+  // strzały bez kontroli rynkiem: do 2026-12-09 dopuszczone w BetBuilderze (okna pokryć ≥ 70%),
   // od tej decyzji poza kuponami; para wraca, gdy strzały trafią na listę bez-rynku.json
-  assert.ok(we.zdarzenia.every((x) => x[5] === 0));
   const pr = new Probki(we);
   const g = grupaMeczu(we, pr, [0, 1]);
   assert.ok(g && !g.bezKorekty, "para z symulacji meczu");
-  const f: Filtr = { od: 1.3, do: 1.5, okno: oknoCzasu("72h", teraz), minPewnosc: 0.7, bezBrakuRynku: true, betbuilder: true, sbBezRynku: true, model: "stat", minKurs: 1.1, superbets: "tylko", bezRynku: ["strzaly"] };
+  const f: Filtr = { od: 1.3, do: 1.5, okno: oknoCzasu("72h", teraz), minPewnosc: 0.7, bezBrakuRynku: true, betbuilder: true, sbBezRynku: true, model: "stat", minKurs: 1.1, rodzaj: "tylko", bezRynku: ["strzaly"] };
   assert.equal(zlozKupony(we, { ...f, bezRynku: undefined }, teraz, {}, pr).kupony.length, 0, "bez listy: strzały bez rynku poza kuponem");
   const r = zlozKupony(we, f, teraz, {}, pr);
   const k = r.kupony[0]!;
@@ -421,7 +446,7 @@ test("BetBuilder, przypadek autora (oferta 2026-12-03): CD Nacional – Benfica,
   assert.deepEqual(k.mecze[0]!.zdarzenia.map((z) => z.etykieta).sort(), ["Gole: poniżej 5,5", "Każda drużyna powyżej 5,5 strzałów: tak"]);
   assert.ok(k.betbuilder && Math.abs(k.mecze[0]!.iloczyn - 1.15 * 1.22) < 1e-9);
   // bez BetBuildera samo zdarzenie bez kontroli rynkiem nie wchodzi
-  const bez = zlozKupony(we, { ...f, od: 1.1, do: 1.5, superbets: "bez" }, teraz, {}, pr);
+  const bez = zlozKupony(we, { ...f, od: 1.1, do: 1.5, rodzaj: "bez" }, teraz, {}, pr);
   assert.ok(bez.kupony.every((x) => x.mecze[0]!.zdarzenia[0]!.etykieta === "Gole: poniżej 5,5"));
 });
 
@@ -437,20 +462,20 @@ test("BetBuilder bez wspólnej próbki symulatora: tylko różne statystyki, sza
 });
 
 test("Alternatywy bez wspólnych meczów (decyzja 2026-12-04; oferta 2026-12-03: BetBuilder Pisa – Sampdoria był w każdym kuponie)", () => {
-  const we = JSON.parse(readFileSync(new URL("./test/alternatywy-2026-12-03.json", import.meta.url), "utf8")) as WejscieK;
+  const we = naLiscie(JSON.parse(readFileSync(new URL("./test/alternatywy-2026-12-03.json", import.meta.url), "utf8")) as WejscieK);
   const teraz = new Date("2026-12-03T19:40:00Z");
   const pr = new Probki(we);
   const mecze = (k: { mecze: { id: string }[] }) => new Set(k.mecze.map((m) => m.id));
   const rozlaczne = (a: Set<string>, b: Set<string>) => [...a].every((m) => !b.has(m));
-  for (const superbets of ["dowolny", "tylko"] as const) {
+  for (const rodzaj of ["dowolny", "tylko"] as const) {
     for (const [od, do_] of [[2.5, 3.5], [3.5, 5], [5, 10]] as const) {
       // grupy do 4 zdarzeń: przy domyślnych 2 (od 2026-12-09) w 5–10 starcza rozłącznych meczów tylko na jedną alternatywę
-      const f: Filtr = { od, do: do_, okno: oknoCzasu("72h", teraz), minPewnosc: 0.7, bezBrakuRynku: true, betbuilder: true, sbBezRynku: true, model: "stat", minKurs: 1.1, superbets, maksBB: 4, bezRynku: WSZYSTKIE_BEZ_RYNKU };
+      const f: Filtr = { od, do: do_, okno: oknoCzasu("72h", teraz), minPewnosc: 0.7, bezBrakuRynku: true, betbuilder: true, sbBezRynku: true, model: "stat", minKurs: 1.1, rodzaj, maksBB: 4, bezRynku: WSZYSTKIE_BEZ_RYNKU };
       const k = zlozKupony(we, f, teraz, {}, pr).kupony;
-      assert.equal(k.length, 3, `${superbets} ${od}: najlepszy i 2 alternatywy`);
+      assert.equal(k.length, 3, `${rodzaj} ${od}: najlepszy i 2 alternatywy`);
       const [n, a1, a2] = k.map(mecze);
-      assert.ok(rozlaczne(a1!, n!) && rozlaczne(a2!, n!), `${superbets} ${od}: alternatywa nie ma meczu najlepszego kuponu`);
-      assert.ok(rozlaczne(a1!, a2!), `${superbets} ${od}: alternatywy nie mają wspólnego meczu`);
+      assert.ok(rozlaczne(a1!, n!) && rozlaczne(a2!, n!), `${rodzaj} ${od}: alternatywa nie ma meczu najlepszego kuponu`);
+      assert.ok(rozlaczne(a1!, a2!), `${rodzaj} ${od}: alternatywy nie mają wspólnego meczu`);
     }
   }
 });
@@ -472,14 +497,14 @@ function sprawdzMonotonicznosc(we: WejscieK, teraz: Date, opis: string, przedzia
   const pr = new Probki(we);
   for (const x of przedzialy) {
     const [od, do_] = typeof x === "number" ? [x, x] : x;
-    const baza: Filtr = { od, do: do_, ...(typeof x === "number" ? { cel: x } : {}), okno: oknoCzasu("72h", teraz), minPewnosc: 0.7, bezBrakuRynku: model === "stat", betbuilder: true, sbBezRynku: true, model, minKurs: 1.15, superbets: "dowolny" };
+    const baza: Filtr = { od, do: do_, ...(typeof x === "number" ? { cel: x } : {}), okno: oknoCzasu("72h", teraz), minPewnosc: 0.7, bezBrakuRynku: model === "stat", betbuilder: true, sbBezRynku: true, model, minKurs: 1.15, rodzaj: "dowolny" };
     const progi = [0.7, 0.75, 0.8, 0.85, 0.9].map((p) => najlepsza(we, { ...baza, minPewnosc: p }, teraz, pr));
     for (let j = 0; j + 1 < progi.length; j++) {
       assert.ok(progi[j]! >= progi[j + 1]! - TOL, `${opis} ${od}: od ${70 + 5 * j}% ${progi[j]} < od ${75 + 5 * j}% ${progi[j + 1]}`);
     }
     const dowolny = progi[0]!;
     for (const r of ["bez", "tylko"] as const) {
-      const x = najlepsza(we, { ...baza, superbets: r, ...(r === "bez" ? { betbuilder: false } : {}) }, teraz, pr);
+      const x = najlepsza(we, { ...baza, rodzaj: r, ...(r === "bez" ? { betbuilder: false } : {}) }, teraz, pr);
       assert.ok(dowolny >= x - TOL, `${opis} ${od}: Dowolny ${dowolny} < ${r} ${x}`);
     }
     const bb = [2, 3, 4, BB_DOWOLNIE].map((n) => najlepsza(we, { ...baza, maksBB: n }, teraz, pr));
@@ -489,10 +514,10 @@ function sprawdzMonotonicznosc(we: WejscieK, teraz: Date, opis: string, przedzia
 }
 
 test("warianty: ostrzejsze progi, mniejsze grupy BetBuilder i rodzaje kuponu w filtrze Dowolny", () => {
-  const v = warianty(filtr(2.5, 3.5, { minPewnosc: 0.8, maksBB: 3, superbets: "dowolny" }));
+  const v = warianty(filtr(2.5, 3.5, { minPewnosc: 0.8, maksBB: 3, rodzaj: "dowolny" }));
   // progi 80, 85, 90 × (Dowolny 3 i 2, Tylko 3 i 2, Bez)
   assert.equal(v.length, 3 * 5);
-  assert.deepEqual(v[0], { ...filtr(2.5, 3.5), minPewnosc: 0.8, maksBB: 3, superbets: "dowolny" }, "pierwszy przebieg = filtr użytkownika");
+  assert.deepEqual(v[0], { ...filtr(2.5, 3.5), minPewnosc: 0.8, maksBB: 3, rodzaj: "dowolny" }, "pierwszy przebieg = filtr użytkownika");
   assert.ok(v.every((x) => x.minPewnosc! >= 0.8 && x.maksBB! <= 3));
   assert.equal(warianty(filtr(2.5, 3.5, { minPewnosc: 0.9, betbuilder: false })).length, 1);
 });
@@ -505,7 +530,7 @@ test("BetBuilder „Dowolnie” (0): limit = limit zdarzeń kuponu, przebiegi be
   assert.deepEqual(rozmiaryBB(filtr(2.5, 3.5, { maksBB: BB_DOWOLNIE })), [BB_DOWOLNIE, 4, 3, 2]);
   assert.deepEqual(rozmiaryBB(filtr(2.5, 3.5, { maksBB: BB_DOWOLNIE, maksZdarzen: 3 })), [BB_DOWOLNIE, 2]);
   assert.deepEqual(rozmiaryBB(filtr(2.5, 3.5, { maksBB: 3 })), [3, 2]);
-  const v = warianty(filtr(2.5, 3.5, { minPewnosc: 0.9, maksBB: BB_DOWOLNIE, superbets: "dowolny" }));
+  const v = warianty(filtr(2.5, 3.5, { minPewnosc: 0.9, maksBB: BB_DOWOLNIE, rodzaj: "dowolny" }));
   // próg 90 × (Dowolny 0/4/3/2, Bez, Tylko 0/4/3/2)
   assert.equal(v.length, 9);
   assert.equal(v[0]!.maksBB, BB_DOWOLNIE, "pierwszy przebieg = filtr użytkownika");
@@ -535,7 +560,7 @@ test("monotoniczność na losowych ofertach: luźniejszy filtr nie daje gorszego
 });
 
 test("monotoniczność na prawdziwej ofercie (2026-12-03), oba modele", () => {
-  const we = JSON.parse(readFileSync(new URL("./test/alternatywy-2026-12-03.json", import.meta.url), "utf8")) as WejscieK;
+  const we = naLiscie(JSON.parse(readFileSync(new URL("./test/alternatywy-2026-12-03.json", import.meta.url), "utf8")) as WejscieK);
   const teraz = new Date("2026-12-03T19:40:00Z");
   for (const model of ["stat", "pokrycia"] as const) sprawdzMonotonicznosc(we, teraz, `2026-12-03 ${model}`, [[2.5, 3.5], [3.5, 5], [5, 10], 2.5, 3.5, 5], model);
 });
@@ -597,12 +622,12 @@ test("pewność automatyczna: najwyższy próg z kuponem w tolerancji, alternaty
 });
 
 test("prawdziwa oferta (2026-12-03): kupony w tolerancji celu, oba modele (bez limitu statystyki)", () => {
-  const we = JSON.parse(readFileSync(new URL("./test/alternatywy-2026-12-03.json", import.meta.url), "utf8")) as WejscieK;
+  const we = naLiscie(JSON.parse(readFileSync(new URL("./test/alternatywy-2026-12-03.json", import.meta.url), "utf8")) as WejscieK);
   const teraz = new Date("2026-12-03T19:40:00Z");
   const pr = new Probki(we);
   for (const model of ["stat", "pokrycia"] as const) {
     for (const cel of [2.5, 3.5, 5]) {
-      const f: Filtr = { od: 0, do: null, cel, pewnoscAuto: true, okno: oknoCzasu("72h", teraz), bezBrakuRynku: model === "stat", betbuilder: true, superbets: "dowolny", model, minKurs: 1.15 };
+      const f: Filtr = { od: 0, do: null, cel, pewnoscAuto: true, okno: oknoCzasu("72h", teraz), bezBrakuRynku: model === "stat", betbuilder: true, rodzaj: "dowolny", model, minKurs: 1.15 };
       const kupony = zlozKupony(we, f, teraz, {}, pr).kupony;
       assert.ok(kupony.length > 0, `${model} ~${cel}`);
       for (const k of kupony) {

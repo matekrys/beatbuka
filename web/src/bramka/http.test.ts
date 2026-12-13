@@ -44,6 +44,14 @@ describe('adapter prawdziwej bramki', () => {
     expect(pamiec['bb.token']).toBeUndefined();
   });
 
+  it('łączne kursy: wynik w kolejności zestawów, dziwna odpowiedź = nieznany, brak trasy = błąd', async () => {
+    const z = ['1', '2', '3', '4'].map((mecz) => ({ mecz, zdarzenia: ['1|pow|2.5', '2|1|'] }));
+    const b = utworzHttp(URL_B, undefined);
+    await expect(b.laczneKursy(z)).rejects.toThrow();
+    odpowiedzi['POST /kursy/laczne'] = { body: { kursy: [{ stan: 'dostepny', kurs: 2.4 }, { stan: 'niedostepny', kurs: null }, { stan: 'dostepny', kurs: 1 }] } };
+    expect(await b.laczneKursy(z)).toEqual([{ stan: 'dostepny', kurs: 2.4 }, { stan: 'niedostepny' }, { stan: 'nieznany' }, { stan: 'nieznany' }]);
+  });
+
   it('wygasła sesja: /auth/ja 401 czyści token', async () => {
     pamiec['bb.token'] = 'bb_s_stary';
     odpowiedzi['GET /auth/ja'] = { status: 401, body: { blad: 'sesja', komunikat: 'Sesja wygasła.' } };

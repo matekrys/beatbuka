@@ -9,7 +9,7 @@ function atrapa() {
     rodzaj: 'http',
     ja: f('ja'), zalogujGoogle: f('zalogujGoogle'), zalogujKodem: f('zalogujKodem'), wyloguj: f('wyloguj'), stan: f('stan'),
     odswiez: f('odswiez'), kupony: f('kupony'), zapiszKupon: f('zapiszKupon'), poprawKupon: f('poprawKupon'), statystyki: f('statystyki'),
-    zmienKsywke: f('zmienKsywke'), kombinacje: f('kombinacje'),
+    zmienKsywke: f('zmienKsywke'), kombinacje: f('kombinacje'), laczneKursy: f('laczneKursy'),
     admin: {
       osoby: f('osoby'), ustawienia: f('ustawienia'), zuzycieApi: f('zuzycieApi'), reczne: f('reczne'), zlecenia: f('zlecenia'), dziennik: f('dziennik'),
       rozliczenia: f('rozliczenia'), zablokuj: f('zablokuj'), rozliczZdarzenie: f('rozliczZdarzenie'), rozliczKupon: f('rozliczKupon'),
@@ -46,8 +46,8 @@ describe('wersja testowa: blokada zapisów w adapterze bramki', () => {
     const { b, wywolane } = atrapa();
     const t = zablokujZapisy(b);
     await t.ja(); await t.stan(); await t.kupony('moje'); await t.statystyki('moje', 'jak', 'zagrane'); await t.admin.osoby(); await t.zalogujKodem('X-AAAA');
-    await t.kombinacje('jak'); await t.admin.rozliczenia(); await t.admin.reczne();
-    expect(wywolane).toEqual(['ja', 'stan', 'kupony', 'statystyki', 'osoby', 'zalogujKodem', 'kombinacje', 'rozliczenia', 'reczne']);
+    await t.kombinacje('jak'); await t.admin.rozliczenia(); await t.admin.reczne(); await t.laczneKursy([]);
+    expect(wywolane).toEqual(['ja', 'stan', 'kupony', 'statystyki', 'osoby', 'zalogujKodem', 'kombinacje', 'rozliczenia', 'reczne', 'laczneKursy']);
   });
   it('lista metod zapisu obejmuje wszystkie metody, które zmieniają dane', () => {
     // Nowa metoda zapisu w Bramka musi trafić do METODY_ZAPISU (docs/wersje-testowe.md).

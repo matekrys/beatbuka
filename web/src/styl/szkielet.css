@@ -250,6 +250,8 @@ a.bb-btn { text-decoration: none; }
 .kupon-grupa__szansa { margin-left: auto; color: var(--ink); }
 .kupon-grupa__kurs { color: var(--ink); font-weight: 700; }
 .kupon-grupa__blad { color: var(--miss); }
+.kupon-grupa__przeszkoda { margin: 0; padding: var(--space-2) var(--space-4) var(--space-3) calc(var(--space-4) - 3px); border-bottom: 1px solid var(--line); }
+.kupon-grupa__razem:has(+ .kupon-grupa__przeszkoda) { border-bottom: 0; padding-bottom: 0; }
 .kupon-pewnosc.t-hi { color: var(--hit); }
 .kupon-pewnosc.t-mid { color: var(--mid); }
 .kupon-pewnosc.t-lo { color: var(--miss); }

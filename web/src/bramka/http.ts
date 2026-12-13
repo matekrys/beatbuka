@@ -4,7 +4,7 @@
 // Tożsamość: token sesji Google (bb_s_…) albo kod dostępu, zawsze w nagłówku Authorization: Bearer.
 import { T } from '../teksty';
 import {
-  BladBramki, type Bramka, type FiltrKombinacji, type KuponZapisany, type Limit, type StatusKuponu, type Statystyki, type Uzytkownik,
+  BladBramki, type Bramka, type FiltrKombinacji, type KuponZapisany, type KursZestawu, type Limit, type StatusKuponu, type Statystyki, type Uzytkownik,
   type WierszKombinacji, type WynikLogowania,
 } from './typy';
 
@@ -273,6 +273,14 @@ export function utworzHttp(adres: string, googleClientId: string | undefined): B
     async odswiez() {
       const w = await api('POST', '/odswiez');
       return { uruchomiono: w.wynik === 'uruchomiono', zuzytoLimit: w.wynik === 'uruchomiono', komunikat: w.komunikat ?? '' };
+    },
+    async laczneKursy(zestawy) {
+      const j = await api('POST', '/kursy/laczne', { grupy: zestawy });
+      return zestawy.map((_, i): KursZestawu => {
+        const k = j.kursy?.[i];
+        if (k?.stan === 'dostepny' && typeof k.kurs === 'number' && k.kurs > 1) return { stan: 'dostepny', kurs: k.kurs };
+        return { stan: k?.stan === 'niedostepny' ? 'niedostepny' : 'nieznany' };
+      });
     },
     async kupony(zakres, kombinacja) {
       const z = zakres === 'wszyscy' ? 'wszystkie' : zakres;

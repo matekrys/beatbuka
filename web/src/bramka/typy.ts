@@ -228,6 +228,16 @@ export interface WpisDziennika {
   opis: string;
 }
 
+/** Zestaw zdarzeń z jednego meczu (BetBuilder), zdarzenia jako `rynek|wybór|linia` (kluczZdarzenia w kupony/). */
+export interface ZestawBB {
+  mecz: string;
+  zdarzenia: string[];
+}
+/** Sprawdzony łączny kurs zestawu; „nieznany” = nie udało się sprawdzić (zostaje kurs orientacyjny). */
+export type KursZestawu = { stan: 'dostepny'; kurs: number } | { stan: 'niedostepny' } | { stan: 'nieznany' };
+/** Najwięcej zestawów w jednym zapytaniu (limit bramki, gateway/src/laczne.ts). */
+export const MAKS_ZESTAWOW = 15;
+
 export interface Bramka {
   readonly rodzaj: 'atrapa' | 'http';
   ja(): Promise<Uzytkownik | null>;
@@ -245,6 +255,8 @@ export interface Bramka {
   wyloguj(): Promise<void>;
   stan(): Promise<StanBramki>;
   odswiez(): Promise<WynikOdswiezenia>;
+  /** Prawdziwe łączne kursy BetBuildera (odczyt, bez logowania): wyniki w kolejności zestawów. */
+  laczneKursy(zestawy: ZestawBB[]): Promise<KursZestawu[]>;
   kupony(zakres: ZakresHistorii, kombinacja?: FiltrKombinacji): Promise<KuponZapisany[]>;
   zapiszKupon(k: NowyKupon): Promise<KuponZapisany>;
   poprawKupon(id: string, z: PoprawkaKuponu): Promise<KuponZapisany>;

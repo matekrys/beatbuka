@@ -20,6 +20,8 @@ GODZINY_DANYCH = "5,11,16"
 WORKFLOW_KUPONOW_APKI = "kupony-apki.yml"
 # Adresy plików danych, po przecinku: strona (Etap 4) i gałąź dane (Etap 2). Wygrywa najświeższy swiezosc.json.
 DANE_URL = "https://matekrys.github.io/beatbuka/dane/,https://raw.githubusercontent.com/matekrys/beatbuka/dane/data/wyjscie/"
+# Identyfikatory zdarzeń BetBuildera (POST /kursy/laczne), zapisuje je „Pobierz dane”.
+LACZONE_URL = "https://raw.githubusercontent.com/matekrys/beatbuka/dane/data/wyjscie/laczone/"
 DOZWOLONE_ORIGINY = "https://matekrys.github.io"
 # Client ID OAuth Google (jawny). Wdrożenie podstawia go ze zmiennej repo GOOGLE_CLIENT_ID; pusty = logowanie Google wyłączone.
 GOOGLE_CLIENT_ID = ""

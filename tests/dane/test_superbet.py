@@ -96,6 +96,12 @@ def test_betbuilder_konkretny_aktywny_kurs_a_nie_tag(mock_client):
     assert (bb["mecze_z_lista"], bb["mecze_bez"], bb["mecze_nie_wiadomo"], bb["kursy"]) == (2, 1, 0, 2)
     assert bb["zapytania"] == 3 and bb["bledy"] == []
     assert "uuid" not in m[0]["kursy"][0]
+    assert m[0]["laczone"] == {"547|X|": "b1"} and m[2]["laczone"] == {}
+
+
+def test_klucz_zdarzenia_jak_w_kuponach():
+    for linia, tekst in ((None, ""), (8.5, "8.5"), (2.0, "2"), (-1.0, "-1"), (-0.25, "-0.25"), (12.5, "12.5")):
+        assert sb.klucz_zdarzenia({"rynek": 704, "wybor": "pow", "linia": linia}) == f"704|pow|{tekst}"
 
 
 def test_betbuilder_blad_to_nie_wiadomo(mock_client):

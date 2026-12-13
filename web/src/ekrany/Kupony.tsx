@@ -11,7 +11,8 @@ import { celNaEkranie, GRUPY, procent, type Grupa } from '../logika/format';
 import type { Okno } from '../logika/filtry';
 import { KartaKuponu } from '../kupony/KartaKuponu';
 import { OPCJE_MAKS_BB, PROGI_KUPONOW, celKursu, czytajLiczbe, filtrAlgorytmu, ileZmienionych, minKursPoprawny, zakresCelu } from '../kupony/filtr';
-import { licz } from '../kupony/klient';
+import { liczSprawdzone } from '../kupony/klient';
+import { sprawdzGrupy, znaneKursy } from '../kupony/laczneKursy';
 import { OknoZapisu, type CelZapisu } from '../kupony/OknoZapisu';
 import { FILTRY_KUPONOW, filtryKuponow, kupony, modelKuponow, ustawienia, zaladujKupony, type FiltryKuponow, type ModelKuponow } from '../stan';
 import { T } from '../teksty';
@@ -299,7 +300,7 @@ export function EkranKupony() {
     setWynik((s) => (s.stan === 'ok' ? s : { stan: 'liczenie' }));
     const t = setTimeout(() => {
       setWynik({ stan: 'liczenie' });
-      licz(dane, filtr, new Date())
+      liczSprawdzone(dane, filtr, new Date(), { znane: znaneKursy, sprawdz: sprawdzGrupy })
         .then((r) => r && setWynik({ stan: 'ok', w: r, model, auto: !!filtr.pewnoscAuto }))
         .catch((e: Error) => setWynik({ stan: 'blad', opis: e.message }));
     }, 120);
@@ -316,7 +317,7 @@ export function EkranKupony() {
     if (!dane || !p) return;
     setCel({
       rodzaj: 'nowy',
-      betbuilder: k.betbuilder,
+      orientacyjny: k.orientacyjny,
       kupon: { kurs: Math.round(k.kurs * 100) / 100, stawka_j: 1, podatek: pod ? 12 : 0, zagrany: true, przedzial: p.nazwa, zdarzenia: zdarzeniaDoBramki(dane, k) },
     });
   };

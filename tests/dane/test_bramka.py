@@ -114,7 +114,7 @@ def test_zadania_apki_domyslne_po_5_i_zlecenia():
     for x in dzienne:
         f = x["filtr"]
         assert f["cel"] == {"~2,5": 2.5, "~3,5": 3.5, "~5": 5}[x["przedzial"]] and f["od"] == f["cel"]
-        assert f["superbets"] == x["wariant_bb"] and f["betbuilder"] is (x["wariant_bb"] != "bez") and f["sbBezRynku"] is True
+        assert f["rodzaj"] == x["wariant_bb"] and f["betbuilder"] is (x["wariant_bb"] != "bez") and f["sbBezRynku"] is True
         assert f["minKurs"] == 1.15 and f["minPewnosc"] == x["prog"] and f["model"] == x["model"]
         assert f["maksBB"] == 2  # BetBuilder do 2 zdarzeń (decyzja 2026-12-09)
         assert f["bezBrakuRynku"] is (x["model"] == "stat")

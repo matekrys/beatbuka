@@ -33,6 +33,11 @@ export interface MeczK {
   gospodarz: string;
   gosc: string;
   symulator: Record<string, Rozklad> | null;
+  /**
+   * Lista BetBuildera meczu: true = znana (wtedy `combinable` zdarzenia mówi prawdę), false = mecz bez BetBuildera,
+   * null albo brak = nie wiadomo. Grupa zdarzeń z meczu powstaje tylko przy true (mozeLaczyc).
+   */
+  betbuilder?: boolean | null;
 }
 /**
  * Zdarzenie w pliku kupony.json: [mecz (indeks), rynek, wybór, linia, kurs, combinable, pewność, value, flagi, etykieta,
@@ -108,6 +113,15 @@ export function oknaPowyzej(okna: unknown, prog: number = PROG_OKNA_SB): boolean
   }
   return dostepne > 0;
 }
+
+/**
+ * Czy zdarzenie może wejść do grupy BetBuilder (≥ 2 zdarzenia z jednego meczu): mecz ma znaną listę i zdarzenie na niej
+ * jest (decyzja autora 2026-12-12, odwołuje „tag nie jest warunkiem” z 2026-12-03). Pojedynczo może grać każde.
+ */
+export const mozeLaczyc = (we: Pick<WejscieK, "mecze" | "zdarzenia">, i: number): boolean => {
+  const w = we.zdarzenia[i]!;
+  return w[5] === 1 && we.mecze[w[0]]?.betbuilder === true;
+};
 
 /** Maska dopuszczenia wiersza (pole 14); stare pliki bez niej: tylko model statystyczny. */
 export const dopuszczenie = (w: WierszK): number => w[14] ?? DOP_STAT;
@@ -189,7 +203,6 @@ export function wejscieZTypow(t: any, opcje: { minValue?: number; wymagajHistori
       const okPokr = pp != null && pp >= PROG_DANYCH_POKRYC - 1e-9;
       if (!okStat && !okPokr) continue;
       let dop = (okStat ? DOP_STAT : 0) | (okPokr ? DOP_POKRYCIA : 0);
-      // BetBuilder = kilka zdarzeń z jednego meczu; tag Combinable z API nie jest warunkiem (decyzja autora 2026-12-03)
       if (okStat && flagi.includes("brak_rynku") && oknaPowyzej(x[iOk])) dop |= DOP_SB_BEZ_RYNKU;
       rynki[String(x[iR])] ??= { stat: r.stat, zakres: r.zakres, podmiot: r.podmiot, typ: r.typ, grupa: r.grupa, nazwa: r.nazwa };
       const wiersz: WierszK = [mecze.length, x[iR], x[iW], x[iL] ?? null, x[iK], x[iC] ? 1 : 0, okStat ? p : 0, okStat ? r3(value!) : -1, flagi, x[iE] ?? ""];
@@ -202,7 +215,7 @@ export function wejscieZTypow(t: any, opcje: { minValue?: number; wymagajHistori
       dodane++;
     }
     if (dodane) {
-      mecze.push({ id: String(m.id), liga: m.liga, start_utc: m.start_utc, gospodarz: m.gospodarz, gosc: m.gosc, symulator: m.symulator ?? null });
+      mecze.push({ id: String(m.id), liga: m.liga, start_utc: m.start_utc, gospodarz: m.gospodarz, gosc: m.gosc, symulator: m.symulator ?? null, betbuilder: m.betbuilder ?? null });
     }
   }
   return { format: 1, wygenerowano: t.wygenerowano ?? null, rynki, symulator: t.symulator ?? null, mecze, zdarzenia };
@@ -260,7 +273,7 @@ export interface Filtr {
    * Rodzaj kuponu na stronie: „tylko” = wyłącznie grupy ≥ 2 zdarzeń z jednego meczu (BetBuilder; jeden lub kilka meczów),
    * „bez” = jedno zdarzenie na mecz (jak betbuilder: false), „dowolny” (domyślnie) = jedno i drugie.
    */
-  superbets?: RodzajKuponu;
+  rodzaj?: RodzajKuponu;
   /** Najwięcej zdarzeń w jednej grupie BetBuilder (2–4); BB_DOWOLNIE (0) = bez limitu; brak = MAKS_BB (2). */
   maksBB?: number | null;
 }
@@ -289,11 +302,13 @@ export interface Opcje {
   kandydatow?: number;
   maksNaMecz?: number;
   alternatyw?: number;
+  /** Tylko kupony, w których każda grupa BetBuilder ma sprawdzony kurs (Probki.kursy). */
+  tylkoSprawdzone?: boolean;
 }
 export const MAKS_ZDARZEN = 20;
 // maksNaMecz: twardy limit zdarzeń z jednego meczu niezależnie od filtra (do 2026-12-11: 4, czyli tyle, ile największa
 // opcja „do 4”); przy „Dowolnie” granicą jest limit zdarzeń kuponu
-const DOMYSLNE: Required<Opcje> = { szerokosc: 200, losowania: 4096, naMecz: 30, kandydatow: 700, maksNaMecz: MAKS_ZDARZEN, alternatyw: 2 };
+const DOMYSLNE: Required<Opcje> = { szerokosc: 200, losowania: 4096, naMecz: 30, kandydatow: 700, maksNaMecz: MAKS_ZDARZEN, alternatyw: 2, tylkoSprawdzone: false };
 export const MIN_VALUE = -0.05;
 
 export interface ZdarzenieKuponu {
@@ -335,6 +350,8 @@ export interface MeczKuponu {
   szansa: number;
   /** BetBuilder bez wspólnej próbki symulatora: szansa = iloczyn, bez korekty zależności. */
   bezKorekty?: boolean;
+  /** BetBuilder ze sprawdzonym (prawdziwym) łącznym kursem; bez tego pola kurs jest orientacyjny. */
+  sprawdzony?: boolean;
   /** Betbuilder: P(razem) / Π P(każde) z symulacji; zwykłe zdarzenie: 1. */
   wspolczynnik: number;
 }
@@ -345,6 +362,8 @@ export interface Kupon {
   value: number;
   zdarzen: number;
   betbuilder: boolean;
+  /** Któryś BetBuilder ma kurs orientacyjny (niesprawdzony), więc kurs łączny też jest orientacyjny. */
+  orientacyjny: boolean;
   mecze: MeczKuponu[];
   /** Klucz do porównań: posortowane indeksy zdarzeń. */
   klucz: string;
@@ -452,6 +471,14 @@ export class Probki {
     return this.losowania;
   }
 
+  /** Sprawdzone kursy grup BetBuilder; podmieniane między rundami sprawdzania (kupony/sprawdzanie.ts). */
+  kursy: KursyGrup = new Map();
+  sprawdzonaGrupa(idx: number[]): KursGrupy | undefined {
+    if (!this.kursy.size) return undefined;
+    const z = idx.map((i) => this.we.zdarzenia[i]!);
+    return this.kursy.get(kluczGrupy(this.we.mecze[z[0]![0]]!.id, z.map((w) => kluczZdarzenia(w[1], w[2], w[3]))));
+  }
+
   private wspolne = new Map<string, { razem: number; pKazde: number[]; pokrywaSie: boolean } | null>();
   /**
    * Wspólne trafienia zdarzeń z jednego meczu na próbce (zależą tylko od zdarzeń, nie od modelu pewności), z pamięcią:
@@ -480,8 +507,38 @@ export class Probki {
   }
 }
 
-/** Łączna szansa i kurs zdarzeń z jednego meczu. null = połączenie niedozwolone. */
-export function grupaMeczu(we: WejscieK, probki: Probki, idx: number[]): { szansa: number; kurs: number; iloczyn: number; wsp: number; bezKorekty?: boolean } | null {
+/** Sprawdzona grupa BetBuilder: prawdziwy łączny kurs albo zestaw, którego nie da się połączyć. */
+export type KursGrupy = { kurs: number } | { zablokowana: true };
+/** Sprawdzone grupy: kluczGrupy → wynik. Grupy spoza mapy mają kurs orientacyjny. */
+export type KursyGrup = ReadonlyMap<string, KursGrupy>;
+/** Zdarzenie w obrębie meczu: `rynek|wybór|linia` (linia pusta, gdy jej nie ma), np. „704|pow|8.5”. */
+export const kluczZdarzenia = (rynek: number, wybor: string, linia: number | null): string => `${rynek}|${wybor}|${linia ?? ""}`;
+/** Klucz grupy: mecz i zdarzenia bez względu na kolejność. */
+export const kluczGrupy = (mecz: string, zdarzenia: readonly string[]): string => `${mecz}#${[...zdarzenia].sort().join("&")}`;
+
+interface WynikGrupy {
+  szansa: number;
+  kurs: number;
+  iloczyn: number;
+  wsp: number;
+  bezKorekty?: boolean;
+  /** Kurs grupy jest sprawdzony (prawdziwy), a nie orientacyjny. */
+  sprawdzony?: boolean;
+}
+
+/**
+ * Łączna szansa i kurs zdarzeń z jednego meczu. null = połączenie niedozwolone (nasze wykluczenia albo sprawdzenie
+ * mówi, że zestawu nie da się złożyć). Sprawdzony kurs (Probki.kursy) zastępuje orientacyjny; szansa się nie zmienia.
+ */
+export function grupaMeczu(we: WejscieK, probki: Probki, idx: number[]): WynikGrupy | null {
+  const g = grupaOrientacyjna(we, probki, idx);
+  if (!g || idx.length < 2) return g;
+  const s = probki.sprawdzonaGrupa(idx);
+  if (!s) return g;
+  return "zablokowana" in s ? null : { ...g, kurs: s.kurs, sprawdzony: true };
+}
+
+function grupaOrientacyjna(we: WejscieK, probki: Probki, idx: number[]): WynikGrupy | null {
   const w = idx.map((i) => we.zdarzenia[i]!);
   const iloczyn = w.reduce((a, x) => a * x[4], 1);
   const pIl = w.reduce((a, x) => a * x[6], 1);
@@ -610,7 +667,7 @@ export const maInnyMecz = (a: Set<number>, b: Set<number>) => [...a].some((m) =>
  * Warunek alternatyw (decyzja autora 2026-12-04, ostrzejsza niż maInnyMecz): najlepszy kupon i alternatywy nie mają
  * żadnego wspólnego meczu, każdy kupon gra inne mecze.
  */
-export const bezWspolnychMeczow = (a: Set<number>, b: Set<number>) => [...a].every((m) => !b.has(m));
+export const bezWspolnychMeczow = <T>(a: Set<T>, b: Set<T>) => [...a].every((m) => !b.has(m));
 
 function zbudujKupon(we: WejscieK, probki: Probki, idx: number[]): Kupon {
   const poMeczu = new Map<number, number[]>();
@@ -635,6 +692,7 @@ function zbudujKupon(we: WejscieK, probki: Probki, idx: number[]): Kupon {
         szansa: g.szansa,
         wspolczynnik: g.wsp,
         ...(g.bezKorekty ? { bezKorekty: true } : {}),
+        ...(g.sprawdzony ? { sprawdzony: true } : {}),
         zdarzenia: lista.map((i) => {
           const w = we.zdarzenia[i]!;
           return {
@@ -648,7 +706,7 @@ function zbudujKupon(we: WejscieK, probki: Probki, idx: number[]): Kupon {
   const kurs = mecze.reduce((a, m) => a * m.kurs, 1);
   const szansa = mecze.reduce((a, m) => a * m.szansa, 1);
   const s = [...idx].sort((a, b) => a - b);
-  return { kurs, szansa, value: szansa * kurs - 1, zdarzen: idx.length, betbuilder: mecze.some((m) => m.betbuilder), mecze, klucz: s.join(",") };
+  return { kurs, szansa, value: szansa * kurs - 1, zdarzen: idx.length, betbuilder: mecze.some((m) => m.betbuilder), orientacyjny: mecze.some((m) => m.betbuilder && !m.sprawdzony), mecze, klucz: s.join(",") };
 }
 
 /**
@@ -749,13 +807,13 @@ export function rozmiaryBB(f: Filtr): number[] {
 export function warianty(f: Filtr): Filtr[] {
   const minP = f.minPewnosc ?? 0;
   const progi = [minP, ...PROGI_PEWNOSCI.filter((p) => p > minP + 1e-9)];
-  const bb = f.betbuilder !== false && f.superbets !== "bez";
-  const rodzaje: RodzajKuponu[] = !bb ? [f.superbets ?? "dowolny"] : f.superbets === "tylko" ? ["tylko"] : ["dowolny", "bez", "tylko"];
+  const bb = f.betbuilder !== false && f.rodzaj !== "bez";
+  const rodzaje: RodzajKuponu[] = !bb ? [f.rodzaj ?? "dowolny"] : f.rodzaj === "tylko" ? ["tylko"] : ["dowolny", "bez", "tylko"];
   const out: Filtr[] = [];
   for (const p of progi) {
     for (const r of rodzaje) {
       const rozmiary = !bb || r === "bez" ? [f.maksBB === BB_DOWOLNIE ? BB_DOWOLNIE : maksBB(f)] : rozmiaryBB(f);
-      for (const n of rozmiary) out.push({ ...f, minPewnosc: p || null, superbets: r, ...(r === "bez" ? { betbuilder: false } : {}), maksBB: n });
+      for (const n of rozmiary) out.push({ ...f, minPewnosc: p || null, rodzaj: r, ...(r === "bez" ? { betbuilder: false } : {}), maksBB: n });
     }
   }
   return out;
@@ -811,11 +869,12 @@ function przeszukaj(f: Filtr, teraz: Date, o: Required<Opcje>, pr: Probki, we: W
   const lo = Math.log(f.od);
   const hi = f.do == null ? Infinity : Math.log(f.do);
   const maks = Math.min(f.maksZdarzen ?? MAKS_ZDARZEN, MAKS_ZDARZEN);
-  const tylkoGrupy = f.superbets === "tylko";
-  const bb = f.betbuilder !== false && f.superbets !== "bez";
+  const tylkoGrupy = f.rodzaj === "tylko";
+  const bb = f.betbuilder !== false && f.rodzaj !== "bez";
 
   // „Tylko BetBuilder”: każde zdarzenie otwiera grupę meczu, która musi się domknąć drugim zdarzeniem
-  const zdarzen = filtrujZdarzenia(we, f, teraz).filter((i) => !bezMeczow?.has(we.zdarzenia[i]![0]));
+  // (zdarzenie spoza listy BetBuildera nigdy jej nie domknie, więc przy „Tylko BetBuilder” od razu wypada)
+  const zdarzen = filtrujZdarzenia(we, f, teraz).filter((i) => !bezMeczow?.has(we.zdarzenia[i]![0]) && (!tylkoGrupy || mozeLaczyc(we, i)));
   const kand = kandydaci(we, zdarzen, o);
   const rodz = kand.map((i) => rodzina(we.rynki[String(we.zdarzenia[i]![1])]!));
   const meczeK = new Set(zdarzen.map((i) => we.zdarzenia[i]![0]));
@@ -831,6 +890,14 @@ function przeszukaj(f: Filtr, teraz: Date, o: Required<Opcje>, pr: Probki, we: W
   // stany z niedomkniętą grupą BetBuilder (nie mogą jeszcze być kuponem) zajmują najwyżej 1/4 szerokości
   // („Tylko BetBuilder”: co drugi krok każdy stan ma otwartą grupę, więc bez limitu)
   const limitSamotnych = tylkoGrupy ? o.szerokosc : Math.floor(o.szerokosc / 4);
+
+  // ostatnia runda sprawdzania: do puli tylko kupony, których każda grupa ma sprawdzony kurs
+  const sprawdzone = (s: Stan, m: number, i: number) => {
+    const wMeczu = s.mecze.get(m);
+    if (wMeczu && !pr.sprawdzonaGrupa([...wMeczu, i])) return false;
+    for (const [mecz, idx] of s.mecze) if (mecz !== m && idx.length > 1 && !pr.sprawdzonaGrupa(idx)) return false;
+    return true;
+  };
 
   let beam: Stan[] = [{ idx: [], poz: -1, lnK: 0, lnP: 0, mecze: new Map(), rodziny: new Set(), samotne: 0 }];
   for (let krok = 0; krok < maks && beam.length; krok++) {
@@ -856,6 +923,8 @@ function przeszukaj(f: Filtr, teraz: Date, o: Required<Opcje>, pr: Probki, we: W
           if (tylkoSb.has(i) && ++samotne > 1) continue;
         } else {
           if (!bb || wMeczu.length >= naMecz) continue;
+          // oba końce pary muszą być na liście BetBuildera meczu (kolejne zdarzenia sprawdziły się przy dokładaniu)
+          if (!mozeLaczyc(we, i) || !mozeLaczyc(we, wMeczu[0]!)) continue;
           rodzinaKlucz = `${m}|${rodz[p]}`;
           if (s.rodziny.has(rodzinaKlucz)) continue;
           const stara = grupaMeczu(we, pr, wMeczu)!;
@@ -866,7 +935,7 @@ function przeszukaj(f: Filtr, teraz: Date, o: Required<Opcje>, pr: Probki, we: W
           lnP = s.lnP - Math.log(stara.szansa) + Math.log(nowa.szansa);
           if (wMeczu.length === 1 && tylkoSb.has(wMeczu[0]!)) samotne--;
         }
-        if (lnK >= lo - 1e-12 && samotne === 0) pula.push({ s, i, lnP, value: Math.exp(lnP + lnK) - 1 });
+        if (lnK >= lo - 1e-12 && samotne === 0 && (!o.tylkoSprawdzone || sprawdzone(s, m, i))) pula.push({ s, i, lnP, value: Math.exp(lnP + lnK) - 1 });
         const kandydat: Potomek = { s, p, i, lnK, lnP, rodzina: rodzinaKlucz || `${m}|${rodz[p]}`, klucz: "", samotne };
         const cel = samotne > 0 ? otwarte : pelne;
         if (cel.wejdzie(kandydat)) cel.dodaj(kandydat);
@@ -1014,7 +1083,7 @@ export function zdarzeniaDoBramki(we: Pick<WejscieK, "rynki">, k: Kupon) {
       kurs: z.kurs,
       pewnosc: Math.round(z.pewnosc * 10000) / 10000,
       betbuilder: m.betbuilder,
-      ...(m.betbuilder ? { kurs_orientacyjny: true } : {}),
+      ...(m.betbuilder && !m.sprawdzony ? { kurs_orientacyjny: true } : {}),
     })),
   );
 }

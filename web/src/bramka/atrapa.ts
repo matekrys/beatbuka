@@ -268,6 +268,10 @@ export function utworzAtrape(swiezosc: () => Promise<Swiezosc | null>): Bramka {
         }),
       };
     },
+    // tryb demonstracyjny nie ma skąd wziąć prawdziwych kursów: kupony zostają z kursem orientacyjnym
+    async laczneKursy(zestawy) {
+      return zestawy.map(() => ({ stan: 'nieznany' as const }));
+    },
     async odswiez() {
       await siec();
       const u = uzytkownik();

@@ -28,7 +28,11 @@ describe('przygotuj-dane (kontrakt Etapu 3)', () => {
       const wy = join(kat, 'wy');
       mkdirSync(wy);
       przygotuj({ wejscie: we, wyjscie: wy, teraz: new Date('2026-12-02T08:00:00Z') });
-      expect(czytaj(join(wy, 'indeks.json')).typy.some((t) => t.laczony), String(betbuilder)).toBe(oczek);
+      const ind = czytaj(join(wy, 'indeks.json'));
+      expect(ind.typy.some((t) => t.laczony), String(betbuilder)).toBe(oczek);
+      // strona odróżnia „nie ma na liście” od „nie wiadomo” (ostrzeżenie na własnym kuponie)
+      expect(ind.mecze[0]).toMatchObject({ betbuilder: betbuilder ?? null, laczony_1x2: [oczek, oczek, oczek] });
+      expect(czytaj(join(wy, 'kupony.json')).mecze[0].betbuilder).toBe(betbuilder ?? null);
       expect(czytaj(join(wy, 'mecz', '14828560.json')).typy.every((t) => t.laczony === oczek), String(betbuilder)).toBe(true);
     }
   });

@@ -9,8 +9,9 @@ import { bramka, type NowyKupon } from '../bramka';
 import { WERSJA_TESTOWA } from '../bramka/testowa';
 import { pokaz } from '../komunikat';
 import { kurs as fmtKurs, kwota, procent } from '../logika/format';
-import { czytajStawke, mozliwaWygrana, podsumuj, pewnoscPozycji, stawkaPoprawna, SZYBKIE_KWOTY, type GrupaKuponu, type PozycjaKuponu } from '../logika/kupon';
+import { czytajStawke, grupyDoSprawdzenia, mozliwaWygrana, podsumuj, pewnoscPozycji, stawkaPoprawna, SZYBKIE_KWOTY, type GrupaKuponu, type PozycjaKuponu, type PrzeszkodaBB } from '../logika/kupon';
 import { KLASA_DS, poziomPewnosci } from '../logika/progi';
+import { kursyGrup, sprawdzGrupy } from '../kupony/laczneKursy';
 import { OknoZapisu, type CelZapisu } from '../kupony/OknoZapisu';
 import { kupon, kupony, modelKuponow, odswiezSesje, przelaczWKuponie, symulacjaKuponu, ustawStawke, usunZKuponu, uzytkownik, wczytajSymulacjeKuponu, wKuponie, wyczyscKupon, zaladujKupony } from '../stan';
 import { T } from '../teksty';
@@ -56,7 +57,22 @@ export function usePodsumowanie() {
       if (model === 'stat') void zaladujKupony();
     }
   }, [lista, model]);
-  return useMemo(() => podsumuj(lista, model, sym, korekta), [lista, model, sym, korekta]);
+  const kursy = kursyGrup.value;
+  const s = useMemo(() => podsumuj(lista, model, sym, korekta, kursy), [lista, model, sym, korekta, kursy]);
+  // łączny kurs BetBuildera: chwilę po ostatniej zmianie kuponu, potem co minutę (ważne kursy nie idą do sieci)
+  const doSprawdzenia = grupyDoSprawdzenia(s);
+  const klucze = doSprawdzenia.map((g) => g.klucz).join(' ');
+  useEffect(() => {
+    if (!doSprawdzenia.length) return;
+    const sprawdz = () => void (document.hidden || sprawdzGrupy(doSprawdzenia));
+    const start = setTimeout(sprawdz, 600);
+    const co = setInterval(sprawdz, 60_000);
+    return () => {
+      clearTimeout(start);
+      clearInterval(co);
+    };
+  }, [klucze]);
+  return s;
 }
 
 /**
@@ -85,10 +101,14 @@ function Pozycja({ p, id }: { p: PozycjaKuponu; id: string }) {
   );
 }
 
+const opisPrzeszkody = (p: PrzeszkodaBB): string =>
+  p.powod === 'spoza' ? K.niePolaczy(p.pozycje.map((x) => x.nazwa)) : p.powod === 'zestaw' ? K.niePolaczyZestaw : K.nieWiadomoCzyPolaczy;
+
 function Grupa({ g, id }: { g: GrupaKuponu; id: string }) {
   if (!g.betbuilder) return <Pozycja p={g.pozycje[0]!} id={id} />;
+  const nieWejdzie = g.przeszkoda != null && g.przeszkoda.powod !== 'niewiadomo';
   return (
-    <div class={`kupon-grupa${g.sprzeczne ? ' sprzeczna' : ''}`}>
+    <div class={`kupon-grupa${g.sprzeczne || nieWejdzie ? ' sprzeczna' : ''}`}>
       {g.pozycje.map((p) => <Pozycja key={p.klucz} p={p} id={id} />)}
       <div class="kupon-grupa__razem">
         <span class="bb-badge bb-badge--brand">{K.betbuilder}</span>
@@ -97,10 +117,11 @@ function Grupa({ g, id }: { g: GrupaKuponu; id: string }) {
         ) : (
           <>
             <span class="kupon-grupa__szansa num" title={g.bezKorekty ? K.bezKorekty : undefined}>{g.szansa == null ? '—' : procent(g.szansa)}</span>
-            <span class="kupon-grupa__kurs num" title={K.kursBb}>@ {g.bezKorekty ? '' : '≈'}{fmtKurs(g.kurs)}</span>
+            <span class="kupon-grupa__kurs num" title={g.sprawdzony ? K.kursBbSprawdzony : K.kursBb}>{nieWejdzie ? '—' : `@ ${g.sprawdzony ? '' : '≈'}${fmtKurs(g.kurs)}`}</span>
           </>
         )}
       </div>
+      {g.przeszkoda && <p class={`bb-help kupon-grupa__przeszkoda${nieWejdzie ? ' is-error' : ''}`} role="status">{opisPrzeszkody(g.przeszkoda)}</p>}
     </div>
   );
 }
@@ -140,7 +161,7 @@ export function KuponWirtualny({ klasa = '' }: { klasa?: string }) {
           kurs: p.kurs,
           pewnosc: Math.round((pewnoscPozycji(p, model) ?? 0) * 10000) / 10000,
           betbuilder: g.betbuilder,
-          ...(g.betbuilder ? { kurs_orientacyjny: true } : {}),
+          ...(g.betbuilder && !g.sprawdzony ? { kurs_orientacyjny: true } : {}),
         })),
       ),
     };
@@ -148,7 +169,7 @@ export function KuponWirtualny({ klasa = '' }: { klasa?: string }) {
   async function zapisz() {
     if (!lista.length || !stawkaOk || s.sprzeczne) return;
     // niezalogowany: okno z prośbą o logowanie (to samo co przy gotowych kuponach)
-    if (!uzytkownik.value) return setCel({ rodzaj: 'nowy', kupon: nowyKupon(), betbuilder: s.grupy.some((g) => g.betbuilder) });
+    if (!uzytkownik.value) return setCel({ rodzaj: 'nowy', kupon: nowyKupon(), orientacyjny: s.orientacyjny });
     setZapis('trwa');
     try {
       await bramka.zapiszKupon(nowyKupon());
@@ -190,6 +211,7 @@ export function KuponWirtualny({ klasa = '' }: { klasa?: string }) {
               <span>{K.lacznyKurs}</span>
               <span class="bb-total" title={s.orientacyjny ? K.kursBb : undefined}>{s.orientacyjny ? '≈' : ''}{fmtKurs(s.kurs)}</span>
             </div>
+            {s.orientacyjny && <p class="bb-help">{K.kursOrientacyjny}</p>}
             <label class="bb-meta kupon-wlasny__etykieta" for={`${id}-stawka`}>{K.stawka}</label>
             <div class={`bb-input${stawkaOk ? '' : ' is-error'}`}>
               <input

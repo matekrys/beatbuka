@@ -6,13 +6,11 @@ import { nazwaWTekscie, sprawdzKatalog } from './sprawdz-paczke.mjs';
 
 describe('paczka strony bez nazwy bukmachera', () => {
   it('łapie nazwę w każdej odmianie i wielkości liter', () => {
-    for (const x of ['Superbet', 'SUPERBETU', 'sprawdź w Superbecie', '"zrodlo_kursu":"superbet"', 'Superbets']) expect(nazwaWTekscie(x, 'a.js'), x).toHaveLength(1);
+    for (const x of ['Superbet', 'SUPERBETU', 'sprawdź w Superbecie', '"zrodlo_kursu":"superbet"', 'Superbets']) expect(nazwaWTekscie(x), x).toHaveLength(1);
     expect(nazwaWTekscie('oferta bukmachera, Superliga, super')).toEqual([]);
   });
-  it('dopuszcza tylko pole kodu `superbets` i tylko w plikach .js', () => {
-    expect(nazwaWTekscie('f.superbets!=="bez",{superbets:e.rodzaj}', 'index.js')).toEqual([]);
-    expect(nazwaWTekscie('{"superbets":1}', 'indeks.json')).toHaveLength(1);
-    expect(nazwaWTekscie('tekst "superbets"', 'index.js')).toHaveLength(1);
+  it('bez wyjątków: nazwa nie wraca też jako pole w kodzie', () => {
+    expect(nazwaWTekscie('f.superbets!=="bez",{superbets:e.rodzaj}')).toHaveLength(2);
   });
   it('przegląda podkatalogi', () => {
     const kat = mkdtempSync(join(tmpdir(), 'bb-paczka-'));

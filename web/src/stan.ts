@@ -3,7 +3,7 @@ import { signal, effect, computed } from '@preact/signals';
 import { bramka, type StanBramki, type Uzytkownik } from './bramka';
 import { wczytajIndeks, wczytajKupony, wczytajMecz, wczytajSwiezosc, wyczyscMecze } from './dane';
 import { pokaz } from './komunikat';
-import { bezWygaslych, czytajKupon, przelaczPozycje, sprzecznaWSymulacji, usunPozycje, zapiszKupon, type PozycjaKuponu, type Symulacja, type ZapisKuponu } from './logika/kupon';
+import { bezWygaslych, czytajKupon, przelaczPozycje, przeszkodaBB, sprzecznaWSymulacji, usunPozycje, zapiszKupon, type PozycjaKuponu, type Symulacja, type ZapisKuponu } from './logika/kupon';
 import { T } from './teksty';
 import type { Rozklad } from '../../symulator/symulator.ts';
 import { FILTRY_KUPONOW, naprawFiltryKuponow, zWersji3, type FiltryKuponow } from './kupony/filtr';
@@ -231,6 +231,8 @@ export async function przelaczWKuponie(p: PozycjaKuponu | null): Promise<void> {
     kupon.value = { ...kupon.value, pozycje: usunPozycje(kupon.value.pozycje, p.klucz) };
     return pokaz(T.kupon.sprzeczne(zMeczu.map((x) => x.nazwa).join(', ')));
   }
+  const przeszkoda = przeszkodaBB([...zMeczu, p]);
+  if (przeszkoda?.powod === 'spoza') return pokaz(T.kupon.dodanoNiePolaczy(p.nazwa, przeszkoda.pozycje.map((x) => x.nazwa)), 6000);
   pokaz(T.kupon.dodano(p.nazwa), 2500);
 }
 export const usunZKuponu = (klucz: string) => (kupon.value = { ...kupon.value, pozycje: usunPozycje(kupon.value.pozycje, klucz) });

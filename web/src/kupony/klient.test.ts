@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Filtr, WejscieK } from '../../../kupony/kupony.ts';
-import { BLEDY, licz, ustawWorkerDoTestow } from './klient';
+import { BLEDY, licz, liczSprawdzone, ustawWorkerDoTestow } from './klient';
 
 // Atrapa Workera: zapisuje wiadomości, odpowiada na żądanie testu.
 class Atrapa {
@@ -80,5 +80,50 @@ describe('klient Workera kuponów: każde zapytanie kończy się wynikiem albo b
     await expect(p1).resolves.toBeNull();
     workery[0]!.odpowiedz(workery[0]!.ostatniNr);
     await expect(p2).resolves.toBeTruthy();
+  });
+
+  describe('kupony ze sprawdzonym kursem BetBuildera', () => {
+    const chwila = () => new Promise((ok) => setTimeout(ok, 0));
+    const z = (rynek: number) => ({ rynek, wybor: 'tak', linia: null });
+    const wynik = (...rynki: number[]) => ({ kupony: [{ mecze: [{ id: 'm1', betbuilder: true, zdarzenia: rynki.map(z) }] }] });
+    const zrodlo = (kurs = 2) => ({ znane: () => new Map(), sprawdz: vi.fn(async (g: { klucz: string }[]) => new Map(g.map((x) => [x.klucz, { kurs }]))) });
+
+    it('sprawdza grupy z wyniku i liczy jeszcze raz z prawdziwymi kursami', async () => {
+      ustaw();
+      const zr = zrodlo();
+      const p = liczSprawdzone(WE, F, T, zr);
+      workery[0]!.odpowiedz(workery[0]!.ostatniNr, wynik(1, 2));
+      await chwila();
+      const ost = workery[0]!.wiadomosci.at(-1) as unknown as { kursy: Map<string, unknown> };
+      expect([...ost.kursy]).toEqual([['m1#1|tak|&2|tak|', { kurs: 2 }]]);
+      workery[0]!.odpowiedz(workery[0]!.ostatniNr, wynik(1, 2));
+      await expect(p).resolves.toEqual(wynik(1, 2));
+      expect(zr.sprawdz).toHaveBeenCalledTimes(1);
+    });
+
+    it('nowszy filtr: starsze wywołanie kończy się null i nie anuluje nowego', async () => {
+      ustaw();
+      let pusc!: () => void;
+      const wolne = { znane: () => new Map(), sprawdz: () => new Promise<Map<string, { kurs: number }>>((ok) => (pusc = () => ok(new Map([['m1#1|tak|&2|tak|', { kurs: 2 }]])))) };
+      const stare = liczSprawdzone(WE, F, T, wolne);
+      workery[0]!.odpowiedz(workery[0]!.ostatniNr, wynik(1, 2));
+      await chwila();
+      const nowe = liczSprawdzone(WE, F, T, zrodlo());
+      const nr = workery[0]!.ostatniNr;
+      pusc();
+      await expect(stare).resolves.toBeNull();
+      expect(workery[0]!.ostatniNr).toBe(nr);
+      workery[0]!.odpowiedz(nr, { kupony: [] });
+      await expect(nowe).resolves.toEqual({ kupony: [] });
+    });
+
+    it('po limicie czasu nie zaczyna sprawdzania: kupony z kursem orientacyjnym', async () => {
+      ustaw();
+      const zr = zrodlo();
+      const p = liczSprawdzone(WE, F, T, zr, -1);
+      workery[0]!.odpowiedz(workery[0]!.ostatniNr, wynik(1, 2));
+      await expect(p).resolves.toEqual(wynik(1, 2));
+      expect(zr.sprawdz).not.toHaveBeenCalled();
+    });
   });
 });

@@ -166,7 +166,7 @@ export function filtrAlgorytmu(f: FiltryKuponow, teraz: Date, model: Model = 'st
     // Model pokryć: kontroli rynkiem nie ma (pewność nie pochodzi z modelu ani z rynku), więc flaga brak_rynku nie wyklucza
     bezBrakuRynku: model === 'stat',
     betbuilder: f.rodzaj !== 'bez',
-    superbets: f.rodzaj,
+    rodzaj: f.rodzaj,
     // zdarzenia bez kontroli rynkiem wypadają w algorytmie w obu modelach (decyzja 2026-12-09; kupony/bez-rynku.json)
     sbBezRynku: true,
     model,
