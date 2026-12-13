@@ -4094,5 +4094,13 @@
 "gospodarz": "Zaragoza",
 "liga": "puchar-hiszpania",
 "start_utc": "2026-12-15T20:00:00Z"
+},
+"16299756": {
+"a": "Pogon Szczecin",
+"g": "Jagiellonia",
+"gosc": "Pogoń Szczecin",
+"gospodarz": "Jagiellonia Białystok",
+"liga": "polska-1",
+"start_utc": "2026-12-16T14:00:00Z"
 }
 }
