@@ -2983,6 +2983,14 @@
 "liga": "puchar-wlochy",
 "start_utc": "2026-12-15T20:00:00Z"
 },
+"15340608": {
+"a": "Fiorentina",
+"g": "Napoli",
+"gosc": "Fiorentina",
+"gospodarz": "Napoli",
+"liga": "puchar-wlochy",
+"start_utc": "2026-12-16T20:00:00Z"
+},
 "15547035": {
 "a": "Tottenham",
 "g": "Hull",
@@ -3814,6 +3822,14 @@
 "gospodarz": "Kifisia",
 "liga": "grecja-1",
 "start_utc": "2026-12-14T17:00:00Z"
+},
+"16081342": {
+"a": "AEK",
+"g": "Atromitos",
+"gosc": "AEK Ateny",
+"gospodarz": "Atromitos",
+"liga": "grecja-1",
+"start_utc": "2026-12-16T17:00:00Z"
 },
 "16092377": {
 "a": "Mallorca",
