@@ -4103,6 +4103,38 @@
 "liga": "puchar-polska",
 "start_utc": "2026-12-09T14:00:00Z"
 },
+"16263523": {
+"a": "Villarreal",
+"g": "Antequera",
+"gosc": "Villarreal",
+"gospodarz": "Antequera",
+"liga": "puchar-hiszpania",
+"start_utc": "2026-12-15T20:00:00Z"
+},
+"16263527": {
+"a": "Sevilla",
+"g": "Cartagena",
+"gosc": "Sevilla",
+"gospodarz": "Cartagena",
+"liga": "puchar-hiszpania",
+"start_utc": "2026-12-15T20:00:00Z"
+},
+"16263529": {
+"a": "Malaga",
+"g": "Europa Fc",
+"gosc": "Malaga",
+"gospodarz": "CE Europa",
+"liga": "puchar-hiszpania",
+"start_utc": "2026-12-15T18:00:00Z"
+},
+"16263536": {
+"a": "Betis",
+"g": "Zamora",
+"gosc": "Betis",
+"gospodarz": "Zamora CF",
+"liga": "puchar-hiszpania",
+"start_utc": "2026-12-15T18:00:00Z"
+},
 "16263537": {
 "a": "Barcelona",
 "g": "Zaragoza",
@@ -4117,6 +4149,6 @@
 "gosc": "Pogoń Szczecin",
 "gospodarz": "Jagiellonia Białystok",
 "liga": "polska-1",
-"start_utc": "2026-12-16T14:00:00Z"
+"start_utc": "2026-12-16T19:00:00Z"
 }
 }
