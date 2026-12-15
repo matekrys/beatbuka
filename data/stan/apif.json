@@ -45419,68 +45419,6 @@
    "wstecz": true,
    "zalogowano_nazwy": true
   },
-  "1361725": {
-   "a": "SCR Altach",
-   "aid": 618,
-   "data": "2025-05-23",
-   "g": "Lask Linz",
-   "gid": 1026,
-   "gole": [
-    0,
-    0
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "austria-1",
-   "start": "2025-05-23T17:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1361726": {
-   "a": "TSV Hartberg",
-   "aid": 1072,
-   "data": "2025-05-23",
-   "g": "Austria Klagenfurt",
-   "gid": 1405,
-   "gole": [
-    0,
-    1
-   ],
-   "gole_1p": [
-    0,
-    1
-   ],
-   "liga": "austria-1",
-   "start": "2025-05-23T17:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
-  "1361727": {
-   "a": "Grazer AK",
-   "aid": 4256,
-   "data": "2025-05-23",
-   "g": "WSG Wattens",
-   "gid": 1398,
-   "gole": [
-    1,
-    1
-   ],
-   "gole_1p": [
-    1,
-    1
-   ],
-   "liga": "austria-1",
-   "start": "2025-05-23T17:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true,
-   "zalogowano_nazwy": true
-  },
   "1362762": {
    "a": "FC Nordsjaelland",
    "aid": 398,
@@ -47767,46 +47705,6 @@
    ],
    "liga": "szwajcaria-1",
    "start": "2025-05-18T14:30:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1372880": {
-   "a": "BSC Young Boys",
-   "aid": 565,
-   "data": "2025-05-24",
-   "g": "FC Lugano",
-   "gid": 606,
-   "gole": [
-    1,
-    1
-   ],
-   "gole_1p": [
-    0,
-    0
-   ],
-   "liga": "szwajcaria-1",
-   "start": "2025-05-24T16:00:00+00:00",
-   "status": "FT",
-   "w_magazynie_v": "FT|None",
-   "wstecz": true
-  },
-  "1372881": {
-   "a": "Lausanne",
-   "aid": 1014,
-   "data": "2025-05-24",
-   "g": "Servette FC",
-   "gid": 2184,
-   "gole": [
-    3,
-    3
-   ],
-   "gole_1p": [
-    1,
-    0
-   ],
-   "liga": "szwajcaria-1",
-   "start": "2025-05-24T16:00:00+00:00",
    "status": "FT",
    "w_magazynie_v": "FT|None",
    "wstecz": true
