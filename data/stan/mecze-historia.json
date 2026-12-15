@@ -2991,6 +2991,14 @@
 "liga": "puchar-wlochy",
 "start_utc": "2026-12-16T20:00:00Z"
 },
+"15426927": {
+"a": "Mjallby AIF",
+"g": "Atalanta",
+"gosc": "Mjallby",
+"gospodarz": "Atalanta",
+"liga": "uefa-lk",
+"start_utc": "2026-12-17T20:00:00Z"
+},
 "15547035": {
 "a": "Tottenham",
 "g": "Hull",
@@ -3639,6 +3647,118 @@
 "liga": "austria-1",
 "start_utc": "2026-12-05T16:00:00Z"
 },
+"16034412": {
+"a": "Getafe",
+"g": "Ajax",
+"gosc": "Getafe",
+"gospodarz": "Ajax Amsterdam",
+"liga": "uefa-lk",
+"start_utc": "2026-12-17T20:00:00Z"
+},
+"16034413": {
+"a": "Lincoln",
+"g": "Monaco",
+"gosc": "Lincoln Red Imps",
+"gospodarz": "Monaco",
+"liga": "uefa-lk",
+"start_utc": "2026-12-17T20:00:00Z"
+},
+"16034442": {
+"a": "St Truiden",
+"g": "Lugano",
+"gosc": "Sint-Truiden",
+"gospodarz": "Lugano",
+"liga": "uefa-lk",
+"start_utc": "2026-12-17T20:00:00Z"
+},
+"16034443": {
+"a": "Kairat Almaty",
+"g": "Twente",
+"gosc": "Kairat Almaty",
+"gospodarz": "Twente",
+"liga": "uefa-lk",
+"start_utc": "2026-12-17T20:00:00Z"
+},
+"16034444": {
+"a": "Riga",
+"g": "Borac Banja Luka",
+"gosc": "Riga FC",
+"gospodarz": "Borac Banja Luka",
+"liga": "uefa-lk",
+"start_utc": "2026-12-17T20:00:00Z"
+},
+"16034445": {
+"a": "Trabzonspor",
+"g": "FK Crvena Zvezda",
+"gosc": "Trabzonspor",
+"gospodarz": "Crvena Zvezda",
+"liga": "uefa-lk",
+"start_utc": "2026-12-17T20:00:00Z"
+},
+"16034446": {
+"a": "FC Iberia 1999",
+"g": "FK Jablonec",
+"gosc": "Iberia 1999",
+"gospodarz": "Jablonec",
+"liga": "uefa-lk",
+"start_utc": "2026-12-17T20:00:00Z"
+},
+"16034447": {
+"a": "Freiburg",
+"g": "Kauno Žalgiris",
+"gosc": "Freiburg",
+"gospodarz": "Kauno Zalgiris",
+"liga": "uefa-lk",
+"start_utc": "2026-12-17T20:00:00Z"
+},
+"16034448": {
+"a": "Aarhus",
+"g": null,
+"gosc": "AGF Aarhus",
+"gospodarz": "Inter Escaldes",
+"liga": "uefa-lk",
+"start_utc": "2026-12-17T20:00:00Z"
+},
+"16034449": {
+"a": "Brann",
+"g": "Gent",
+"gosc": "Brann",
+"gospodarz": "Gent",
+"liga": "uefa-lk",
+"start_utc": "2026-12-17T20:00:00Z"
+},
+"16034450": {
+"a": "Brighton",
+"g": "Panathinaikos",
+"gosc": "Brighton",
+"gospodarz": "Panathinaikos",
+"liga": "uefa-lk",
+"start_utc": "2026-12-17T20:00:00Z"
+},
+"16034451": {
+"a": "Thun",
+"g": "CSKA Sofia",
+"gosc": "Thun",
+"gospodarz": "CSKA Sofia FC",
+"liga": "uefa-lk",
+"start_utc": "2026-12-17T20:00:00Z"
+},
+"16034452": {
+"a": "Egnatia Rrogozhinë",
+"g": "Sp Braga",
+"gosc": "Egnatia Rrogozhine",
+"gospodarz": "Braga",
+"liga": "uefa-lk",
+"start_utc": "2026-12-17T20:00:00Z"
+},
+"16034453": {
+"a": "FC Copenhagen",
+"g": "Universitatea Craiova",
+"gosc": "FC Kopenhaga",
+"gospodarz": "Universitatea Craiova",
+"liga": "uefa-lk",
+"start_utc": "2026-12-17T20:00:00Z"
+},
 "16046941": {
 "a": "Levadeiakos",
 "g": "Kalamata",
@@ -3702,6 +3822,14 @@
 "gospodarz": "Podbeskidzie Bielsko-Biała",
 "liga": "polska-2",
 "start_utc": "2026-12-11T17:00:00Z"
+},
+"16050802": {
+"a": "HNK Hajduk Split",
+"g": "Midtjylland",
+"gosc": "Hajduk Split",
+"gospodarz": "Midtjylland",
+"liga": "uefa-lk",
+"start_utc": "2026-12-17T20:00:00Z"
 },
 "16063349": {
 "a": "Atromitos",
@@ -3918,6 +4046,22 @@
 "gospodarz": "Austria Lustenau",
 "liga": "austria-1",
 "start_utc": "2026-12-11T18:30:00Z"
+},
+"16135061": {
+"a": "KuPS",
+"g": "Nordsjaelland",
+"gosc": "KuPS",
+"gospodarz": "Nordsjalland",
+"liga": "uefa-lk",
+"start_utc": "2026-12-17T20:00:00Z"
+},
+"16135062": {
+"a": null,
+"g": "Pafos",
+"gosc": "Hearts",
+"gospodarz": "Pafos",
+"liga": "uefa-lk",
+"start_utc": "2026-12-17T20:00:00Z"
 },
 "16136987": {
 "a": "Stal Rzeszów",
@@ -4160,7 +4304,7 @@
 "start_utc": "2026-12-16T20:00:00Z"
 },
 "16263533": {
-"a": null,
+"a": "La Coruna",
 "g": "Mirandes",
 "gosc": "Deportivo de A Coruna",
 "gospodarz": "Mirandes",
@@ -4169,7 +4313,7 @@
 },
 "16263534": {
 "a": "Sociedad",
-"g": null,
+"g": "Reddis",
 "gosc": "Real Sociedad",
 "gospodarz": "Reus FCR",
 "liga": "puchar-hiszpania",
@@ -4206,5 +4350,13 @@
 "gospodarz": "Jagiellonia Białystok",
 "liga": "polska-1",
 "start_utc": "2026-12-16T19:00:00Z"
+},
+"16299757": {
+"a": "Lech Poznan",
+"g": "Wisla Plock",
+"gosc": "Lech Poznań",
+"gospodarz": "Wisła Płock",
+"liga": "polska-1",
+"start_utc": "2026-12-17T19:00:00Z"
 }
 }
