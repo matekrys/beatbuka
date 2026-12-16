@@ -2959,6 +2959,94 @@
 "liga": "uefa-le",
 "start_utc": "2026-12-10T20:00:00Z"
 },
+"15072993": {
+"a": "Willem II",
+"g": "Telstar",
+"gosc": "Willem II Tilburg",
+"gospodarz": "Telstar",
+"liga": "holandia-1",
+"start_utc": "2026-12-18T19:00:00Z"
+},
+"15072999": {
+"a": "Oud-Heverlee Leuven",
+"g": "Antwerp",
+"gosc": "Leuven",
+"gospodarz": "Antwerp",
+"liga": "belgia-1",
+"start_utc": "2026-12-18T19:45:00Z"
+},
+"15073000": {
+"a": "Sheffield United",
+"g": "West Brom",
+"gosc": "Sheffield United",
+"gospodarz": "West Bromwich Albion",
+"liga": "anglia-2",
+"start_utc": "2026-12-18T20:00:00Z"
+},
+"15088128": {
+"a": "Werder Bremen",
+"g": "Bayern Munich",
+"gosc": "Werder Bremen",
+"gospodarz": "Bayern Monachium",
+"liga": "niemcy-1",
+"start_utc": "2026-12-18T19:30:00Z"
+},
+"15088142": {
+"a": "Osnabruck",
+"g": "Nurnberg",
+"gosc": "Osnabruck",
+"gospodarz": "Nurnberg",
+"liga": "niemcy-2",
+"start_utc": "2026-12-18T17:30:00Z"
+},
+"15088145": {
+"a": "Holstein Kiel",
+"g": "Cottbus",
+"gosc": "Holstein Kiel",
+"gospodarz": "Energie Cottbus",
+"liga": "niemcy-2",
+"start_utc": "2026-12-18T17:30:00Z"
+},
+"15088154": {
+"a": "Lazio",
+"g": "Frosinone",
+"gosc": "Lazio",
+"gospodarz": "Frosinone",
+"liga": "wlochy-1",
+"start_utc": "2026-12-18T17:30:00Z"
+},
+"15088156": {
+"a": null,
+"g": "Lecce",
+"gosc": "Inter Mediolan",
+"gospodarz": "Lecce",
+"liga": "wlochy-1",
+"start_utc": "2026-12-18T19:45:00Z"
+},
+"15088198": {
+"a": "Cremonese",
+"g": "Verona",
+"gosc": "Cremonese",
+"gospodarz": "Verona",
+"liga": "wlochy-2",
+"start_utc": "2026-12-18T19:30:00Z"
+},
+"15103409": {
+"a": "Fenerbahce",
+"g": "Kasimpasa",
+"gosc": "Fenerbahce",
+"gospodarz": "Kasımpasa",
+"liga": "turcja-1",
+"start_utc": "2026-12-18T17:00:00Z"
+},
+"15103410": {
+"a": "Goztep",
+"g": "Amedspor",
+"gosc": "Goztepe",
+"gospodarz": "Amedspor",
+"liga": "turcja-1",
+"start_utc": "2026-12-18T17:00:00Z"
+},
 "15340600": {
 "a": "Cremonese",
 "g": "Como",
@@ -4238,6 +4326,14 @@
 "gospodarz": "Siarka Tarnobrzeg",
 "liga": "puchar-polska",
 "start_utc": "2026-12-09T11:00:00Z"
+},
+"16239640": {
+"a": "Stevenage",
+"g": "Cambridge",
+"gosc": "Stevenage",
+"gospodarz": "Cambridge United",
+"liga": "anglia-3",
+"start_utc": "2026-12-18T19:45:00Z"
 },
 "16243446": {
 "a": null,
