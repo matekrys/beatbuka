@@ -4343,6 +4343,14 @@
 "liga": "puchar-polska",
 "start_utc": "2026-12-09T14:00:00Z"
 },
+"16263522": {
+"a": "Tenerife",
+"g": "Andorra",
+"gosc": "Tenerife",
+"gospodarz": "Andorra",
+"liga": "puchar-hiszpania",
+"start_utc": "2026-12-17T18:00:00Z"
+},
 "16263523": {
 "a": "Villarreal",
 "g": "Antequera",
@@ -4358,6 +4366,22 @@
 "gospodarz": "Arosa SC",
 "liga": "puchar-hiszpania",
 "start_utc": "2026-12-16T20:00:00Z"
+},
+"16263525": {
+"a": "Real Madrid",
+"g": "Real Ávila",
+"gosc": "Real Madryt",
+"gospodarz": "Real Avila",
+"liga": "puchar-hiszpania",
+"start_utc": "2026-12-17T20:00:00Z"
+},
+"16263526": {
+"a": "Sp Gijon",
+"g": "Cadiz",
+"gosc": "Gijon",
+"gospodarz": "Cadiz",
+"liga": "puchar-hiszpania",
+"start_utc": "2026-12-17T18:00:00Z"
 },
 "16263527": {
 "a": "Sevilla",
@@ -4390,6 +4414,14 @@
 "gospodarz": "Girona",
 "liga": "puchar-hiszpania",
 "start_utc": "2026-12-16T18:00:00Z"
+},
+"16263531": {
+"a": null,
+"g": "Granada",
+"gosc": "Athletic Bilbao",
+"gospodarz": "Granada",
+"liga": "puchar-hiszpania",
+"start_utc": "2026-12-17T20:00:00Z"
 },
 "16263532": {
 "a": "Osasuna",
