@@ -2991,6 +2991,14 @@
 "liga": "niemcy-1",
 "start_utc": "2026-12-18T19:30:00Z"
 },
+"15088129": {
+"a": "Dortmund",
+"g": "RB Leipzig",
+"gosc": "Borussia Dortmund",
+"gospodarz": "RB Lipsk",
+"liga": "niemcy-1",
+"start_utc": "2026-12-19T17:30:00Z"
+},
 "15088130": {
 "a": "Ein Frankfurt",
 "g": "Leverkusen",
@@ -3046,6 +3054,14 @@
 "gospodarz": "Nurnberg",
 "liga": "niemcy-2",
 "start_utc": "2026-12-18T17:30:00Z"
+},
+"15088143": {
+"a": "Magdeburg",
+"g": "Bochum",
+"gosc": "Magdeburg",
+"gospodarz": "Bochum",
+"liga": "niemcy-2",
+"start_utc": "2026-12-19T19:30:00Z"
 },
 "15088144": {
 "a": "Dresden",
@@ -3120,12 +3136,28 @@
 "start_utc": "2026-12-18T17:30:00Z"
 },
 "15088156": {
-"a": null,
+"a": "Inter",
 "g": "Lecce",
 "gosc": "Inter Mediolan",
 "gospodarz": "Lecce",
 "liga": "wlochy-1",
 "start_utc": "2026-12-18T19:45:00Z"
+},
+"15088157": {
+"a": "Como",
+"g": "Milan",
+"gosc": "Como",
+"gospodarz": "AC Milan",
+"liga": "wlochy-1",
+"start_utc": "2026-12-19T17:00:00Z"
+},
+"15088158": {
+"a": "Juventus",
+"g": "Roma",
+"gosc": "Juventus",
+"gospodarz": "AS Roma",
+"liga": "wlochy-1",
+"start_utc": "2026-12-19T19:45:00Z"
 },
 "15088159": {
 "a": "Parma",
@@ -3166,6 +3198,14 @@
 "gospodarz": "Leeds United",
 "liga": "anglia-1",
 "start_utc": "2026-12-19T15:00:00Z"
+},
+"15088178": {
+"a": "Tottenham",
+"g": "Liverpool",
+"gosc": "Tottenham",
+"gospodarz": "Liverpool",
+"liga": "anglia-1",
+"start_utc": "2026-12-19T17:30:00Z"
 },
 "15088179": {
 "a": "Hull",
@@ -3231,6 +3271,30 @@
 "liga": "belgia-1",
 "start_utc": "2026-12-19T15:00:00Z"
 },
+"15088191": {
+"a": "AZ Alkmaar",
+"g": "Excelsior",
+"gosc": "AZ Alkmaar",
+"gospodarz": "Excelsior",
+"liga": "holandia-1",
+"start_utc": "2026-12-19T15:30:00Z"
+},
+"15088192": {
+"a": "Alanyaspor",
+"g": "Galatasaray",
+"gosc": "Alanyaspor",
+"gospodarz": "Galatasaray",
+"liga": "turcja-1",
+"start_utc": "2026-12-19T16:00:00Z"
+},
+"15088193": {
+"a": "Modena",
+"g": "Ascoli",
+"gosc": "Modena",
+"gospodarz": "Ascoli Calcio",
+"liga": "wlochy-2",
+"start_utc": "2026-12-19T18:30:00Z"
+},
 "15088194": {
 "a": "Pisa",
 "g": "Benevento",
@@ -3246,6 +3310,14 @@
 "gospodarz": "Carrarese",
 "liga": "wlochy-2",
 "start_utc": "2026-12-19T14:00:00Z"
+},
+"15088197": {
+"a": "Sampdoria",
+"g": "Empoli",
+"gosc": "Sampdoria",
+"gospodarz": "Empoli",
+"liga": "wlochy-2",
+"start_utc": "2026-12-19T16:15:00Z"
 },
 "15088198": {
 "a": "Cremonese",
@@ -3279,6 +3351,86 @@
 "liga": "wlochy-2",
 "start_utc": "2026-12-19T14:00:00Z"
 },
+"15088203": {
+"a": "Luzern",
+"g": "Grasshoppers",
+"gosc": "Luzern",
+"gospodarz": "Grasshopper",
+"liga": "szwajcaria-1",
+"start_utc": "2026-12-19T17:00:00Z"
+},
+"15088204": {
+"a": "St. Gallen",
+"g": "Lausanne",
+"gosc": "St. Gallen",
+"gospodarz": "Lausanne Sport",
+"liga": "szwajcaria-1",
+"start_utc": "2026-12-19T17:00:00Z"
+},
+"15088205": {
+"a": "Waregem",
+"g": "Cercle Brugge",
+"gosc": "Zulte Waregem",
+"gospodarz": "Cercle Brugge",
+"liga": "belgia-1",
+"start_utc": "2026-12-19T17:15:00Z"
+},
+"15088206": {
+"a": "Sparta Rotterdam",
+"g": "For Sittard",
+"gosc": "Sparta Rotterdam",
+"gospodarz": "Fortuna Sittard",
+"liga": "holandia-1",
+"start_utc": "2026-12-19T17:45:00Z"
+},
+"15088208": {
+"a": "Zurich",
+"g": "Basel",
+"gosc": "Zurich",
+"gospodarz": "Basel",
+"liga": "szwajcaria-1",
+"start_utc": "2026-12-19T19:30:00Z"
+},
+"15088209": {
+"a": "Genk",
+"g": "Charleroi",
+"gosc": "Genk",
+"gospodarz": "Sporting Charleroi",
+"liga": "belgia-1",
+"start_utc": "2026-12-19T19:45:00Z"
+},
+"15088210": {
+"a": "RAAL La Louviere",
+"g": "Lommel SK",
+"gosc": "RAAL La Louviere",
+"gospodarz": "Lommel",
+"liga": "belgia-1",
+"start_utc": "2026-12-19T19:45:00Z"
+},
+"15088211": {
+"a": "Heerenveen",
+"g": "Utrecht",
+"gosc": "Heerenveen",
+"gospodarz": "Utrecht",
+"liga": "holandia-1",
+"start_utc": "2026-12-19T20:00:00Z"
+},
+"15103392": {
+"a": "Gil Vicente",
+"g": "Alverca",
+"gosc": "Gil Vicente",
+"gospodarz": "Alverca",
+"liga": "portugalia-1",
+"start_utc": "2026-12-19T18:00:00Z"
+},
+"15103394": {
+"a": "Casa Pia",
+"g": "Arouca",
+"gosc": "Casa Pia",
+"gospodarz": "Arouca",
+"liga": "portugalia-1",
+"start_utc": "2026-12-19T20:30:00Z"
+},
 "15103409": {
 "a": "Fenerbahce",
 "g": "Kasimpasa",
@@ -3295,6 +3447,38 @@
 "liga": "turcja-1",
 "start_utc": "2026-12-18T17:00:00Z"
 },
+"15103420": {
+"a": "Valladolid",
+"g": "Almeria",
+"gosc": "Real Valladolid",
+"gospodarz": "Almeria",
+"liga": "hiszpania-2",
+"start_utc": "2026-12-19T20:00:00Z"
+},
+"15103422": {
+"a": "Girona",
+"g": "Burgos",
+"gosc": "Girona",
+"gospodarz": "Burgos",
+"liga": "hiszpania-2",
+"start_utc": "2026-12-19T17:30:00Z"
+},
+"15103425": {
+"a": "Eibar",
+"g": "Ceuta",
+"gosc": "Eibar",
+"gospodarz": "Ceuta",
+"liga": "hiszpania-2",
+"start_utc": "2026-12-19T15:15:00Z"
+},
+"15103426": {
+"a": "Cordoba",
+"g": "Sociedad B",
+"gosc": "Cordoba",
+"gospodarz": "Real Sociedad B",
+"liga": "hiszpania-2",
+"start_utc": "2026-12-19T17:30:00Z"
+},
 "15103427": {
 "a": "Las Palmas",
 "g": "Sabadell",
@@ -3303,6 +3487,22 @@
 "liga": "hiszpania-2",
 "start_utc": "2026-12-19T13:00:00Z"
 },
+"15103434": {
+"a": "Sociedad",
+"g": "Barcelona",
+"gosc": "Real Sociedad",
+"gospodarz": "Barcelona",
+"liga": "hiszpania-1",
+"start_utc": "2026-12-19T20:00:00Z"
+},
+"15103436": {
+"a": "Villarreal",
+"g": "Osasuna",
+"gosc": "Villarreal",
+"gospodarz": "Osasuna",
+"liga": "hiszpania-1",
+"start_utc": "2026-12-19T17:30:00Z"
+},
 "15103438": {
 "a": "Santander",
 "g": "Sevilla",
@@ -3310,6 +3510,14 @@
 "gospodarz": "Sevilla",
 "liga": "hiszpania-1",
 "start_utc": "2026-12-19T13:00:00Z"
+},
+"15103439": {
+"a": "Espanol",
+"g": "Valencia",
+"gosc": "Espanyol",
+"gospodarz": "Valencia",
+"liga": "hiszpania-1",
+"start_utc": "2026-12-19T15:15:00Z"
 },
 "15340600": {
 "a": "Cremonese",
@@ -4422,6 +4630,22 @@
 "gospodarz": "Volos",
 "liga": "grecja-1",
 "start_utc": "2026-12-19T15:00:00Z"
+},
+"16081364": {
+"a": "PAOK",
+"g": "Asteras Tripolis",
+"gosc": "PAOK Saloniki",
+"gospodarz": "Asteras Tripolis",
+"liga": "grecja-1",
+"start_utc": "2026-12-19T17:30:00Z"
+},
+"16081365": {
+"a": "Atromitos",
+"g": "Kifisia",
+"gosc": "Atromitos",
+"gospodarz": "Kifisia",
+"liga": "grecja-1",
+"start_utc": "2026-12-19T18:00:00Z"
 },
 "16092377": {
 "a": "Mallorca",
