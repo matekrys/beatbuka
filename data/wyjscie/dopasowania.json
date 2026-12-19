@@ -1,0 +1,105 @@
+{
+ "pokrycie": {
+  "anglia-1": {
+   "apif_pozniej": 6,
+   "fd": 6,
+   "mecze": 6,
+   "oddspapi": 6
+  },
+  "belgia-1": {
+   "apif_pozniej": 7,
+   "fd": 6,
+   "mecze": 7,
+   "oddspapi": 7
+  },
+  "grecja-1": {
+   "apif_pozniej": 6,
+   "fd": 6,
+   "mecze": 6,
+   "oddspapi": 6
+  },
+  "hiszpania-1": {
+   "apif_pozniej": 9,
+   "fd": 9,
+   "mecze": 9,
+   "oddspapi": 9
+  },
+  "hiszpania-2": {
+   "apif_pozniej": 10,
+   "fd": 10,
+   "mecze": 10,
+   "oddspapi": 10
+  },
+  "holandia-1": {
+   "apif_pozniej": 8,
+   "fd": 8,
+   "mecze": 8,
+   "oddspapi": 8
+  },
+  "niemcy-1": {
+   "apif_pozniej": 4,
+   "fd": 3,
+   "mecze": 4,
+   "oddspapi": 4
+  },
+  "niemcy-2": {
+   "apif_pozniej": 4,
+   "fd": 4,
+   "mecze": 4,
+   "oddspapi": 4
+  },
+  "portugalia-1": {
+   "apif_pozniej": 7,
+   "fd": 7,
+   "mecze": 7,
+   "oddspapi": 7
+  },
+  "szkocja-1": {
+   "apif_pozniej": 2,
+   "fd": 2,
+   "mecze": 2,
+   "oddspapi": 2
+  },
+  "szwajcaria-1": {
+   "apif_pozniej": 6,
+   "fd": 6,
+   "mecze": 6,
+   "oddspapi": 6
+  },
+  "turcja-1": {
+   "apif_pozniej": 5,
+   "fd": 5,
+   "mecze": 5,
+   "oddspapi": 5
+  },
+  "wlochy-1": {
+   "apif_pozniej": 7,
+   "fd": 7,
+   "mecze": 7,
+   "oddspapi": 7
+  },
+  "wlochy-2": {
+   "apif_pozniej": 4,
+   "fd": 4,
+   "mecze": 4,
+   "oddspapi": 4
+  }
+ },
+ "pominiete": [
+  {
+   "liga": "belgia-1",
+   "mecz": "Royale Union SG – Club Brugge",
+   "powod": "Royale Union SG: brak pewnej pary (najbliżej: Cercle Brugge 0.43)",
+   "start": "2026-12-20T17:30:00Z",
+   "zrodlo": "football-data"
+  },
+  {
+   "liga": "niemcy-1",
+   "mecz": "Schalke – Borussia Monchengladbach",
+   "powod": "Borussia Monchengladbach: brak pewnej pary (najbliżej: M'gladbach 0.55)",
+   "start": "2026-12-20T18:30:00Z",
+   "zrodlo": "football-data"
+  }
+ ],
+ "wygenerowano": "2026-12-19T15:07:55+00:00"
+}

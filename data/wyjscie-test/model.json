@@ -1,0 +1,103 @@
+{
+ "mecze": 85,
+ "typy": 53636,
+ "z_pewnoscia": 50477,
+ "z_rynkiem": 10654,
+ "bez_druzyny": [
+  "belgia-1: Royale Union SG"
+ ],
+ "staty": {
+  "gole": 85,
+  "rozne": 79,
+  "kartki": 79,
+  "strzaly": 79,
+  "celne": 79,
+  "faule": 79,
+  "czerwone": 79,
+  "spalone": 7,
+  "obrony": 7
+ },
+ "migawki": 85,
+ "podejrzane": 273,
+ "z_rynkiem_mecze": 85,
+ "mala_proba_usuniete": 890,
+ "czas_s": 38.1,
+ "rozmiar": {
+  "typy_kb": 16155,
+  "typy_gzip_kb": 2533,
+  "mecze_kb": 675
+ },
+ "kalibracja": {
+  "rozliczone_mecze": 0,
+  "rozliczone_typy": 0,
+  "czekaja": 67,
+  "bez_wyniku_usuniete": 0
+ },
+ "korekta": {
+  "celne": {
+   "a": 0.0176,
+   "b": 0.9365,
+   "typow": 51518
+  },
+  "faule": {
+   "a": 0.0127,
+   "b": 0.8249,
+   "typow": 20115
+  },
+  "gole": {
+   "a": 0.0343,
+   "b": 1.0092,
+   "typow": 94977
+  },
+  "gole+rynek": {
+   "a": 0.0024,
+   "b": 0.9509,
+   "typow": 240957
+  },
+  "kartki": {
+   "a": -0.24,
+   "b": 1.1068,
+   "typow": 60971
+  },
+  "kartki+rynek": {
+   "a": -0.0161,
+   "b": 0.928,
+   "typow": 9639
+  },
+  "obrony": {
+   "a": -0.0338,
+   "b": 0.6724,
+   "typow": 2841
+  },
+  "rozne": {
+   "a": -0.0081,
+   "b": 0.958,
+   "typow": 121522
+  },
+  "rozne+rynek": {
+   "a": 0.0131,
+   "b": 1.038,
+   "typow": 34188
+  },
+  "spalone": {
+   "a": 0.0422,
+   "b": 0.7734,
+   "typow": 1317
+  },
+  "strzaly": {
+   "a": 0.0434,
+   "b": 0.9617,
+   "typow": 69581
+  },
+  "wynik": {
+   "a": 0.0041,
+   "b": 1.038,
+   "typow": 87072
+  },
+  "wynik+rynek": {
+   "a": -0.0063,
+   "b": 0.9837,
+   "typow": 165822
+  }
+ }
+}
