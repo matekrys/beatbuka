@@ -3303,6 +3303,14 @@
 "liga": "anglia-1",
 "start_utc": "2026-12-20T14:00:00Z"
 },
+"15088176": {
+"a": "Aston Villa",
+"g": "Chelsea",
+"gosc": "Aston Villa",
+"gospodarz": "Chelsea",
+"liga": "anglia-1",
+"start_utc": "2026-12-21T20:00:00Z"
+},
 "15088177": {
 "a": "Fulham",
 "g": "Leeds",
@@ -3591,6 +3599,14 @@
 "liga": "portugalia-1",
 "start_utc": "2026-12-19T20:30:00Z"
 },
+"15103396": {
+"a": "Porto",
+"g": "Famalicao",
+"gosc": "Porto",
+"gospodarz": "Famalicao",
+"liga": "portugalia-1",
+"start_utc": "2026-12-21T20:45:00Z"
+},
 "15103397": {
 "a": "Moreirense",
 "g": "Nacional",
@@ -3598,6 +3614,14 @@
 "gospodarz": "CD Nacional",
 "liga": "portugalia-1",
 "start_utc": "2026-12-20T15:30:00Z"
+},
+"15103399": {
+"a": "Benfica",
+"g": "Rio Ave",
+"gosc": "Benfica",
+"gospodarz": "Rio Ave",
+"liga": "portugalia-1",
+"start_utc": "2026-12-21T18:45:00Z"
 },
 "15103400": {
 "a": "Guimaraes",
@@ -3767,6 +3791,14 @@
 "liga": "hiszpania-2",
 "start_utc": "2026-12-20T20:00:00Z"
 },
+"15103424": {
+"a": "Eldense",
+"g": "Celta B",
+"gosc": "Eldense",
+"gospodarz": "Celta Vigo B",
+"liga": "hiszpania-2",
+"start_utc": "2026-12-21T19:30:00Z"
+},
 "15103425": {
 "a": "Eibar",
 "g": "Ceuta",
@@ -3814,6 +3846,14 @@
 "gospodarz": "Alaves",
 "liga": "hiszpania-1",
 "start_utc": "2026-12-20T17:30:00Z"
+},
+"15103431": {
+"a": "Betis",
+"g": "Ath Bilbao",
+"gosc": "Betis",
+"gospodarz": "Athletic Bilbao",
+"liga": "hiszpania-1",
+"start_utc": "2026-12-21T20:00:00Z"
 },
 "15103432": {
 "a": "Ath Madrid",
@@ -3878,6 +3918,14 @@
 "gospodarz": "Valencia",
 "liga": "hiszpania-1",
 "start_utc": "2026-12-19T15:15:00Z"
+},
+"15118805": {
+"a": "Kocaelispor",
+"g": "Trabzonspor",
+"gosc": "Kocaelispor",
+"gospodarz": "Trabzonspor",
+"liga": "turcja-1",
+"start_utc": "2026-12-21T17:00:00Z"
 },
 "15340600": {
 "a": "Cremonese",
