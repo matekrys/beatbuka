@@ -3599,6 +3599,14 @@
 "liga": "portugalia-1",
 "start_utc": "2026-12-19T20:30:00Z"
 },
+"15103395": {
+"a": "Academico Viseu",
+"g": "Sp Braga",
+"gosc": "Academico Viseu",
+"gospodarz": "Braga",
+"liga": "portugalia-1",
+"start_utc": "2026-12-22T18:45:00Z"
+},
 "15103396": {
 "a": "Porto",
 "g": "Famalicao",
@@ -3630,6 +3638,14 @@
 "gospodarz": "Santa Clara",
 "liga": "portugalia-1",
 "start_utc": "2026-12-20T20:30:00Z"
+},
+"15103401": {
+"a": "Estoril",
+"g": "Sp Lisbon",
+"gosc": "Estoril Praia",
+"gospodarz": "Sporting Lizbona",
+"liga": "portugalia-1",
+"start_utc": "2026-12-22T20:45:00Z"
 },
 "15103402": {
 "a": "Den Haag",
@@ -5558,5 +5574,13 @@
 "gospodarz": "Wisła Płock",
 "liga": "polska-1",
 "start_utc": "2026-12-17T19:00:00Z"
+},
+"16334325": {
+"a": "Leyton Orient",
+"g": "Mansfield",
+"gosc": "Leyton Orient",
+"gospodarz": "Mansfield Town",
+"liga": "anglia-3",
+"start_utc": "2026-12-22T19:45:00Z"
 }
 }
