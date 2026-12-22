@@ -1,10 +1,5 @@
 {
  "listy": {
-  "2026-11-30": {
-   "kompletna": true,
-   "mecze": 12,
-   "pobrano_dnia": "2026-12-01"
-  },
   "2026-12-01": {
    "kompletna": true,
    "mecze": 29,
@@ -48280,64 +48275,6 @@
    "w_magazynie_v": "FT|None",
    "wstecz": true
   },
-  "1549066": {
-   "a": "FC Nordsjaelland",
-   "aid": 398,
-   "data": "2026-11-30",
-   "g": "Odense",
-   "gid": 405,
-   "gole": [
-    2,
-    1
-   ],
-   "gole_1p": [
-    1,
-    1
-   ],
-   "liga": "dania-1",
-   "start": "2026-11-30T18:00:00+00:00",
-   "status": "FT",
-   "staty": "ok",
-   "staty_dane": {
-    "celne_a": 6,
-    "celne_a_1p": 5,
-    "celne_g": 1,
-    "celne_g_1p": 0,
-    "czerwone_a": 0,
-    "czerwone_a_1p": 0,
-    "czerwone_g": 1,
-    "czerwone_g_1p": 0,
-    "faule_a": 8,
-    "faule_a_1p": 3,
-    "faule_g": 21,
-    "faule_g_1p": 7,
-    "kartki_sb_a": 1,
-    "kartki_sb_a_1p": 1,
-    "kartki_sb_g": 7,
-    "kartki_sb_g_1p": 0,
-    "obrony_a": 0,
-    "obrony_a_1p": 0,
-    "obrony_g": 5,
-    "obrony_g_1p": 4,
-    "rozne_a": 7,
-    "rozne_a_1p": 5,
-    "rozne_g": 5,
-    "rozne_g_1p": 4,
-    "spalone_a": 0,
-    "spalone_a_1p": 0,
-    "spalone_g": 1,
-    "spalone_g_1p": 1,
-    "strzaly_a": 14,
-    "strzaly_a_1p": 8,
-    "strzaly_g": 9,
-    "strzaly_g_1p": 1,
-    "zolte_a": 1,
-    "zolte_a_1p": 1,
-    "zolte_g": 6,
-    "zolte_g_1p": 0
-   },
-   "w_magazynie_v": "FT|ok"
-  },
   "1549070": {
    "a": "Randers FC",
    "aid": 401,
@@ -50737,65 +50674,6 @@
    "liga": "polska-1",
    "start": "2026-12-16T19:00:00+00:00",
    "status": "NS"
-  },
-  "1553238": {
-   "a": "Cracovia Krakow",
-   "aid": 350,
-   "data": "2026-11-30",
-   "g": "Korona Kielce",
-   "gid": 346,
-   "gole": [
-    0,
-    1
-   ],
-   "gole_1p": [
-    0,
-    1
-   ],
-   "liga": "polska-1",
-   "start": "2026-11-30T18:00:00+00:00",
-   "status": "FT",
-   "staty": "ok",
-   "staty_dane": {
-    "celne_a": 3,
-    "celne_a_1p": 1,
-    "celne_g": 2,
-    "celne_g_1p": 1,
-    "czerwone_a": 0,
-    "czerwone_a_1p": 0,
-    "czerwone_g": 0,
-    "czerwone_g_1p": 0,
-    "faule_a": 20,
-    "faule_a_1p": 7,
-    "faule_g": 10,
-    "faule_g_1p": 4,
-    "kartki_sb_a": 1,
-    "kartki_sb_a_1p": 1,
-    "kartki_sb_g": 1,
-    "kartki_sb_g_1p": 0,
-    "obrony_a": 2,
-    "obrony_a_1p": 1,
-    "obrony_g": 2,
-    "obrony_g_1p": 0,
-    "rozne_a": 1,
-    "rozne_a_1p": 0,
-    "rozne_g": 11,
-    "rozne_g_1p": 8,
-    "spalone_a": 2,
-    "spalone_a_1p": 0,
-    "spalone_g": 2,
-    "spalone_g_1p": 2,
-    "strzaly_a": 9,
-    "strzaly_a_1p": 2,
-    "strzaly_g": 14,
-    "strzaly_g_1p": 4,
-    "zolte_a": 1,
-    "zolte_a_1p": 1,
-    "zolte_g": 1,
-    "zolte_g_1p": 0
-   },
-   "w_magazynie_v": "FT|ok",
-   "zalogowano_nazwy": true
   },
   "1553245": {
    "a": "Widzew Łódź",
