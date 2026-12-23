@@ -1,36 +1,4 @@
 {
-"14828554": {
-"a": "Everton",
-"g": "Aston Villa",
-"gosc": "Everton",
-"gospodarz": "Aston Villa",
-"liga": "anglia-1",
-"start_utc": "2026-12-02T20:15:00Z"
-},
-"14828555": {
-"a": "Brighton",
-"g": "Bournemouth",
-"gosc": "Brighton",
-"gospodarz": "Bournemouth",
-"liga": "anglia-1",
-"start_utc": "2026-12-02T20:15:00Z"
-},
-"14828556": {
-"a": "Arsenal",
-"g": "Brentford",
-"gosc": "Arsenal",
-"gospodarz": "Brentford",
-"liga": "anglia-1",
-"start_utc": "2026-12-02T20:15:00Z"
-},
-"14828562": {
-"a": "Man United",
-"g": "Newcastle",
-"gosc": "Manchester United",
-"gospodarz": "Newcastle",
-"liga": "anglia-1",
-"start_utc": "2026-12-02T20:15:00Z"
-},
 "14828563": {
 "a": "Fulham",
 "g": "Tottenham",
@@ -4095,14 +4063,6 @@
 "liga": "belgia-1",
 "start_utc": "2026-12-26T15:00:00Z"
 },
-"15340600": {
-"a": "Cremonese",
-"g": "Como",
-"gosc": "Cremonese",
-"gospodarz": "Como",
-"liga": "puchar-wlochy",
-"start_utc": "2026-12-02T20:00:00Z"
-},
 "15340605": {
 "a": "Sassuolo",
 "g": "Juventus",
@@ -4231,14 +4191,6 @@
 "liga": "puchar-polska",
 "start_utc": "2026-12-03T16:00:00Z"
 },
-"15711074": {
-"a": "Rakow",
-"g": null,
-"gosc": "Raków Częstochowa",
-"gospodarz": "Polonia Warszawa",
-"liga": "puchar-polska",
-"start_utc": "2026-12-02T20:00:00Z"
-},
 "15711173": {
 "a": "Wisla Plock",
 "g": null,
@@ -4254,22 +4206,6 @@
 "gospodarz": "Rapid Wiedeń",
 "liga": "austria-1",
 "start_utc": "2026-12-12T18:30:00Z"
-},
-"15747474": {
-"a": "Augsburg",
-"g": "Bochum",
-"gosc": "Augsburg",
-"gospodarz": "Bochum",
-"liga": "puchar-niemcy",
-"start_utc": "2026-12-02T19:45:00Z"
-},
-"15747508": {
-"a": "Dortmund",
-"g": "Ein Frankfurt",
-"gosc": "Borussia Dortmund",
-"gospodarz": "Eintracht Frankfurt",
-"liga": "puchar-niemcy",
-"start_utc": "2026-12-02T19:45:00Z"
 },
 "15755324": {
 "a": "Wolfsberger AC",
@@ -4406,14 +4342,6 @@
 "gospodarz": "Pogoń Grodzisk Mazowiecki",
 "liga": "polska-2",
 "start_utc": "2026-12-05T14:30:00Z"
-},
-"15826463": {
-"a": "Ath Madrid",
-"g": "Barcelona",
-"gosc": "Atletico Madryt",
-"gospodarz": "Barcelona",
-"liga": "hiszpania-1",
-"start_utc": "2026-12-02T20:30:00Z"
 },
 "15848151": {
 "a": "Randers FC",
@@ -4670,54 +4598,6 @@
 "gospodarz": "Pogoń Siedlce",
 "liga": "polska-2",
 "start_utc": "2026-12-04T17:00:00Z"
-},
-"15983622": {
-"a": "Celtic",
-"g": "Dundee",
-"gosc": "Celtic",
-"gospodarz": "Dundee FC",
-"liga": "szkocja-1",
-"start_utc": "2026-12-02T19:45:00Z"
-},
-"15983623": {
-"a": "Motherwell",
-"g": "Falkirk",
-"gosc": "Motherwell",
-"gospodarz": "Falkirk",
-"liga": "szkocja-1",
-"start_utc": "2026-12-02T19:45:00Z"
-},
-"15983624": {
-"a": "Aberdeen",
-"g": "Hearts",
-"gosc": "Aberdeen",
-"gospodarz": "Hearts",
-"liga": "szkocja-1",
-"start_utc": "2026-12-02T19:45:00Z"
-},
-"15983625": {
-"a": "Hibernian",
-"g": "Kilmarnock",
-"gosc": "Hibernian",
-"gospodarz": "Kilmarnock",
-"liga": "szkocja-1",
-"start_utc": "2026-12-02T19:45:00Z"
-},
-"15983626": {
-"a": "Dundee United",
-"g": "Rangers",
-"gosc": "Dundee United",
-"gospodarz": "Rangers",
-"liga": "szkocja-1",
-"start_utc": "2026-12-02T19:45:00Z"
-},
-"15983627": {
-"a": "St Mirren",
-"g": "St Johnstone",
-"gosc": "St. Mirren",
-"gospodarz": "St. Johnstone",
-"liga": "szkocja-1",
-"start_utc": "2026-12-02T19:45:00Z"
 },
 "15986822": {
 "a": "Tenerife",
@@ -5262,30 +5142,6 @@
 "gospodarz": "OFI Crete",
 "liga": "grecja-1",
 "start_utc": "2026-12-20T16:30:00Z"
-},
-"16092377": {
-"a": "Mallorca",
-"g": null,
-"gosc": "Mallorca",
-"gospodarz": "Rayo Majadahonda",
-"liga": "puchar-hiszpania",
-"start_utc": "2026-12-02T20:00:00Z"
-},
-"16092455": {
-"a": "Villarreal",
-"g": null,
-"gosc": "Villarreal",
-"gospodarz": "Sestao River",
-"liga": "puchar-hiszpania",
-"start_utc": "2026-12-02T20:00:00Z"
-},
-"16092456": {
-"a": "Celta",
-"g": null,
-"gosc": "Celta Vigo",
-"gospodarz": "Arosa SC",
-"liga": "puchar-hiszpania",
-"start_utc": "2026-12-02T20:00:00Z"
 },
 "16092672": {
 "a": "Sevilla",
