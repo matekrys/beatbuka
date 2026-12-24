@@ -4103,6 +4103,38 @@
 "liga": "anglia-1",
 "start_utc": "2026-12-26T20:00:00Z"
 },
+"15212933": {
+"a": "St Truiden",
+"g": "Anderlecht",
+"gosc": "Sint-Truiden",
+"gospodarz": "Anderlecht",
+"liga": "belgia-1",
+"start_utc": "2026-12-27T12:30:00Z"
+},
+"15212934": {
+"a": "Chelsea",
+"g": "Coventry",
+"gosc": "Chelsea",
+"gospodarz": "Coventry City",
+"liga": "anglia-1",
+"start_utc": "2026-12-27T14:00:00Z"
+},
+"15212935": {
+"a": "Lommel SK",
+"g": "Genk",
+"gosc": "Lommel",
+"gospodarz": "Genk",
+"liga": "belgia-1",
+"start_utc": "2026-12-27T15:00:00Z"
+},
+"15212936": {
+"a": "Vicenza",
+"g": "Arezzo",
+"gosc": "Vicenza",
+"gospodarz": "Arezzo",
+"liga": "wlochy-2",
+"start_utc": "2026-12-27T14:00:00Z"
+},
 "15212937": {
 "a": "Juve Stabia",
 "g": "Avellino",
@@ -4110,6 +4142,54 @@
 "gospodarz": "Avellino",
 "liga": "wlochy-2",
 "start_utc": "2026-12-26T16:15:00Z"
+},
+"15212938": {
+"a": "Empoli",
+"g": "Catanzaro",
+"gosc": "Empoli",
+"gospodarz": "Catanzaro",
+"liga": "wlochy-2",
+"start_utc": "2026-12-27T14:00:00Z"
+},
+"15212940": {
+"a": "Ascoli",
+"g": "Cremonese",
+"gosc": "Ascoli Calcio",
+"gospodarz": "Cremonese",
+"liga": "wlochy-2",
+"start_utc": "2026-12-27T14:00:00Z"
+},
+"15212941": {
+"a": "Padova",
+"g": "Mantova",
+"gosc": "Padova",
+"gospodarz": "Mantova",
+"liga": "wlochy-2",
+"start_utc": "2026-12-27T14:00:00Z"
+},
+"15212942": {
+"a": "Palermo",
+"g": "Modena",
+"gosc": "Palermo",
+"gospodarz": "Modena",
+"liga": "wlochy-2",
+"start_utc": "2026-12-27T11:30:00Z"
+},
+"15212944": {
+"a": "Carrarese",
+"g": "Sudtirol",
+"gosc": "Carrarese",
+"gospodarz": "Sudtirol",
+"liga": "wlochy-2",
+"start_utc": "2026-12-27T14:00:00Z"
+},
+"15212945": {
+"a": "Benevento",
+"g": "Virtus Entella",
+"gosc": "Benevento",
+"gospodarz": "Virtus Entella",
+"liga": "wlochy-2",
+"start_utc": "2026-12-27T14:00:00Z"
 },
 "15340605": {
 "a": "Sassuolo",
@@ -5534,6 +5614,14 @@
 "gospodarz": "WSG Tirol",
 "liga": "austria-1",
 "start_utc": "2026-12-12T16:00:00Z"
+},
+"16147382": {
+"a": "Hibernian",
+"g": "Hearts",
+"gosc": "Hibernian",
+"gospodarz": "Hearts",
+"liga": "szkocja-1",
+"start_utc": "2026-12-27T12:00:00Z"
 },
 "16158068": {
 "a": "Sturm Graz",
