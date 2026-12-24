@@ -1,12 +1,4 @@
 {
-"14828563": {
-"a": "Fulham",
-"g": "Tottenham",
-"gosc": "Fulham",
-"gospodarz": "Tottenham",
-"liga": "anglia-1",
-"start_utc": "2026-12-03T20:00:00Z"
-},
 "14858651": {
 "a": "Laval",
 "g": "Annecy",
@@ -4191,14 +4183,6 @@
 "liga": "wlochy-2",
 "start_utc": "2026-12-27T14:00:00Z"
 },
-"15340605": {
-"a": "Sassuolo",
-"g": "Juventus",
-"gosc": "Sassuolo",
-"gospodarz": "Juventus",
-"liga": "puchar-wlochy",
-"start_utc": "2026-12-03T20:00:00Z"
-},
 "15340607": {
 "a": "Palermo",
 "g": "Bologna",
@@ -5254,54 +5238,6 @@
 "gospodarz": "OFI Crete",
 "liga": "grecja-1",
 "start_utc": "2026-12-20T16:30:00Z"
-},
-"16092672": {
-"a": "Sevilla",
-"g": "Atlético Paso",
-"gosc": "Sevilla",
-"gospodarz": "Atletico Paso",
-"liga": "puchar-hiszpania",
-"start_utc": "2026-12-03T18:00:00Z"
-},
-"16092689": {
-"a": "Getafe",
-"g": "Real Ávila",
-"gosc": "Getafe",
-"gospodarz": "Real Avila",
-"liga": "puchar-hiszpania",
-"start_utc": "2026-12-03T18:00:00Z"
-},
-"16092714": {
-"a": "Osasuna",
-"g": "Amorebieta",
-"gosc": "Osasuna",
-"gospodarz": "Amorebieta",
-"liga": "puchar-hiszpania",
-"start_utc": "2026-12-03T20:00:00Z"
-},
-"16092715": {
-"a": "Burgos",
-"g": "Zaragoza",
-"gosc": "Burgos",
-"gospodarz": "Zaragoza",
-"liga": "puchar-hiszpania",
-"start_utc": "2026-12-03T20:00:00Z"
-},
-"16092716": {
-"a": "Malaga",
-"g": "CD Coria",
-"gosc": "Malaga",
-"gospodarz": "Coria",
-"liga": "puchar-hiszpania",
-"start_utc": "2026-12-03T20:00:00Z"
-},
-"16092723": {
-"a": "Valencia",
-"g": "Real Jaén",
-"gosc": "Valencia",
-"gospodarz": "Real Jaen",
-"liga": "puchar-hiszpania",
-"start_utc": "2026-12-03T20:00:00Z"
 },
 "16108812": {
 "a": "Sheffield Weds",
