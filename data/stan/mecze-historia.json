@@ -4063,6 +4063,54 @@
 "liga": "belgia-1",
 "start_utc": "2026-12-26T15:00:00Z"
 },
+"15196744": {
+"a": "Westerlo",
+"g": "Oud-Heverlee Leuven",
+"gosc": "Westerlo",
+"gospodarz": "Leuven",
+"liga": "belgia-1",
+"start_utc": "2026-12-26T17:15:00Z"
+},
+"15196745": {
+"a": "Liverpool",
+"g": "Hull",
+"gosc": "Liverpool",
+"gospodarz": "Hull City",
+"liga": "anglia-1",
+"start_utc": "2026-12-26T17:30:00Z"
+},
+"15196747": {
+"a": "Beveren",
+"g": "RAAL La Louviere",
+"gosc": "SK Beveren",
+"gospodarz": "RAAL La Louviere",
+"liga": "belgia-1",
+"start_utc": "2026-12-26T19:45:00Z"
+},
+"15196749": {
+"a": null,
+"g": "Standard",
+"gosc": "Royale Union SG",
+"gospodarz": "Standard Liege",
+"liga": "belgia-1",
+"start_utc": "2026-12-26T19:45:00Z"
+},
+"15196751": {
+"a": "Man City",
+"g": "Newcastle",
+"gosc": "Manchester City",
+"gospodarz": "Newcastle",
+"liga": "anglia-1",
+"start_utc": "2026-12-26T20:00:00Z"
+},
+"15212937": {
+"a": "Juve Stabia",
+"g": "Avellino",
+"gosc": "Juve Stabia",
+"gospodarz": "Avellino",
+"liga": "wlochy-2",
+"start_utc": "2026-12-26T16:15:00Z"
+},
 "15340605": {
 "a": "Sassuolo",
 "g": "Juventus",
@@ -5342,6 +5390,14 @@
 "gospodarz": "Rangers",
 "liga": "szkocja-1",
 "start_utc": "2026-12-20T14:30:00Z"
+},
+"16135059": {
+"a": "Rangers",
+"g": "Kilmarnock",
+"gosc": "Rangers",
+"gospodarz": "Kilmarnock",
+"liga": "szkocja-1",
+"start_utc": "2026-12-26T17:45:00Z"
 },
 "16135061": {
 "a": "KuPS",
