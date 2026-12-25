@@ -343,14 +343,6 @@
 "liga": "polska-1",
 "start_utc": "2026-12-05T16:30:00Z"
 },
-"14873542": {
-"a": "Korona Kielce",
-"g": "Wieczysta Krakow",
-"gosc": "Korona Kielce",
-"gospodarz": "Wieczysta Kraków",
-"liga": "polska-1",
-"start_utc": "2026-12-04T17:00:00Z"
-},
 "14873543": {
 "a": "Widzew Lodz",
 "g": "Cracovia",
@@ -918,14 +910,6 @@
 "gospodarz": "Konyaspor",
 "liga": "turcja-1",
 "start_utc": "2026-12-05T10:30:00Z"
-},
-"14889071": {
-"a": "Rizespor",
-"g": "Galatasaray",
-"gosc": "Rizespor",
-"gospodarz": "Galatasaray",
-"liga": "turcja-1",
-"start_utc": "2026-12-04T17:00:00Z"
 },
 "14889072": {
 "a": "Samsunspor",
@@ -4319,14 +4303,6 @@
 "liga": "czechy-1",
 "start_utc": "2026-12-06T17:00:00Z"
 },
-"15676128": {
-"a": "Slavia Praha",
-"g": "Pardubice",
-"gosc": "Slavia Praga",
-"gospodarz": "Pardubice",
-"liga": "czechy-1",
-"start_utc": "2026-12-04T16:00:00Z"
-},
 "15676129": {
 "a": "FK Jablonec",
 "g": "Slovácko",
@@ -4742,14 +4718,6 @@
 "gospodarz": "Andorra",
 "liga": "hiszpania-2",
 "start_utc": "2026-12-09T20:00:00Z"
-},
-"15941650": {
-"a": "Miedz Legnica",
-"g": null,
-"gosc": "Miedź Legnica",
-"gospodarz": "Pogoń Siedlce",
-"liga": "polska-2",
-"start_utc": "2026-12-04T17:00:00Z"
 },
 "15986822": {
 "a": "Tenerife",
