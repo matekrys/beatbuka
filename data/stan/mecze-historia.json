@@ -4095,6 +4095,14 @@
 "liga": "anglia-1",
 "start_utc": "2026-12-26T20:00:00Z"
 },
+"15212922": {
+"a": "Estrela",
+"g": "Santa Clara",
+"gosc": "Estrela Amadora",
+"gospodarz": "Santa Clara",
+"liga": "portugalia-1",
+"start_utc": "2026-12-27T15:30:00Z"
+},
 "15212933": {
 "a": "St Truiden",
 "g": "Anderlecht",
@@ -4143,6 +4151,14 @@
 "liga": "wlochy-2",
 "start_utc": "2026-12-27T14:00:00Z"
 },
+"15212939": {
+"a": "Pisa",
+"g": "Cesena",
+"gosc": "Pisa",
+"gospodarz": "Cesena",
+"liga": "wlochy-2",
+"start_utc": "2026-12-27T16:15:00Z"
+},
 "15212940": {
 "a": "Ascoli",
 "g": "Cremonese",
@@ -4167,6 +4183,14 @@
 "liga": "wlochy-2",
 "start_utc": "2026-12-27T11:30:00Z"
 },
+"15212943": {
+"a": "Verona",
+"g": "Sampdoria",
+"gosc": "Verona",
+"gospodarz": "Sampdoria",
+"liga": "wlochy-2",
+"start_utc": "2026-12-27T18:30:00Z"
+},
 "15212944": {
 "a": "Carrarese",
 "g": "Sudtirol",
@@ -4182,6 +4206,38 @@
 "gospodarz": "Virtus Entella",
 "liga": "wlochy-2",
 "start_utc": "2026-12-27T14:00:00Z"
+},
+"15212946": {
+"a": "Nott'm Forest",
+"g": "Man United",
+"gosc": "Nottingham Forest",
+"gospodarz": "Manchester United",
+"liga": "anglia-1",
+"start_utc": "2026-12-27T16:30:00Z"
+},
+"15212947": {
+"a": "Antwerp",
+"g": "Gent",
+"gosc": "Antwerp",
+"gospodarz": "Gent",
+"liga": "belgia-1",
+"start_utc": "2026-12-27T17:30:00Z"
+},
+"15212948": {
+"a": "Waregem",
+"g": "Mechelen",
+"gosc": "Zulte Waregem",
+"gospodarz": "Mechelen",
+"liga": "belgia-1",
+"start_utc": "2026-12-27T18:15:00Z"
+},
+"15212949": {
+"a": "Arsenal",
+"g": "Crystal Palace",
+"gosc": "Arsenal",
+"gospodarz": "Crystal Palace",
+"liga": "anglia-1",
+"start_utc": "2026-12-27T19:00:00Z"
 },
 "15340607": {
 "a": "Palermo",
