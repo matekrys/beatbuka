@@ -15,14 +15,6 @@
 "liga": "francja-2",
 "start_utc": "2026-12-05T19:45:00Z"
 },
-"14873505": {
-"a": "Werder Bremen",
-"g": "Ein Frankfurt",
-"gosc": "Werder Bremen",
-"gospodarz": "Eintracht Frankfurt",
-"liga": "niemcy-1",
-"start_utc": "2026-12-05T17:30:00Z"
-},
 "14873508": {
 "a": "Dortmund",
 "g": "Schalke 04",
@@ -55,14 +47,6 @@
 "liga": "niemcy-2",
 "start_utc": "2026-12-06T12:30:00Z"
 },
-"14873512": {
-"a": "Hertha",
-"g": "Hannover",
-"gosc": "Hertha Berlin",
-"gospodarz": "Hannover",
-"liga": "niemcy-2",
-"start_utc": "2026-12-05T19:30:00Z"
-},
 "14873513": {
 "a": "Braunschweig",
 "g": "Darmstadt",
@@ -78,14 +62,6 @@
 "gospodarz": "Fiorentina",
 "liga": "wlochy-1",
 "start_utc": "2026-12-07T19:45:00Z"
-},
-"14873525": {
-"a": "Inter",
-"g": "Frosinone",
-"gosc": "Inter Mediolan",
-"gospodarz": "Frosinone",
-"liga": "wlochy-1",
-"start_utc": "2026-12-05T17:00:00Z"
 },
 "14873526": {
 "a": "Torino",
@@ -151,14 +127,6 @@
 "liga": "polska-1",
 "start_utc": "2026-12-06T13:45:00Z"
 },
-"14873546": {
-"a": "Legia",
-"g": "GKS Katowice",
-"gosc": "Legia Warszawa",
-"gospodarz": "GKS Katowice",
-"liga": "polska-1",
-"start_utc": "2026-12-05T19:15:00Z"
-},
 "14873547": {
 "a": "Jagiellonia",
 "g": "Piast Gliwice",
@@ -199,14 +167,6 @@
 "liga": "anglia-1",
 "start_utc": "2026-12-06T14:00:00Z"
 },
-"14873558": {
-"a": "Brighton",
-"g": "Nott'm Forest",
-"gosc": "Brighton",
-"gospodarz": "Nottingham Forest",
-"liga": "anglia-1",
-"start_utc": "2026-12-05T17:30:00Z"
-},
 "14873559": {
 "a": "Arsenal",
 "g": "Tottenham",
@@ -239,14 +199,6 @@
 "liga": "wlochy-2",
 "start_utc": "2026-12-06T16:15:00Z"
 },
-"14873576": {
-"a": "Benevento",
-"g": "Juve Stabia",
-"gosc": "Benevento",
-"gospodarz": "Juve Stabia",
-"liga": "wlochy-2",
-"start_utc": "2026-12-05T18:30:00Z"
-},
 "14873581": {
 "a": "Empoli",
 "g": "Virtus Entella",
@@ -271,14 +223,6 @@
 "liga": "holandia-1",
 "start_utc": "2026-12-06T13:30:00Z"
 },
-"14873584": {
-"a": "PSV Eindhoven",
-"g": "AZ Alkmaar",
-"gosc": "PSV Eindhoven",
-"gospodarz": "AZ Alkmaar",
-"liga": "holandia-1",
-"start_utc": "2026-12-05T19:00:00Z"
-},
 "14873585": {
 "a": "Zwolle",
 "g": "For Sittard",
@@ -302,38 +246,6 @@
 "gospodarz": "Heerenveen",
 "liga": "holandia-1",
 "start_utc": "2026-12-06T11:15:00Z"
-},
-"14873588": {
-"a": "Nijmegen",
-"g": "Sparta Rotterdam",
-"gosc": "NEC Nijmegen",
-"gospodarz": "Sparta Rotterdam",
-"liga": "holandia-1",
-"start_utc": "2026-12-05T17:45:00Z"
-},
-"14873591": {
-"a": "Young Boys",
-"g": "Vaduz",
-"gosc": "Young Boys",
-"gospodarz": "Vaduz",
-"liga": "szwajcaria-1",
-"start_utc": "2026-12-05T17:00:00Z"
-},
-"14873592": {
-"a": "Luzern",
-"g": "Thun",
-"gosc": "Luzern",
-"gospodarz": "Thun",
-"liga": "szwajcaria-1",
-"start_utc": "2026-12-05T17:00:00Z"
-},
-"14873594": {
-"a": "Lugano",
-"g": "Zurich",
-"gosc": "Lugano",
-"gospodarz": "Zurich",
-"liga": "szwajcaria-1",
-"start_utc": "2026-12-05T19:30:00Z"
 },
 "14873596": {
 "a": "Le Havre",
@@ -439,14 +351,6 @@
 "liga": "portugalia-1",
 "start_utc": "2026-12-06T15:30:00Z"
 },
-"14889060": {
-"a": "Porto",
-"g": "Santa Clara",
-"gosc": "Porto",
-"gospodarz": "Santa Clara",
-"liga": "portugalia-1",
-"start_utc": "2026-12-05T18:00:00Z"
-},
 "14889062": {
 "a": "Preston",
 "g": "Burnley",
@@ -518,14 +422,6 @@
 "gospodarz": "St. Gallen",
 "liga": "szwajcaria-1",
 "start_utc": "2026-12-06T15:30:00Z"
-},
-"14889092": {
-"a": "Oviedo",
-"g": "Andorra",
-"gosc": "Real Oviedo",
-"gospodarz": "Andorra",
-"liga": "hiszpania-2",
-"start_utc": "2026-12-05T17:30:00Z"
 },
 "14889093": {
 "a": "Cadiz",
@@ -638,14 +534,6 @@
 "gospodarz": "Sevilla",
 "liga": "hiszpania-1",
 "start_utc": "2026-12-07T20:00:00Z"
-},
-"14889113": {
-"a": "Sociedad",
-"g": "Villarreal",
-"gosc": "Real Sociedad",
-"gospodarz": "Villarreal",
-"liga": "hiszpania-1",
-"start_utc": "2026-12-05T17:30:00Z"
 },
 "14919638": {
 "a": "Cesena",
@@ -3815,22 +3703,6 @@
 "liga": "anglia-1",
 "start_utc": "2026-12-14T20:00:00Z"
 },
-"15629550": {
-"a": "LASK",
-"g": "SK Rapid",
-"gosc": "LASK Linz",
-"gospodarz": "Rapid Wiedeń",
-"liga": "austria-1",
-"start_utc": "2026-12-05T18:30:00Z"
-},
-"15676123": {
-"a": "Mlada Boleslav",
-"g": "Sparta Praha",
-"gosc": "Mlada Boleslav",
-"gospodarz": "Sparta Praga",
-"liga": "czechy-1",
-"start_utc": "2026-12-05T17:00:00Z"
-},
 "15676125": {
 "a": null,
 "g": "Bohemians 1905",
@@ -4023,14 +3895,6 @@
 "liga": "dania-1",
 "start_utc": "2026-12-07T18:00:00Z"
 },
-"15913330": {
-"a": "Leicester",
-"g": "Dover",
-"gosc": "Leicester",
-"gospodarz": "Dover Athletic",
-"liga": "puchar-anglia",
-"start_utc": "2026-12-05T17:15:00Z"
-},
 "15913340": {
 "a": "Kidderminster Harriers",
 "g": "Barrow",
@@ -4110,14 +3974,6 @@
 "gospodarz": "Stal Rzeszów",
 "liga": "polska-2",
 "start_utc": "2026-12-06T16:00:00Z"
-},
-"16020039": {
-"a": "Hearts",
-"g": "St Mirren",
-"gosc": "Hearts",
-"gospodarz": "St. Mirren",
-"liga": "szkocja-1",
-"start_utc": "2026-12-05T17:30:00Z"
 },
 "16034412": {
 "a": "Getafe",
