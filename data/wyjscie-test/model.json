@@ -1,0 +1,104 @@
+{
+ "mecze": 63,
+ "typy": 38620,
+ "z_pewnoscia": 35856,
+ "z_rynkiem": 7880,
+ "bez_druzyny": [
+  "anglia-2: Queens Park Rangers",
+  "belgia-1: Royale Union SG"
+ ],
+ "staty": {
+  "gole": 63,
+  "rozne": 60,
+  "kartki": 60,
+  "strzaly": 60,
+  "celne": 60,
+  "faule": 60,
+  "czerwone": 60,
+  "spalone": 0,
+  "obrony": 0
+ },
+ "migawki": 63,
+ "podejrzane": 166,
+ "z_rynkiem_mecze": 63,
+ "mala_proba_usuniete": 1015,
+ "czas_s": 32.5,
+ "rozmiar": {
+  "typy_kb": 11582,
+  "typy_gzip_kb": 1822,
+  "mecze_kb": 479
+ },
+ "kalibracja": {
+  "rozliczone_mecze": 0,
+  "rozliczone_typy": 0,
+  "czekaja": 35,
+  "bez_wyniku_usuniete": 0
+ },
+ "korekta": {
+  "celne": {
+   "a": 0.0178,
+   "b": 0.9512,
+   "typow": 69374
+  },
+  "faule": {
+   "a": 0.0037,
+   "b": 0.8287,
+   "typow": 22455
+  },
+  "gole": {
+   "a": 0.0343,
+   "b": 1.0092,
+   "typow": 94977
+  },
+  "gole+rynek": {
+   "a": 0.0099,
+   "b": 0.9721,
+   "typow": 306333
+  },
+  "kartki": {
+   "a": -0.2064,
+   "b": 1.0881,
+   "typow": 71345
+  },
+  "kartki+rynek": {
+   "a": 0.0085,
+   "b": 1.0387,
+   "typow": 16233
+  },
+  "obrony": {
+   "a": -0.0338,
+   "b": 0.6724,
+   "typow": 2841
+  },
+  "rozne": {
+   "a": -0.0081,
+   "b": 0.958,
+   "typow": 121522
+  },
+  "rozne+rynek": {
+   "a": 0.0101,
+   "b": 1.0116,
+   "typow": 68007
+  },
+  "spalone": {
+   "a": 0.0422,
+   "b": 0.7734,
+   "typow": 1317
+  },
+  "strzaly": {
+   "a": 0.0317,
+   "b": 0.96,
+   "typow": 87293
+  },
+  "wynik": {
+   "a": 0.0041,
+   "b": 1.038,
+   "typow": 87072
+  },
+  "wynik+rynek": {
+   "a": -0.0027,
+   "b": 0.9958,
+   "typow": 211101
+  }
+ }
+}

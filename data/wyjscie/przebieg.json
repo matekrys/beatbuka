@@ -1,0 +1,1205 @@
+{
+ "apif": {
+  "status": "pominięte (odświeżenie samej oferty)"
+ },
+ "czas_pl": "2026-12-26 11:07",
+ "czas_s": 79,
+ "czas_utc": "2026-12-26T10:07:51+00:00",
+ "fd": {
+  "status": "pominięte (odświeżenie samej oferty)"
+ },
+ "ligi_bez_meczow": [
+  "hiszpania-1",
+  "hiszpania-2",
+  "niemcy-1",
+  "niemcy-2",
+  "wlochy-1",
+  "francja-1",
+  "francja-2",
+  "polska-1",
+  "polska-2",
+  "uefa-lm",
+  "uefa-le",
+  "uefa-lk",
+  "holandia-1",
+  "turcja-1",
+  "grecja-1",
+  "austria-1",
+  "szwajcaria-1",
+  "dania-1",
+  "czechy-1",
+  "puchar-wlochy",
+  "puchar-niemcy",
+  "puchar-hiszpania",
+  "puchar-anglia",
+  "puchar-polska"
+ ],
+ "log": [],
+ "oddspapi": {
+  "dzis": 3,
+  "miesiac": 116,
+  "status": "pominięte (odświeżenie samej oferty)"
+ },
+ "powod": "automat, odświeżenie oferty, w Polsce 11:07",
+ "superbet": {
+  "betbuilder": {
+   "bledy": [],
+   "kursy": 31448,
+   "mb": 67.9,
+   "mecze_bez": 0,
+   "mecze_nie_wiadomo": 0,
+   "mecze_z_lista": 63,
+   "zapytania": 64
+  },
+  "bledy": [],
+  "kursy": {
+   "kursy": 209004,
+   "nieznane": 40,
+   "pominiete": 168575,
+   "rozpoznane": 40389
+  },
+  "mecze": 63,
+  "nieznane_rynki": [
+   {
+    "kursy": 16,
+    "marketId": 233530,
+    "mecze": 8,
+    "nazwa": "1.połowa- Liczba strzałów w obramowanie bramki",
+    "powod": "brak w tabeli"
+   },
+   {
+    "kursy": 12,
+    "marketId": 233531,
+    "mecze": 6,
+    "nazwa": "1.połowa - Gospodarz - Strzały w obramowanie bramki",
+    "powod": "brak w tabeli"
+   },
+   {
+    "kursy": 12,
+    "marketId": 233532,
+    "mecze": 6,
+    "nazwa": "1.połowa - Gość - Strzały w obramowanie bramki",
+    "powod": "brak w tabeli"
+   }
+  ],
+  "po_lidze": {
+   "anglia-1": 10,
+   "anglia-2": 12,
+   "anglia-3": 12,
+   "belgia-1": 9,
+   "portugalia-1": 4,
+   "szkocja-1": 6,
+   "wlochy-2": 10
+  },
+  "pominiete_rynki": {
+   "brak_statystyki": [
+    {
+     "kursy": 278,
+     "marketId": 233527,
+     "nazwa": "Liczba strzałów w obramowanie bramki"
+    },
+    {
+     "kursy": 212,
+     "marketId": 200743,
+     "nazwa": "Liczba przyznanych rzutów karnych"
+    },
+    {
+     "kursy": 181,
+     "marketId": 200742,
+     "nazwa": "Liczba goli samobójczych"
+    },
+    {
+     "kursy": 102,
+     "marketId": 233528,
+     "nazwa": "Gospodarz - Liczba strzałów w obramowanie bramki"
+    },
+    {
+     "kursy": 98,
+     "marketId": 233529,
+     "nazwa": "Gość - Liczba strzałów w obramowanie bramki"
+    },
+    {
+     "kursy": 32,
+     "marketId": 230900,
+     "nazwa": "Liczba rzutów z autu"
+    },
+    {
+     "kursy": 32,
+     "marketId": 230933,
+     "nazwa": "Liczba wybić od bramki"
+    },
+    {
+     "kursy": 24,
+     "marketId": 201666,
+     "nazwa": "Każda z drużyn powyżej X odbiorów"
+    },
+    {
+     "kursy": 22,
+     "marketId": 230937,
+     "nazwa": "Każda drużyna powyżej X wybić od bramki"
+    },
+    {
+     "kursy": 21,
+     "marketId": 230904,
+     "nazwa": "Każda drużyna powyżej X rzutów z autu"
+    },
+    {
+     "kursy": 20,
+     "marketId": 237084,
+     "nazwa": "3+ celnych strzałów spoza pola karnego"
+    },
+    {
+     "kursy": 20,
+     "marketId": 230901,
+     "nazwa": "Liczba rzutów z autu - Gospodarz"
+    },
+    {
+     "kursy": 20,
+     "marketId": 230902,
+     "nazwa": "Liczba rzutów z autu - Gość"
+    },
+    {
+     "kursy": 20,
+     "marketId": 201659,
+     "nazwa": "Liczba odbiorów"
+    },
+    {
+     "kursy": 20,
+     "marketId": 201660,
+     "nazwa": "Gospodarz - Liczba odbiorów"
+    },
+    {
+     "kursy": 20,
+     "marketId": 201661,
+     "nazwa": "Gość - Liczba odbiorów"
+    },
+    {
+     "kursy": 20,
+     "marketId": 230934,
+     "nazwa": "Liczba wybić z bramki Gospodarz"
+    },
+    {
+     "kursy": 20,
+     "marketId": 230935,
+     "nazwa": "Liczba wybić z bramki Gość"
+    },
+    {
+     "kursy": 20,
+     "marketId": 233455,
+     "nazwa": "Gospodarz - liczba przyznanych rzutów karnych"
+    },
+    {
+     "kursy": 20,
+     "marketId": 233456,
+     "nazwa": "Gość - liczba przyznanych rzutów karnych"
+    },
+    {
+     "kursy": 20,
+     "marketId": 238108,
+     "nazwa": "1. połowa - każda z drużyn powyżej X obronionych strzałów przez bramkarza"
+    },
+    {
+     "kursy": 20,
+     "marketId": 233489,
+     "nazwa": "1.połowa - liczba przyznanych rzutów karnych"
+    },
+    {
+     "kursy": 20,
+     "marketId": 233490,
+     "nazwa": "1.połowa - Gospodarz - liczba przyznanych rzutów karnych"
+    },
+    {
+     "kursy": 20,
+     "marketId": 233491,
+     "nazwa": "1.połowa - Gość - liczba przyznanych rzutów karnych"
+    },
+    {
+     "kursy": 12,
+     "marketId": 230909,
+     "nazwa": "1. połowa - liczba rzutów z autu"
+    },
+    {
+     "kursy": 12,
+     "marketId": 230910,
+     "nazwa": "1. połowa - Gospodarz liczba rzutów z autu"
+    },
+    {
+     "kursy": 12,
+     "marketId": 230911,
+     "nazwa": "1. połowa - Gość liczba rzutów z autu"
+    },
+    {
+     "kursy": 12,
+     "marketId": 240117,
+     "nazwa": "2. połowa - liczba rzutów z autu"
+    },
+    {
+     "kursy": 12,
+     "marketId": 240118,
+     "nazwa": "2. połowa - Gospodarz liczba rzutów z autu"
+    },
+    {
+     "kursy": 12,
+     "marketId": 240119,
+     "nazwa": "2. połowa - Gość liczba rzutów z autu"
+    },
+    {
+     "kursy": 10,
+     "marketId": 240046,
+     "nazwa": "Sędzia podejdzie do monitora VAR co najmniej raz"
+    },
+    {
+     "kursy": 10,
+     "marketId": 237083,
+     "nazwa": "Sędzia podejdzie do monitora VAR co najmniej dwa razy"
+    },
+    {
+     "kursy": 10,
+     "marketId": 237081,
+     "nazwa": "Sędzia podejdzie do monitora VAR i po weryfikacji podyktuje rzut karny"
+    },
+    {
+     "kursy": 10,
+     "marketId": 237082,
+     "nazwa": "Sędzia podejdzie do monitora VAR i nie zmieni pierwotnej decyzji"
+    },
+    {
+     "kursy": 10,
+     "marketId": 237073,
+     "nazwa": "Każdy bramkarz obroni strzał w każdej połowie"
+    },
+    {
+     "kursy": 10,
+     "marketId": 237086,
+     "nazwa": "Którykolwiek bramkarz zaliczy asystę"
+    },
+    {
+     "kursy": 10,
+     "marketId": 237074,
+     "nazwa": "Każdy bramkarz zostanie sfaulowany"
+    },
+    {
+     "kursy": 10,
+     "marketId": 237093,
+     "nazwa": "Czerwona kartka lub gol w doliczonym czasie 2. połowy"
+    },
+    {
+     "kursy": 10,
+     "marketId": 237092,
+     "nazwa": "Każda drużyna wykona rzut rożny z każdego narożnika boiska"
+    },
+    {
+     "kursy": 10,
+     "marketId": 237091,
+     "nazwa": "Strzelec zdejmie koszulkę podczas celebrowania gola"
+    },
+    {
+     "kursy": 10,
+     "marketId": 239959,
+     "nazwa": "Przyznany rzut karny, czerwona kartka & gol samobójczy"
+    },
+    {
+     "kursy": 10,
+     "marketId": 231044,
+     "nazwa": "Obie drużyny otrzymają czerwoną kartkę"
+    }
+   ],
+   "inny_wynik": [
+    {
+     "kursy": 63,
+     "marketId": 1079,
+     "nazwa": "1.połowa - dokładny wynik"
+    },
+    {
+     "kursy": 63,
+     "marketId": 200819,
+     "nazwa": "2. połowa - dokładny wynik"
+    }
+   ],
+   "kolejnosc_i_przebieg": [
+    {
+     "kursy": 2030,
+     "marketId": 236424,
+     "nazwa": "Zawodnik - strzeli 1. gola"
+    },
+    {
+     "kursy": 1985,
+     "marketId": 240128,
+     "nazwa": "Dokładny wynik w dowolnym momencie"
+    },
+    {
+     "kursy": 942,
+     "marketId": 706,
+     "nazwa": "Kto pierwszy wykona X rzutów różnych"
+    },
+    {
+     "kursy": 630,
+     "marketId": 735,
+     "nazwa": "1. gol (przedziały 10-minutowe)"
+    },
+    {
+     "kursy": 497,
+     "marketId": 233474,
+     "nazwa": "Zawodnik - strzeli 1. gola"
+    },
+    {
+     "kursy": 441,
+     "marketId": 727,
+     "nazwa": "1. gol (przedziały 15-minutowe)"
+    },
+    {
+     "kursy": 378,
+     "marketId": 200810,
+     "nazwa": "1. gol & mecz"
+    },
+    {
+     "kursy": 306,
+     "marketId": 2370,
+     "nazwa": "Sposób zdobycia 1. gola"
+    },
+    {
+     "kursy": 189,
+     "marketId": 200748,
+     "nazwa": "Wynik dowolnej połowy meczu"
+    },
+    {
+     "kursy": 189,
+     "marketId": 201803,
+     "nazwa": "Przedział goli w każdej połowie"
+    },
+    {
+     "kursy": 189,
+     "marketId": 201804,
+     "nazwa": "Gospodarz - przedział goli w każdej połowie"
+    },
+    {
+     "kursy": 189,
+     "marketId": 201805,
+     "nazwa": "Gość - przedział goli w każdej połowie"
+    },
+    {
+     "kursy": 189,
+     "marketId": 538,
+     "nazwa": "1. gol"
+    },
+    {
+     "kursy": 189,
+     "marketId": 200803,
+     "nazwa": "Ostatni gol"
+    },
+    {
+     "kursy": 189,
+     "marketId": 556,
+     "nazwa": "1. połowa - 1. gol"
+    },
+    {
+     "kursy": 189,
+     "marketId": 200684,
+     "nazwa": "Ostatni rzut rożny"
+    },
+    {
+     "kursy": 171,
+     "marketId": 881,
+     "nazwa": "1.połowa - kto pierwszy wykona 3 rzuty rożne"
+    },
+    {
+     "kursy": 126,
+     "marketId": 232509,
+     "nazwa": "Gol w obu połowach"
+    },
+    {
+     "kursy": 126,
+     "marketId": 200751,
+     "nazwa": "Obie drużyny strzelą w przynajmniej jednej połowie meczu"
+    },
+    {
+     "kursy": 126,
+     "marketId": 232510,
+     "nazwa": "Remis w obu połowach"
+    },
+    {
+     "kursy": 126,
+     "marketId": 200811,
+     "nazwa": "Gospodarz zdobędzie gola w obu połowach"
+    },
+    {
+     "kursy": 126,
+     "marketId": 200821,
+     "nazwa": "Gość zdobędzie gola w obu połowach"
+    },
+    {
+     "kursy": 126,
+     "marketId": 232507,
+     "nazwa": "Gospodarz strzeli co najmniej 2 gole z rzędu"
+    },
+    {
+     "kursy": 126,
+     "marketId": 232508,
+     "nazwa": "Gość strzeli co najmniej 2 gole z rzędu"
+    },
+    {
+     "kursy": 126,
+     "marketId": 232515,
+     "nazwa": "Gospodarz będzie prowadzić w dowolnym momencie"
+    },
+    {
+     "kursy": 126,
+     "marketId": 232516,
+     "nazwa": "Gość będzie prowadzić w dowolnym momencie"
+    },
+    {
+     "kursy": 126,
+     "marketId": 232513,
+     "nazwa": "Gospodarz wygra wcześniej przegrywając"
+    },
+    {
+     "kursy": 126,
+     "marketId": 232535,
+     "nazwa": "Kto wykona 1. rzut rożny"
+    },
+    {
+     "kursy": 124,
+     "marketId": 200830,
+     "nazwa": "Gospodarz wygra obie połowy"
+    },
+    {
+     "kursy": 121,
+     "marketId": 232514,
+     "nazwa": "Gość wygra wcześniej przegrywając"
+    },
+    {
+     "kursy": 119,
+     "marketId": 200794,
+     "nazwa": "Gość wygra obie połowy"
+    },
+    {
+     "kursy": 57,
+     "marketId": 879,
+     "nazwa": "1.połowa - wykona 1. rzut rożny"
+    },
+    {
+     "kursy": 49,
+     "marketId": 200699,
+     "nazwa": "1. celny strzał"
+    },
+    {
+     "kursy": 38,
+     "marketId": 200809,
+     "nazwa": "Gospodarz wygra przynajmniej jedną połowę"
+    },
+    {
+     "kursy": 38,
+     "marketId": 200826,
+     "nazwa": "Gość wygra przynajmniej jedną połowę"
+    },
+    {
+     "kursy": 30,
+     "marketId": 201587,
+     "nazwa": "1. strzał"
+    },
+    {
+     "kursy": 30,
+     "marketId": 200246,
+     "nazwa": "1. kartka"
+    },
+    {
+     "kursy": 18,
+     "marketId": 200711,
+     "nazwa": "1. spalony"
+    },
+    {
+     "kursy": 12,
+     "marketId": 200687,
+     "nazwa": "1. faul"
+    },
+    {
+     "kursy": 12,
+     "marketId": 201656,
+     "nazwa": "1. odbiór"
+    },
+    {
+     "kursy": 12,
+     "marketId": 230930,
+     "nazwa": "1. wybicie od bramki"
+    }
+   ],
+   "kombinacje": [
+    {
+     "kursy": 22709,
+     "marketId": 231194,
+     "nazwa": "Poniżej 4.5 gola w meczu; Powyżej 0.5 gola w meczu"
+    },
+    {
+     "kursy": 5292,
+     "marketId": 201511,
+     "nazwa": "1. połowa/mecz & liczba goli (1.5)"
+    },
+    {
+     "kursy": 2268,
+     "marketId": 201505,
+     "nazwa": "1.połowa liczba goli & 2.połowa liczba goli"
+    },
+    {
+     "kursy": 2268,
+     "marketId": 201518,
+     "nazwa": "Gospodarz - 1.połowa liczba goli & 2.połowa liczba goli"
+    },
+    {
+     "kursy": 2268,
+     "marketId": 201521,
+     "nazwa": "1. połowa/mecz - podwójna szansa"
+    },
+    {
+     "kursy": 2263,
+     "marketId": 201517,
+     "nazwa": "Gość - 1.połowa liczba goli & 2.połowa liczba goli"
+    },
+    {
+     "kursy": 2205,
+     "marketId": 200815,
+     "nazwa": "1. połowa/mecz - dokładny wynik"
+    },
+    {
+     "kursy": 2011,
+     "marketId": 201520,
+     "nazwa": "1.połowa liczba goli lub 2.połowa liczba goli"
+    },
+    {
+     "kursy": 1890,
+     "marketId": 542,
+     "nazwa": "Podwójna szansa & liczba goli (1.5)"
+    },
+    {
+     "kursy": 1821,
+     "marketId": 200756,
+     "nazwa": "Mecz & Gość liczba goli (0.5)"
+    },
+    {
+     "kursy": 1820,
+     "marketId": 200773,
+     "nazwa": "Mecz lub liczba goli (0.5)"
+    },
+    {
+     "kursy": 1817,
+     "marketId": 200755,
+     "nazwa": "Mecz & Gospodarz liczba goli (0.5)"
+    },
+    {
+     "kursy": 1744,
+     "marketId": 557,
+     "nazwa": "Mecz & liczba goli (0.5)"
+    },
+    {
+     "kursy": 1614,
+     "marketId": 201519,
+     "nazwa": "Mecz lub 1.połowa liczba goli (0.5)"
+    },
+    {
+     "kursy": 1512,
+     "marketId": 231389,
+     "nazwa": "1.Połowa - liczba goli & liczba goli w meczu"
+    },
+    {
+     "kursy": 1260,
+     "marketId": 200571,
+     "nazwa": "Liczba goli & obie drużyny strzelą"
+    },
+    {
+     "kursy": 1256,
+     "marketId": 231525,
+     "nazwa": "Gospodarz - 1.połowa liczba goli & liczba goli w meczu"
+    },
+    {
+     "kursy": 1252,
+     "marketId": 231526,
+     "nazwa": "Gość - 1.połowa liczba goli & liczba goli w meczu"
+    },
+    {
+     "kursy": 1134,
+     "marketId": 200764,
+     "nazwa": "Podwójna szansa & przedział goli"
+    },
+    {
+     "kursy": 945,
+     "marketId": 200752,
+     "nazwa": "Mecz & przedział goli"
+    },
+    {
+     "kursy": 630,
+     "marketId": 200791,
+     "nazwa": "Multiwynik"
+    },
+    {
+     "kursy": 618,
+     "marketId": 231003,
+     "nazwa": "Remis lub poniżej X goli w meczu"
+    },
+    {
+     "kursy": 617,
+     "marketId": 231005,
+     "nazwa": "Gość wygra lub poniżej X goli w meczu"
+    },
+    {
+     "kursy": 616,
+     "marketId": 231000,
+     "nazwa": "Gospodarz wygra lub powyżej X goli w meczu"
+    },
+    {
+     "kursy": 616,
+     "marketId": 231004,
+     "nazwa": "Gość wygra lub powyżej X goli w meczu"
+    },
+    {
+     "kursy": 610,
+     "marketId": 231001,
+     "nazwa": "Gospodarz wygra lub poniżej X goli w meczu"
+    },
+    {
+     "kursy": 534,
+     "marketId": 231002,
+     "nazwa": "Remis lub powyżej X goli w meczu"
+    },
+    {
+     "kursy": 378,
+     "marketId": 532,
+     "nazwa": "Mecz & obie drużyny strzelą"
+    },
+    {
+     "kursy": 378,
+     "marketId": 533,
+     "nazwa": "Podwójna szansa & obie drużyny strzelą"
+    },
+    {
+     "kursy": 252,
+     "marketId": 200772,
+     "nazwa": "Obie drużyny strzelą gola - 1.połowa/2.połowa"
+    },
+    {
+     "kursy": 189,
+     "marketId": 200914,
+     "nazwa": "1. połowa lub mecz"
+    },
+    {
+     "kursy": 189,
+     "marketId": 200762,
+     "nazwa": "Mecz & gol w każdej połowie"
+    },
+    {
+     "kursy": 189,
+     "marketId": 200768,
+     "nazwa": "Podwójna szansa & gol w każdej połowie"
+    },
+    {
+     "kursy": 126,
+     "marketId": 201501,
+     "nazwa": "Obie drużyny strzelą gola lub powyżej 2.5 gola"
+    },
+    {
+     "kursy": 126,
+     "marketId": 201503,
+     "nazwa": "Obie drużyny strzelą gola & powyżej 2.5 gola"
+    },
+    {
+     "kursy": 126,
+     "marketId": 201502,
+     "nazwa": "Obie drużyny strzelą gola lub powyżej 3.5 gola"
+    },
+    {
+     "kursy": 126,
+     "marketId": 201504,
+     "nazwa": "Obie drużyny strzelą gola & powyżej 3.5 gola"
+    },
+    {
+     "kursy": 126,
+     "marketId": 231006,
+     "nazwa": "Gospodarz wygra lub obie drużyny strzelą gola"
+    },
+    {
+     "kursy": 126,
+     "marketId": 231008,
+     "nazwa": "Gość wygra lub obie drużyny strzelą gola"
+    },
+    {
+     "kursy": 126,
+     "marketId": 231007,
+     "nazwa": "Remis lub obie drużyny strzelą gola"
+    },
+    {
+     "kursy": 126,
+     "marketId": 231009,
+     "nazwa": "Gospodarz wygra lub którakolwiek drużyna zachowa czyste konto"
+    },
+    {
+     "kursy": 126,
+     "marketId": 231011,
+     "nazwa": "Gość wygra lub którakolwiek drużyna zachowa czyste konto"
+    },
+    {
+     "kursy": 126,
+     "marketId": 231010,
+     "nazwa": "Remis lub którakolwiek drużyna zachowa czyste konto"
+    },
+    {
+     "kursy": 4,
+     "marketId": 233953,
+     "nazwa": "Gospodarz powyżej 4.5 celnych strzałów; Gospodarz strzeli powyżej 1.5 gola; Gospodarz wygra mecz"
+    }
+   ],
+   "minuty": [
+    {
+     "kursy": 1638,
+     "marketId": 200247,
+     "nazwa": "Mecz - do X minuty"
+    },
+    {
+     "kursy": 1579,
+     "marketId": 200248,
+     "nazwa": "Liczba goli - do X minuty"
+    },
+    {
+     "kursy": 96,
+     "marketId": 711,
+     "nazwa": "Liczba rzutów rożnych od 0:00 do 9:59 minuty"
+    },
+    {
+     "kursy": 81,
+     "marketId": 693,
+     "nazwa": "Liczba goli od 0:00 do 9:59 minuty"
+    },
+    {
+     "kursy": 68,
+     "marketId": 715,
+     "nazwa": "Liczba goli od 0:00 do 4:59 minuty"
+    },
+    {
+     "kursy": 68,
+     "marketId": 695,
+     "nazwa": "Liczba kartek od 0:00 do 9:59 minuty"
+    },
+    {
+     "kursy": 64,
+     "marketId": 238567,
+     "nazwa": "Liczba celnych strzałów od 0:00 do 9:59 minuty"
+    },
+    {
+     "kursy": 64,
+     "marketId": 238591,
+     "nazwa": "Liczba fauli od 0:00 do 9:59 minuty"
+    },
+    {
+     "kursy": 64,
+     "marketId": 238573,
+     "nazwa": "Liczba rzutów z autu od 0:00 do 9:59 minuty"
+    },
+    {
+     "kursy": 60,
+     "marketId": 737,
+     "nazwa": "1. gol od 0:00 do 4:59 minuty"
+    },
+    {
+     "kursy": 60,
+     "marketId": 705,
+     "nazwa": "Gole od 0:00 do 4:59 minuty"
+    },
+    {
+     "kursy": 60,
+     "marketId": 722,
+     "nazwa": "1. gol od 0:00 do 9:59 minuty"
+    },
+    {
+     "kursy": 60,
+     "marketId": 725,
+     "nazwa": "Mecz od 0:00 do 9:59 minuty"
+    },
+    {
+     "kursy": 60,
+     "marketId": 731,
+     "nazwa": "Rzuty rożne od 0:00 do 9:59 minuty"
+    },
+    {
+     "kursy": 60,
+     "marketId": 723,
+     "nazwa": "Kartki od 0:00 do 9:59 minuty"
+    },
+    {
+     "kursy": 60,
+     "marketId": 238568,
+     "nazwa": "Najwięcej celnych strzałów od 0:00 do 9:59 minuty"
+    },
+    {
+     "kursy": 60,
+     "marketId": 238592,
+     "nazwa": "Najwięcej fauli od 0:00 do 9:59 minuty"
+    },
+    {
+     "kursy": 60,
+     "marketId": 238574,
+     "nazwa": "Najwięcej rzutów z autu od 0:00 do 9:59 minuty"
+    },
+    {
+     "kursy": 48,
+     "marketId": 238549,
+     "nazwa": "Liczba wybić od bramki od 0:00 do 9:59 minuty"
+    },
+    {
+     "kursy": 40,
+     "marketId": 239802,
+     "nazwa": "Rzut rożny od 0:00 do 0:59 minuty"
+    },
+    {
+     "kursy": 40,
+     "marketId": 239804,
+     "nazwa": "Faul od 0:00 do 0:59 minuty"
+    },
+    {
+     "kursy": 36,
+     "marketId": 239807,
+     "nazwa": "Spalony od 0:00 do 0:59 minuty"
+    },
+    {
+     "kursy": 36,
+     "marketId": 238550,
+     "nazwa": "Najwięcej wybić od bramki od 0:00 do 9:59 minuty"
+    },
+    {
+     "kursy": 24,
+     "marketId": 239805,
+     "nazwa": "Wybicie od bramki od 0:00 do 0:59 minuty"
+    },
+    {
+     "kursy": 20,
+     "marketId": 239801,
+     "nazwa": "Gol od 0:00 do 0:59 minuty"
+    },
+    {
+     "kursy": 20,
+     "marketId": 239803,
+     "nazwa": "Kartka od 0:00 do 0:59 minuty"
+    }
+   ],
+   "trenerzy": [
+    {
+     "kursy": 18,
+     "marketId": 237080,
+     "nazwa": "Daniel Farke otrzyma kartkę"
+    },
+    {
+     "kursy": 9,
+     "marketId": 237079,
+     "nazwa": "Unai Emery & Daniel Farke każdy otrzyma kartkę"
+    }
+   ],
+   "zawodnicy": [
+    {
+     "kursy": 10168,
+     "marketId": 236218,
+     "nazwa": "Zawodnik - liczba strzałów"
+    },
+    {
+     "kursy": 5930,
+     "marketId": 236220,
+     "nazwa": "Zawodnik - liczba celnych strzałów"
+    },
+    {
+     "kursy": 4036,
+     "marketId": 238485,
+     "nazwa": "Zawodnik - liczba strzałów spoza pola karnego"
+    },
+    {
+     "kursy": 3967,
+     "marketId": 236216,
+     "nazwa": "Zawodnik - liczba popełnionych fauli"
+    },
+    {
+     "kursy": 3740,
+     "marketId": 238449,
+     "nazwa": "Zawodnik - liczba fauli na zawodniku"
+    },
+    {
+     "kursy": 3703,
+     "marketId": 238477,
+     "nazwa": "Zawodnik - liczba strzałów prawą nogą"
+    },
+    {
+     "kursy": 3524,
+     "marketId": 238473,
+     "nazwa": "Zawodnik - liczba strzałów lewą nogą"
+    },
+    {
+     "kursy": 3427,
+     "marketId": 238481,
+     "nazwa": "Zawodnik - liczba strzałów głową"
+    },
+    {
+     "kursy": 3219,
+     "marketId": 239621,
+     "nazwa": "Zawodnik - liczba asyst"
+    },
+    {
+     "kursy": 3165,
+     "marketId": 238461,
+     "nazwa": "Zawodnik - liczba celnych strzałów prawą nogą"
+    },
+    {
+     "kursy": 2856,
+     "marketId": 238469,
+     "nazwa": "Zawodnik - liczba celnych strzałów spoza pola karnego"
+    },
+    {
+     "kursy": 2701,
+     "marketId": 238457,
+     "nazwa": "Zawodnik - liczba celnych strzałów lewą nogą"
+    },
+    {
+     "kursy": 2313,
+     "marketId": 238465,
+     "nazwa": "Zawodnik - liczba celnych strzałów głową"
+    },
+    {
+     "kursy": 2030,
+     "marketId": 236226,
+     "nazwa": "Zawodnik - strzeli gola"
+    },
+    {
+     "kursy": 2026,
+     "marketId": 236244,
+     "nazwa": "Zawodnik - strzeli 2+ gole"
+    },
+    {
+     "kursy": 1938,
+     "marketId": 236240,
+     "nazwa": "Zawodnik - otrzyma kartkę"
+    },
+    {
+     "kursy": 1938,
+     "marketId": 201787,
+     "nazwa": "Zawodnik - otrzyma 1. kartkę"
+    },
+    {
+     "kursy": 1935,
+     "marketId": 236242,
+     "nazwa": "Zawodnik - otrzyma czerwoną kartkę"
+    },
+    {
+     "kursy": 1753,
+     "marketId": 236222,
+     "nazwa": "Zawodnik - liczba odbiorów"
+    },
+    {
+     "kursy": 1745,
+     "marketId": 236230,
+     "nazwa": "Zawodnik - strzeli gola lub zaliczy asystę"
+    },
+    {
+     "kursy": 1744,
+     "marketId": 236232,
+     "nazwa": "Zawodnik - strzeli gola & zaliczy asystę"
+    },
+    {
+     "kursy": 1555,
+     "marketId": 236426,
+     "nazwa": "Zawodnik - strzeli gola głową"
+    },
+    {
+     "kursy": 1415,
+     "marketId": 236430,
+     "nazwa": "Zawodnik - strzeli gola prawą nogą"
+    },
+    {
+     "kursy": 1415,
+     "marketId": 236428,
+     "nazwa": "Zawodnik - strzeli gola lewą nogą"
+    },
+    {
+     "kursy": 1275,
+     "marketId": 233482,
+     "nazwa": "Zawodnik - strzeli 1. gola dla Gospodarz"
+    },
+    {
+     "kursy": 1252,
+     "marketId": 233483,
+     "nazwa": "Zawodnik - strzeli 1. gola dla Gość"
+    },
+    {
+     "kursy": 1115,
+     "marketId": 238453,
+     "nazwa": "Zawodnik - liczba odbiorów na zawodniku"
+    },
+    {
+     "kursy": 1090,
+     "marketId": 236246,
+     "nazwa": "Zawodnik - strzeli 3+ gole"
+    },
+    {
+     "kursy": 1042,
+     "marketId": 236436,
+     "nazwa": "Zawodnik - strzeli gola spoza pola karnego"
+    },
+    {
+     "kursy": 984,
+     "marketId": 236224,
+     "nazwa": "Zawodnik - liczba spalonych"
+    },
+    {
+     "kursy": 914,
+     "marketId": 233484,
+     "nazwa": "Którykolwiek z zawodników strzeli gola"
+    },
+    {
+     "kursy": 914,
+     "marketId": 233485,
+     "nazwa": "Obaj zawodnicy strzelą gola"
+    },
+    {
+     "kursy": 553,
+     "marketId": 233486,
+     "nazwa": "Zawodnik - strzeli gola w 1. połowie"
+    },
+    {
+     "kursy": 553,
+     "marketId": 233487,
+     "nazwa": "Zawodnik - strzeli gola w 2. połowie"
+    },
+    {
+     "kursy": 497,
+     "marketId": 233475,
+     "nazwa": "Zawodnik - strzeli gola"
+    },
+    {
+     "kursy": 497,
+     "marketId": 233480,
+     "nazwa": "Zawodnik - strzeli 2+ gole"
+    },
+    {
+     "kursy": 366,
+     "marketId": 233488,
+     "nazwa": "Zawodnik - strzeli gola w obu połowach"
+    },
+    {
+     "kursy": 225,
+     "marketId": 233481,
+     "nazwa": "Zawodnik - strzeli 3+ gole"
+    },
+    {
+     "kursy": 201,
+     "marketId": 236432,
+     "nazwa": "Zawodnik - strzeli gola z rzutu karnego"
+    },
+    {
+     "kursy": 170,
+     "marketId": 241576,
+     "nazwa": "Zawodnicy - łączna liczba celnych strzałów"
+    },
+    {
+     "kursy": 150,
+     "marketId": 241575,
+     "nazwa": "Zawodnicy - łączna liczba strzałów"
+    },
+    {
+     "kursy": 150,
+     "marketId": 241573,
+     "nazwa": "Zawodnicy - łączna liczba goli"
+    },
+    {
+     "kursy": 137,
+     "marketId": 239157,
+     "nazwa": "Którykolwiek z zawodników odda powyżej X celnych strzałów"
+    },
+    {
+     "kursy": 130,
+     "marketId": 239159,
+     "nazwa": "Którykolwiek z zawodników odda powyżej X strzałów"
+    },
+    {
+     "kursy": 98,
+     "marketId": 239156,
+     "nazwa": "Którykolwiek z zawodników strzeli powyżej X goli"
+    },
+    {
+     "kursy": 90,
+     "marketId": 241574,
+     "nazwa": "Zawodnicy - łączna liczba asyst"
+    },
+    {
+     "kursy": 62,
+     "marketId": 237115,
+     "nazwa": "Alysson Edward Franco da Rocha odda strzał w obramowanie bramki"
+    },
+    {
+     "kursy": 58,
+     "marketId": 239161,
+     "nazwa": "Którykolwiek z zawodników popełni powyżej X fauli"
+    },
+    {
+     "kursy": 57,
+     "marketId": 241577,
+     "nazwa": "Zawodnicy - łączna liczba fauli"
+    },
+    {
+     "kursy": 51,
+     "marketId": 239158,
+     "nazwa": "Którykolwiek z zawodników powyżej X spalonych"
+    },
+    {
+     "kursy": 40,
+     "marketId": 237078,
+     "nazwa": "Alysson Edward Franco da Rocha & Gabriel Gudmundsson sfaulują się nawzajem"
+    },
+    {
+     "kursy": 30,
+     "marketId": 239160,
+     "nazwa": "Którykolwiek z zawodników powyżej X odbiorów"
+    },
+    {
+     "kursy": 29,
+     "marketId": 241579,
+     "nazwa": "Zawodnicy - łączna liczba spalonych"
+    },
+    {
+     "kursy": 21,
+     "marketId": 241578,
+     "nazwa": "Zawodnicy - łączna liczba odbiorów"
+    },
+    {
+     "kursy": 10,
+     "marketId": 237089,
+     "nazwa": "Zawodnik rezerwowy strzeli gola"
+    },
+    {
+     "kursy": 10,
+     "marketId": 237088,
+     "nazwa": "Zawodnik - strzeli gola spoza pola karnego"
+    },
+    {
+     "kursy": 10,
+     "marketId": 237087,
+     "nazwa": "Zawodnik - strzeli gola głową"
+    },
+    {
+     "kursy": 10,
+     "marketId": 237085,
+     "nazwa": "Zawodnik - strzeli gola bezpośrednio z rzutu wolnego"
+    },
+    {
+     "kursy": 10,
+     "marketId": 237090,
+     "nazwa": "Zawodnik - strzeli gola z przewrotki"
+    },
+    {
+     "kursy": 10,
+     "marketId": 237094,
+     "nazwa": "Którykolwiek zawodnik otrzyma kartkę w doliczonym czasie 2. połowy"
+    },
+    {
+     "kursy": 1,
+     "marketId": 236547,
+     "nazwa": "Boost"
+    }
+   ]
+  },
+  "zapytania": 65
+ },
+ "tryb": "odswiezenie",
+ "wersja": "48a2529",
+ "zdarzenie": "workflow_dispatch"
+}

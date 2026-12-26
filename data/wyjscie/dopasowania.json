@@ -1,0 +1,70 @@
+{
+ "pokrycie": {
+  "anglia-1": {
+   "apif_pozniej": 10,
+   "fd": 10,
+   "mecze": 10,
+   "oddspapi": 10
+  },
+  "anglia-2": {
+   "apif_pozniej": 12,
+   "fd": 10,
+   "mecze": 12,
+   "oddspapi": 12
+  },
+  "anglia-3": {
+   "apif_pozniej": 12,
+   "fd": 12,
+   "mecze": 12,
+   "oddspapi": 12
+  },
+  "belgia-1": {
+   "apif_pozniej": 9,
+   "fd": 8,
+   "mecze": 9,
+   "oddspapi": 9
+  },
+  "portugalia-1": {
+   "apif_pozniej": 4,
+   "fd": 4,
+   "mecze": 4,
+   "oddspapi": 4
+  },
+  "szkocja-1": {
+   "apif_pozniej": 6,
+   "fd": 6,
+   "mecze": 6,
+   "oddspapi": 6
+  },
+  "wlochy-2": {
+   "apif_pozniej": 10,
+   "fd": 10,
+   "mecze": 10,
+   "oddspapi": 10
+  }
+ },
+ "pominiete": [
+  {
+   "liga": "anglia-2",
+   "mecz": "Queens Park Rangers – Bristol City",
+   "powod": "Queens Park Rangers: brak pewnej pary (najbliżej: Leicester 0.36)",
+   "start": "2026-12-26T15:00:00Z",
+   "zrodlo": "football-data"
+  },
+  {
+   "liga": "anglia-2",
+   "mecz": "Wolverhampton – Swansea City",
+   "powod": "Wolverhampton: brak pewnej pary (najbliżej: Southampton 0.67)",
+   "start": "2026-12-26T15:00:00Z",
+   "zrodlo": "football-data"
+  },
+  {
+   "liga": "belgia-1",
+   "mecz": "Standard Liege – Royale Union SG",
+   "powod": "Royale Union SG: brak pewnej pary (najbliżej: Cercle Brugge 0.43)",
+   "start": "2026-12-26T19:45:00Z",
+   "zrodlo": "football-data"
+  }
+ ],
+ "wygenerowano": "2026-12-26T10:07:51+00:00"
+}

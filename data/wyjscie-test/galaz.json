@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "galaz": "test/betbuilder",
+ "commit": "ae32340e736b74f8e93aca4c6d43e97643342867",
+ "czas_commita": "2026-12-13T18:22:55+01:00",
+ "zmienione_pliki": [
+  "kupony/kupony.test.ts",
+  "kupony/kupony.ts",
+  "kupony/sprawdzanie.test.ts",
+  "kupony/sprawdzanie.ts"
+ ],
+ "wygenerowano": "2026-12-26T10:11:46+00:00",
+ "z_przebiegu": "2026-12-26T10:07:51+00:00",
+ "uruchomiono": "2026-12-26T10:10:31+00:00",
+ "wejscie": {
+  "main": "48a2529dd2edf6f305dd09b122983005abc3bc17",
+  "oferta_z": "2026-12-26T10:07:51+00:00",
+  "typy_glowne_z": "2026-12-26T10:09:11+00:00"
+ },
+ "backtest": "backtest.md"
+}
