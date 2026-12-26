@@ -3943,6 +3943,30 @@
 "liga": "anglia-1",
 "start_utc": "2026-12-26T20:00:00Z"
 },
+"15212918": {
+"a": "Arouca",
+"g": "Gil Vicente",
+"gosc": "Arouca",
+"gospodarz": "Gil Vicente",
+"liga": "portugalia-1",
+"start_utc": "2026-12-28T18:45:00Z"
+},
+"15212919": {
+"a": "Sp Braga",
+"g": "Maritimo",
+"gosc": "Braga",
+"gospodarz": "Maritimo",
+"liga": "portugalia-1",
+"start_utc": "2026-12-28T18:00:00Z"
+},
+"15212921": {
+"a": "Nacional",
+"g": "Porto",
+"gosc": "CD Nacional",
+"gospodarz": "Porto",
+"liga": "portugalia-1",
+"start_utc": "2026-12-28T20:45:00Z"
+},
 "15212922": {
 "a": "Estrela",
 "g": "Santa Clara",
