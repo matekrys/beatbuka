@@ -15,14 +15,6 @@
 "liga": "wlochy-1",
 "start_utc": "2026-12-07T19:45:00Z"
 },
-"14873529": {
-"a": "Parma",
-"g": "Milan",
-"gosc": "Parma",
-"gospodarz": "AC Milan",
-"liga": "wlochy-1",
-"start_utc": "2026-12-06T19:45:00Z"
-},
 "14873532": {
 "a": "Sassuolo",
 "g": "Venezia",
@@ -39,22 +31,6 @@
 "liga": "polska-1",
 "start_utc": "2026-12-07T18:00:00Z"
 },
-"14873581": {
-"a": "Empoli",
-"g": "Virtus Entella",
-"gosc": "Empoli",
-"gospodarz": "Virtus Entella",
-"liga": "wlochy-2",
-"start_utc": "2026-12-06T18:30:00Z"
-},
-"14873599": {
-"a": "Nice",
-"g": "Marseille",
-"gosc": "Nice",
-"gospodarz": "Olympique Marsylia",
-"liga": "francja-1",
-"start_utc": "2026-12-06T19:45:00Z"
-},
 "14889053": {
 "a": "Moreirense",
 "g": "Alverca",
@@ -62,14 +38,6 @@
 "gospodarz": "Alverca",
 "liga": "portugalia-1",
 "start_utc": "2026-12-07T20:15:00Z"
-},
-"14889056": {
-"a": "Guimaraes",
-"g": "Estoril",
-"gosc": "Vitoria Guimaraes",
-"gospodarz": "Estoril Praia",
-"liga": "portugalia-1",
-"start_utc": "2026-12-06T18:00:00Z"
 },
 "14889057": {
 "a": "Academico Viseu",
@@ -95,14 +63,6 @@
 "liga": "hiszpania-2",
 "start_utc": "2026-12-07T15:15:00Z"
 },
-"14889096": {
-"a": "Albacete",
-"g": "Ceuta",
-"gosc": "Albacete",
-"gospodarz": "Ceuta",
-"liga": "hiszpania-2",
-"start_utc": "2026-12-06T17:30:00Z"
-},
 "14889097": {
 "a": "Las Palmas",
 "g": "Cordoba",
@@ -119,14 +79,6 @@
 "liga": "hiszpania-2",
 "start_utc": "2026-12-06T20:00:00Z"
 },
-"14889101": {
-"a": "Granada",
-"g": "Sp Gijon",
-"gosc": "Granada",
-"gospodarz": "Gijon",
-"liga": "hiszpania-2",
-"start_utc": "2026-12-06T17:30:00Z"
-},
 "14889105": {
 "a": "Betis",
 "g": "Ath Madrid",
@@ -134,14 +86,6 @@
 "gospodarz": "Atletico Madryt",
 "liga": "hiszpania-1",
 "start_utc": "2026-12-06T20:00:00Z"
-},
-"14889107": {
-"a": "Valencia",
-"g": "Getafe",
-"gosc": "Valencia",
-"gospodarz": "Getafe",
-"liga": "hiszpania-1",
-"start_utc": "2026-12-06T17:30:00Z"
 },
 "14889112": {
 "a": "Malaga",
@@ -3567,14 +3511,6 @@
 "liga": "puchar-anglia",
 "start_utc": "2026-12-07T19:30:00Z"
 },
-"15914273": {
-"a": "Barnet",
-"g": "Plymouth",
-"gosc": "Barnet",
-"gospodarz": "Plymouth Parkway",
-"liga": "puchar-anglia",
-"start_utc": "2026-12-06T17:30:00Z"
-},
 "15932441": {
 "a": "Eibar",
 "g": "Castellon",
@@ -3710,14 +3646,6 @@
 "gospodarz": "Universitatea Craiova",
 "liga": "uefa-lk",
 "start_utc": "2026-12-17T20:00:00Z"
-},
-"16047909": {
-"a": "Volos NFC",
-"g": "PAOK",
-"gosc": "Volos",
-"gospodarz": "PAOK Saloniki",
-"liga": "grecja-1",
-"start_utc": "2026-12-06T17:30:00Z"
 },
 "16050684": {
 "a": "Odra Opole",
