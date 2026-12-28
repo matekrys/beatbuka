@@ -1,76 +1,4 @@
 {
-"14858658": {
-"a": "Reims",
-"g": "Rodez",
-"gosc": "Reims",
-"gospodarz": "Rodez",
-"liga": "francja-2",
-"start_utc": "2026-12-07T19:45:00Z"
-},
-"14873524": {
-"a": "Cagliari",
-"g": "Fiorentina",
-"gosc": "Cagliari",
-"gospodarz": "Fiorentina",
-"liga": "wlochy-1",
-"start_utc": "2026-12-07T19:45:00Z"
-},
-"14873532": {
-"a": "Sassuolo",
-"g": "Venezia",
-"gosc": "Sassuolo",
-"gospodarz": "Venezia",
-"liga": "wlochy-1",
-"start_utc": "2026-12-07T17:30:00Z"
-},
-"14873549": {
-"a": "Slask Wroclaw",
-"g": "Wisla Plock",
-"gosc": "Śląsk Wrocław",
-"gospodarz": "Wisła Płock",
-"liga": "polska-1",
-"start_utc": "2026-12-07T18:00:00Z"
-},
-"14889053": {
-"a": "Moreirense",
-"g": "Alverca",
-"gosc": "Moreirense",
-"gospodarz": "Alverca",
-"liga": "portugalia-1",
-"start_utc": "2026-12-07T20:15:00Z"
-},
-"14889066": {
-"a": "Goztep",
-"g": "Kasimpasa",
-"gosc": "Goztepe",
-"gospodarz": "Kasımpasa",
-"liga": "turcja-1",
-"start_utc": "2026-12-07T17:00:00Z"
-},
-"14889093": {
-"a": "Cadiz",
-"g": "Burgos",
-"gosc": "Cadiz",
-"gospodarz": "Burgos",
-"liga": "hiszpania-2",
-"start_utc": "2026-12-07T15:15:00Z"
-},
-"14889097": {
-"a": "Las Palmas",
-"g": "Cordoba",
-"gosc": "Las Palmas",
-"gospodarz": "Cordoba",
-"liga": "hiszpania-2",
-"start_utc": "2026-12-07T17:30:00Z"
-},
-"14889112": {
-"a": "Malaga",
-"g": "Sevilla",
-"gosc": "Malaga",
-"gospodarz": "Sevilla",
-"liga": "hiszpania-1",
-"start_utc": "2026-12-07T20:00:00Z"
-},
 "14919638": {
 "a": "Cesena",
 "g": "Arezzo",
@@ -3527,30 +3455,6 @@
 "liga": "czechy-1",
 "start_utc": "2026-12-12T17:00:00Z"
 },
-"15817190": {
-"a": "Nieciecza",
-"g": "Polonia Bytom",
-"gosc": "Termalica Nieciecza",
-"gospodarz": "Polonia Bytom",
-"liga": "polska-2",
-"start_utc": "2026-12-07T16:30:00Z"
-},
-"15878324": {
-"a": "Sonderjyske",
-"g": "Viborg",
-"gosc": "Sonderjyske",
-"gospodarz": "Viborg",
-"liga": "dania-1",
-"start_utc": "2026-12-07T18:00:00Z"
-},
-"15913350": {
-"a": "Notts County",
-"g": "Guiseley AFC",
-"gosc": "Notts County",
-"gospodarz": "Guiseley",
-"liga": "puchar-anglia",
-"start_utc": "2026-12-07T19:30:00Z"
-},
 "15932441": {
 "a": "Eibar",
 "g": "Castellon",
@@ -3710,22 +3614,6 @@
 "gospodarz": "Midtjylland",
 "liga": "uefa-lk",
 "start_utc": "2026-12-17T20:00:00Z"
-},
-"16063349": {
-"a": "Atromitos",
-"g": "Panetolikos",
-"gosc": "Atromitos",
-"gospodarz": "Panetolikos",
-"liga": "grecja-1",
-"start_utc": "2026-12-07T17:00:00Z"
-},
-"16063401": {
-"a": "Rangers",
-"g": "Hibernian",
-"gosc": "Rangers",
-"gospodarz": "Hibernian",
-"liga": "szkocja-1",
-"start_utc": "2026-12-07T20:00:00Z"
 },
 "16079503": {
 "a": "Bradford",
