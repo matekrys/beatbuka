@@ -15,14 +15,6 @@
 "liga": "wlochy-2",
 "start_utc": "2026-12-08T16:15:00Z"
 },
-"14919641": {
-"a": "Pisa",
-"g": "Carrarese",
-"gosc": "Pisa",
-"gospodarz": "Carrarese",
-"liga": "wlochy-2",
-"start_utc": "2026-12-08T14:00:00Z"
-},
 "14919642": {
 "a": "Virtus Entella",
 "g": "Catanzaro",
@@ -46,14 +38,6 @@
 "gospodarz": "Verona",
 "liga": "wlochy-2",
 "start_utc": "2026-12-09T18:00:00Z"
-},
-"14919645": {
-"a": "Mantova",
-"g": "Vicenza",
-"gosc": "Mantova",
-"gospodarz": "Vicenza",
-"liga": "wlochy-2",
-"start_utc": "2026-12-08T14:00:00Z"
 },
 "14919646": {
 "a": "Cremonese",
@@ -3327,6 +3311,94 @@
 "liga": "anglia-1",
 "start_utc": "2026-12-30T20:15:00Z"
 },
+"15293826": {
+"a": "Wolverhampton Casuals",
+"g": "Millwall",
+"gosc": "Wolverhampton",
+"gospodarz": "Millwall",
+"liga": "anglia-2",
+"start_utc": "2027-01-01T12:30:00Z"
+},
+"15293827": {
+"a": "Portsmouth",
+"g": "Birmingham",
+"gosc": "Portsmouth",
+"gospodarz": "Birmingham City",
+"liga": "anglia-2",
+"start_utc": "2027-01-01T15:00:00Z"
+},
+"15293828": {
+"a": "West Ham",
+"g": "Bristol City",
+"gosc": "West Ham",
+"gospodarz": "Bristol City",
+"liga": "anglia-2",
+"start_utc": "2027-01-01T15:00:00Z"
+},
+"15293829": {
+"a": "Blackburn",
+"g": "Derby",
+"gosc": "Blackburn Rovers",
+"gospodarz": "Derby County",
+"liga": "anglia-2",
+"start_utc": "2027-01-01T15:00:00Z"
+},
+"15293830": {
+"a": "Preston",
+"g": "Middlesbrough",
+"gosc": "Preston North End",
+"gospodarz": "Middlesbrough",
+"liga": "anglia-2",
+"start_utc": "2027-01-01T15:00:00Z"
+},
+"15293831": {
+"a": "Lincoln",
+"g": "Norwich",
+"gosc": "Lincoln City",
+"gospodarz": "Norwich City",
+"liga": "anglia-2",
+"start_utc": "2027-01-01T15:00:00Z"
+},
+"15293832": {
+"a": "Cardiff",
+"g": "Southampton",
+"gosc": "Cardiff City",
+"gospodarz": "Southampton",
+"liga": "anglia-2",
+"start_utc": "2027-01-01T15:00:00Z"
+},
+"15293833": {
+"a": "Charlton",
+"g": "Swansea",
+"gosc": "Charlton Athletic",
+"gospodarz": "Swansea City",
+"liga": "anglia-2",
+"start_utc": "2027-01-01T15:00:00Z"
+},
+"15293834": {
+"a": null,
+"g": "Watford",
+"gosc": "Queens Park Rangers",
+"gospodarz": "Watford",
+"liga": "anglia-2",
+"start_utc": "2027-01-01T15:00:00Z"
+},
+"15293835": {
+"a": "Stoke",
+"g": "West Brom",
+"gosc": "Stoke City",
+"gospodarz": "West Bromwich Albion",
+"liga": "anglia-2",
+"start_utc": "2027-01-01T15:00:00Z"
+},
+"15293836": {
+"a": "Bolton",
+"g": "Wrexham",
+"gosc": "Bolton Wanderers",
+"gospodarz": "Wrexham",
+"liga": "anglia-2",
+"start_utc": "2027-01-01T15:00:00Z"
+},
 "15340607": {
 "a": "Palermo",
 "g": "Bologna",
@@ -4390,6 +4462,78 @@
 "gospodarz": "Siarka Tarnobrzeg",
 "liga": "puchar-polska",
 "start_utc": "2026-12-09T11:00:00Z"
+},
+"16231708": {
+"a": "Peterboro",
+"g": "AFC Wimbledon",
+"gosc": "Peterborough United",
+"gospodarz": "Wimbledon",
+"liga": "anglia-3",
+"start_utc": "2027-01-01T15:00:00Z"
+},
+"16231709": {
+"a": "Notts County",
+"g": "Barnsley",
+"gosc": "Notts County",
+"gospodarz": "Barnsley",
+"liga": "anglia-3",
+"start_utc": "2027-01-01T15:00:00Z"
+},
+"16231710": {
+"a": "Doncaster",
+"g": "Blackpool",
+"gosc": "Doncaster Rovers",
+"gospodarz": "Blackpool",
+"liga": "anglia-3",
+"start_utc": "2027-01-01T15:00:00Z"
+},
+"16231711": {
+"a": "Stevenage",
+"g": "Bromley",
+"gosc": "Stevenage",
+"gospodarz": "Bromley",
+"liga": "anglia-3",
+"start_utc": "2027-01-01T15:00:00Z"
+},
+"16231712": {
+"a": "Oxford",
+"g": "Leyton Orient",
+"gosc": "Oxford United",
+"gospodarz": "Leyton Orient",
+"liga": "anglia-3",
+"start_utc": "2027-01-01T15:00:00Z"
+},
+"16231713": {
+"a": "Milton Keynes Dons",
+"g": "Reading",
+"gosc": "Milton Keynes Dons",
+"gospodarz": "Reading",
+"liga": "anglia-3",
+"start_utc": "2027-01-01T15:00:00Z"
+},
+"16231714": {
+"a": "Huddersfield",
+"g": "Sheffield Weds",
+"gosc": "Huddersfield Town",
+"gospodarz": "Sheffield Wednesday",
+"liga": "anglia-3",
+"start_utc": "2027-01-01T15:00:00Z"
+},
+"16231715": {
+"a": "Bradford",
+"g": "Wigan",
+"gosc": "Bradford City",
+"gospodarz": "Wigan Athletic",
+"liga": "anglia-3",
+"start_utc": "2027-01-01T15:00:00Z"
+},
+"16231716": {
+"a": "Leicester",
+"g": "Wycombe",
+"gosc": "Leicester",
+"gospodarz": "Wycombe Wanderers",
+"liga": "anglia-3",
+"start_utc": "2027-01-01T15:00:00Z"
 },
 "16239640": {
 "a": "Stevenage",
