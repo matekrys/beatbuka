@@ -7,14 +7,6 @@
 "liga": "wlochy-2",
 "start_utc": "2026-12-09T19:00:00Z"
 },
-"14919639": {
-"a": "Juve Stabia",
-"g": "Ascoli",
-"gosc": "Juve Stabia",
-"gospodarz": "Ascoli Calcio",
-"liga": "wlochy-2",
-"start_utc": "2026-12-08T16:15:00Z"
-},
 "14919642": {
 "a": "Virtus Entella",
 "g": "Catanzaro",
@@ -1334,22 +1326,6 @@
 "gospodarz": "Olympique Lyon",
 "liga": "francja-1",
 "start_utc": "2026-12-13T19:45:00Z"
-},
-"15004558": {
-"a": "Sabah FA",
-"g": "Villarreal",
-"gosc": "Sabah Baku",
-"gospodarz": "Villarreal",
-"liga": "uefa-lm",
-"start_utc": "2026-12-08T17:45:00Z"
-},
-"15005088": {
-"a": "Feyenoord",
-"g": null,
-"gosc": "Feyenoord Rotterdam",
-"gospodarz": "Viking",
-"liga": "uefa-lm",
-"start_utc": "2026-12-08T17:45:00Z"
 },
 "15005952": {
 "a": "Sp Lisbon",
