@@ -1,76 +1,4 @@
 {
-"14919638": {
-"a": "Cesena",
-"g": "Arezzo",
-"gosc": "Cesena",
-"gospodarz": "Arezzo",
-"liga": "wlochy-2",
-"start_utc": "2026-12-09T19:00:00Z"
-},
-"14919642": {
-"a": "Virtus Entella",
-"g": "Catanzaro",
-"gosc": "Virtus Entella",
-"gospodarz": "Catanzaro",
-"liga": "wlochy-2",
-"start_utc": "2026-12-09T19:00:00Z"
-},
-"14919643": {
-"a": "Sudtirol",
-"g": "Empoli",
-"gosc": "Sudtirol",
-"gospodarz": "Empoli",
-"liga": "wlochy-2",
-"start_utc": "2026-12-09T19:00:00Z"
-},
-"14919644": {
-"a": "Avellino",
-"g": "Verona",
-"gosc": "Avellino",
-"gospodarz": "Verona",
-"liga": "wlochy-2",
-"start_utc": "2026-12-09T18:00:00Z"
-},
-"14919646": {
-"a": "Cremonese",
-"g": "Palermo",
-"gosc": "Cremonese",
-"gospodarz": "Palermo",
-"liga": "wlochy-2",
-"start_utc": "2026-12-09T19:00:00Z"
-},
-"14936810": {
-"a": "Bristol City",
-"g": "Derby",
-"gosc": "Bristol City",
-"gospodarz": "Derby County",
-"liga": "anglia-2",
-"start_utc": "2026-12-09T19:45:00Z"
-},
-"14936811": {
-"a": "Stoke",
-"g": "Lincoln",
-"gosc": "Stoke City",
-"gospodarz": "Lincoln City",
-"liga": "anglia-2",
-"start_utc": "2026-12-09T19:45:00Z"
-},
-"14936812": {
-"a": "Portsmouth",
-"g": "Preston",
-"gosc": "Portsmouth",
-"gospodarz": "Preston North End",
-"liga": "anglia-2",
-"start_utc": "2026-12-09T19:45:00Z"
-},
-"14936813": {
-"a": "Burnley",
-"g": "Southampton",
-"gosc": "Burnley",
-"gospodarz": "Southampton",
-"liga": "anglia-2",
-"start_utc": "2026-12-09T20:00:00Z"
-},
 "14966680": {
 "a": "Rodez",
 "g": "Boulogne",
@@ -1254,62 +1182,6 @@
 "gospodarz": "Olympique Lyon",
 "liga": "francja-1",
 "start_utc": "2026-12-13T19:45:00Z"
-},
-"15021464": {
-"a": "Fenerbahce",
-"g": "LASK",
-"gosc": "Fenerbahce",
-"gospodarz": "LASK Linz",
-"liga": "uefa-lm",
-"start_utc": "2026-12-09T20:00:00Z"
-},
-"15021465": {
-"a": "Ath Madrid",
-"g": "PSV Eindhoven",
-"gosc": "Atletico Madryt",
-"gospodarz": "PSV Eindhoven",
-"liga": "uefa-lm",
-"start_utc": "2026-12-09T20:00:00Z"
-},
-"15021468": {
-"a": "Inter",
-"g": "Dortmund",
-"gosc": "Inter Mediolan",
-"gospodarz": "Borussia Dortmund",
-"liga": "uefa-lm",
-"start_utc": "2026-12-09T20:00:00Z"
-},
-"15021469": {
-"a": "Lille",
-"g": "Stuttgart",
-"gosc": "Lille",
-"gospodarz": "Stuttgart",
-"liga": "uefa-lm",
-"start_utc": "2026-12-09T20:00:00Z"
-},
-"15021470": {
-"a": "Porto",
-"g": "Liverpool",
-"gosc": "Porto",
-"gospodarz": "Liverpool",
-"liga": "uefa-lm",
-"start_utc": "2026-12-09T20:00:00Z"
-},
-"15021471": {
-"a": "Real Madrid",
-"g": "Arsenal",
-"gosc": "Real Madryt",
-"gospodarz": "Arsenal",
-"liga": "uefa-lm",
-"start_utc": "2026-12-09T20:00:00Z"
-},
-"15021472": {
-"a": "Bodo/Glimt",
-"g": "Lens",
-"gosc": "Bodo/Glimt",
-"gospodarz": "Lens",
-"liga": "uefa-lm",
-"start_utc": "2026-12-09T20:00:00Z"
 },
 "15033407": {
 "a": "Universitatea Craiova",
@@ -3454,30 +3326,6 @@
 "gospodarz": "Hradec Kralove",
 "liga": "czechy-1",
 "start_utc": "2026-12-12T17:00:00Z"
-},
-"15932441": {
-"a": "Eibar",
-"g": "Castellon",
-"gosc": "Eibar",
-"gospodarz": "Castellon",
-"liga": "hiszpania-2",
-"start_utc": "2026-12-09T20:00:00Z"
-},
-"15932480": {
-"a": "Mallorca",
-"g": "Andorra",
-"gosc": "Mallorca",
-"gospodarz": "Andorra",
-"liga": "hiszpania-2",
-"start_utc": "2026-12-09T20:00:00Z"
-},
-"15986822": {
-"a": "Tenerife",
-"g": "Granada",
-"gosc": "Tenerife",
-"gospodarz": "Granada",
-"liga": "hiszpania-2",
-"start_utc": "2026-12-09T20:00:00Z"
 },
 "16034412": {
 "a": "Getafe",
