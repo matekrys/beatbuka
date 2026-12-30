@@ -3263,6 +3263,94 @@
 "liga": "anglia-1",
 "start_utc": "2027-01-01T20:00:00Z"
 },
+"15308923": {
+"a": "Genoa",
+"g": "Cagliari",
+"gosc": "Genoa",
+"gospodarz": "Cagliari",
+"liga": "wlochy-1",
+"start_utc": "2027-01-02T11:30:00Z"
+},
+"15308924": {
+"a": "Man United",
+"g": "Brighton",
+"gosc": "Manchester United",
+"gospodarz": "Brighton",
+"liga": "anglia-1",
+"start_utc": "2027-01-02T12:30:00Z"
+},
+"15308925": {
+"a": "Lazio",
+"g": "Fiorentina",
+"gosc": "Lazio",
+"gospodarz": "Fiorentina",
+"liga": "wlochy-1",
+"start_utc": "2027-01-02T14:00:00Z"
+},
+"15308926": {
+"a": "Venezia",
+"g": "Torino",
+"gosc": "Venezia",
+"gospodarz": "Torino FC",
+"liga": "wlochy-1",
+"start_utc": "2027-01-02T14:00:00Z"
+},
+"15308927": {
+"a": "Ipswich",
+"g": "Arsenal",
+"gosc": "Ipswich",
+"gospodarz": "Arsenal",
+"liga": "anglia-1",
+"start_utc": "2027-01-02T15:00:00Z"
+},
+"15308928": {
+"a": "Crystal Palace",
+"g": "Brentford",
+"gosc": "Crystal Palace",
+"gospodarz": "Brentford",
+"liga": "anglia-1",
+"start_utc": "2027-01-02T15:00:00Z"
+},
+"15308929": {
+"a": "Coventry",
+"g": "Liverpool",
+"gosc": "Coventry City",
+"gospodarz": "Liverpool",
+"liga": "anglia-1",
+"start_utc": "2027-01-02T15:00:00Z"
+},
+"15308930": {
+"a": "Fulham",
+"g": "Nott'm Forest",
+"gosc": "Fulham",
+"gospodarz": "Nottingham Forest",
+"liga": "anglia-1",
+"start_utc": "2027-01-02T15:00:00Z"
+},
+"15308931": {
+"a": "Hull",
+"g": "Sunderland",
+"gosc": "Hull City",
+"gospodarz": "Sunderland",
+"liga": "anglia-1",
+"start_utc": "2027-01-02T15:00:00Z"
+},
+"15324352": {
+"a": "Sociedad B",
+"g": "Eibar",
+"gosc": "Real Sociedad B",
+"gospodarz": "Eibar",
+"liga": "hiszpania-2",
+"start_utc": "2027-01-02T13:00:00Z"
+},
+"15324367": {
+"a": "Ath Madrid",
+"g": "Vallecano",
+"gosc": "Atletico Madryt",
+"gospodarz": "Rayo Vallecano",
+"liga": "hiszpania-1",
+"start_utc": "2027-01-02T13:00:00Z"
+},
 "15340607": {
 "a": "Palermo",
 "g": "Bologna",
@@ -4399,13 +4487,61 @@
 "liga": "anglia-3",
 "start_utc": "2026-12-18T19:45:00Z"
 },
-"16243446": {
-"a": null,
-"g": "Gornik Zabrze",
-"gosc": "Avia Świdnik",
-"gospodarz": "Górnik Zabrze",
-"liga": "puchar-polska",
-"start_utc": "2026-12-09T14:00:00Z"
+"16246340": {
+"a": "Dundee United",
+"g": "Dundee",
+"gosc": "Dundee United",
+"gospodarz": "Dundee FC",
+"liga": "szkocja-1",
+"start_utc": "2027-01-02T12:30:00Z"
+},
+"16247986": {
+"a": "Mansfield",
+"g": "Cambridge",
+"gosc": "Mansfield Town",
+"gospodarz": "Cambridge United",
+"liga": "anglia-3",
+"start_utc": "2027-01-02T15:00:00Z"
+},
+"16247987": {
+"a": "Luton",
+"g": "Plymouth",
+"gosc": "Luton Town",
+"gospodarz": "Plymouth Argyle",
+"liga": "anglia-3",
+"start_utc": "2027-01-02T15:00:00Z"
+},
+"16247988": {
+"a": "Burton",
+"g": "Stockport",
+"gosc": "Burton Albion",
+"gospodarz": "Stockport County",
+"liga": "anglia-3",
+"start_utc": "2027-01-02T15:00:00Z"
+},
+"16247991": {
+"a": "Hibernian",
+"g": "Falkirk",
+"gosc": "Hibernian",
+"gospodarz": "Falkirk",
+"liga": "szkocja-1",
+"start_utc": "2027-01-02T15:00:00Z"
+},
+"16247992": {
+"a": "Kilmarnock",
+"g": "Hearts",
+"gosc": "Kilmarnock",
+"gospodarz": "Hearts",
+"liga": "szkocja-1",
+"start_utc": "2027-01-02T15:00:00Z"
+},
+"16247993": {
+"a": "St Johnstone",
+"g": "Motherwell",
+"gosc": "St. Johnstone",
+"gospodarz": "Motherwell",
+"liga": "szkocja-1",
+"start_utc": "2027-01-02T15:00:00Z"
 },
 "16255666": {
 "a": "Kilmarnock",
