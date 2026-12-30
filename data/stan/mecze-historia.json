@@ -3247,6 +3247,22 @@
 "liga": "anglia-2",
 "start_utc": "2027-01-01T15:00:00Z"
 },
+"15293837": {
+"a": "Sheffield United",
+"g": "Burnley",
+"gosc": "Sheffield United",
+"gospodarz": "Burnley",
+"liga": "anglia-2",
+"start_utc": "2027-01-01T17:30:00Z"
+},
+"15293838": {
+"a": "Everton",
+"g": "Leeds",
+"gosc": "Everton",
+"gospodarz": "Leeds United",
+"liga": "anglia-1",
+"start_utc": "2027-01-01T20:00:00Z"
+},
 "15340607": {
 "a": "Palermo",
 "g": "Bologna",
