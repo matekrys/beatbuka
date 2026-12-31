@@ -3271,6 +3271,14 @@
 "liga": "francja-1",
 "start_utc": "2027-01-02T16:00:00Z"
 },
+"15308945": {
+"a": "Lyon",
+"g": "Le Mans",
+"gosc": "Olympique Lyon",
+"gospodarz": "Le Mans",
+"liga": "francja-1",
+"start_utc": "2027-01-03T14:00:00Z"
+},
 "15308947": {
 "a": "Auxerre",
 "g": "Lorient",
@@ -3302,6 +3310,46 @@
 "gospodarz": "Troyes",
 "liga": "francja-1",
 "start_utc": "2027-01-02T20:00:00Z"
+},
+"15324344": {
+"a": "Sassuolo",
+"g": "Inter",
+"gosc": "Sassuolo",
+"gospodarz": "Inter Mediolan",
+"liga": "wlochy-1",
+"start_utc": "2027-01-03T11:30:00Z"
+},
+"15324345": {
+"a": "Lecce",
+"g": "Como",
+"gosc": "Lecce",
+"gospodarz": "Como",
+"liga": "wlochy-1",
+"start_utc": "2027-01-03T14:00:00Z"
+},
+"15324346": {
+"a": "Atalanta",
+"g": "Udinese",
+"gosc": "Atalanta",
+"gospodarz": "Udinese",
+"liga": "wlochy-1",
+"start_utc": "2027-01-03T14:00:00Z"
+},
+"15324347": {
+"a": "Newcastle",
+"g": "Chelsea",
+"gosc": "Newcastle",
+"gospodarz": "Chelsea",
+"liga": "anglia-1",
+"start_utc": "2027-01-03T14:00:00Z"
+},
+"15324351": {
+"a": "Andorra",
+"g": "Cordoba",
+"gosc": "Andorra",
+"gospodarz": "Cordoba",
+"liga": "hiszpania-2",
+"start_utc": "2027-01-03T13:00:00Z"
 },
 "15324352": {
 "a": "Sociedad B",
@@ -3366,6 +3414,14 @@
 "gospodarz": "Real Sociedad",
 "liga": "hiszpania-1",
 "start_utc": "2027-01-02T17:30:00Z"
+},
+"15324370": {
+"a": "Sevilla",
+"g": "Villarreal",
+"gosc": "Sevilla",
+"gospodarz": "Villarreal",
+"liga": "hiszpania-1",
+"start_utc": "2027-01-03T13:00:00Z"
 },
 "15340607": {
 "a": "Palermo",
@@ -4559,6 +4615,14 @@
 "liga": "szkocja-1",
 "start_utc": "2026-12-19T15:00:00Z"
 },
+"16263045": {
+"a": "Celtic",
+"g": "Rangers",
+"gosc": "Celtic",
+"gospodarz": "Rangers",
+"liga": "szkocja-1",
+"start_utc": "2027-01-03T12:00:00Z"
+},
 "16263522": {
 "a": "Tenerife",
 "g": "Andorra",
@@ -4686,6 +4750,14 @@
 "gospodarz": "Zaragoza",
 "liga": "puchar-hiszpania",
 "start_utc": "2026-12-15T20:00:00Z"
+},
+"16265998": {
+"a": "Aberdeen",
+"g": "St Mirren",
+"gosc": "Aberdeen",
+"gospodarz": "St. Mirren",
+"liga": "szkocja-1",
+"start_utc": "2027-01-03T14:30:00Z"
 },
 "16266560": {
 "a": "AEK",
