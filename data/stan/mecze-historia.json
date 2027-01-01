@@ -1,28 +1,4 @@
 {
-"14966680": {
-"a": "Rodez",
-"g": "Boulogne",
-"gosc": "Rodez",
-"gospodarz": "Boulogne",
-"liga": "francja-2",
-"start_utc": "2026-12-11T19:00:00Z"
-},
-"14966682": {
-"a": "Dijon",
-"g": "Guingamp",
-"gosc": "Dijon",
-"gospodarz": "Guingamp",
-"liga": "francja-2",
-"start_utc": "2026-12-11T19:00:00Z"
-},
-"14966684": {
-"a": "Dunkerque",
-"g": "Laval",
-"gosc": "Dunkerque",
-"gospodarz": "Laval",
-"liga": "francja-2",
-"start_utc": "2026-12-11T19:00:00Z"
-},
 "14966685": {
 "a": "Reims",
 "g": "Metz",
@@ -30,22 +6,6 @@
 "gospodarz": "Metz",
 "liga": "francja-2",
 "start_utc": "2026-12-12T19:00:00Z"
-},
-"14966687": {
-"a": "Clermont",
-"g": "Nancy",
-"gosc": "Clermont",
-"gospodarz": "Nancy",
-"liga": "francja-2",
-"start_utc": "2026-12-11T19:00:00Z"
-},
-"14966689": {
-"a": "Annecy",
-"g": "Nantes",
-"gosc": "Annecy",
-"gospodarz": "Nantes",
-"liga": "francja-2",
-"start_utc": "2026-12-11T19:00:00Z"
 },
 "14966690": {
 "a": "St Etienne",
@@ -70,22 +30,6 @@
 "gospodarz": "Sochaux",
 "liga": "francja-2",
 "start_utc": "2026-12-14T19:45:00Z"
-},
-"14966698": {
-"a": "Oud-Heverlee Leuven",
-"g": "Genk",
-"gosc": "Leuven",
-"gospodarz": "Genk",
-"liga": "belgia-1",
-"start_utc": "2026-12-11T19:45:00Z"
-},
-"14966702": {
-"a": "Wrexham",
-"g": "Bolton",
-"gosc": "Wrexham",
-"gospodarz": "Bolton Wanderers",
-"liga": "anglia-2",
-"start_utc": "2026-12-11T20:00:00Z"
 },
 "14980437": {
 "a": "Augsburg",
@@ -126,14 +70,6 @@
 "gospodarz": "Borussia Monchengladbach",
 "liga": "niemcy-1",
 "start_utc": "2026-12-12T17:30:00Z"
-},
-"14980442": {
-"a": "Schalke 04",
-"g": "Hamburg",
-"gosc": "Schalke",
-"gospodarz": "Hamburger",
-"liga": "niemcy-1",
-"start_utc": "2026-12-11T19:30:00Z"
 },
 "14980443": {
 "a": "RB Leipzig",
@@ -311,14 +247,6 @@
 "liga": "wlochy-1",
 "start_utc": "2026-12-13T17:00:00Z"
 },
-"14980477": {
-"a": "Frosinone",
-"g": "Udinese",
-"gosc": "Frosinone",
-"gospodarz": "Udinese",
-"liga": "wlochy-1",
-"start_utc": "2026-12-11T19:45:00Z"
-},
 "14980486": {
 "a": "Widzew Lodz",
 "g": "Motor Lublin",
@@ -350,14 +278,6 @@
 "gospodarz": "Cracovia",
 "liga": "polska-1",
 "start_utc": "2026-12-13T13:45:00Z"
-},
-"14980490": {
-"a": "Pogon Szczecin",
-"g": "Legia",
-"gosc": "Pogoń Szczecin",
-"gospodarz": "Legia Warszawa",
-"liga": "polska-1",
-"start_utc": "2026-12-11T19:30:00Z"
 },
 "14980491": {
 "a": "Wisla",
@@ -671,14 +591,6 @@
 "liga": "francja-1",
 "start_utc": "2026-12-12T19:45:00Z"
 },
-"14980536": {
-"a": "Toulouse",
-"g": "Auxerre",
-"gosc": "Toulouse",
-"gospodarz": "Auxerre",
-"liga": "francja-1",
-"start_utc": "2026-12-11T19:45:00Z"
-},
 "14980537": {
 "a": "Troyes",
 "g": "Brest",
@@ -734,14 +646,6 @@
 "gospodarz": "Zwolle",
 "liga": "holandia-1",
 "start_utc": "2026-12-12T20:00:00Z"
-},
-"14995678": {
-"a": "Arouca",
-"g": "Academico Viseu",
-"gosc": "Arouca",
-"gospodarz": "Academico Viseu",
-"liga": "portugalia-1",
-"start_utc": "2026-12-11T20:15:00Z"
 },
 "14995680": {
 "a": "Nacional",
@@ -975,14 +879,6 @@
 "liga": "holandia-1",
 "start_utc": "2026-12-13T19:00:00Z"
 },
-"14995745": {
-"a": "Albacete",
-"g": "Almeria",
-"gosc": "Albacete",
-"gospodarz": "Almeria",
-"liga": "hiszpania-2",
-"start_utc": "2026-12-11T19:30:00Z"
-},
 "14995746": {
 "a": "Sabadell",
 "g": "Cadiz",
@@ -1086,14 +982,6 @@
 "gospodarz": "Deportivo de A Coruna",
 "liga": "hiszpania-1",
 "start_utc": "2026-12-13T15:15:00Z"
-},
-"14995764": {
-"a": "Sevilla",
-"g": "Elche",
-"gosc": "Sevilla",
-"gospodarz": "Elche",
-"liga": "hiszpania-1",
-"start_utc": "2026-12-11T20:00:00Z"
 },
 "14995766": {
 "a": "Celta",
@@ -3471,14 +3359,6 @@
 "liga": "uefa-lk",
 "start_utc": "2026-12-17T20:00:00Z"
 },
-"16050684": {
-"a": "Odra Opole",
-"g": "Arka Gdynia",
-"gosc": "Odra Opole",
-"gospodarz": "Arka Gdynia",
-"liga": "polska-2",
-"start_utc": "2026-12-11T19:30:00Z"
-},
 "16050802": {
 "a": "HNK Hajduk Split",
 "g": "Midtjylland",
@@ -3766,14 +3646,6 @@
 "gospodarz": "OFI Crete",
 "liga": "grecja-1",
 "start_utc": "2026-12-20T16:30:00Z"
-},
-"16124956": {
-"a": "Hartberg",
-"g": "A. Lustenau",
-"gosc": "TSV Hartberg",
-"gospodarz": "Austria Lustenau",
-"liga": "austria-1",
-"start_utc": "2026-12-11T18:30:00Z"
 },
 "16133586": {
 "a": "Stockport",
