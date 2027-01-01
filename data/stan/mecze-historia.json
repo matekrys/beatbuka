@@ -2391,6 +2391,14 @@
 "liga": "portugalia-1",
 "start_utc": "2026-12-28T18:00:00Z"
 },
+"15212920": {
+"a": "Academico Viseu",
+"g": "Moreirense",
+"gosc": "Academico Viseu",
+"gospodarz": "Moreirense",
+"liga": "portugalia-1",
+"start_utc": "2027-01-03T15:30:00Z"
+},
 "15212921": {
 "a": "Nacional",
 "g": "Porto",
@@ -2414,6 +2422,14 @@
 "gospodarz": "Benfica",
 "liga": "portugalia-1",
 "start_utc": "2026-12-29T20:45:00Z"
+},
+"15212932": {
+"a": "Rio Ave",
+"g": "Guimaraes",
+"gosc": "Rio Ave",
+"gospodarz": "Vitoria Guimaraes",
+"liga": "portugalia-1",
+"start_utc": "2027-01-03T20:30:00Z"
 },
 "15212933": {
 "a": "St Truiden",
@@ -2991,6 +3007,14 @@
 "liga": "francja-1",
 "start_utc": "2027-01-03T14:00:00Z"
 },
+"15308946": {
+"a": "Strasbourg",
+"g": "Lille",
+"gosc": "Strasbourg",
+"gospodarz": "Lille",
+"liga": "francja-1",
+"start_utc": "2027-01-03T16:15:00Z"
+},
 "15308947": {
 "a": "Auxerre",
 "g": "Lorient",
@@ -3006,6 +3030,14 @@
 "gospodarz": "Monaco",
 "liga": "francja-1",
 "start_utc": "2027-01-02T20:00:00Z"
+},
+"15308949": {
+"a": "Le Havre",
+"g": "Paris FC",
+"gosc": "Le Havre",
+"gospodarz": "Paris FC",
+"liga": "francja-1",
+"start_utc": "2027-01-03T16:15:00Z"
 },
 "15308950": {
 "a": "Angers",
@@ -3055,6 +3087,30 @@
 "liga": "anglia-1",
 "start_utc": "2027-01-03T14:00:00Z"
 },
+"15324348": {
+"a": "Tottenham",
+"g": "Man City",
+"gosc": "Tottenham",
+"gospodarz": "Manchester City",
+"liga": "anglia-1",
+"start_utc": "2027-01-03T16:30:00Z"
+},
+"15324349": {
+"a": "Napoli",
+"g": "Parma",
+"gosc": "Napoli",
+"gospodarz": "Parma",
+"liga": "wlochy-1",
+"start_utc": "2027-01-03T17:00:00Z"
+},
+"15324350": {
+"a": "Albacete",
+"g": "Cadiz",
+"gosc": "Albacete",
+"gospodarz": "Cadiz",
+"liga": "hiszpania-2",
+"start_utc": "2027-01-03T15:15:00Z"
+},
 "15324351": {
 "a": "Andorra",
 "g": "Cordoba",
@@ -3087,6 +3143,30 @@
 "liga": "hiszpania-2",
 "start_utc": "2027-01-02T20:00:00Z"
 },
+"15324357": {
+"a": "Tenerife",
+"g": "Las Palmas",
+"gosc": "Tenerife",
+"gospodarz": "Las Palmas",
+"liga": "hiszpania-2",
+"start_utc": "2027-01-03T17:30:00Z"
+},
+"15324358": {
+"a": "Sp Gijon",
+"g": "Mallorca",
+"gosc": "Gijon",
+"gospodarz": "Mallorca",
+"liga": "hiszpania-2",
+"start_utc": "2027-01-03T20:00:00Z"
+},
+"15324359": {
+"a": "Castellon",
+"g": "Oviedo",
+"gosc": "Castellon",
+"gospodarz": "Real Oviedo",
+"liga": "hiszpania-2",
+"start_utc": "2027-01-03T17:30:00Z"
+},
 "15324360": {
 "a": "Burgos",
 "g": "Valladolid",
@@ -3094,6 +3174,14 @@
 "gospodarz": "Real Valladolid",
 "liga": "hiszpania-2",
 "start_utc": "2027-01-02T17:30:00Z"
+},
+"15324362": {
+"a": "La Coruna",
+"g": "Celta",
+"gosc": "Deportivo de A Coruna",
+"gospodarz": "Celta Vigo",
+"liga": "hiszpania-1",
+"start_utc": "2027-01-03T20:00:00Z"
 },
 "15324363": {
 "a": "Barcelona",
@@ -3111,6 +3199,22 @@
 "liga": "hiszpania-1",
 "start_utc": "2027-01-02T15:15:00Z"
 },
+"15324365": {
+"a": "Elche",
+"g": "Malaga",
+"gosc": "Elche",
+"gospodarz": "Malaga",
+"liga": "hiszpania-1",
+"start_utc": "2027-01-03T17:30:00Z"
+},
+"15324366": {
+"a": "Ath Bilbao",
+"g": "Santander",
+"gosc": "Athletic Bilbao",
+"gospodarz": "Racing Santander",
+"liga": "hiszpania-1",
+"start_utc": "2027-01-03T17:30:00Z"
+},
 "15324367": {
 "a": "Ath Madrid",
 "g": "Vallecano",
@@ -3118,6 +3222,14 @@
 "gospodarz": "Rayo Vallecano",
 "liga": "hiszpania-1",
 "start_utc": "2027-01-02T13:00:00Z"
+},
+"15324368": {
+"a": "Getafe",
+"g": "Real Madrid",
+"gosc": "Getafe",
+"gospodarz": "Real Madryt",
+"liga": "hiszpania-1",
+"start_utc": "2027-01-03T15:15:00Z"
 },
 "15324369": {
 "a": "Osasuna",
@@ -3134,6 +3246,22 @@
 "gospodarz": "Villarreal",
 "liga": "hiszpania-1",
 "start_utc": "2027-01-03T13:00:00Z"
+},
+"15324371": {
+"a": "Juventus",
+"g": "Bologna",
+"gosc": "Juventus",
+"gospodarz": "Bologna",
+"liga": "wlochy-1",
+"start_utc": "2027-01-03T19:45:00Z"
+},
+"15324372": {
+"a": "Paris SG",
+"g": "Lens",
+"gosc": "PSG",
+"gospodarz": "Lens",
+"liga": "francja-1",
+"start_utc": "2027-01-03T19:45:00Z"
 },
 "15340607": {
 "a": "Palermo",
