@@ -191,22 +191,6 @@
 "liga": "niemcy-2",
 "start_utc": "2026-12-12T12:00:00Z"
 },
-"14980460": {
-"a": "Kaiserslautern",
-"g": "Bielefeld",
-"gosc": "Kaiserslautern",
-"gospodarz": "Arminia Bielefeld",
-"liga": "niemcy-2",
-"start_utc": "2026-12-11T17:30:00Z"
-},
-"14980461": {
-"a": "Nurnberg",
-"g": "Magdeburg",
-"gosc": "Nurnberg",
-"gospodarz": "Magdeburg",
-"liga": "niemcy-2",
-"start_utc": "2026-12-11T17:30:00Z"
-},
 "14980462": {
 "a": "Karlsruhe",
 "g": "Braunschweig",
@@ -398,14 +382,6 @@
 "gospodarz": "Piast Gliwice",
 "liga": "polska-1",
 "start_utc": "2026-12-14T18:00:00Z"
-},
-"14980494": {
-"a": "Rakow",
-"g": "Wisla Plock",
-"gosc": "Raków Częstochowa",
-"gospodarz": "Wisła Płock",
-"liga": "polska-1",
-"start_utc": "2026-12-11T17:00:00Z"
 },
 "14980495": {
 "a": "Bournemouth",
@@ -926,14 +902,6 @@
 "gospodarz": "Goztepe",
 "liga": "turcja-1",
 "start_utc": "2026-12-13T13:00:00Z"
-},
-"14995717": {
-"a": "Amedspor",
-"g": "Corum",
-"gosc": "Amedspor",
-"gospodarz": "Corum FK",
-"liga": "turcja-1",
-"start_utc": "2026-12-11T17:00:00Z"
 },
 "14995718": {
 "a": "Trabzonspor",
@@ -3510,14 +3478,6 @@
 "gospodarz": "Arka Gdynia",
 "liga": "polska-2",
 "start_utc": "2026-12-11T19:30:00Z"
-},
-"16050685": {
-"a": "Miedz Legnica",
-"g": "Podbeskidzie",
-"gosc": "Miedź Legnica",
-"gospodarz": "Podbeskidzie Bielsko-Biała",
-"liga": "polska-2",
-"start_utc": "2026-12-11T17:00:00Z"
 },
 "16050802": {
 "a": "HNK Hajduk Split",
