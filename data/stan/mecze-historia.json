@@ -119,14 +119,6 @@
 "liga": "wlochy-1",
 "start_utc": "2026-12-13T11:30:00Z"
 },
-"14980474": {
-"a": "Sassuolo",
-"g": "Lecce",
-"gosc": "Sassuolo",
-"gospodarz": "Lecce",
-"liga": "wlochy-1",
-"start_utc": "2026-12-12T17:00:00Z"
-},
 "14980475": {
 "a": "Milan",
 "g": "Napoli",
@@ -142,14 +134,6 @@
 "gospodarz": "Parma",
 "liga": "wlochy-1",
 "start_utc": "2026-12-13T17:00:00Z"
-},
-"14980486": {
-"a": "Widzew Lodz",
-"g": "Motor Lublin",
-"gosc": "Widzew Łódź",
-"gospodarz": "Motor Lublin",
-"liga": "polska-1",
-"start_utc": "2026-12-12T16:30:00Z"
 },
 "14980487": {
 "a": "Jagiellonia",
@@ -239,14 +223,6 @@
 "liga": "anglia-1",
 "start_utc": "2026-12-13T14:00:00Z"
 },
-"14980515": {
-"a": "For Sittard",
-"g": "Utrecht",
-"gosc": "Fortuna Sittard",
-"gospodarz": "Utrecht",
-"liga": "holandia-1",
-"start_utc": "2026-12-12T15:30:00Z"
-},
 "14980516": {
 "a": "Empoli",
 "g": "Avellino",
@@ -254,14 +230,6 @@
 "gospodarz": "Avellino",
 "liga": "wlochy-2",
 "start_utc": "2026-12-13T16:15:00Z"
-},
-"14980517": {
-"a": "Palermo",
-"g": "Cesena",
-"gosc": "Palermo",
-"gospodarz": "Cesena",
-"liga": "wlochy-2",
-"start_utc": "2026-12-12T16:15:00Z"
 },
 "14980518": {
 "a": "Carrarese",
@@ -302,22 +270,6 @@
 "gospodarz": "Virtus Entella",
 "liga": "wlochy-2",
 "start_utc": "2026-12-13T14:00:00Z"
-},
-"14980527": {
-"a": "Grasshoppers",
-"g": "Zurich",
-"gosc": "Grasshopper",
-"gospodarz": "Zurich",
-"liga": "szwajcaria-1",
-"start_utc": "2026-12-12T17:00:00Z"
-},
-"14980528": {
-"a": "Vaduz",
-"g": "St. Gallen",
-"gosc": "Vaduz",
-"gospodarz": "St. Gallen",
-"liga": "szwajcaria-1",
-"start_utc": "2026-12-12T17:00:00Z"
 },
 "14980529": {
 "a": "Antwerp",
@@ -399,14 +351,6 @@
 "liga": "francja-1",
 "start_utc": "2026-12-12T19:45:00Z"
 },
-"14980541": {
-"a": "Paris FC",
-"g": "Paris SG",
-"gosc": "Paris FC",
-"gospodarz": "PSG",
-"liga": "francja-1",
-"start_utc": "2026-12-12T16:15:00Z"
-},
 "14980542": {
 "a": "Monaco",
 "g": "Rennes",
@@ -430,14 +374,6 @@
 "gospodarz": "Casa Pia",
 "liga": "portugalia-1",
 "start_utc": "2026-12-13T15:30:00Z"
-},
-"14995682": {
-"a": "Santa Clara",
-"g": "Estoril",
-"gosc": "Santa Clara",
-"gospodarz": "Estoril Praia",
-"liga": "portugalia-1",
-"start_utc": "2026-12-12T15:30:00Z"
 },
 "14995684": {
 "a": "Sp Lisbon",
@@ -551,14 +487,6 @@
 "liga": "turcja-1",
 "start_utc": "2026-12-14T17:00:00Z"
 },
-"14995711": {
-"a": "Galatasaray",
-"g": "Eyupspor",
-"gosc": "Galatasaray",
-"gospodarz": "Eyupspor",
-"liga": "turcja-1",
-"start_utc": "2026-12-12T16:00:00Z"
-},
 "14995714": {
 "a": "Buyuksehyr",
 "g": "Rizespor",
@@ -638,14 +566,6 @@
 "gospodarz": "Ajax Amsterdam",
 "liga": "holandia-1",
 "start_utc": "2026-12-13T19:00:00Z"
-},
-"14995746": {
-"a": "Sabadell",
-"g": "Cadiz",
-"gosc": "Sabadell",
-"gospodarz": "Cadiz",
-"liga": "hiszpania-2",
-"start_utc": "2026-12-12T15:15:00Z"
 },
 "14995747": {
 "a": "Castellon",
@@ -766,14 +686,6 @@
 "gospodarz": "Real Sociedad",
 "liga": "hiszpania-1",
 "start_utc": "2026-12-13T17:30:00Z"
-},
-"14995774": {
-"a": "Vallecano",
-"g": "Villarreal",
-"gosc": "Rayo Vallecano",
-"gospodarz": "Villarreal",
-"liga": "hiszpania-1",
-"start_utc": "2026-12-12T15:15:00Z"
 },
 "14995776": {
 "a": "Marseille",
@@ -2999,14 +2911,6 @@
 "liga": "czechy-1",
 "start_utc": "2026-12-13T12:00:00Z"
 },
-"15770272": {
-"a": "Zbrojovka Brno",
-"g": "Hradec Králové",
-"gosc": "Zbrojovka Brno",
-"gospodarz": "Hradec Kralove",
-"liga": "czechy-1",
-"start_utc": "2026-12-12T17:00:00Z"
-},
 "16034412": {
 "a": "Getafe",
 "g": "Ajax",
@@ -3271,22 +3175,6 @@
 "liga": "grecja-1",
 "start_utc": "2026-12-20T17:30:00Z"
 },
-"16081326": {
-"a": "Asteras Tripolis",
-"g": "Levadeiakos",
-"gosc": "Asteras Tripolis",
-"gospodarz": "Levadiakos",
-"liga": "grecja-1",
-"start_utc": "2026-12-12T16:30:00Z"
-},
-"16081327": {
-"a": "Aris",
-"g": "Iraklis",
-"gosc": "Aris Saloniki",
-"gospodarz": "Iraklis FC",
-"liga": "grecja-1",
-"start_utc": "2026-12-12T15:30:00Z"
-},
 "16081330": {
 "a": "Olympiakos",
 "g": "Atromitos",
@@ -3542,14 +3430,6 @@
 "gospodarz": "Chrobry Głogów",
 "liga": "polska-2",
 "start_utc": "2026-12-14T17:00:00Z"
-},
-"16141266": {
-"a": "Altach",
-"g": "Tirol",
-"gosc": "SCR Altach",
-"gospodarz": "WSG Tirol",
-"liga": "austria-1",
-"start_utc": "2026-12-12T16:00:00Z"
 },
 "16147382": {
 "a": "Hibernian",
