@@ -1,0 +1,54 @@
+{
+ "pokrycie": {
+  "anglia-1": {
+   "apif_pozniej": 3,
+   "fd": 3,
+   "mecze": 3,
+   "oddspapi": 3
+  },
+  "francja-1": {
+   "apif_pozniej": 9,
+   "fd": 9,
+   "mecze": 9,
+   "oddspapi": 9
+  },
+  "francja-2": {
+   "apif_pozniej": 9,
+   "fd": 9,
+   "mecze": 9,
+   "oddspapi": 9
+  },
+  "hiszpania-1": {
+   "apif_pozniej": 9,
+   "fd": 9,
+   "mecze": 9,
+   "oddspapi": 9
+  },
+  "hiszpania-2": {
+   "apif_pozniej": 10,
+   "fd": 10,
+   "mecze": 10,
+   "oddspapi": 10
+  },
+  "portugalia-1": {
+   "apif_pozniej": 4,
+   "fd": 4,
+   "mecze": 4,
+   "oddspapi": 4
+  },
+  "szkocja-1": {
+   "apif_pozniej": 2,
+   "fd": 2,
+   "mecze": 2,
+   "oddspapi": 2
+  },
+  "wlochy-1": {
+   "apif_pozniej": 7,
+   "fd": 7,
+   "mecze": 7,
+   "oddspapi": 7
+  }
+ },
+ "pominiete": [],
+ "wygenerowano": "2027-01-02T15:07:50+00:00"
+}
